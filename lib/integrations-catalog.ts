@@ -47,6 +47,7 @@ export const INTEGRATIONS: Integration[] = [
   { slug: 'linear', name: 'Linear', tagline: 'Issues & projects', category: 'Developer' },
   { slug: 'jira', name: 'Jira', tagline: 'Boards & tickets', category: 'Developer' },
   { slug: 'vercel', name: 'Vercel', tagline: 'Deploys & logs', category: 'Developer' },
+  { slug: 'floo', name: 'Floo', tagline: 'Deploys & apps for agents', category: 'Developer', envKeys: ['FLOO_KEY'] },
   { slug: 'sentry', name: 'Sentry', tagline: 'Errors & traces', category: 'Developer' },
   { slug: 'gitlab', name: 'GitLab', tagline: 'Repos & pipelines', category: 'Developer' },
   // FounderOS merge (/clients): client drafts start in a Superset workspace (GLADOS_WRITES=1 + confirm).
