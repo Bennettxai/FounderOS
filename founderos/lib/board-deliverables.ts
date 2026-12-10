@@ -1,19 +1,17 @@
 import { closeSync, openSync, readSync, readdirSync, statSync } from 'node:fs';
 import type { Proposal, ProposalBrand } from '@/founderos/lib/schemas';
-import { homedir } from 'node:os';
 import path from 'node:path';
 import { briefFrom, titleFromFilename } from '@/founderos/lib/deliverable-brief';
 
 /**
  * Agent deliverables (the operator, 2026-08-11: "I don't know how to get the
- * assets created by my agents"). Paperclip agents write real files into
- * their workspace `deliverables/` folders; the OS instance on the board host
- * reads them straight off disk. Pure logic here, unit-tested — the API route
- * stays a thin handler.
+ * assets created by my agents"). Agents write real files into their
+ * workspace `deliverables/` folders under AGENT_WORKSPACES_DIR, and the OS
+ * reads them straight off disk. Unset means this machine holds no agent
+ * workspaces, and the list is an honest empty. Pure logic here, unit-tested;
+ * the API route stays a thin handler.
  */
-export const WORKSPACES_DIR =
-  process.env.PAPERCLIP_WORKSPACES_DIR ??
-  path.join(homedir(), '.paperclip', 'instances', 'default', 'workspaces');
+export const WORKSPACES_DIR: string | null = process.env.AGENT_WORKSPACES_DIR?.trim() || null;
 
 export const DELIVERABLE_MIME: Record<string, string> = {
   '.pdf': 'application/pdf',
@@ -119,13 +117,14 @@ export function collapseSiblings<T extends Deliverable>(rows: T[]): T[] {
   return out;
 }
 
-export function listDeliverables(base: string = WORKSPACES_DIR): Deliverable[] {
+export function listDeliverables(base: string | null = WORKSPACES_DIR): Deliverable[] {
   const out: Deliverable[] = [];
+  if (!base) return out; // no agent workspaces on this machine: honest empty
   let workspaces: string[];
   try {
     workspaces = readdirSync(base);
   } catch {
-    return out; // no board on this machine — honest empty, not an error
+    return out; // configured but absent: honest empty, not an error
   }
   for (const ws of workspaces) {
     const dir = path.join(base, ws, 'deliverables');
@@ -165,7 +164,8 @@ export function listDeliverables(base: string = WORKSPACES_DIR): Deliverable[] {
 
 /** Resolve a `<workspaceId>/<filename>` key to a real path INSIDE a
  *  deliverables folder, or null — rejects traversal and nesting tricks. */
-export function resolveDeliverable(id: string, base: string = WORKSPACES_DIR): string | null {
+export function resolveDeliverable(id: string, base: string | null = WORKSPACES_DIR): string | null {
+  if (!base) return null;
   const parts = id.split('/');
   if (parts.length !== 2 || parts.some((p) => !p || p === '.' || p === '..')) return null;
   const [ws, file] = parts;
@@ -212,7 +212,7 @@ export type DeliverableGroup = { name: string; items: DeliverableItem[] };
 /**
  * Fold proposals and agent files into ordered folders. An empty brand folder is
  * omitted rather than rendered hollow, and "Agent files" disappears when the
- * board host has nothing — so this degrades to exactly today's behaviour when
+ * workspaces hold nothing — so this degrades to exactly today's behaviour when
  * there are no proposals at all.
  */
 export function groupDeliverables(files: Deliverable[], proposals: Proposal[]): DeliverableGroup[] {

@@ -20,7 +20,7 @@ export const dynamic = 'force-dynamic';
  * the operator's decisions, so the tab can hide what has
  * already been handled without a second round trip. Honest
  * empty when the workspace dir is absent (a machine
- * that doesn't host the board). `deliverables` is still
+ * that holds no agent workspaces). `deliverables` is still
  * returned flat so nothing that reads it breaks.
  * GET ?file=<id>&mode=view → JSON the review panel can render. Deliverables
  * used to be visible only as a download link, with no way to preview the

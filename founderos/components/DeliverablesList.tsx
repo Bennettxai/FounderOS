@@ -18,8 +18,8 @@ import { DELIVERABLES_COLLAPSED_KEY, parseCollapsed } from '@/founderos/lib/deli
 
 /**
  * The Deliverables tab on /agents: every file the
- * Paperclip agents produce (workspace deliverables/ folders), with one-click
- * downloads served straight off the board host's disk.
+ * agents produce (workspace deliverables/ folders), with one-click
+ * downloads served straight off the host's disk.
  *
  * Proposals join it as folders pinned at the top. They are links
  * rather than downloads — the proposal generator deploys to Vercel and leaves
@@ -120,8 +120,8 @@ export function DeliverablesList({
       {groups !== null && groups.length === 0 && (
         <p className="px-4 py-3 font-mono text-[10.5px] text-os-dim">
           Nothing in review yet. Proposals appear as folders above; agent files land here when agents write
-          into their workspace deliverables folders on the board host — a dev machine that does not
-          host the board honestly shows none.
+          into their workspace deliverables folders under AGENT_WORKSPACES_DIR. A machine without that
+          folder honestly shows none.
         </p>
       )}
 
