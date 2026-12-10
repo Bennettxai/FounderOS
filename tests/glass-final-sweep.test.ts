@@ -289,7 +289,6 @@ const TSX_NOT_FACES: [string, string, number, Why, string][] = [
   ['components/BrainDump.tsx', 'title="Choose documents to upload"', 1, 'button', 'the upload button'],
   ['components/BrainDump.tsx', 'absolute right-2 top-2 flex h-8 w-8', 1, 'button', 'the dictation toggle'],
   ['components/BrainQuery.tsx', 'border-b-2 bg-os-surface', 1, 'text', 'a keyboard hint (<kbd>)'],
-  ['components/ConductorChat.tsx', 'onClick={send}', 1, 'button', 'the send button'],
   ['components/ConductorPanel.tsx', 'wiz-launch group fixed', 1, 'button', 'the Conductor launcher'],
   ['components/ConductorPanel.tsx', 'aria-label="Widen the panel"', 1, 'button', 'a round icon button'],
   ['components/ConductorPanel.tsx', 'aria-label="Slide the panel away"', 1, 'button', 'a round icon button'],
