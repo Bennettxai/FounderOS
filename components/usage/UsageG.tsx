@@ -276,7 +276,7 @@ function Ready({ v, hidden, toggle }: { v: UsageReadyView; hidden: string[]; tog
           ) : (
             <GEmpty inline title="Lanes not reported" body="No transcript folder on this machine. Pushed machines report totals only." />
           )}
-          <p className="us-note">Agent board, your Superset sessions, plain terminals, and crons or headless runs.</p>
+          <p className="us-note">Your Superset sessions, plain terminals, and crons or headless runs.</p>
         </GCard>
         <GCard as="section" p={24} aria-labelledby="us-models">
           <GSectionHeader size={22} id="us-models" title="Burn by model" caption={v.models.caption} />

@@ -84,7 +84,7 @@ describe('/usage view model', () => {
     expect(v.limits.note).toBe(NO_GAUGE);
     // the chart stacks only plans that reported
     expect(v.burnChart.keys.map((k) => k.id)).toEqual(['claude', 'codex']);
-    expect(v.lanes.rows?.map((l) => l.label)).toEqual(['Agent board', 'My sessions', 'Terminal', 'Crons and headless']);
+    expect(v.lanes.rows?.map((l) => l.label)).toEqual(['My sessions', 'Terminal', 'Crons and headless']);
   });
 
   test('official gauges only when the provider reported one', () => {
@@ -133,8 +133,7 @@ describe('/usage view model', () => {
     expect(without.kind === 'ready' && without.limits.gauges).toEqual([]);
   });
 
-  test('lanes: board, Superset sessions, headless and terminal from cwd and entrypoint', () => {
-    expect(classifyClaude({ cwd: '/home/op/.paperclip/workspaces/seat' })).toBe('board');
+  test('lanes: Superset sessions, headless and terminal from cwd and entrypoint', () => {
     expect(classifyClaude({ cwd: '/home/op/.superset/worktrees/glados/a' })).toBe('sessions');
     expect(classifyClaude({ cwd: '/home/op/code', entrypoint: 'sdk-ts' })).toBe('automation');
     expect(classifyClaude({ cwd: '/home/op/code', entrypoint: 'cli' })).toBe('terminal');
@@ -167,7 +166,6 @@ describe('/usage view model', () => {
       now: new Date(),
     });
     expect(Object.fromEntries(lanes.map((l) => [l.lane, l.burn]))).toEqual({
-      board: 0,
       sessions: 10,
       terminal: 5,
       automation: 0,

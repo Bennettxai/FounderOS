@@ -229,7 +229,7 @@ export function sampleUsageReadings(now: Date = new Date()): UsageReading[] {
 
 /** Lane split for the sample laptop (the sample's local machine): pushes carry no lanes. */
 export function sampleUsageLanes(now: Date = new Date()): LaneReading[] {
-  const share = { board: 0.34, sessions: 0.41, terminal: 0.17, automation: 0.08 } as const;
+  const share = { sessions: 0.62, terminal: 0.26, automation: 0.12 } as const;
   const out: LaneReading[] = [];
   for (const r of sampleUsageReadings(now)) {
     if (r.machine !== 'sample-laptop') continue;

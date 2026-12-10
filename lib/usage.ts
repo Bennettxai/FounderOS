@@ -76,25 +76,23 @@ export function parseClaudeLine(line: string): ClaudeLine | null {
 // ── lanes: where the tokens burn (FO `sources`, ported from the parts bin) ──
 
 /** The lanes tokens burn in, in display order. */
-export const BURN_LANES = ['board', 'sessions', 'terminal', 'automation'] as const;
+export const BURN_LANES = ['sessions', 'terminal', 'automation'] as const;
 export type BurnLane = (typeof BURN_LANES)[number];
 export const LANE_LABEL: Record<BurnLane, string> = {
-  board: 'Agent board',
   sessions: 'My sessions',
   terminal: 'Terminal',
   automation: 'Crons and headless',
 };
 
-/** Board seats and Superset sessions, from the working directory. */
+/** Superset sessions, from the working directory. */
 function laneFromCwd(cwd: string | undefined): BurnLane | null {
   if (!cwd) return null;
-  if (cwd.includes('/.paperclip/')) return 'board';
   if (/\/\.superset\/(worktrees|projects)\//.test(cwd)) return 'sessions';
   return null;
 }
 
-/** One Claude transcript line → its lane. Headless (sdk-*) runs outside the
- *  board are crons and scripts; anything else interactive is a terminal. */
+/** One Claude transcript line → its lane. Headless (sdk-*) runs are crons
+ *  and scripts; anything else interactive is a terminal. */
 export function classifyClaude(x: { cwd?: string; entrypoint?: string }): BurnLane {
   return laneFromCwd(x.cwd) ?? (x.entrypoint?.startsWith('sdk') ? 'automation' : 'terminal');
 }
