@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Send, Clock, Paperclip, UploadCloud, X } from 'lucide-react';
+import { Send, Clock, FileImage, ImagePlus, UploadCloud, X } from 'lucide-react';
 import { Badge } from '@/founderos/components/terminal';
 import type { SocialPost } from '@/founderos/lib/schemas';
 
@@ -170,7 +170,7 @@ export function PostComposer({ initialPosts }: { initialPosts: SocialPost[] }) {
           <div className="mt-2 flex flex-wrap gap-1.5">
             {media.map((m) => (
               <span key={m.url} className="flex items-center gap-1.5 rounded-sm-t border border-os-border bg-os-bg px-2 py-1 font-mono text-[10px] text-os-muted">
-                <Paperclip className="h-3 w-3 text-os-dim" />
+                <FileImage className="h-3 w-3 text-os-dim" />
                 <span className="max-w-[180px] truncate">{m.name}</span>
                 <button type="button" aria-label={`remove ${m.name}`} onClick={() => setMedia((prev) => prev.filter((x) => x.url !== m.url))} className="pressable text-os-dim hover:text-os-err">
                   <X className="h-3 w-3" />
@@ -181,7 +181,7 @@ export function PostComposer({ initialPosts }: { initialPosts: SocialPost[] }) {
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <label className="flex flex-1 items-center gap-2 rounded-sm-t border border-os-border bg-os-surface2 px-2.5 py-1.5">
-            <Paperclip className="h-3.5 w-3.5 shrink-0 text-os-dim" />
+            <ImagePlus className="h-3.5 w-3.5 shrink-0 text-os-dim" />
             <input
               value={mediaUrl}
               onChange={(e) => setMediaUrl(e.target.value)}

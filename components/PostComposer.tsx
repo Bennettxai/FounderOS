@@ -1,6 +1,6 @@
 'use client';
 
-import { Send, Clock, Paperclip, X } from 'lucide-react';
+import { Send, Clock, ImagePlus, X } from 'lucide-react';
 import { Badge } from '@/components/terminal';
 import type { SocialPost } from '@/lib/schemas';
 import { COMPOSER_PLATFORMS as PLATFORMS, fmtWhen, usePostComposer } from '@/components/social/use-post-composer';
@@ -44,7 +44,7 @@ export function PostComposer({ initialPosts }: { initialPosts: SocialPost[] }) {
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label className="flex flex-1 items-center gap-3 rounded-sm-t border border-os-border bg-os-surface2 px-2.5 py-2.5">
-            <Paperclip className="h-3.5 w-3.5 shrink-0 text-os-dim" />
+            <ImagePlus className="h-3.5 w-3.5 shrink-0 text-os-dim" />
             <input
               value={mediaUrl}
               onChange={(e) => setMediaUrl(e.target.value)}
