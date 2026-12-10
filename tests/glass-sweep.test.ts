@@ -977,16 +977,10 @@ describe('pop-ups over text take the strong frost (review finding 5)', () => {
 describe('review finding 6a: the founderos kit is on the glass recipe', () => {
   const lineOf = (f: string, needle: RegExp) => read(f).split('\n').find((l) => needle.test(l)) ?? '';
 
-  test('the Conductor rail, the Needs-you queue and the live board sit in a SlabCard: wells, not filled cards', () => {
-    expect(lineOf('founderos/components/ConductorChat.tsx', /bare \? '' :/)).toMatch(/bare \? '' : 'glass-well'/);
-    for (const [f, needle] of [
-      ['founderos/components/NeedsYouList.tsx', /<section data-part="card"/],
-      ['founderos/components/BoardLive.tsx', /<section className=/],
-    ] as const) {
-      const l = lineOf(f, needle);
-      expect(l, f).toMatch(/\bglass-well\b/);
-      expect(l, f).not.toMatch(/\bbg-os-(surface|bg)\b|\brounded-panel\b|\bborder\b/);
-    }
+  test('the Needs-you queue sits in a SlabCard: a well, not a filled card', () => {
+    const l = lineOf('founderos/components/NeedsYouList.tsx', /<section data-part="card"/);
+    expect(l).toMatch(/\bglass-well\b/);
+    expect(l).not.toMatch(/\bbg-os-(surface|bg)\b|\brounded-panel\b|\bborder\b/);
   });
 
   test('a newsletter row and its metric cells are wells (the list sits in a SlabCard)', () => {

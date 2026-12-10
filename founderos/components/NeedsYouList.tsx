@@ -1,6 +1,6 @@
 'use client';
 
-import { ExternalLink, RefreshCw, X } from 'lucide-react';
+import { RefreshCw, X } from 'lucide-react';
 import { useState } from 'react';
 import { AsyncButton } from '@/founderos/components/AsyncButton';
 import { useToast } from '@/founderos/components/Toaster';
@@ -223,7 +223,6 @@ export function NeedsYouList({
   groups,
   refreshing,
   onRefresh,
-  boardUrl,
   decisions,
   onOpen,
   unseenOf,
@@ -236,7 +235,6 @@ export function NeedsYouList({
   groups: DeliverableGroup[] | null;
   refreshing: boolean;
   onRefresh: () => void;
-  boardUrl: string | null;
   decisions: Record<string, DeliverableDecision>;
   onOpen: (i: DeliverableItem) => void;
   unseenOf: (i: DeliverableItem) => UnseenState;
@@ -272,16 +270,6 @@ export function NeedsYouList({
           {held > 0 && <span className="text-os-dim"> · {held} snoozed</span>}
           {decided.length > 0 && <span className="text-os-dim"> · {decided.length} handled</span>}
         </span>
-        {boardUrl && (
-          <a
-            href={boardUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="ml-auto flex items-center gap-1 font-mono text-[10px] text-os-dim linky"
-          >
-            open board <ExternalLink className="h-3 w-3" />
-          </a>
-        )}
         {/* Bulk clear (Alex, 2026-08-22: "bulk clear as well"). DISMISS only:
             on a staged item approve means SEND IT, so there is deliberately no
             bulk approve. Two clicks, because 45 dismissals is not undoable in

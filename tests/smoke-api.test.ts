@@ -70,10 +70,8 @@ const ROUTES: RouteEntry[] = [
   { route: 'brain/graph', load: () => import('@/app/api/brain/graph/route'), url: 'http://localhost/api/brain/graph' },
   { route: 'brain/overview', load: () => import('@/app/api/brain/overview/route'), url: 'http://localhost/api/brain/overview' },
   { route: 'comms', load: () => import('@/app/api/comms/route'), url: 'http://localhost/api/comms' },
-  // FounderOS's own Agents board (founderos/)
-  { route: 'board/live', load: () => import('@/app/api/board/live/route'), url: 'http://localhost/api/board/live' },
+  // FounderOS's own Agents page (founderos/)
   { route: 'board/deliverables', load: () => import('@/app/api/board/deliverables/route'), url: 'http://localhost/api/board/deliverables' },
-  { route: 'conductor/chat', load: () => import('@/app/api/conductor/chat/route'), url: 'http://localhost/api/conductor/chat' },
   { route: 'conductor/context', load: () => import('@/app/api/conductor/context/route'), url: 'http://localhost/api/conductor/context?path=/agents' },
   { route: 'connections', load: () => import('@/app/api/connections/route'), url: 'http://localhost/api/connections' },
   { route: 'connections/summary', load: () => import('@/app/api/connections/summary/route'), url: 'http://localhost/api/connections/summary' },

@@ -108,8 +108,8 @@ under `demo-data/`; it never writes into your `data/` directory.
 
 - **Run your business:** use the command center, client funnel, inbox, finances,
   and department workspaces to see what needs attention.
-- **Work with agents:** review the agent roster, task lanes, run history, and
-  conversations from the Agents board.
+- **Work with agents:** see the agent hierarchy, tasks and conversations, and
+  review the work your agents hand back on the Agents page.
 - **Grow your audience:** manage social accounts, campaigns, brand deals, and
   content workflows.
 - **Keep company context close:** search your knowledge base and connect the

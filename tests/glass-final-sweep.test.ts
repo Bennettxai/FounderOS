@@ -329,7 +329,6 @@ const TSX_NOT_FACES: [string, string, number, Why, string][] = [
   ['components/tasks/WorkloadTable.tsx', 'aria-pressed={openOnly}', 1, 'button', 'a toggle button'],
   ['components/terminal.tsx', 'border-b-2 bg-os-surface2', 1, 'text', 'a keyboard hint (<kbd>)'],
   ['components/trading/TradingClassic.tsx', 'mx-auto mt-4 flex w-full min-w-0 max-w-[520px]', 1, 'input', 'the ticker field'],
-  ['founderos/components/ConductorComposer.tsx', 'aria-label="Send"', 1, 'button', 'the round send button'],
   ['founderos/components/DeliverablesList.tsx', 'pressable is-dark flex shrink-0', 2, 'button', 'open and download links drawn as buttons'],
   ['founderos/components/InstagramDmInbox.tsx', 'inline-flex gap-1 rounded-md-t', 1, 'input', 'the tab track of a segmented control'],
   ['founderos/components/PostComposer.tsx', 'onDragOver=', 1, 'input', 'the media drop zone (a file target)'],

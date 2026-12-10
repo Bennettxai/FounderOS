@@ -12,9 +12,9 @@ import type { DeliverableItem } from '@/founderos/lib/board-deliverables';
 import { useDeliverables } from '@/founderos/components/useDeliverables';
 
 /**
- * /agents tab shell — "Roster" is the OS's own agent runtime (children,
- * server-rendered); "Hermes" embeds the stock worker-pool dashboard from the
- * mini over the private network. We embed rather than rebuild so Hermes updates never
+ * /agents tab shell — "Needs You" and "Deliverables" are the files agents hand
+ * back; "Hermes" embeds the stock worker-pool dashboard from the mini over the
+ * private network. We embed rather than rebuild so Hermes updates never
  * cost us UI work. The iframe mounts on first activation only (visited flag)
  * and stays mounted after, so switching back is instant and /agents never
  * pays the dashboard load cost unless the tab is used.
@@ -22,7 +22,7 @@ import { useDeliverables } from '@/founderos/components/useDeliverables';
  * Deliverables data is fetched HERE rather than inside the list, because the
  * unread badge has to count new items while that list is unmounted.
  */
-type TabId = 'roster' | 'hermes' | 'deliverables' | 'needsyou';
+type TabId = 'needsyou' | 'deliverables' | 'hermes';
 
 /** A round count that rides inside a tab label. Round, not square: the square
     badge belongs to SlidingTabs' own `count` slot, which the other two
@@ -40,16 +40,8 @@ function TabBadge({ n, tone, title }: { n: number; tone: 'warn' | 'err' | 'ok'; 
   );
 }
 
-export function AgentsTabs({
-  hermesUrl,
-  boardUrl = null,
-  children,
-}: {
-  hermesUrl: string;
-  boardUrl?: string | null;
-  children: React.ReactNode;
-}) {
-  const [tab, setTab] = useState<TabId>('roster');
+export function AgentsTabs({ hermesUrl }: { hermesUrl: string }) {
+  const [tab, setTab] = useState<TabId>('needsyou');
   const [visited, setVisited] = useState(false);
   const [reviewing, setReviewing] = useState<DeliverableItem | null>(null);
   const {
@@ -109,7 +101,6 @@ export function AgentsTabs({
       <div className="mb-4 flex shrink-0 items-center gap-1">
         <SlidingTabs<TabId>
           tabs={[
-            { id: 'roster', label: 'Roster' },
             {
               id: 'needsyou',
               label: (
@@ -154,16 +145,12 @@ export function AgentsTabs({
         )}
       </div>
 
-      {/* Roster stays mounted always (server-rendered content must not remount) */}
-      <div className={tab === 'roster' ? 'min-h-0 flex-1' : 'hidden'}>{children}</div>
-
       {/* The queue of work asking for the operator's decision, from the same payload */}
       {tab === 'needsyou' && (
         <NeedsYouList
           groups={groups}
           refreshing={refreshing}
           onRefresh={reload}
-          boardUrl={boardUrl}
           decisions={decisions}
           onOpen={openItem}
           unseenOf={unseenOf}
@@ -175,7 +162,7 @@ export function AgentsTabs({
         />
       )}
 
-      {/* Agent deliverables — files the board agents actually produced */}
+      {/* Agent deliverables — files the agents actually produced */}
       {tab === 'deliverables' && (
         <DeliverablesList
           groups={groups}

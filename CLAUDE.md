@@ -11,7 +11,7 @@ logic and connectors under `lib/`. Tests are vitest (`tests/`), including
 answers 200).
 
 FounderOS v3 is the GladOS codebase plus two things of its own:
-- `founderos/`: the FounderOS v1 Agents board and Social pages (`app/agents`,
+- `founderos/`: the FounderOS v1 Agents and Social pages (`app/agents`,
   `app/social`) and the UI they need. They read GladOS's database and
   connectors; nothing in `founderos/` has its own data layer.
 - `lib/demo/`: the demo company. A fresh clone runs in demo mode (Filming, in

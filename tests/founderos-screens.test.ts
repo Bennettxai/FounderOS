@@ -91,26 +91,19 @@ describe('the demo company', () => {
 });
 
 describe("FounderOS's own screens", () => {
-  test('the Agents board reads the demo company in demo mode, never a remote board', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch');
-    const { paperclipAgents, paperclipIssues, paperclipRuns, paperclipStatus } = await import('@/founderos/lib/connectors/paperclip');
-    const [agents, issues, runs, status] = await Promise.all([paperclipAgents(), paperclipIssues(50), paperclipRuns(50), paperclipStatus()]);
-    expect(agents.map((a) => a.name)).toContain('Atlas');
-    expect(issues.length).toBeGreaterThan(10);
-    const lanes = new Set(issues.map((i) => i.status));
-    expect(lanes.has('done')).toBe(true);
-    expect(lanes.has('in_progress') || lanes.has('todo')).toBe(true);
-    expect(runs.length).toBe(50);
-    expect(status.state).toBe('connected');
-    expect(fetchSpy).not.toHaveBeenCalled();
-    fetchSpy.mockRestore();
-  });
-
-  test('/agents renders the board with the roster and its lanes', async () => {
+  test('/agents renders its tabs: Needs You first, then Deliverables and Hermes', async () => {
     const { default: AgentsPage } = await import('@/app/agents/page');
-    const html = renderWithRouter((await AgentsPage()) as ReactElement);
+    const html = renderWithRouter(AgentsPage() as ReactElement);
     expect(html).toContain('Real Agents');
-    expect(html).toContain('Atlas');
+    const tabs = [...html.matchAll(/<button[^>]*role="tab"[^>]*aria-selected="(true|false)"[^>]*>(.*?)<\/button>/g)].map((m) => ({
+      selected: m[1] === 'true',
+      label: m[2].replace(/<[^>]+>/g, '').trim(),
+    }));
+    expect(tabs).toEqual([
+      { selected: true, label: 'Needs You' },
+      { selected: false, label: 'Deliverables' },
+      { selected: false, label: 'Hermes' },
+    ]);
   }, 30_000);
 
   test('/social renders the demo audience with a status pill from the connector', async () => {

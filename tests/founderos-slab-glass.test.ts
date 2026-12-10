@@ -74,7 +74,7 @@ describe('the founderos slab kit uses classes that exist', () => {
     expect(missing).toEqual([]);
   });
 
-  test('the charts map to real motion: a dashoffset draw, leaf fades, the meter grow, the caret blink; the peak label pops', () => {
+  test('the charts map to real motion: a dashoffset draw, leaf fades, the meter grow; the peak label pops', () => {
     const read = (f: string) => fs.readFileSync(path.join(ROOT, f), 'utf8');
     const charts = read('founderos/components/slab-charts.tsx');
     expect(charts).toMatch(/strokeDasharray: 1, strokeDashoffset: 1, animation: `l-draw /);
@@ -84,7 +84,6 @@ describe('the founderos slab kit uses classes that exist', () => {
     const pie = read('founderos/components/SharePie.tsx');
     expect(pie).toMatch(/strokeDasharray: 1, strokeDashoffset: 1, animation: `l-draw \$\{dur\}ms linear both`/);
     expect(read('founderos/components/VolumeMeter.tsx')).toMatch(/animation: `l-meter-in /);
-    expect(read('founderos/components/Synthesizing.tsx')).toMatch(/animation: 'blink 1s steps\(1\) infinite'/);
     expect(keyframeBodies().get('gl-pop')).toMatch(/from \{\s*visibility: hidden;\s*scale: 0\.9;\s*\}/);
     expect(keyframeBodies().get('gl-pop')).not.toMatch(/opacity/);
   });
