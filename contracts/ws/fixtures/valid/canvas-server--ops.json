@@ -1,0 +1,20 @@
+{
+  "t": "ops",
+  "seq": 45,
+  "op_id": "0193a1b2-c3d4-7e5f-8a6b-000000000813",
+  "actor": { "kind": "agent", "id": "5f0c6d2e-8b1a-4c3d-9e7f-000000000200" },
+  "ops": [
+    {
+      "k": "win.create",
+      "window": {
+        "id": "0193a1b2-c3d4-7e5f-8a6b-000000000800",
+        "kind": "notes",
+        "ref": { "type": "notes_doc", "id": "0193a1b2-c3d4-7e5f-8a6b-000000000307" },
+        "rect": { "x": 10, "y": 20, "w": 400, "h": 480 },
+        "z": "a2",
+        "title": "Plan",
+        "props": {}
+      }
+    }
+  ]
+}

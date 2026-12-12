@@ -1,0 +1,728 @@
+#!/usr/bin/env bash
+# gate22: the FounderOS 2.2 phase gate (spec/v3/SPEC.md §7, which runs the 2.1
+# gate of spec/v2/SPEC.md §7 with CR19, CR23, CR27, CR30, CR33 and CR34).
+#
+#   scripts/fos/gate22 <commit> <phase> [--skip-perf] [--only <step>[,<step>...]]
+#
+# It runs the whole gate from a clean git worktree at <commit>, never in the
+# checkout it is started from: the worktree lives under $GATE22_DIR/wt (default
+# ${TMPDIR}/fos-gate22; never inside the repo), is reset with `git clean -ffdx`
+# and installed from the lockfiles on every full run. <phase> is P0 to P7 and
+# becomes FOS22_PHASE (§7 step 0). Each step logs to its own file in
+# $GATE22_DIR/results/<phase>-<commit>-<time>/ and the run ends with a summary
+# table (step, result, time, key numbers), also written to summary.md there.
+#
+# Steps, in order (names for --only):
+#   setup        worktree at <commit>, clean, npm ci (web, desktop, contracts/
+#                conformance, services/content-lab), the Electron rebuild of
+#                better-sqlite3, pnpm (frontend/ for ZAP, services/canopy and its
+#                SPA build), mix caches for optimal-engine and Canopy's backend
+#                (copied from the source checkout when mix.lock is the same)
+#   go           gofmt (internal/founderos, cmd/server), go vet and go test
+#                ./internal/founderos/... ./internal/terminal/... ./cmd/server/...,
+#                with and without -tags fos_hosted
+#   api          api-bundle.mjs --check, npm run api:gen with no diff
+#   contracts    contracts-check (every schema and fixture), the conformance
+#                runner's tests and typecheck
+#   conformance  from P1: the K0 suite against a freshly started local server
+#                (not wired yet: fails at P1+ until it is)
+#   web          typecheck, lint (no-raw-colour, no-emoji, no-raw-setup-href,
+#                no-gbrain), vitest, the production build
+#   e2e          Playwright chromium, then serial and perf with --no-deps
+#   layout       Playwright layout (W16), check-enforced --phase p9, pairs --report
+#   visual       the flicker harness (npm run test:visual), retried once
+#   desktop      tsc, unit tests, test:electron hidden on the fixture (CR23)
+#   packaged     a fresh npm run make, then test:packaged (retried once)
+#   contentlab   services/content-lab: vitest, typecheck, lint
+#   studio       workers/studio: pytest, go test, the e2e module -tags=integration
+#   security     scripts/fos/security-scan, every check
+#   gitleaks     gitleaks git . (commit history only)
+#   terminals    from P2 (§7 step 3; not wired yet: fails at P2+ until it is)
+#   multiplayer  from P4 (§7 step 4; not wired yet: fails at P4+ until it is)
+#   perf         perf-gl + gl-fallback alone (CR19, one retry and the flaky
+#                count, CR34), then perf-canvas alone; each judged only on a run
+#                whose 1-minute load stays under 8 throughout (CR27), sampled
+#                every 10 s; a run that crosses 8 is rerun, not judged
+#
+# --skip-perf leaves perf out (its evidence comes from CR27-valid runs logged
+# elsewhere). --only runs just the named steps in the worktree a previous run
+# set up at the same commit (no clean, no install), except `--only setup`.
+#
+# Isolation: its own FOS_TEST_DB_PREFIX (fos_gate22), its own ports (the first
+# free block of seven from 5481 for the web previews, checked again before each
+# Playwright step; GATE22_PORT_BASE pins the block) and never 5300, 5273,
+# 8801, 4200, 25432 or 26379 for anything it starts (the web specs' mocked API
+# stays 127.0.0.1:8801, answered inside the page, never listened on). The Go and Content Lab
+# tests use the dev Postgres on :25432 when it answers (GATE22_PG=auto, as 2.1
+# did); when it doesn't, or with GATE22_PG=scratch, the gate starts its own
+# throwaway cluster on GATE22_PG_PORT (25480) and stops it at the end.
+# Electron runs with FOS_HIDE_WINDOW=1; Playwright is headless.
+#
+# Env: GATE22_DIR, GATE22_PORT_BASE (default: the first free block from 5480), GATE22_PG (auto|dev|scratch),
+# GATE22_PG_PORT (25480), GATE22_E2E_WORKERS (Playwright's default),
+# GATE22_VISUAL_WORKERS (8) and GATE22_VISUAL_FRAMES_WORKERS (3),
+# GATE22_PERF_TRIES (5), GATE22_LOAD_LIMIT (8), GATE22_QUIET_WAIT (1800 s).
+# Exit 0 when every step that ran passed, 1 when one failed, 2 on a usage error.
+# Test: node --test scripts/fos/gate22.test.mjs
+set -uo pipefail
+
+ALL_STEPS=(setup go api contracts conformance web e2e layout visual desktop packaged contentlab studio security gitleaks terminals multiplayer perf)
+PHASES=(P0 P1 P2 P3 P4 P5 P6 P7)
+
+usage() {
+  cat <<EOF
+Usage: scripts/fos/gate22 <commit> <phase> [--skip-perf] [--only <step>[,<step>...]]
+  <commit>  the commit to gate (any name git rev-parse resolves)
+  <phase>   P0 to P7 (sets FOS22_PHASE)
+Steps: ${ALL_STEPS[*]}
+EOF
+}
+
+die_usage() {
+  echo "gate22: $*" >&2
+  usage >&2
+  exit 2
+}
+
+is_step() {
+  local s
+  for s in "${ALL_STEPS[@]}"; do [[ "$s" == "$1" ]] && return 0; done
+  return 1
+}
+
+# ---- arguments ---------------------------------------------------------------
+COMMIT=""
+PHASE=""
+SKIP_PERF=0
+ONLY=()
+positional=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    --skip-perf) SKIP_PERF=1 ;;
+    --only)
+      [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || die_usage "--only needs a step"
+      IFS=',' read -r -a _only <<<"$2"
+      for s in ${_only[@]+"${_only[@]}"}; do
+        is_step "$s" || die_usage "unknown step '$s'"
+        ONLY+=("$s")
+      done
+      shift
+      ;;
+    --only=*)
+      v="${1#--only=}"
+      [[ -n "$v" ]] || die_usage "--only needs a step"
+      IFS=',' read -r -a _only <<<"$v"
+      for s in ${_only[@]+"${_only[@]}"}; do
+        is_step "$s" || die_usage "unknown step '$s'"
+        ONLY+=("$s")
+      done
+      ;;
+    -*) die_usage "unknown option $1" ;;
+    *) positional+=("$1") ;;
+  esac
+  shift
+done
+[[ ${#positional[@]} -eq 2 ]] || die_usage "needs a commit and a phase"
+COMMIT="${positional[0]}"
+PHASE="$(printf '%s' "${positional[1]}" | tr '[:lower:]' '[:upper:]')"
+PHASE_INDEX=-1
+for i in "${!PHASES[@]}"; do [[ "${PHASES[$i]}" == "$PHASE" ]] && PHASE_INDEX=$i; done
+[[ $PHASE_INDEX -ge 0 ]] || die_usage "phase must be one of ${PHASES[*]} (got '${positional[1]}')"
+[[ "$COMMIT" =~ ^[A-Za-z0-9._/@^~-]+$ ]] || die_usage "'$COMMIT' is not a commit name"
+if [[ $SKIP_PERF -eq 1 && ${#ONLY[@]} -gt 0 ]]; then
+  for s in "${ONLY[@]}"; do [[ "$s" == perf ]] && die_usage "--skip-perf and --only perf contradict each other"; done
+fi
+
+if [[ "${GATE22_PARSE_ONLY:-}" == 1 ]]; then
+  only_s="$(
+    IFS=,
+    echo "${ONLY[*]:-}"
+  )"
+  echo "commit=$COMMIT phase=$PHASE skip_perf=$SKIP_PERF only=$only_s"
+  exit 0
+fi
+
+# ---- where things live --------------------------------------------------------
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+SHA="$(git -C "$SRC" rev-parse --verify --quiet "${COMMIT}^{commit}")" || die_usage "git can't resolve '$COMMIT'"
+SHORT="${SHA:0:8}"
+GATE22_DIR="${GATE22_DIR:-${TMPDIR:-/tmp}/fos-gate22}"
+mkdir -p "$GATE22_DIR"
+GATE22_DIR="$(cd "$GATE22_DIR" && pwd -P)"
+case "$GATE22_DIR/" in
+  "$SRC"/*) die_usage "GATE22_DIR ($GATE22_DIR) is inside the repo; it must be outside it" ;;
+esac
+WT="$GATE22_DIR/wt"
+RES="$GATE22_DIR/results/$PHASE-$SHORT-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$RES"
+ln -sfn "$RES" "$GATE22_DIR/results/latest"
+
+LOCK="$GATE22_DIR/.lock"
+if ! mkdir "$LOCK" 2>/dev/null; then
+  echo "gate22: another gate holds $LOCK (pid $(cat "$LOCK/pid" 2>/dev/null || echo '?')); remove it if that run is gone" >&2
+  exit 2
+fi
+echo $$ >"$LOCK/pid"
+
+# ---- isolation ----------------------------------------------------------------
+RESERVED_PORTS=" 5300 5273 8801 4200 25432 26379 "
+port_owner() { lsof -nP -iTCP:"$1" -sTCP:LISTEN -t 2>/dev/null | head -1; }
+# Other builders serve previews on this machine too, and Playwright reuses whatever already answers on a
+# port, so the gate takes the first block of seven free ports (GATE22_PORT_BASE pins one) and checks its
+# ports again right before each Playwright step (ports_free).
+block_free() {
+  local b="$1" i
+  for i in 1 2 3 4 5 6 7; do [[ -z "$(port_owner $((b + i)))" ]] || return 1; done
+}
+if [[ -n "${GATE22_PORT_BASE:-}" ]]; then
+  PORT_BASE="$GATE22_PORT_BASE"
+else
+  PORT_BASE=""
+  for b in 5480 5520 5560 5600 5640 5680 5720 5760 6480 6520; do
+    if block_free "$b"; then
+      PORT_BASE=$b
+      break
+    fi
+  done
+  [[ -n "$PORT_BASE" ]] || die_usage "no free block of seven ports found; set GATE22_PORT_BASE"
+fi
+export FOS_E2E_PORT=$((PORT_BASE + 1))
+export FOS_E2E_LAYOUT_PORT=$((PORT_BASE + 2))
+export FOS_E2E_GL_PORT=$((PORT_BASE + 3))
+export FOS_E2E_CANVAS_PORT=$((PORT_BASE + 4))
+export FOS_E2E_CANVAS_FIXTURE_PORT=$((PORT_BASE + 5))
+export FOS_E2E_PWA_PORT=$((PORT_BASE + 6))
+export FOS_VISUAL_PORT=$((PORT_BASE + 7))
+# The API the web tests mock stays at its default (127.0.0.1:8801): specs name it literally, and Playwright
+# answers it in the page, so nothing is started there and nothing reaches a running stack (an unmocked call fails).
+unset FOS_E2E_API_URL
+for p in $FOS_E2E_PORT $FOS_E2E_LAYOUT_PORT $FOS_E2E_GL_PORT $FOS_E2E_CANVAS_PORT $FOS_E2E_CANVAS_FIXTURE_PORT $FOS_E2E_PWA_PORT $FOS_VISUAL_PORT; do
+  [[ "$RESERVED_PORTS" == *" $p "* ]] && die_usage "port $p is reserved for the running stack; move GATE22_PORT_BASE"
+done
+
+export FOS22_PHASE="$PHASE"
+export FOS_TEST_DB_PREFIX=fos_gate22
+export FOS_HIDE_WINDOW=1
+export FOS_SMOKE_TARGET=fixture
+export FOUNDEROS_NO_GLOBAL_SHORTCUTS=1
+export NEXT_TELEMETRY_DISABLED=1
+# The scanners run offline: semgrep's update notice would otherwise print before its version and fail `tools`.
+export SEMGREP_ENABLE_VERSION_CHECK=0
+export npm_config_audit=false npm_config_fund=false
+unset CI FOS_TEST_SKIP_DB FOS_PACKAGED_DEV_API FOS_VISUAL_REUSE
+PG_BIN="${BUSINESSOS_PG_BIN:-/opt/homebrew/opt/postgresql@18/bin}"
+PG_MODE="${GATE22_PG:-auto}"
+PG_PORT="${GATE22_PG_PORT:-25480}"
+PG_DATA="$GATE22_DIR/pg"
+PG_STARTED=0
+LOAD_LIMIT="${GATE22_LOAD_LIMIT:-8}"
+export PATH="$HOME/go/bin:$PATH"
+
+SAMPLER_PID=""
+cleanup() {
+  [[ -n "$SAMPLER_PID" ]] && kill "$SAMPLER_PID" 2>/dev/null
+  if [[ $PG_STARTED -eq 1 ]]; then
+    "$PG_BIN/pg_ctl" -D "$PG_DATA" -m fast -w stop >/dev/null 2>&1
+  fi
+  rm -rf "$LOCK"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+# ---- helpers ------------------------------------------------------------------
+load1() { sysctl -n vm.loadavg 2>/dev/null | awk '{print $2}'; }
+fmt_s() { printf '%dm %02ds' $(($1 / 60)) $(($1 % 60)); }
+say() { echo "gate22: $*"; }
+
+# note <text>: a key number for the current step's summary row.
+note() { echo "$*" >>"$RES/$CUR_STEP.note"; }
+
+# sub <label> <cmd...>: one check inside a step. Logs, times, records failure, keeps going.
+sub() {
+  local label="$1"
+  shift
+  local t0=$SECONDS rc
+  echo
+  echo "::: $label  (load $(load1))"
+  echo "\$ $*"
+  "$@"
+  rc=$?
+  echo "::: $label -> exit $rc in $((SECONDS - t0)) s (load $(load1))"
+  if [[ $rc -ne 0 ]]; then
+    echo "$label" >>"$RES/$CUR_STEP.failed"
+    note "FAIL $label"
+  fi
+  return $rc
+}
+
+in_dir() {
+  local d="$1"
+  shift
+  (cd "$WT/$d" && "$@")
+}
+
+# Playwright's JSON report -> "passed N, failed N, flaky N, skipped N", plus the names of failed and flaky tests.
+pw_stats() {
+  node -e '
+    const fs = require("fs");
+    let r;
+    try { r = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); } catch { console.log("no report"); process.exit(0); }
+    const s = r.stats || {};
+    const bad = [], flaky = [];
+    const walk = (suite, file) => {
+      for (const sp of suite.specs || []) for (const t of sp.tests || []) {
+        const name = `${sp.file || file}:${sp.line} ${sp.title} [${t.projectName}]`;
+        if (t.status === "unexpected") bad.push(name);
+        else if (t.status === "flaky") flaky.push(name);
+      }
+      for (const c of suite.suites || []) walk(c, suite.file || file);
+    };
+    for (const su of r.suites || []) walk(su, su.file);
+    let out = `passed ${s.expected ?? 0}, failed ${s.unexpected ?? 0}, flaky ${s.flaky ?? 0}, skipped ${s.skipped ?? 0}`;
+    if (bad.length) out += `; failed: ${bad.slice(0, 12).join("; ")}${bad.length > 12 ? ` (+${bad.length - 12} more)` : ""}`;
+    if (flaky.length) out += `; flaky: ${flaky.join("; ")}`;
+    console.log(out);
+  ' "$1"
+}
+
+# pw <label> <dir> <report-name> <playwright args...>
+pw() {
+  local label="$1" dir="$2" name="$3"
+  shift 3
+  local json="$RES/pw-$name.json" rc
+  rm -f "$json"
+  sub "$label" env PLAYWRIGHT_JSON_OUTPUT_FILE="$json" bash -c 'cd "$0" && npx playwright test "$@" --reporter=list,json' "$WT/$dir" "$@"
+  rc=$?
+  note "$label: $(pw_stats "$json")"
+  return $rc
+}
+
+pg_ready() { "$PG_BIN/pg_isready" -q -h 127.0.0.1 -p "$1" -d postgres >/dev/null 2>&1; }
+
+# S-H-19 (SPEC D59): once scripts/fos/pg-scram has run, the dev cluster takes
+# passwords, not trust. dev_pg_password <login> prints the password the source
+# checkout's backend .env (0600) holds for that login on 127.0.0.1:25432, or
+# nothing. The tests get it through the environment; it is never printed.
+dev_pg_password() {
+  local f="$SRC/desktop/backend-go/.env" k v s
+  for k in MIGRATE_DATABASE_URL DATABASE_URL FOS_DATABASE_URL; do
+    v=$(grep -E "^$k=" "$f" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d "\r\"'")
+    case "$v" in *@127.0.0.1:25432/* | *@localhost:25432/*) ;; *) continue ;; esac
+    s="${v#*://}"
+    s="${s%%@*}"
+    case "$s" in "$1":?*) printf '%s' "${s#*:}" && return 0 ;; esac
+  done
+}
+
+ensure_pg() {
+  local mode="$PG_MODE"
+  if [[ "$mode" == auto ]]; then
+    if pg_ready 25432; then mode=dev; else mode=scratch; fi
+  fi
+  case "$mode" in
+    dev)
+      pg_ready 25432 || {
+        echo "gate22: GATE22_PG=dev but nothing answers on :25432" >&2
+        return 1
+      }
+      DB_PORT=25432
+      ;;
+    scratch)
+      [[ "$RESERVED_PORTS" == *" $PG_PORT "* ]] && {
+        echo "gate22: GATE22_PG_PORT $PG_PORT is reserved" >&2
+        return 1
+      }
+      if ! pg_ready "$PG_PORT"; then
+        if [[ ! -f "$PG_DATA/PG_VERSION" ]]; then
+          rm -rf "$PG_DATA"
+          "$PG_BIN/initdb" -D "$PG_DATA" -U postgres -A trust -E UTF8 --no-locale --no-instructions >"$RES/pg-initdb.log" 2>&1 || return 1
+        fi
+        "$PG_BIN/pg_ctl" -D "$PG_DATA" -l "$GATE22_DIR/pg.log" -w -t 120 \
+          -o "-p $PG_PORT -k $PG_DATA -c listen_addresses=127.0.0.1 -c max_connections=400 -c fsync=off -c full_page_writes=off -c synchronous_commit=off" \
+          start >/dev/null || return 1
+        PG_STARTED=1
+      fi
+      DB_PORT=$PG_PORT
+      ;;
+    *)
+      echo "gate22: GATE22_PG must be auto, dev or scratch" >&2
+      return 1
+      ;;
+  esac
+  PG_MODE_USED=$mode
+  local login=postgres
+  if [[ "$mode" == dev ]]; then
+    local pw
+    pw=$(dev_pg_password postgres)
+    [[ -n "$pw" ]] && login="postgres:$pw"
+    FOS_TEST_FOS_APP_PASSWORD=$(dev_pg_password fos_app)
+    FOS_TEST_BOS_APP_PASSWORD=$(dev_pg_password bos_app)
+    export FOS_TEST_FOS_APP_PASSWORD FOS_TEST_BOS_APP_PASSWORD
+  fi
+  export FOS_TEST_DATABASE_URL="postgres://$login@127.0.0.1:$DB_PORT/postgres?sslmode=disable"
+  export LAB_TEST_DATABASE_URL="postgres://$login@127.0.0.1:$DB_PORT/postgres"
+  return 0
+}
+
+# Copy a gitignored build cache from the source checkout when its lockfile matches (read only on the source).
+seed_cache() {
+  local dir="$1" lock="$2"
+  shift 2
+  [[ -f "$SRC/$dir/$lock" && -f "$WT/$dir/$lock" ]] || return 0
+  cmp -s "$SRC/$dir/$lock" "$WT/$dir/$lock" || {
+    echo "seed: $dir/$lock differs from the source checkout; no cache copied"
+    return 0
+  }
+  local c
+  for c in "$@"; do
+    [[ -d "$SRC/$dir/$c" ]] || continue
+    echo "seed: $dir/$c from the source checkout"
+    rsync -a --delete "$SRC/$dir/$c/" "$WT/$dir/$c/"
+  done
+}
+
+# ---- steps --------------------------------------------------------------------
+step_setup() {
+  git -C "$SRC" worktree prune
+  if [[ -e "$WT/.git" ]]; then
+    sub "worktree checkout $SHORT" git -C "$WT" checkout --detach --force --quiet "$SHA" || return 1
+    sub "worktree clean" git -C "$WT" clean -ffdxq || return 1
+  else
+    rm -rf "$WT"
+    sub "worktree add $SHORT" git -C "$SRC" worktree add --detach "$WT" "$SHA" || return 1
+  fi
+  [[ "$(git -C "$WT" rev-parse HEAD)" == "$SHA" ]] || {
+    sub "worktree at $SHORT" false
+    return 1
+  }
+  sub "npm ci web" in_dir web npm ci
+  sub "npm ci desktop" in_dir desktop npm ci
+  # npm 11 can finish `npm ci` without Electron's postinstall having fetched the binary; fetch it (from the cache) explicitly.
+  sub "electron binary" in_dir desktop bash -c 'node node_modules/electron/install.js && test -x "node_modules/electron/dist/$(cat node_modules/electron/path.txt)"'
+  sub "electron rebuild better-sqlite3" in_dir desktop npx --no-install electron-rebuild -f -w better-sqlite3
+  sub "npm ci contracts/conformance" in_dir contracts/conformance npm ci
+  sub "npm ci services/content-lab" in_dir services/content-lab npm ci
+  sub "pnpm install frontend" in_dir frontend pnpm install --frozen-lockfile
+  # frontend/ links the OptimalEngine SDKs from optimal-engine/sdks; their dist is gitignored (desktop-host.spec, ZAP).
+  sub "OptimalEngine SDKs for frontend" in_dir frontend pnpm run build:optimal-sdks
+  sub "pnpm install services/canopy" in_dir services/canopy pnpm install --frozen-lockfile
+  sub "canopy SPA build" in_dir services/canopy pnpm --dir desktop build
+  seed_cache optimal-engine mix.lock deps _build
+  seed_cache services/canopy/backend mix.lock deps _build
+  sub "mix deps optimal-engine" in_dir optimal-engine mix deps.get
+  sub "mix deps canopy backend" in_dir services/canopy/backend mix deps.get
+  sub "uv sync workers/studio" in_dir workers/studio uv sync --frozen
+  sub "tree still clean after install" bash -c 'cd "$0" && test -z "$(git status --porcelain --untracked-files=no)"' "$WT"
+  echo "$SHA" >"$WT/.gate22-setup"
+  note "worktree $WT at $SHORT; Postgres: $PG_MODE_USED on :$DB_PORT"
+}
+
+GO_PKGS=(./internal/founderos/... ./internal/terminal/... ./cmd/server/...)
+go_count() {
+  local log="$1"
+  echo "$(grep -cE '^ok[[:space:]]' "$log") packages ok, $(grep -cE '^FAIL[[:space:]]' "$log") packages FAIL ($(grep -c -- '--- FAIL:' "$log") failed tests), $(grep -cE '^\?[[:space:]]' "$log") without tests"
+}
+step_go() {
+  # internal/terminal is upstream's and keeps upstream's formatting; gofmt holds FounderOS's own code (as 2.1 did).
+  sub "gofmt" bash -c 'cd "$0" && out="$(gofmt -l internal/founderos cmd/server)"; [ -z "$out" ] || { echo "$out"; exit 1; }' "$WT/desktop/backend-go"
+  sub "go vet" in_dir desktop/backend-go go vet "${GO_PKGS[@]}"
+  sub "go vet -tags fos_hosted" in_dir desktop/backend-go go vet -tags fos_hosted "${GO_PKGS[@]}"
+  sub "go test" bash -c 'cd "$0" && go test -count=1 -timeout 30m "${@:2}" 2>&1 | tee "$1"; exit ${PIPESTATUS[0]}' "$WT/desktop/backend-go" "$RES/go-test.out" "${GO_PKGS[@]}"
+  note "go test: $(go_count "$RES/go-test.out")"
+  sub "go test -tags fos_hosted" bash -c 'cd "$0" && go test -count=1 -timeout 30m -tags fos_hosted "${@:2}" 2>&1 | tee "$1"; exit ${PIPESTATUS[0]}' "$WT/desktop/backend-go" "$RES/go-test-hosted.out" "${GO_PKGS[@]}"
+  note "go test fos_hosted: $(go_count "$RES/go-test-hosted.out")"
+}
+
+step_api() {
+  sub "api-bundle --check" in_dir . node scripts/fos/api-bundle.mjs --check
+  local before after
+  before="$(git -C "$WT" status --porcelain --untracked-files=all)"
+  sub "api:gen" in_dir web npm run api:gen
+  after="$(git -C "$WT" status --porcelain --untracked-files=all)"
+  if [[ "$before" != "$after" ]]; then
+    diff <(echo "$before") <(echo "$after")
+    git -C "$WT" diff --stat
+    sub "api:gen no diff" false
+  else
+    sub "api:gen no diff" true
+  fi
+}
+
+step_contracts() {
+  sub "contracts-check" in_dir . scripts/fos/contracts-check --out "$RES/contracts-report.json"
+  note "$(node -e 'try{const r=require(process.argv[1]);const s=r.summary||r.totals||{};console.log("contracts-check: "+JSON.stringify(s))}catch{console.log("contracts-check: no report")}' "$RES/contracts-report.json")"
+  sub "contracts-check tests" in_dir . node --test scripts/fos/contracts-check.test.mjs
+  sub "conformance runner tests" in_dir contracts/conformance npm test
+  sub "conformance typecheck" in_dir contracts/conformance npm run typecheck
+}
+
+not_wired() {
+  local from="$1" what="$2"
+  sub "$what (gate of $from on): not wired into gate22 yet" false
+}
+step_conformance() { not_wired P1 "K0 conformance against a fresh local server"; }
+step_terminals() { not_wired P2 "terminal daemon survival and importer canary (Electron, hidden)"; }
+step_multiplayer() { not_wired P4 "multi-browser harness, Go load test, convergence fuzz"; }
+
+step_web() {
+  sub "typecheck" in_dir web npm run typecheck
+  sub "lint" in_dir web npm run lint
+  sub "vitest" bash -c 'cd "$0" && npx vitest run 2>&1 | tee "$1"; exit ${PIPESTATUS[0]}' "$WT/web" "$RES/vitest.out"
+  note "vitest: $(grep -E '^ *Test Files|^ *Tests ' "$RES/vitest.out" | perl -pe 's/\e\[[0-9;]*m//g' | tr -s ' ' | tr '\n' ';')"
+  sub "build" in_dir web npm run build
+}
+
+# ports_free <port...>: fail (instead of testing someone else's server) when another process listens on a gate port.
+ports_free() {
+  local p pid bad=0
+  for p in "$@"; do
+    pid="$(port_owner "$p")"
+    if [[ -n "$pid" ]]; then
+      echo "port $p is taken by pid $pid: $(ps -o command= -p "$pid" | cut -c1-200)"
+      bad=1
+    fi
+  done
+  return $bad
+}
+
+step_e2e() {
+  sub "port $FOS_E2E_PORT free" ports_free "$FOS_E2E_PORT" || return 1
+  local w=()
+  [[ -n "${GATE22_E2E_WORKERS:-}" ]] && w=(--workers "$GATE22_E2E_WORKERS")
+  pw "chromium" web chromium --project chromium ${w[@]+"${w[@]}"}
+  pw "serial + perf (--no-deps)" web serial-perf --project serial --project perf --no-deps
+}
+
+step_layout() {
+  sub "port $FOS_E2E_LAYOUT_PORT free" ports_free "$FOS_E2E_LAYOUT_PORT" || return 1
+  pw "layout" web layout --project layout
+  sub "check-enforced p9" bash -c 'cd "$0" && node scripts/fos/parity/check-enforced.mjs --phase p9 2>&1 | tee "$1"; exit ${PIPESTATUS[0]}' "$WT" "$RES/check-enforced.out"
+  note "$(tail -1 "$RES/check-enforced.out" | awk -F'; ' '{ print $1 "; " $NF }')"
+  sub "pairs --report" bash -c 'cd "$0" && node scripts/fos/parity/pairs.mjs --report 2>&1 | tee "$1"; exit ${PIPESTATUS[0]}' "$WT" "$RES/pairs.out"
+  note "$(grep 'pairs --report' "$RES/pairs.out" | tail -1)"
+}
+
+visual_once() {
+  local try="$1"
+  env FOS_VISUAL_WORKERS="${GATE22_VISUAL_WORKERS:-8}" FOS_VISUAL_FRAMES_WORKERS="${GATE22_VISUAL_FRAMES_WORKERS:-3}" \
+    FOS_VISUAL_RESULTS="$RES/visual-$try" bash -c 'cd "$0" && node tests/visual/run.mjs 2>&1 | tee "$1"; exit ${PIPESTATUS[0]}' "$WT/web" "$RES/visual-$try.out"
+}
+step_visual() {
+  sub "port $FOS_VISUAL_PORT free" ports_free "$FOS_VISUAL_PORT" || return 1
+  if sub "test:visual (try 1)" visual_once 1; then
+    note "$(grep 'test:visual: verdict' "$RES/visual-1.out" | tail -1)"
+  else
+    note "try 1: $(grep 'test:visual: verdict' "$RES/visual-1.out" | tail -1)"
+    rm -f "$RES/visual.failed"
+    sub "test:visual (try 2)" visual_once 2
+    note "try 2: $(grep 'test:visual: verdict' "$RES/visual-2.out" | tail -1)"
+  fi
+  local f
+  for f in "$RES"/visual-*.out; do
+    grep -iE 'unlisted|known|stale|flaky' "$f" | tail -4 | sed "s|^|$(basename "$f"): |" >>"$RES/visual.details"
+  done
+}
+
+step_desktop() {
+  sub "lint (tsc)" in_dir desktop npm run lint
+  sub "unit tests" bash -c 'cd "$0" && npm test 2>&1 | tee "$1"; exit ${PIPESTATUS[0]}' "$WT/desktop" "$RES/desktop-unit.out"
+  note "unit: $(grep -E '^(ℹ|#) (tests|pass|fail) ' "$RES/desktop-unit.out" | sed -E 's/^(ℹ|#) //' | tr '\n' ' ')"
+  sub "build:dev" in_dir desktop npm run build:dev
+  pw "test:electron (hidden, fixture)" desktop electron -c tests/electron/playwright.config.ts
+}
+
+step_packaged() {
+  sub "npm run make (fresh)" in_dir desktop npm run make || return 1
+  # visual.spec compares the packaged verdicts with the newest flicker-harness run of this commit in the results
+  # folders (this run's, or an earlier one's when the step runs alone); CR31 reads perf-gl's GPU rows likewise.
+  local vis
+  vis="$(ls -td "$GATE22_DIR"/results/*-"$SHORT"-*/visual-[0-9] 2>/dev/null | head -1)"
+  [[ -n "$vis" ]] && export FOS_VISUAL_RESULTS="$vis"
+  [[ -f "$WT/web/test-results/visual/gpu.json" ]] && export FOS_VISUAL_GPU_RESULTS="$WT/web/test-results/visual/gpu.json"
+  # The bundled Go server's own run, on a throwaway database on the gate's Postgres (dropped after).
+  local db=${FOS_TEST_DB_PREFIX}_packaged
+  "$PG_BIN/dropdb" -h 127.0.0.1 -p "$DB_PORT" -U postgres --if-exists "$db" && "$PG_BIN/createdb" -h 127.0.0.1 -p "$DB_PORT" -U postgres "$db" &&
+    export FOS_PACKAGED_DATABASE_URL="postgres://postgres@127.0.0.1:$DB_PORT/$db?sslmode=disable"
+  if ! pw "test:packaged (try 1)" desktop packaged-1 -c tests/electron/packaged/playwright.config.ts; then
+    rm -f "$RES/packaged.failed"
+    pw "test:packaged (try 2)" desktop packaged-2 -c tests/electron/packaged/playwright.config.ts
+  fi
+  "$PG_BIN/dropdb" -h 127.0.0.1 -p "$DB_PORT" -U postgres --if-exists "$db"
+  unset FOS_PACKAGED_DATABASE_URL FOS_VISUAL_RESULTS FOS_VISUAL_GPU_RESULTS
+}
+
+step_contentlab() {
+  sub "vitest" bash -c 'cd "$0" && npm test 2>&1 | tee "$1"; exit ${PIPESTATUS[0]}' "$WT/services/content-lab" "$RES/contentlab.out"
+  note "vitest: $(grep -E '^ *Test Files|^ *Tests ' "$RES/contentlab.out" | perl -pe 's/\e\[[0-9;]*m//g' | tr -s ' ' | tr '\n' ';')"
+  sub "typecheck" in_dir services/content-lab npm run typecheck
+  sub "lint" in_dir services/content-lab npm run lint
+}
+
+step_studio() {
+  sub "pytest" bash -c 'cd "$0" && uv run --frozen pytest -q 2>&1 | tee "$1"; exit ${PIPESTATUS[0]}' "$WT/workers/studio" "$RES/studio-pytest.out"
+  note "pytest: $(grep -E '[0-9]+ (passed|failed)' "$RES/studio-pytest.out" | tail -1)"
+  sub "go test (watcher)" in_dir workers/studio go test -count=1 ./...
+  sub "e2e -tags=integration" in_dir workers/studio/e2e go test -count=1 -tags=integration ./...
+}
+
+step_security() {
+  sub "security-scan (every check)" bash -c 'cd "$0" && scripts/fos/security-scan 2>&1 | tee "$1"; exit ${PIPESTATUS[0]}' "$WT" "$RES/security-scan.out"
+  grep -E '^(ok|FAIL|fail|pending)|security-scan:' "$RES/security-scan.out" | tail -20 >"$RES/security.details"
+}
+
+step_gitleaks() {
+  sub "gitleaks git" in_dir . gitleaks git . --no-banner --redact --log-level warn --report-path "$RES/gitleaks.json"
+}
+
+# ---- perf (CR19, CR27, CR34) ---------------------------------------------------
+wait_quiet() {
+  local waited=0 max="${GATE22_QUIET_WAIT:-1800}"
+  while awk -v l="$(load1)" -v m="$LOAD_LIMIT" 'BEGIN{exit !(l >= m)}'; do
+    if [[ $waited -ge $max ]]; then
+      echo "load still $(load1) after ${waited} s; trying anyway"
+      return 0
+    fi
+    echo "waiting for the 1-minute load ($(load1)) to fall under $LOAD_LIMIT"
+    sleep 30
+    waited=$((waited + 30))
+  done
+}
+
+# perf_run <name> <playwright args...>: rerun until one whole run's load stays under the limit (CR27).
+perf_run() {
+  local name="$1"
+  shift
+  local tries="${GATE22_PERF_TRIES:-5}" t rc samples max min
+  for ((t = 1; t <= tries; t++)); do
+    wait_quiet
+    sub "perf ports free" ports_free "$FOS_E2E_GL_PORT" "$FOS_E2E_CANVAS_PORT" "$FOS_E2E_CANVAS_FIXTURE_PORT" || return 1
+    samples="$RES/load-$name-$t.txt"
+    : >"$samples"
+    (while true; do
+      echo "$(date +%s) $(load1)" >>"$samples"
+      sleep 10
+    done) &
+    SAMPLER_PID=$!
+    cp "$RES/perf.failed" "$RES/perf.failed.before" 2>/dev/null || : >"$RES/perf.failed.before"
+    pw "$name (try $t)" web "$name-$t" "$@"
+    rc=$?
+    echo "$(date +%s) $(load1)" >>"$samples"
+    kill "$SAMPLER_PID" 2>/dev/null
+    wait "$SAMPLER_PID" 2>/dev/null
+    SAMPLER_PID=""
+    max="$(awk 'NR==1||$2>m{m=$2} END{print m}' "$samples")"
+    min="$(awk 'NR==1||$2<m{m=$2} END{print m}' "$samples")"
+    if awk -v l="$max" -v m="$LOAD_LIMIT" 'BEGIN{exit !(l < m)}'; then
+      note "$name: CR27-valid on try $t, load $min to $max over $(wc -l <"$samples" | tr -d ' ') samples"
+      return $rc
+    fi
+    note "$name try $t not judged: load reached $max (CR27)"
+    mv "$RES/perf.failed.before" "$RES/perf.failed"
+  done
+  echo "$name" >>"$RES/perf.failed"
+  note "FAIL $name: no run in $tries stayed under load $LOAD_LIMIT (CR27), so none can be judged"
+  return 1
+}
+
+step_perf() {
+  perf_run perf-gl --project perf-gl --project gl-fallback --workers 1 --retries 1
+  perf_run perf-canvas --project perf-canvas --workers 1
+  [[ ! -s "$RES/perf.failed" ]]
+}
+
+# ---- runner -------------------------------------------------------------------
+from_phase() { # the first phase a step gates in
+  case "$1" in
+    conformance) echo 1 ;;
+    terminals) echo 2 ;;
+    multiplayer) echo 4 ;;
+    *) echo 0 ;;
+  esac
+}
+
+declare -a ROWS=()
+OVERALL=0
+run_step() {
+  local step="$1" t0 rc from
+  CUR_STEP="$step"
+  rm -f "$RES/$step.note" "$RES/$step.failed"
+  from="$(from_phase "$step")"
+  if [[ $PHASE_INDEX -lt $from ]]; then
+    ROWS+=("$step|skip|-|from P$from")
+    return 0
+  fi
+  if [[ "$step" == perf && $SKIP_PERF -eq 1 ]]; then
+    ROWS+=("$step|skip|-|--skip-perf")
+    return 0
+  fi
+  say "step $step (load $(load1)) -> $RES/$step.log"
+  t0=$SECONDS
+  {
+    echo "gate22 $step at $SHA, phase $PHASE, $(date '+%Y-%m-%d %H:%M:%S'), load $(load1)"
+    "step_$step"
+  } >"$RES/$step.log" 2>&1
+  rc=$?
+  [[ -s "$RES/$step.failed" ]] && rc=1
+  local secs=$((SECONDS - t0)) result=pass notes=""
+  [[ $rc -ne 0 ]] && {
+    result=FAIL
+    OVERALL=1
+  }
+  [[ -f "$RES/$step.note" ]] && notes="$(awk '{ if (NR > 1) printf "; "; printf "%s", $0 }' "$RES/$step.note")"
+  ROWS+=("$step|$result|$(fmt_s $secs)|$notes")
+  say "step $step: $result in $(fmt_s $secs)"
+}
+
+{
+  echo "commit $SHA ($COMMIT), phase $PHASE, skip-perf $SKIP_PERF, only ${ONLY[*]:-all}"
+  echo "worktree $WT; results $RES"
+  echo "ports: e2e $FOS_E2E_PORT layout $FOS_E2E_LAYOUT_PORT gl $FOS_E2E_GL_PORT canvas $FOS_E2E_CANVAS_PORT fixture $FOS_E2E_CANVAS_FIXTURE_PORT pwa $FOS_E2E_PWA_PORT visual $FOS_VISUAL_PORT api mocked in the page at 8801"
+  echo "node $(node --version), go $(go env GOVERSION), $(sysctl -n hw.model 2>/dev/null), $(sysctl -n hw.ncpu) cpus, load $(load1)"
+} | tee "$RES/env.txt"
+
+CUR_STEP=setup
+ensure_pg || {
+  echo "gate22: no Postgres for the tests" >&2
+  exit 1
+}
+say "Postgres: $PG_MODE_USED on :$DB_PORT (postgres@127.0.0.1:$DB_PORT, password from the backend .env when the cluster asks for one), FOS_TEST_DB_PREFIX=$FOS_TEST_DB_PREFIX"
+echo "postgres $PG_MODE_USED :$DB_PORT" >>"$RES/env.txt"
+
+STEPS=("${ALL_STEPS[@]}")
+if [[ ${#ONLY[@]} -gt 0 ]]; then
+  STEPS=("${ONLY[@]}")
+  need_setup=1
+  for s in "${ONLY[@]}"; do [[ "$s" == setup ]] && need_setup=0; done
+  if [[ $need_setup -eq 1 && "$(cat "$WT/.gate22-setup" 2>/dev/null)" != "$SHA" ]]; then
+    echo "gate22: $WT wasn't set up at $SHORT; run the full gate or --only setup first" >&2
+    exit 2
+  fi
+fi
+
+T_ALL=$SECONDS
+for s in "${STEPS[@]}"; do
+  run_step "$s"
+  if [[ "$s" == setup && "${ROWS[${#ROWS[@]} - 1]}" == setup\|FAIL* && ${#STEPS[@]} -gt 1 ]]; then
+    say "setup failed; the remaining steps can't run on a broken worktree"
+    break
+  fi
+done
+
+{
+  echo
+  echo "## gate22 $PHASE at $SHORT ($(date '+%Y-%m-%d %H:%M'), total $(fmt_s $((SECONDS - T_ALL))))"
+  echo
+  echo "| Step | Result | Time | Key numbers |"
+  echo "|---|---|---|---|"
+  for r in "${ROWS[@]}"; do
+    IFS='|' read -r a b c d <<<"$r"
+    echo "| $a | $b | $c | ${d//|/\/} |"
+  done
+  echo
+  echo "Logs: $RES"
+} | tee "$RES/summary.md"
+exit $OVERALL

@@ -1,0 +1,563 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/ws/canvas-server.json",
+  "title": "K3 and K4: server-to-client socket frames",
+  "$comment": "K3 v1 and K4 v1. JSON text frames, at most 256 KB each; a larger snapshot goes as welcome followed by snap frames (CP-M-1). Clients drop unknown frame types. The guest projection denies unknown types (K5.6).",
+  "type": "object",
+  "required": ["t"],
+  "properties": {
+    "t": {
+      "enum": ["welcome", "snap", "ack", "reject", "ops", "comment", "event", "close", "pr", "left", "play"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "welcome" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/welcome" }
+    },
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "snap" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/snap" }
+    },
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "ack" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/ack" }
+    },
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "reject" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/reject" }
+    },
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "ops" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/ops" }
+    },
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "comment" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/comment" }
+    },
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "event" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/event" }
+    },
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "close" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/close" }
+    },
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "pr" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/pr" }
+    },
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "left" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/left" }
+    },
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "play" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/play" }
+    }
+  ],
+  "x-fos-maxBytes": 262144,
+  "$defs": {
+    "welcome": {
+      "type": "object",
+      "required": ["t", "seq", "server_now", "you"],
+      "properties": {
+        "t": { "const": "welcome" },
+        "seq": { "$ref": "../common.json#/$defs/int64" },
+        "server_now": { "$ref": "../common.json#/$defs/time_ms" },
+        "snapshot": {
+          "type": "object",
+          "required": ["windows", "groups"],
+          "properties": {
+            "windows": {
+              "type": "array",
+              "maxItems": 250,
+              "items": { "$ref": "../canvas/window.json" }
+            },
+            "groups": {
+              "type": "array",
+              "maxItems": 250,
+              "items": { "$ref": "../canvas/group.json" }
+            }
+          }
+        },
+        "replay": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/batch" }
+        },
+        "you": {
+          "type": "object",
+          "required": ["cid", "role", "scope"],
+          "properties": {
+            "cid": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "role": { "type": "string", "minLength": 1, "maxLength": 32 },
+            "scope": {
+              "enum": ["space", "window"]
+            },
+            "window_id": { "$ref": "../common.json#/$defs/uuid7" }
+          },
+          "if": {
+            "properties": {
+              "scope": { "const": "window" }
+            },
+            "required": ["scope"]
+          },
+          "then": {
+            "required": ["window_id"]
+          }
+        }
+      },
+      "$comment": "server_now lets clients compute their clock offset (CP-V-5). replay items are committed batches, in seq order."
+    },
+    "snap": {
+      "type": "object",
+      "required": ["t", "part", "of", "windows"],
+      "properties": {
+        "t": { "const": "snap" },
+        "part": { "type": "integer", "minimum": 1 },
+        "of": { "type": "integer", "minimum": 1 },
+        "windows": {
+          "type": "array",
+          "items": { "$ref": "../canvas/window.json" }
+        }
+      },
+      "x-fos-lte": [
+        ["part", "of"]
+      ]
+    },
+    "batch": {
+      "type": "object",
+      "required": ["seq", "op_id", "actor", "ops"],
+      "properties": {
+        "seq": { "$ref": "../common.json#/$defs/int64" },
+        "op_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "actor": { "$ref": "../common.json#/$defs/actor_ref" },
+        "ops": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": { "$ref": "canvas-client.json#/$defs/canvas_op" }
+        }
+      }
+    },
+    "ack": {
+      "type": "object",
+      "required": ["t", "op_id", "seq"],
+      "properties": {
+        "t": { "const": "ack" },
+        "op_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "seq": { "$ref": "../common.json#/$defs/int64" }
+      },
+      "$comment": "ack means durable: it is never sent before the commit. A repeated op_id gets the original ack. Also the 200 body of the REST op endpoint (without t)."
+    },
+    "reject": {
+      "type": "object",
+      "required": ["t", "op_id", "code", "message"],
+      "properties": {
+        "t": { "const": "reject" },
+        "op_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "code": { "$ref": "../common.json#/$defs/error_code" },
+        "message": { "type": "string", "maxLength": 2000 },
+        "reason": { "$ref": "../common.json#/$defs/reason" }
+      }
+    },
+    "ops": {
+      "allOf": [
+        { "$ref": "#/$defs/batch" },
+        {
+          "type": "object",
+          "required": ["t"],
+          "properties": {
+            "t": { "const": "ops" }
+          }
+        }
+      ]
+    },
+    "comment": {
+      "type": "object",
+      "required": ["t", "window_id", "comment"],
+      "properties": {
+        "t": { "const": "comment" },
+        "window_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "comment": {
+          "type": "object",
+          "required": ["id", "body", "author", "created_at"],
+          "properties": {
+            "id": { "$ref": "../common.json#/$defs/uuid7" },
+            "anchor": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": ["u", "v"],
+                  "properties": {
+                    "u": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "v": { "type": "number", "minimum": 0, "maximum": 1 }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": ["t_ms"],
+                  "properties": {
+                    "t_ms": { "type": "integer", "minimum": 0, "maximum": 86400000 }
+                  }
+                },
+                { "type": "null" }
+              ]
+            },
+            "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+            "author": { "$ref": "../common.json#/$defs/actor_ref" },
+            "author_name": { "type": "string", "maxLength": 80 },
+            "created_at": { "$ref": "../common.json#/$defs/time_ms" },
+            "resolved_at": {
+              "anyOf": [
+                { "$ref": "../common.json#/$defs/time_ms" },
+                { "type": "null" }
+              ]
+            }
+          }
+        }
+      },
+      "$comment": "Projected like ops (CP-M-5)."
+    },
+    "event": {
+      "type": "object",
+      "required": ["t", "type", "data"],
+      "properties": {
+        "t": { "const": "event" },
+        "type": {
+          "enum": [
+            "knowledge.read",
+            "knowledge.write",
+            "ingest.started",
+            "ingest.progress",
+            "ingest.finished",
+            "node.added",
+            "node.removed",
+            "graph.changed",
+            "agent.state",
+            "dispatch.accepted",
+            "dispatch.finished"
+          ]
+        },
+        "data": { "type": "object" }
+      },
+      "$comment": "K6 and K7 events, on the guest socket only, after the projection (CR61). Only the types a guest may receive are allowed: never dispatch.proposed, dispatch.updated, dispatch.refused, approval.* or terminal.status, and knowledge.* without agent_id, run_id or uri [sec].",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "knowledge.read" }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "data": { "$ref": "../brain/events.json#/$defs/guest_knowledge_read" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "knowledge.write" }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "data": { "$ref": "../brain/events.json#/$defs/guest_knowledge_write" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "ingest.started" }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "data": { "$ref": "../brain/events.json#/$defs/ingest" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "ingest.progress" }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "data": { "$ref": "../brain/events.json#/$defs/ingest" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "ingest.finished" }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "data": { "$ref": "../brain/events.json#/$defs/ingest" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "node.added" }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "data": { "$ref": "../brain/events.json#/$defs/node" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "node.removed" }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "data": { "$ref": "../brain/events.json#/$defs/node" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "graph.changed" }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "data": { "$ref": "../brain/events.json#/$defs/graph_changed" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "agent.state" }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "data": { "$ref": "../agents/events.json#/$defs/agent_state" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "dispatch.accepted" }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "data": { "$ref": "../agents/events.json#/$defs/guest_dispatch_accepted" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "dispatch.finished" }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "data": { "$ref": "../agents/events.json#/$defs/guest_dispatch_finished" }
+            }
+          }
+        }
+      ]
+    },
+    "close": {
+      "type": "object",
+      "required": ["t", "code"],
+      "properties": {
+        "t": { "const": "close" },
+        "code": {
+          "enum": [4001, 4003, 4008, 4009, 4400]
+        }
+      },
+      "$comment": "Then the socket closes. 4001 restarting, 4003 link revoked or expired, 4008 resync, 4009 rate limited, 4400 bad frame."
+    },
+    "pr": {
+      "type": "object",
+      "required": ["t", "peers"],
+      "properties": {
+        "t": { "const": "pr" },
+        "peers": {
+          "type": "array",
+          "maxItems": 25,
+          "items": {
+            "type": "object",
+            "required": ["cid", "actor", "name", "color"],
+            "properties": {
+              "cid": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "actor": { "$ref": "../common.json#/$defs/actor_ref" },
+              "name": { "type": "string", "maxLength": 80 },
+              "color": { "type": "string", "minLength": 1, "maxLength": 32 },
+              "x": { "$ref": "../common.json#/$defs/coord" },
+              "y": { "$ref": "../common.json#/$defs/coord" },
+              "vp": {
+                "type": "object",
+                "required": ["x", "y", "w", "h", "zoom"],
+                "properties": {
+                  "x": { "$ref": "../common.json#/$defs/coord" },
+                  "y": { "$ref": "../common.json#/$defs/coord" },
+                  "w": { "$ref": "../common.json#/$defs/extent" },
+                  "h": { "$ref": "../common.json#/$defs/extent" },
+                  "zoom": { "type": "number", "minimum": 0.1, "maximum": 2 }
+                }
+              },
+              "sel": {
+                "type": "array",
+                "maxItems": 250,
+                "uniqueItems": true,
+                "items": { "$ref": "../common.json#/$defs/uuid7" }
+              },
+              "drag": {
+                "type": "object",
+                "required": ["id", "rect"],
+                "properties": {
+                  "id": { "$ref": "../common.json#/$defs/uuid7" },
+                  "rect": { "$ref": "../common.json#/$defs/rect" }
+                }
+              },
+              "focus": { "$ref": "../common.json#/$defs/uuid7" },
+              "away": { "type": "boolean" },
+              "hidden": { "type": "boolean" }
+            },
+            "$comment": "A peer outside the receiver's scope goes out as hidden: true with no coordinates, selection, drag, focus or viewport (CP-M-3) [sec].",
+            "if": {
+              "properties": {
+                "hidden": { "const": true }
+              },
+              "required": ["hidden"]
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": ["x"]
+                  },
+                  {
+                    "required": ["y"]
+                  },
+                  {
+                    "required": ["vp"]
+                  },
+                  {
+                    "required": ["sel"]
+                  },
+                  {
+                    "required": ["drag"]
+                  },
+                  {
+                    "required": ["focus"]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "$comment": "One combined frame per tick (30 Hz), carrying only the peers that changed."
+    },
+    "left": {
+      "type": "object",
+      "required": ["t", "cid"],
+      "properties": {
+        "t": { "const": "left" },
+        "cid": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "play": {
+      "type": "object",
+      "required": ["t", "window_id", "version", "playing", "pos_ms", "rate", "at"],
+      "properties": {
+        "t": { "const": "play" },
+        "window_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "version": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "playing": { "type": "boolean" },
+        "pos_ms": { "type": "integer", "minimum": 0, "maximum": 86400000 },
+        "rate": { "type": "number", "minimum": 0.25, "maximum": 4 },
+        "at": { "$ref": "../common.json#/$defs/time_ms" }
+      },
+      "$comment": "K4 video sync (CP-M-4, CP-V-5). Sent only by the window's created_by; the projection filters it by window. Followers seek when the drift is over 250 ms."
+    }
+  }
+}

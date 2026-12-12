@@ -1,0 +1,167 @@
+{
+ "_fixture": "Shape from GladOS 05 \u00a73 (verified there 2026-10-11); values built for the test, not recorded (this source needs a contact URL or a priced Apify run).",
+ "items": [
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026110300",
+   "access": "all-access",
+   "agent": "user",
+   "views": 900
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026110400",
+   "access": "all-access",
+   "agent": "user",
+   "views": 950
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026110500",
+   "access": "all-access",
+   "agent": "user",
+   "views": 1000
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026110600",
+   "access": "all-access",
+   "agent": "user",
+   "views": 1100
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026110700",
+   "access": "all-access",
+   "agent": "user",
+   "views": 1050
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026110800",
+   "access": "all-access",
+   "agent": "user",
+   "views": 980
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026110900",
+   "access": "all-access",
+   "agent": "user",
+   "views": 1020
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026111000",
+   "access": "all-access",
+   "agent": "user",
+   "views": 1000
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026111100",
+   "access": "all-access",
+   "agent": "user",
+   "views": 30000
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026111200",
+   "access": "all-access",
+   "agent": "user",
+   "views": 22000
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026111300",
+   "access": "all-access",
+   "agent": "user",
+   "views": 15000
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026111400",
+   "access": "all-access",
+   "agent": "user",
+   "views": 9000
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026111500",
+   "access": "all-access",
+   "agent": "user",
+   "views": 6000
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026111600",
+   "access": "all-access",
+   "agent": "user",
+   "views": 4000
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026111700",
+   "access": "all-access",
+   "agent": "user",
+   "views": 3000
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026111800",
+   "access": "all-access",
+   "agent": "user",
+   "views": 2500
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026111900",
+   "access": "all-access",
+   "agent": "user",
+   "views": 2000
+  },
+  {
+   "project": "en.wikipedia",
+   "article": "Inkling_2_(language_model)",
+   "granularity": "daily",
+   "timestamp": "2026112000",
+   "access": "all-access",
+   "agent": "user",
+   "views": 1800
+  }
+ ]
+}

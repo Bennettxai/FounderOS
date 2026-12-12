@@ -1,0 +1,132 @@
+{
+  "screen": "studio-queue",
+  "owner": "W09",
+  "route": "/studio/queue",
+  "phase": "P4",
+  "note": "Summary 755 | 377 (about 2:1); the 221 x 60 machine tiles right under it; the running job as a hero with a 48 px filmstrip; Up next; review rows; a machine's view as a 480 modal (research 01 §6). GladOS's running job comes from the fixture's --live editor. The editor state checks the modal over the page; the filmstrip and Up next are checked in ready only, because GladOS's live queue had moved on by the time its editor capture was taken.",
+  "captures": [
+    "studio-queue.png",
+    "studio-queue--editor.png"
+  ],
+  "states": {
+    "ready": {
+      "mock": "studioMock:queue_running",
+      "capture": "studio-queue.png"
+    },
+    "editor": {
+      "mock": "studioMock:queue_editor",
+      "capture": "studio-queue--editor.png"
+    }
+  },
+  "regions": [
+    {
+      "id": "studio-queue.tabs"
+    },
+    {
+      "id": "studio-queue.summary",
+      "row": "summary",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "studio-queue.spend",
+      "row": "summary",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "studio-queue.machines"
+    },
+    {
+      "id": "studio-queue.tile",
+      "parent": "studio-queue.machines",
+      "fixed": true,
+      "measure": [
+        "w",
+        "h"
+      ]
+    },
+    {
+      "id": "studio-queue.running"
+    },
+    {
+      "id": "studio-queue.filmstrip",
+      "parent": "studio-queue.running",
+      "fixed": "h",
+      "measure": [
+        "h"
+      ],
+      "states": [
+        "ready"
+      ]
+    },
+    {
+      "id": "studio-queue.next",
+      "states": [
+        "ready"
+      ]
+    },
+    {
+      "id": "studio-queue.review"
+    },
+    {
+      "id": "studio-queue.modal",
+      "fixed": "w",
+      "measure": [
+        "w"
+      ],
+      "align": "viewport-center",
+      "floats": true,
+      "states": [
+        "editor"
+      ]
+    }
+  ],
+  "order": [
+    [
+      "studio-queue.tabs"
+    ],
+    [
+      "studio-queue.summary",
+      "studio-queue.spend"
+    ],
+    [
+      "studio-queue.machines"
+    ],
+    [
+      "studio-queue.running"
+    ],
+    [
+      "studio-queue.next"
+    ],
+    [
+      "studio-queue.review"
+    ]
+  ],
+  "children_order": {},
+  "gaps": {
+    "summary": "measure"
+  },
+  "scroll": {
+    "page": true,
+    "inner": []
+  },
+  "overrides": [
+    {
+      "region": "studio-queue.summary",
+      "check": "width",
+      "tolerance": 5,
+      "reason": "The app page body pads the queue 40 px inside the content box (1128 of 1208); the 2 : 1 ratio and the 144 px height are checked in studio-queue.spec.ts"
+    },
+    {
+      "region": "studio-queue.spend",
+      "check": "width",
+      "tolerance": 5,
+      "reason": "The app page body pads the queue 40 px inside the content box (1128 of 1208); the 2 : 1 ratio and the 144 px height are checked in studio-queue.spec.ts"
+    }
+  ],
+  "at390": null,
+  "status": "enforced"
+}

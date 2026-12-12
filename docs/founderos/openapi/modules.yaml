@@ -1,0 +1,268 @@
+# Apps and modules (spec/v3/workstreams/P-apps.md §13). Owner: P.
+# The module registry serves the K8 manifests (contracts/modules/manifest.json, CONTRACTS K8 v1.1) as {v, modules},
+# with FounderOS's x_fos block stripped and available computed for the caller. The Apps drawer's state carries the
+# landing (FOS_LANDING, CR42) and the caller's pins (migration 345). No socket messages.
+tags:
+  - name: Apps
+    description: '2.2 P: the module registry, the Apps drawer''s pins and the landing'
+paths:
+  /api/v1/fos/modules:
+    get:
+      tags:
+        - Apps
+      operationId: modulesList
+      summary: Every module the workspace shows, as K8 manifests
+      description: >-
+        {v: 1.1, modules} in drawer order (2.1's sidebar order). Modules switched off in Settings are left out.
+        available is computed per caller: reserved for a reserved kind or another publisher, needs_setup when a
+        connection the module needs isn't usable (M10), else yes. Validates against contracts/modules/manifest.json
+        $defs/list.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/modules/{id}:
+    get:
+      tags:
+        - Apps
+      operationId: modulesGet
+      summary: One module's manifest
+      description: not_found when the id is unknown or the module is switched off.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*$
+            maxLength: 40
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleManifest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/apps/state:
+    get:
+      tags:
+        - Apps
+      operationId: appsState
+      summary: The landing and the caller's pinned apps
+      description: >-
+        landing is FOS_LANDING (work or home; any other value is work). pins are the caller's own, in rail order,
+        positions 0 to 5; a pin to a switched-off module is hidden, not deleted.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppsState'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/apps/pins:
+    put:
+      tags:
+        - Apps
+      operationId: appsPutPins
+      summary: Replace the caller's pinned apps
+      description: >-
+        At most 6, no repeats, each a module the workspace shows; anything else is 400 invalid. Pins hidden because
+        their module is switched off are kept after the new list while slots remain. Returns the state.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppsPinsInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppsState'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  schemas:
+    ModuleSize:
+      type: object
+      required: [w, h]
+      properties:
+        w:
+          type: number
+        h:
+          type: number
+    ModuleRoute:
+      type: object
+      required: [path, title]
+      properties:
+        path:
+          type: string
+        title:
+          type: string
+    ModuleWindow:
+      type: object
+      required: [kind, page, title, default, shareable, guest_edit]
+      properties:
+        kind:
+          type: string
+          description: module (P mounts the page) or a native K2 kind (agent_chat, brain, agents)
+        page:
+          type: string
+        title:
+          type: string
+        default:
+          $ref: '#/components/schemas/ModuleSize'
+        min:
+          $ref: '#/components/schemas/ModuleSize'
+        live_cost:
+          type: string
+          enum: [none, iframe, webgl, video, stream, native]
+        shareable:
+          type: boolean
+        guest_edit:
+          type: array
+          items:
+            type: string
+            enum: [send, navigate, edit_block, edit_cell, draw, play, comment]
+    ModuleWidget:
+      type: object
+      required: [id, title, default]
+      properties:
+        id:
+          type: string
+          description: <module>.<section>; a Home widget reads the Home section named by the suffix
+        title:
+          type: string
+        default:
+          $ref: '#/components/schemas/ModuleSize'
+    ModuleManifest:
+      type: object
+      description: K8 v1.1 (contracts/modules/manifest.json)
+      required: [id, name, version, publisher, icon, routes, windows, permissions, data, available]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        version:
+          type: string
+        publisher:
+          type: string
+        icon:
+          type: string
+        group:
+          type: string
+        order:
+          type: integer
+        launch:
+          type: string
+          description: A launcher (desktop, canopy) opens a window of its own instead of a route
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModuleRoute'
+        windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModuleWindow'
+        widgets:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModuleWidget'
+        permissions:
+          type: array
+          items:
+            type: string
+        data:
+          type: array
+          items:
+            type: string
+        available:
+          type: string
+          enum: ['yes', needs_setup, reserved]
+    ModuleList:
+      type: object
+      required: [v, modules]
+      properties:
+        v:
+          type: number
+          description: 1.1
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModuleManifest'
+    AppsPin:
+      type: object
+      required: [module, position]
+      properties:
+        module:
+          type: string
+        position:
+          type: integer
+          minimum: 0
+          maximum: 5
+    AppsState:
+      type: object
+      required: [landing, pins]
+      properties:
+        landing:
+          type: string
+          enum: [work, home]
+        pins:
+          type: array
+          maxItems: 6
+          items:
+            $ref: '#/components/schemas/AppsPin'
+    AppsPinsInput:
+      type: object
+      required: [pins]
+      properties:
+        pins:
+          type: array
+          maxItems: 6
+          items:
+            type: string

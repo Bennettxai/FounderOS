@@ -1,0 +1,17 @@
+{
+  "_fixture": {"source": "Trakyo API v1 openapi.json as GladOS read it 2026-10-12: GET /v1/leads?sort=warmth&limit=50&include_touchpoints=true (scope leads:read). first_touch.landing_url is not in GladOS's parser: FounderOS reads it when present and reports captures as Not tracked when no lead carries it", "verified": false},
+  "data": [
+    {"id": "ld_cold", "created_at": "2026-11-01T00:00:00Z", "identifiers": {"emails": [], "names": ["Pat Sun"], "phones": []}, "warmth": {"level": "cold", "score": 10},
+     "first_touch": {"type": "referrer", "name": "news.example", "occurred_at": "2026-11-01T00:00:00Z", "landing_url": "https://brody.example/offers?utm=x"}},
+    {"id": "ld_dana", "created_at": "2026-11-02T00:00:00Z", "identifiers": {"emails": ["DANA@northwind.example"], "names": ["Dana W."]}, "warmth": {"level": "hot", "score": 90},
+     "has_booking": true, "first_touch": {"type": "youtube", "name": "Video one", "source_name": "YouTube", "occurred_at": "2026-11-02T08:00:00Z", "landing_url": "https://Brody.example/kit/"},
+     "touchpoints": {"content_count": 3}},
+    {"id": "ld_marco", "created_at": "2026-11-03T00:00:00Z", "identifiers": {"emails": ["other@x.example"], "names": ["marco  ruiz"]}, "warmth": {"level": "warm", "score": 50},
+     "first_touch": {"type": "meta_ad", "name": "Ad 4", "source_name": "Meta ads", "occurred_at": "2026-11-03T00:00:00Z", "landing_url": "https://brody.example/kit"}},
+    {"id": "ld_deal", "created_at": "2026-10-03T00:00:00Z", "identifiers": {"emails": [], "names": ["Orbit Studio"]}, "warmth": {"level": "unknown"},
+     "first_touch": {"type": "instagram", "name": "", "occurred_at": "2026-09-03T00:00:00Z", "landing_url": "https://brody.example/kit"}},
+    {"id": "", "identifiers": {"names": ["No id"]}},
+    {"id": "ld_noname", "identifiers": {"emails": [], "names": [], "phones": []}}
+  ],
+  "next_cursor": null
+}

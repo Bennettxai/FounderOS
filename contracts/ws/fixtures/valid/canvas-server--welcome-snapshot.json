@@ -1,0 +1,53 @@
+{
+  "t": "welcome",
+  "seq": 42,
+  "server_now": 1765447200000,
+  "snapshot": {
+    "windows": [
+      {
+        "id": "0193a1b2-c3d4-7e5f-8a6b-00000000051d",
+        "space_id": "0193a1b2-c3d4-7e5f-8a6b-000000000100",
+        "kind": "notes",
+        "ref": { "type": "notes_doc", "id": "0193a1b2-c3d4-7e5f-8a6b-000000000307" },
+        "rect": { "x": 120.5, "y": -340, "w": 400, "h": 480 },
+        "z": "a0",
+        "state": "normal",
+        "group_id": null,
+        "title": "Notes",
+        "locked": false,
+        "props": {},
+        "version": 41,
+        "created_by": { "kind": "member", "id": "usr_brody_01" },
+        "updated_by": { "kind": "member", "id": "usr_brody_01" },
+        "updated_at": 1765447200000
+      },
+      {
+        "id": "0193a1b2-c3d4-7e5f-8a6b-00000000051e",
+        "space_id": "0193a1b2-c3d4-7e5f-8a6b-000000000100",
+        "kind": "video",
+        "ref": { "type": "media_edit", "id": "5f0c6d2e-8b1a-4c3d-9e7f-000000000306" },
+        "rect": { "x": 120.5, "y": -340, "w": 640, "h": 520 },
+        "z": "a0",
+        "state": "normal",
+        "group_id": null,
+        "title": "Video",
+        "locked": false,
+        "props": { "version": null, "view": "player" },
+        "version": 41,
+        "created_by": { "kind": "member", "id": "usr_brody_01" },
+        "updated_by": { "kind": "member", "id": "usr_brody_01" },
+        "updated_at": 1765447200000
+      }
+    ],
+    "groups": [
+      {
+        "id": "0193a1b2-c3d4-7e5f-8a6b-000000000700",
+        "space_id": "0193a1b2-c3d4-7e5f-8a6b-000000000100",
+        "name": "Launch week",
+        "z": "a1",
+        "version": 12
+      }
+    ]
+  },
+  "you": { "cid": "c-7f3a", "role": "member", "scope": "space" }
+}

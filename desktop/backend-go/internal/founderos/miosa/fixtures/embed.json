@@ -1,0 +1,9 @@
+{
+  "_fixture": {
+    "source": "research/05-services.md \u00a73 (@miosa/sdk 2.0.6 types and GladOS GP/lib/compute, read 2026-11-22)",
+    "verified": false,
+    "note": "computers.get(id).embed() (GladOS GP/app/api/compute/embed/route.ts); the response fields and whether it loads in an Electron frame are SPEC 13.1 live checks."
+  },
+  "url": "https://fos-editor-7k2.computer.miosa.ai/embed?token=fake",
+  "expires_at": "2026-11-22T10:15:00Z"
+}

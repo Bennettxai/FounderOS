@@ -1,0 +1,34 @@
+{
+  "_fixture": {
+    "source": "research/05-services.md \u00a72.2 (GET /api/v1/health liveness; GET /api/v1/health/details behind X-Internal-Key)",
+    "verified_live": false,
+    "recorded": "2026-11-22",
+    "note": "The details body's check names are assumed (apify, gemini under checks)."
+  },
+  "routes": {
+    "/api/v1/health": {
+      "status": 200,
+      "body": {
+        "status": "ok"
+      }
+    },
+    "/api/v1/health/details": {
+      "status": 200,
+      "body": {
+        "status": "ok",
+        "version": "1b6e146",
+        "checks": {
+          "database": {
+            "status": "ok"
+          },
+          "apify": {
+            "status": "ok"
+          },
+          "gemini": {
+            "status": "ok"
+          }
+        }
+      }
+    }
+  }
+}

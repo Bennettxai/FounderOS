@@ -1,0 +1,17 @@
+{
+  "_fixture": {
+    "source": "research/05-services.md \u00a73 (@miosa/sdk 2.0.6 types and GladOS GP/lib/compute, read 2026-11-22)",
+    "verified": false,
+    "note": "usage.sessions({computer_id, limit, cursor}) -> {id, computer_id, started_at, ended_at, credits_used}; whether sandboxes appear is a SPEC 13.1 live check."
+  },
+  "data": [
+    {
+      "id": "ses_1",
+      "computer_id": "cmp_01hfos0000000000000000",
+      "started_at": "2026-11-22T10:00:00Z",
+      "ended_at": null,
+      "credits_used": 42
+    }
+  ],
+  "next_cursor": null
+}

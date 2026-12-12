@@ -1,0 +1,20 @@
+{
+  "id": "0193a1b2-c3d4-7e5f-8a6b-000000000517",
+  "space_id": "0193a1b2-c3d4-7e5f-8a6b-000000000100",
+  "kind": "terminal_local",
+  "ref": { "type": "pty_session", "id": "5f0c6d2e-8b1a-4c3d-9e7f-000000000303" },
+  "rect": { "x": 120.5, "y": -340, "w": 720, "h": 440 },
+  "z": "a0",
+  "state": "normal",
+  "group_id": null,
+  "title": "Terminal",
+  "locked": false,
+  "props": {
+    "session_ids": ["5f0c6d2e-8b1a-4c3d-9e7f-000000000401"],
+    "cwd": "/Users/someone/project"
+  },
+  "version": 41,
+  "created_by": { "kind": "member", "id": "usr_brody_01" },
+  "updated_by": { "kind": "member", "id": "usr_brody_01" },
+  "updated_at": "2026-12-11T10:00:00Z"
+}

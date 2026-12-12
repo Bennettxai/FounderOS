@@ -1,0 +1,74 @@
+{
+  "id": "usage",
+  "name": "Usage",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "gauge",
+  "group": "System",
+  "order": 130,
+  "routes": [
+    {
+      "path": "/usage",
+      "title": "Overview"
+    },
+    {
+      "path": "/usage/models",
+      "title": "Models"
+    },
+    {
+      "path": "/usage/spend",
+      "title": "Spend"
+    },
+    {
+      "path": "/usage/spend/$by/$key",
+      "title": "Spend detail"
+    },
+    {
+      "path": "/usage/budgets",
+      "title": "Budgets"
+    },
+    {
+      "path": "/usage/credits",
+      "title": "Credits"
+    },
+    {
+      "path": "/usage/billing",
+      "title": "Billing"
+    }
+  ],
+  "windows": [
+    {
+      "kind": "module",
+      "page": "overview",
+      "title": "Usage",
+      "default": {
+        "w": 900,
+        "h": 620
+      },
+      "min": {
+        "w": 640,
+        "h": 480
+      },
+      "live_cost": "none",
+      "shareable": false,
+      "guest_edit": []
+    }
+  ],
+  "permissions": [
+    "read:agents",
+    "read:compute",
+    "read:usage",
+    "write:usage"
+  ],
+  "data": [
+    "agents",
+    "compute",
+    "usage"
+  ],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "usage",
+    "setup": [],
+    "private": false
+  }
+}

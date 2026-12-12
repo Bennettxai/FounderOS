@@ -1,0 +1,29 @@
+rules:
+  - id: fos-go-log-request-header
+    languages: [go]
+    severity: ERROR
+    message: >-
+      Request headers or cookies go to a log. They carry the session cookie,
+      bearer tokens and the operator secret (research 06 §3.2, W01-LOG-02).
+      Log a masked user id and the route, never Request.Header, Cookies() or
+      the Cookie or Authorization header.
+    metadata:
+      spec: W01-SEC-15c
+    patterns:
+      - pattern-either:
+          - pattern: $LOG.$F(..., $C.Request.Header, ...)
+          - pattern: $LOG.$F(..., $W($...A, $C.Request.Header, $...B), ...)
+          - pattern: '$LOG.$F(..., ($R : *http.Request).Header, ...)'
+          - pattern: '$LOG.$F(..., $W($...A, ($R : *http.Request).Header, $...B), ...)'
+          - pattern: $LOG.$F(..., $C.Request.Cookies(), ...)
+          - pattern: $LOG.$F(..., $W($...A, $C.Request.Cookies(), $...B), ...)
+          - pattern: '$LOG.$F(..., ($R : *http.Request).Cookies(), ...)'
+          - pattern: '$LOG.$F(..., $W($...A, ($R : *http.Request).Cookies(), $...B), ...)'
+          - pattern: $LOG.$F(..., <... $C.GetHeader("=~/(?i)^(cookie|authorization|x-fos-operator)$/") ...>, ...)
+          - pattern: $LOG.$F(..., <... $X.Header.Get("=~/(?i)^(cookie|authorization|x-fos-operator)$/") ...>, ...)
+      - metavariable-regex:
+          metavariable: $LOG
+          regex: (?i)^(slog|log|logging|logger|log\w*|\w*logger|l|lg|fmt|zap|zerolog)$
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(Debug|Info|Warn|Warning|Error|Fatal|Panic|Print|Log|LogAttrs|With|Trace)(f|ln|w|Context)?$|^(Printf|Println|Errorf|Fprintf|Fprintln)$

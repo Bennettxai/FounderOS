@@ -1,0 +1,17 @@
+{
+  "_fixture": {
+    "source": "synthetic: the service answers after the check's time limit",
+    "verified_live": false,
+    "recorded": "2026-11-22"
+  },
+  "status": 200,
+  "body": {
+    "ok": true,
+    "url": "https://fixture.slack.com/",
+    "team": "Fixture",
+    "user": "founder",
+    "team_id": "T0",
+    "user_id": "U0"
+  },
+  "delay_ms": 1500
+}

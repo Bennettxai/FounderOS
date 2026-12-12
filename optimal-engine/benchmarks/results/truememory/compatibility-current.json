@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-08-13",
+  "protocol": "truememory-compat-v1",
+  "upstream_commit": "e7f1fd79e4188637f9b168337c5a219af890a613",
+  "protocol_verification": "PASS",
+  "dataset_adapters": {
+    "locomo": {"state": "PASS", "questions": 1540, "messages": 5882},
+    "longmemeval_strict": {"state": "PASS", "questions": 500, "messages": 246750},
+    "longmemeval_oracle": {"state": "PASS", "questions": 500, "messages": 10960},
+    "beam_1m": {"state": "PASS", "conversations": 35, "messages": 74630, "questions": 700},
+    "beam_10m": {"state": "PASS", "conversations": 10, "messages": 208696, "questions": 200}
+  },
+  "live_smoke": {
+    "state": "PASS",
+    "questions": 1,
+    "evidence_recall_percent": 100.0,
+    "retrieval_p95_ms": 6.1
+  },
+  "diagnostics": {
+    "locomo_bm25_top100_question_recall_percent": 77.409,
+    "locomo_bm25_top100_evidence_recall_percent": 61.346,
+    "locomo_bm25_top100_p95_ms": 7.192,
+    "locomo_gold_addresses": 2362,
+    "locomo_unresolvable_upstream_addresses": 2,
+    "longmemeval_matched_question_ids": 500,
+    "longmemeval_strict_messages": 246750,
+    "longmemeval_oracle_messages": 10960,
+    "longmemeval_oracle_message_reduction_percent": 95.558
+  },
+  "matched_scores": {
+    "locomo": "NOT RUN",
+    "longmemeval_strict": "NOT RUN",
+    "longmemeval_oracle": "NOT RUN",
+    "beam_1m": "NOT RUN",
+    "beam_10m": "NOT RUN"
+  },
+  "blocker": "OPENROUTER_API_KEY is not configured"
+}

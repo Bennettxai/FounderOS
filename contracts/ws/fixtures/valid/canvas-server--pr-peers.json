@@ -1,0 +1,30 @@
+{
+  "t": "pr",
+  "peers": [
+    {
+      "cid": "c-7f3a",
+      "actor": { "kind": "member", "id": "usr_brody_01" },
+      "name": "Brody",
+      "color": "peer-3",
+      "x": 12,
+      "y": 40,
+      "focus": "0193a1b2-c3d4-7e5f-8a6b-000000000800"
+    },
+    {
+      "cid": "g-19",
+      "actor": { "kind": "guest", "id": "0193a1b2-c3d4-7e5f-8a6b-000000000811" },
+      "name": "Sam",
+      "color": "peer-5",
+      "hidden": true
+    },
+    {
+      "cid": "c-88",
+      "actor": { "kind": "member", "id": "usr_bennett_02" },
+      "name": "Bennett",
+      "color": "peer-1",
+      "away": true,
+      "x": 0.42,
+      "y": 0.7
+    }
+  ]
+}

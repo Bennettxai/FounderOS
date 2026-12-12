@@ -1,0 +1,21 @@
+{
+  "canvas-client--hello-no-space.json": { "rule": "K3: hello is {t, space, last_seq, client_id}", "path": "" },
+  "canvas-client--op-101-ops.json": { "rule": "K3: an op frame carries at most 100 ops", "path": "/ops" },
+  "canvas-client--win-set-ref.json": { "rule": "K3: win.set never changes ref", "path": "/ops/0/p" },
+  "canvas-client--win-set-kind.json": { "rule": "K3: kind never changes, for anyone", "path": "/ops/0/p" },
+  "canvas-client--frame-over-16kb.json": { "rule": "K3 (CR60): a client frame is at most 16 KB", "path": "", "keyword": "x-fos-maxBytes" },
+  "canvas-client--server-frame-type.json": { "rule": "K3: snap is a server frame; clients send hello, op, pr and play", "path": "/t" },
+  "canvas-client--pr-out-of-range.json": { "rule": "K4 and Encoding: coordinates are within +-1,000,000", "path": "/x" },
+  "canvas-client--op-unknown-kind.json": { "rule": "K3: ops are win.*, group.* and space.set", "path": "/ops/0/k" },
+  "canvas-server--close-code.json": { "rule": "K3: close codes are 4001, 4003, 4008, 4009 and 4400", "path": "/code" },
+  "canvas-server--event-approval-to-guest.json": { "rule": "K7 [sec]: a guest never receives approval.*", "path": "/type" },
+  "canvas-server--event-terminal-status-to-guest.json": { "rule": "K7 [sec]: a guest never receives terminal.status", "path": "/type" },
+  "canvas-server--event-proposed-to-guest.json": { "rule": "K7 [sec]: a guest never receives dispatch.proposed", "path": "/type" },
+  "canvas-server--event-knowledge-agent.json": { "rule": "K5.5 (CP-B-5) [sec]: knowledge.* reaches a guest with agent_id, run_id and uri stripped", "path": "/data" },
+  "canvas-server--event-accepted-with-task.json": { "rule": "K7 (CP-A5) [sec]: a guest never gets task text", "path": "/data" },
+  "canvas-server--pr-hidden-with-coords.json": { "rule": "K4 (CP-M-3) [sec]: a peer outside the scope goes out hidden, with no coordinates", "path": "/peers/0" },
+  "canvas-server--welcome-window-scope.json": { "rule": "K3: a window-scoped welcome names its window", "path": "/you" },
+  "canvas-server--snap-part-after-of.json": { "rule": "K3 (CP-M-1): snap part is 1 to of", "path": "", "keyword": "x-fos-lte" },
+  "canvas-server--play-rate.json": { "rule": "K4: play rate is 0.25 to 4", "path": "/rate" },
+  "canvas-server--welcome-time-string.json": { "rule": "Encoding: times on sockets are integer milliseconds", "path": "/server_now" }
+}

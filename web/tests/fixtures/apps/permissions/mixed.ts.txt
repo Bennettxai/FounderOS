@@ -1,0 +1,10 @@
+// P-05 fixture: every way a module names an API path or an origin.
+const BASE = '/api/v1/fos/connections' as const;
+export const paths = [BASE];
+export function load(studio: (m: string, p: string) => void) {
+  studio('GET', '/api/v1/fos/studio/status');
+  studio('PATCH', '/api/v1/fos/threads/1');
+  return fetch('https://api.example.com/v1/things');
+}
+// Hint text is not a request target.
+export const hint = { placeholder: 'https://yourcompany.com/pricing' };

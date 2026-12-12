@@ -1,0 +1,84 @@
+/*
+ * FounderOS shell rules (W02-03, W02-07, W02-08): which mark shows on which
+ * ground, and the Mac window chrome. Layout only: no colours, no component
+ * looks (those are the kit's and fos.css's). Unlayered, so it sits over the
+ * kit's utility layer. Selectors use the kit's own data-slot hooks, so no
+ * kit file changes (tests/unit/shell-hooks.test.ts guards the hooks).
+ */
+
+/* ---- The FounderOS mark (W02-03) ----------------------------------------
+ * The white mark on the grey, black and dots grounds, the dark mark on the
+ * white ground. Both images load once, so a ground change never reloads one.
+ */
+[data-brand-mark='on-white'] {
+  display: none;
+}
+:root[data-ground='white'] [data-brand-mark='on-dark'] {
+  display: none;
+}
+:root[data-ground='white'] [data-brand-mark='on-white'] {
+  display: block;
+}
+
+/* ---- The Mac shell (data-shell, set before first paint, W02-06) --------- */
+
+/*
+ * Drag regions (W02-07): the top bar, and the sidebar's header, whose top
+ * 44 px is the strip under the traffic lights. Only these boxes drag, so a
+ * full-bleed canvas below the top bar keeps its own pointer events.
+ */
+:root[data-shell='desktop-darwin'] [data-slot='app-topbar'],
+:root[data-shell='desktop-darwin'] [data-slot='sidebar-inner'] > [data-slot='sidebar-header'] {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+/* Every control inside a drag region stays clickable. [data-no-drag] is the escape hatch. */
+:root[data-shell='desktop-darwin'] :is([data-slot='app-topbar'], [data-slot='sidebar-header'])
+  :is(
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    summary,
+    label,
+    [role='button'],
+    [role='link'],
+    [role='combobox'],
+    [role='searchbox'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='option'],
+    [role='switch'],
+    [role='checkbox'],
+    [role='slider'],
+    [contenteditable],
+    [tabindex]:not([tabindex='-1']),
+    [data-no-drag]
+  ) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+/*
+ * Traffic lights (W02-08): they sit at x 18, y 21 (centre on the 56 px top
+ * bar's line at 28) and end near x 70. The sidebar header starts 44 px down,
+ * so the mark sits below them, not beside them.
+ */
+:root[data-shell='desktop-darwin'] [data-slot='sidebar-header'] {
+  padding-top: 44px;
+}
+
+/* With the sidebar collapsed to icons, or off canvas below 768 px, the top
+ * bar's controls start clear of the lights. */
+:root[data-shell='desktop-darwin'] [data-slot='sidebar'][data-state='collapsed'] ~ [data-slot='sidebar-inset'] [data-slot='app-topbar'] {
+  padding-inline-start: 80px;
+}
+@media (width < 48rem) {
+  :root[data-shell='desktop-darwin'] [data-slot='app-topbar'] {
+    padding-inline-start: 80px;
+  }
+}

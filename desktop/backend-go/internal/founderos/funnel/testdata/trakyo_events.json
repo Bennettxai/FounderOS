@@ -1,0 +1,10 @@
+{
+  "_fixture": {"source": "Trakyo API v1 openapi.json as GladOS read it 2026-10-12: GET /v1/leads/{id}/events?currency=USD (scope leads:read)", "verified": false},
+  "data": [
+    {"id": "e1", "type": "click", "occurred_at": "2026-11-02T08:00:00Z", "content": {"title": "Video one", "source": "YouTube", "url": "https://youtu.be/x"}},
+    {"id": "e3", "type": "form", "occurred_at": "2026-11-02T09:00:00Z", "form_name": "Apply", "data": {"budget": "10k", "team": 4, "nested": {"x": 1}}},
+    {"id": "e4", "type": "payment", "occurred_at": "2026-11-10T09:00:00Z", "amount_usd": "12000.00"},
+    {"id": "e2", "type": "visit", "occurred_at": "2026-11-02T08:01:00Z"},
+    {"type": "broken"}
+  ]
+}

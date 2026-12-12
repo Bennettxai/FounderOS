@@ -1,0 +1,40 @@
+{
+  "about": "Measured before L-W03-1 lands (W03-01): the Dots ground luminance spread inside cards, with frost on. Rewrite only with FOS_VISUAL_WRITE_BASELINE=1 on a build where cards are still frosted.",
+  "dots": {
+    "/": {
+      "maxStd": 16.95,
+      "meanStd": 9.4,
+      "cards": 11,
+      "perCard": {
+        "div[data-slot=card].glass-face.glass-hero \"Revenue · YTD — No data Not conf\"": 11.72,
+        "div[data-slot=card].glass-face.glass-hero \"Inbound · today — No data Not co\"": 12.46,
+        "div[data-slot=card].glass-face \"Needs you Nothing waiting on you\"": 13.4,
+        "div[data-slot=card].glass-face \"Done today Nothing finished yet \"": 16.95,
+        "div[data-slot=setup-checklist].glass-face \"Set up your workspace 2 of 11 st\"": 2.8,
+        "div[data-slot=card].glass-face \"Agents 0 runs · 7d No agent runs\"": 4.07,
+        "div[data-slot=card].glass-face \"Brain freshness Brain not connec\"": 10.54,
+        "div[data-slot=card].glass-face \"Agents live 0 None of the 3 agen\"": 3.69,
+        "div[data-slot=card].glass-face.glass-hero \"Spend this month No spend record\"": 14.34,
+        "div[data-slot=card].glass-face \"Computers running Not configured\"": 10.78,
+        "div.glass-face.glass-transition \"Not set up Agent chat needs a mo\"": 2.69
+      },
+      "at": "2026-11-25"
+    },
+    "/connections": {
+      "maxStd": 16.93,
+      "meanStd": 6.22,
+      "cards": 8,
+      "perCard": {
+        "div[data-slot=card].glass-face \"OP OptimalEngine Not set up Memo\"": 2.98,
+        "div[data-slot=card].glass-face \"CC Cloud computers Not set up Co\"": 3.01,
+        "div[data-slot=card].glass-face \"CL Content Lab engine Not set up\"": 3.03,
+        "div[data-slot=card].glass-face \"MP Model provider Not set up The\"": 2.75,
+        "div[data-slot=card].glass-face \"ST Stripe Not set up Payments an\"": 7.64,
+        "div[data-slot=card].glass-face \"GM Gmail Not set up Send and rea\"": 10.26,
+        "div[data-slot=card].glass-face \"GC Google Calendar Not set up Ev\"": 16.93,
+        "div.glass-face.glass-transition \"Not set up Agent chat needs a mo\"": 3.19
+      },
+      "at": "2026-11-24"
+    }
+  }
+}

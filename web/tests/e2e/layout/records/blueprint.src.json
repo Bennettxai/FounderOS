@@ -1,0 +1,101 @@
+{
+  "screen": "blueprint",
+  "owner": "W08",
+  "route": "/blueprint",
+  "phase": "P3",
+  "status": "enforced",
+  "note": "The canvas bleeds right of the sidebar, top to bottom; the chrome floats on it: title top left, the segmented control and search top centre, Fit and Trace top right, the legend row under the header, zoom bottom left, the ask bar bottom centre (research 01 §11). The record asserts the canvas, not the shell's top bar above it (W16 risk 6).",
+  "captures": [
+    "blueprint.png",
+    "blueprint--everything.png"
+  ],
+  "states": {
+    "ready": {
+      "mock": "blueprintMock:ready",
+      "capture": "blueprint.png"
+    },
+    "everything": {
+      "mock": "blueprintMock:everything",
+      "capture": "blueprint--everything.png"
+    }
+  },
+  "regions": [
+    {
+      "id": "blueprint.canvas",
+      "bleed": "right-of-sidebar"
+    },
+    {
+      "id": "blueprint.stage",
+      "parent": "blueprint.canvas",
+      "pans": true
+    },
+    {
+      "id": "blueprint.title",
+      "parent": "blueprint.canvas",
+      "floats": true,
+      "row": "top"
+    },
+    {
+      "id": "blueprint.views",
+      "parent": "blueprint.canvas",
+      "floats": true,
+      "row": "top"
+    },
+    {
+      "id": "blueprint.search",
+      "parent": "blueprint.canvas",
+      "floats": true,
+      "row": "top"
+    },
+    {
+      "id": "blueprint.actions",
+      "parent": "blueprint.canvas",
+      "floats": true,
+      "row": "top"
+    },
+    {
+      "id": "blueprint.legend",
+      "parent": "blueprint.canvas",
+      "floats": true
+    },
+    {
+      "id": "blueprint.zoom",
+      "parent": "blueprint.canvas",
+      "floats": true,
+      "row": "bottom"
+    },
+    {
+      "id": "blueprint.ask",
+      "parent": "blueprint.canvas",
+      "floats": true,
+      "row": "bottom",
+      "align": "center"
+    }
+  ],
+  "order": [
+    [
+      "blueprint.title",
+      "blueprint.views",
+      "blueprint.search",
+      "blueprint.actions"
+    ],
+    [
+      "blueprint.legend"
+    ],
+    [
+      "blueprint.zoom",
+      "blueprint.ask"
+    ]
+  ],
+  "children_order": {},
+  "gaps": {},
+  "row_align": {
+    "top": "center"
+  },
+  "scroll": {
+    "page": false,
+    "inner": []
+  },
+  "overrides": [],
+  "at390": null
+}

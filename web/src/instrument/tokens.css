@@ -1,0 +1,67 @@
+/*
+ * Instrument tokens (spec/v3/workstreams/B-brain.md §4.1, B-01, L-B-1).
+ *
+ * The Brain and the Agents widget draw as an instrument: ink at three
+ * opacities on a near-black ground, one signal accent, one alert, department
+ * colour only as a 2 px stroke. Until the library ships these tokens
+ * (L-B-1), every colour here is an alias of a kit token, never a raw value.
+ * The engine reads them once per ground or accent change, never per frame.
+ *
+ * The stage is always dark, in both app themes (Q-B-5): the ground is the
+ * kit's black swatch, and the ink is the kit's light ink (on the white
+ * ground the kit's ink turns dark, so the Instrument takes the inverse ink).
+ * On the white ground, --g-warn and --g-err are the kit's dark-ground-unsafe
+ * variants until L-B-1 lands; P0 renders on the default ground.
+ */
+:root,
+:root[data-ground] {
+  /* Ground and ink (§4.1). */
+  --in-ground: var(--ground-swatch-black);
+  --in-ink: var(--g-ink);
+  --in-ink-100: var(--in-ink);
+  --in-ink-56: color-mix(in srgb, var(--in-ink) 56%, transparent);
+  --in-ink-24: color-mix(in srgb, var(--in-ink) 24%, transparent);
+  /* One signal accent: the sweep arm, needs_you, the leader line's end dot, live numerals during ingest. */
+  --in-signal: var(--g-warn);
+  /* The error ring only (Q-B-1). */
+  --in-alert: var(--g-err);
+
+  /*
+   * Department families (Q-B-15, L-B-5 until the kit ships them): 8 hues
+   * spread as evenly as the kit's tokens allow, in dial order from bearing
+   * 180 (department position 0 .. 7), so neighbouring sectors never share a
+   * family. Hue on the default dark ground and Ice accent, in OKLCH:
+   * 59, 150, 258, 80, 176, 294, 113, 213; the closest pair is 59 and 80
+   * (21 degrees). No pink. --chart-1, -2 and -3 follow the accent (L-B-5
+   * asks for accent-independent values); the rest don't.
+   */
+  --in-dept-1: var(--g-cat-11);
+  --in-dept-2: var(--g-ok);
+  --in-dept-3: var(--chart-1);
+  --in-dept-4: var(--g-cat-7);
+  --in-dept-5: var(--g-cat-8);
+  --in-dept-6: var(--chart-3);
+  --in-dept-7: var(--g-cat-10);
+  --in-dept-8: var(--chart-2);
+
+  /* Strokes (§4.2): 1 device px for ink, 2 CSS px for department strokes. */
+  --in-stroke: 1px;
+  --in-stroke-dept: 2px;
+
+  /* Type (§4.1): the app's mono face with tabular numerals; tracked uppercase for departments and groups. */
+  --in-font-mono: var(--g-font-mono);
+  --in-font-display: var(--g-font-sans);
+  --in-track: 0.18em;
+
+  /* Motion (§7.1): one curve, no springs. */
+  --ease-instrument: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --in-dur-ui: 150ms;
+  --in-dur-lock: 120ms;
+  --in-dur-camera: 600ms;
+  --in-dur-rotate: 900ms;
+  --in-step-grow: 40ms;
+}
+
+:root[data-ground='white'] {
+  --in-ink: var(--g-ink-inverse);
+}

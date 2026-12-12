@@ -1,0 +1,10 @@
+{
+  "_fixture": {
+    "source": "research/05-services.md \u00a73 (@miosa/sdk 2.0.6 types and GladOS GP/lib/compute, read 2026-11-22)",
+    "verified": false,
+    "note": "POST /computers/:id/stream-token; fields not typed in the SDK."
+  },
+  "token": "stk_fake",
+  "url": "wss://fos-editor-7k2.computer.miosa.ai/stream",
+  "expires_at": "2026-11-22T10:15:00Z"
+}

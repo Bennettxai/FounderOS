@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# FounderOS contract check (SPEC §6.4, X09).
+# Fails when a /api/v1/fos/** (or fos-worker, fos-hooks) gin route is missing
+# from docs/founderos/openapi.yaml, when the yaml documents a /api/v1/fos path
+# with no route, when a declared gate (x-action-class, x-min-role, security,
+# Idempotency-Key, x-sse-events) disagrees with the route, or a $ref dangles.
+# Needs no database.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT/desktop/backend-go"
+exec go test ./internal/founderos -run '^TestContract$' -count=1 "$@"

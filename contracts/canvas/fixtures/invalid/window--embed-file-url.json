@@ -1,0 +1,17 @@
+{
+  "id": "0193a1b2-c3d4-7e5f-8a6b-000000000516",
+  "space_id": "0193a1b2-c3d4-7e5f-8a6b-000000000100",
+  "kind": "browser_embed",
+  "ref": null,
+  "rect": { "x": 120.5, "y": -340, "w": 1024, "h": 720 },
+  "z": "a0",
+  "state": "normal",
+  "group_id": null,
+  "title": "Web page",
+  "locked": false,
+  "props": { "url": "file:///etc/hosts" },
+  "version": 41,
+  "created_by": { "kind": "member", "id": "usr_brody_01" },
+  "updated_by": { "kind": "member", "id": "usr_brody_01" },
+  "updated_at": "2026-12-11T10:00:00Z"
+}

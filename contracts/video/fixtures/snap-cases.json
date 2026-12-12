@@ -1,0 +1,651 @@
+{
+  "$comment": "K9 snapping golden cases (V-02, V-24). Rules: contracts/conformance/src/k9-snap.ts (from V-video.md 3.4). Times: ms = round(seconds * 1000), ms = round(frame * 1000 / fps), halves round up. V's snap.go and web snap.ts both read this file.",
+  "v": 1,
+  "timelines": {
+    "narration": {
+      "v": 1,
+      "fps": 24,
+      "duration_frames": 132,
+      "words": [
+        { "id": 0, "w": "So", "t0": 0, "t1": 0.2 },
+        { "id": 1, "w": "here", "t0": 0.25, "t1": 0.5 },
+        { "id": 2, "w": "is", "t0": 0.55, "t1": 0.7 },
+        { "id": 3, "w": "the", "t0": 0.72, "t1": 0.85 },
+        { "id": 4, "w": "thing", "t0": 0.9, "t1": 1.3 },
+        { "id": 5, "w": "nobody", "t0": 1.6, "t1": 2.1 },
+        { "id": 6, "w": "tells", "t0": 2.15, "t1": 2.5 },
+        { "id": 8, "w": "you", "t0": 2.52, "t1": 2.7 },
+        { "id": 9, "w": "about", "t0": 2.75, "t1": 3.2 },
+        { "id": 10, "w": "AI", "t0": 3.6, "t1": 3.95 },
+        { "id": 11, "w": "agents", "t0": 4, "t1": 4.6 },
+        { "id": 12, "w": "today", "t0": 4.7, "t1": 5.2 }
+      ],
+      "tracks": [
+        {
+          "id": "voice",
+          "kind": "voice",
+          "name": "Voice",
+          "items": [
+            {
+              "id": "vo",
+              "start": 0,
+              "end": 132,
+              "label": "Narration",
+              "anchor": { "type": "words", "i0": 0, "i1": 11 },
+              "edit": { "trim": false, "move": false, "delete": false }
+            }
+          ]
+        }
+      ]
+    },
+    "footage": {
+      "v": 1,
+      "fps": 30,
+      "duration_frames": 420,
+      "tracks": [
+        {
+          "id": "camera",
+          "kind": "camera",
+          "name": "Camera",
+          "items": [
+            {
+              "id": "s1",
+              "start": 0,
+              "end": 90,
+              "label": "Shot 1",
+              "anchor": { "type": "frame" },
+              "edit": { "trim": true, "move": false, "delete": true }
+            },
+            {
+              "id": "s2",
+              "start": 90,
+              "end": 165,
+              "label": "Shot 2",
+              "anchor": { "type": "frame" },
+              "edit": { "trim": true, "move": false, "delete": true }
+            },
+            {
+              "id": "s3",
+              "start": 165,
+              "end": 300,
+              "label": "Shot 3",
+              "anchor": { "type": "frame" },
+              "edit": { "trim": true, "move": false, "delete": true }
+            },
+            {
+              "id": "s4",
+              "start": 300,
+              "end": 420,
+              "label": "Shot 4",
+              "anchor": { "type": "frame" },
+              "edit": { "trim": true, "move": false, "delete": true }
+            }
+          ]
+        },
+        {
+          "id": "music",
+          "kind": "music",
+          "name": "Music",
+          "items": [
+            {
+              "id": "bed",
+              "start": 0,
+              "end": 420,
+              "label": "Bed",
+              "anchor": { "type": "frame" },
+              "edit": { "trim": true, "move": true, "delete": true }
+            }
+          ]
+        }
+      ]
+    },
+    "clips": {
+      "v": 1,
+      "fps": 25,
+      "duration_frames": 300,
+      "tracks": [
+        {
+          "id": "v1",
+          "kind": "clip",
+          "name": "Video",
+          "items": [
+            {
+              "id": "c1",
+              "start": 0,
+              "end": 100,
+              "label": "Clip 1",
+              "anchor": { "type": "frame" },
+              "edit": { "trim": true, "move": false, "delete": true }
+            },
+            {
+              "id": "c2",
+              "start": 100,
+              "end": 250,
+              "label": "Clip 2",
+              "anchor": { "type": "frame" },
+              "edit": { "trim": true, "move": false, "delete": true }
+            },
+            {
+              "id": "c3",
+              "start": 250,
+              "end": 300,
+              "label": "Clip 3",
+              "anchor": { "type": "frame" },
+              "edit": { "trim": true, "move": false, "delete": true }
+            }
+          ]
+        }
+      ]
+    },
+    "bare": {
+      "v": 1,
+      "fps": 24,
+      "duration_frames": 240,
+      "tracks": [
+        {
+          "id": "music",
+          "kind": "music",
+          "name": "Music",
+          "items": [
+            {
+              "id": "m1",
+              "start": 0,
+              "end": 240,
+              "label": "Bed",
+              "anchor": { "type": "frame" },
+              "edit": { "trim": true, "move": true, "delete": true }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "words-inside-one-word",
+      "note": "inside \"thing\": snaps to the word, keeping the gap before it",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 950, "to_ms": 1200 },
+      "expect": {
+        "snapped": { "from_ms": 900, "to_ms": 1600 },
+        "anchor": { "type": "words", "i0": 4, "i1": 4 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-exact-word",
+      "note": "exactly \"thing\"",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 900, "to_ms": 1300 },
+      "expect": {
+        "snapped": { "from_ms": 900, "to_ms": 1600 },
+        "anchor": { "type": "words", "i0": 4, "i1": 4 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-half-in-counts",
+      "note": "\"nobody\" is exactly half inside, so it counts",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 1850, "to_ms": 2700 },
+      "expect": {
+        "snapped": { "from_ms": 1600, "to_ms": 2750 },
+        "anchor": { "type": "words", "i0": 5, "i1": 7 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-under-half-out",
+      "note": "\"nobody\" is under half inside, so it stays",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 1900, "to_ms": 2700 },
+      "expect": {
+        "snapped": { "from_ms": 2150, "to_ms": 2750 },
+        "anchor": { "type": "words", "i0": 6, "i1": 7 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-span-three",
+      "note": "\"tells you about\"",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 2100, "to_ms": 3250 },
+      "expect": {
+        "snapped": { "from_ms": 2150, "to_ms": 3600 },
+        "anchor": { "type": "words", "i0": 6, "i1": 8 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-first-word",
+      "note": "the first word",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 0, "to_ms": 150 },
+      "expect": {
+        "snapped": { "from_ms": 0, "to_ms": 250 },
+        "anchor": { "type": "words", "i0": 0, "i1": 0 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-last-word",
+      "note": "the last word ends at its own t1",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 4700, "to_ms": 5200 },
+      "expect": {
+        "snapped": { "from_ms": 4700, "to_ms": 5200 },
+        "anchor": { "type": "words", "i0": 11, "i1": 11 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-last-two",
+      "note": "runs past the last word",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 4100, "to_ms": 5300 },
+      "expect": {
+        "snapped": { "from_ms": 4000, "to_ms": 5200 },
+        "anchor": { "type": "words", "i0": 10, "i1": 11 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-gap-tie-midpoint",
+      "note": "a pause equally far from \"about\" and \"AI\": the nearer midpoint wins, \"AI\"",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 3300, "to_ms": 3500 },
+      "expect": {
+        "snapped": { "from_ms": 3600, "to_ms": 4000 },
+        "anchor": { "type": "words", "i0": 9, "i1": 9 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-gap-nearest-before",
+      "note": "a pause nearer \"thing\"",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 1350, "to_ms": 1450 },
+      "expect": {
+        "snapped": { "from_ms": 900, "to_ms": 1600 },
+        "anchor": { "type": "words", "i0": 4, "i1": 4 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-gap-nearest-after",
+      "note": "a pause nearer \"nobody\"",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 1450, "to_ms": 1580 },
+      "expect": {
+        "snapped": { "from_ms": 1600, "to_ms": 2150 },
+        "anchor": { "type": "words", "i0": 5, "i1": 5 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-whole-film",
+      "note": "every word",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 0, "to_ms": 5500 },
+      "expect": {
+        "snapped": { "from_ms": 0, "to_ms": 5200 },
+        "anchor": { "type": "words", "i0": 0, "i1": 11 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-sliver",
+      "note": "a 10 ms sliver inside \"you\"",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 2600, "to_ms": 2610 },
+      "expect": {
+        "snapped": { "from_ms": 2520, "to_ms": 2750 },
+        "anchor": { "type": "words", "i0": 7, "i1": 7 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-across-pause",
+      "note": "neither \"about\" nor \"AI\" is half inside: takes the word nearest the centre, \"about\"",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 3000, "to_ms": 3700 },
+      "expect": {
+        "snapped": { "from_ms": 2750, "to_ms": 3600 },
+        "anchor": { "type": "words", "i0": 8, "i1": 8 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-past-last-word",
+      "note": "after the last word: snaps back to \"today\"",
+      "timeline": "narration",
+      "kind": "cut",
+      "asked": { "from_ms": 5250, "to_ms": 5450 },
+      "expect": {
+        "snapped": { "from_ms": 4700, "to_ms": 5200 },
+        "anchor": { "type": "words", "i0": 11, "i1": 11 },
+        "far": false
+      }
+    },
+    {
+      "id": "words-move-is-frame",
+      "note": "only cuts snap to words; a move rounds to frames",
+      "timeline": "narration",
+      "kind": "move",
+      "asked": { "from_ms": 950, "to_ms": 1200 },
+      "expect": {
+        "snapped": { "from_ms": 958, "to_ms": 1208 },
+        "anchor": { "type": "frame" },
+        "far": false
+      }
+    },
+    {
+      "id": "shots-inside-one-shot",
+      "note": "inside s2: both edges land on 3000 and 5500",
+      "timeline": "footage",
+      "kind": "cut",
+      "asked": { "from_ms": 3400, "to_ms": 5000 },
+      "expect": {
+        "snapped": { "from_ms": 3000, "to_ms": 5500 },
+        "anchor": { "type": "shot", "shot_id": "s2" },
+        "far": false
+      }
+    },
+    {
+      "id": "shots-same-boundary",
+      "note": "both edges land on 3000: takes the shot holding the centre (s2)",
+      "timeline": "footage",
+      "kind": "cut",
+      "asked": { "from_ms": 2900, "to_ms": 3200 },
+      "expect": {
+        "snapped": { "from_ms": 3000, "to_ms": 5500 },
+        "anchor": { "type": "shot", "shot_id": "s2" },
+        "far": true
+      }
+    },
+    {
+      "id": "shots-two-shots",
+      "note": "s2 whole",
+      "timeline": "footage",
+      "kind": "cut",
+      "asked": { "from_ms": 2600, "to_ms": 5700 },
+      "expect": {
+        "snapped": { "from_ms": 3000, "to_ms": 5500 },
+        "anchor": { "type": "shot", "shot_id": "s2" },
+        "far": false
+      }
+    },
+    {
+      "id": "shots-tie-goes-earlier",
+      "note": "both edges sit halfway between boundaries: each goes to the earlier one",
+      "timeline": "footage",
+      "kind": "cut",
+      "asked": { "from_ms": 4250, "to_ms": 7750 },
+      "expect": {
+        "snapped": { "from_ms": 3000, "to_ms": 5500 },
+        "anchor": { "type": "shot", "shot_id": "s2" },
+        "far": true
+      }
+    },
+    {
+      "id": "shots-first-shot",
+      "note": "s1",
+      "timeline": "footage",
+      "kind": "cut",
+      "asked": { "from_ms": 100, "to_ms": 2800 },
+      "expect": {
+        "snapped": { "from_ms": 0, "to_ms": 3000 },
+        "anchor": { "type": "shot", "shot_id": "s1" },
+        "far": false
+      }
+    },
+    {
+      "id": "shots-last-shot",
+      "note": "s4",
+      "timeline": "footage",
+      "kind": "cut",
+      "asked": { "from_ms": 10400, "to_ms": 13900 },
+      "expect": {
+        "snapped": { "from_ms": 10000, "to_ms": 14000 },
+        "anchor": { "type": "shot", "shot_id": "s4" },
+        "far": false
+      }
+    },
+    {
+      "id": "shots-span-three",
+      "note": "s1 to s3",
+      "timeline": "footage",
+      "kind": "cut",
+      "asked": { "from_ms": 200, "to_ms": 9800 },
+      "expect": {
+        "snapped": { "from_ms": 0, "to_ms": 10000 },
+        "anchor": { "type": "shot", "shot_id": "s1" },
+        "far": false
+      }
+    },
+    {
+      "id": "shots-far",
+      "note": "inside s3, the end moves over 2 s: far",
+      "timeline": "footage",
+      "kind": "cut",
+      "asked": { "from_ms": 5600, "to_ms": 7600 },
+      "expect": {
+        "snapped": { "from_ms": 5500, "to_ms": 10000 },
+        "anchor": { "type": "shot", "shot_id": "s3" },
+        "far": true
+      }
+    },
+    {
+      "id": "shots-clip-track",
+      "note": "no camera track: the clip track gives the shots",
+      "timeline": "clips",
+      "kind": "cut",
+      "asked": { "from_ms": 4500, "to_ms": 9000 },
+      "expect": {
+        "snapped": { "from_ms": 4000, "to_ms": 10000 },
+        "anchor": { "type": "shot", "shot_id": "c2" },
+        "far": false
+      }
+    },
+    {
+      "id": "shots-clip-same-boundary",
+      "note": "both edges land on 10000: takes c3, which holds the centre",
+      "timeline": "clips",
+      "kind": "cut",
+      "asked": { "from_ms": 9800, "to_ms": 10300 },
+      "expect": {
+        "snapped": { "from_ms": 10000, "to_ms": 12000 },
+        "anchor": { "type": "shot", "shot_id": "c3" },
+        "far": false
+      }
+    },
+    {
+      "id": "frame-round-24",
+      "note": "no words, no shots: rounds to 24 fps frames",
+      "timeline": "bare",
+      "kind": "cut",
+      "asked": { "from_ms": 1010, "to_ms": 2030 },
+      "expect": {
+        "snapped": { "from_ms": 1000, "to_ms": 2042 },
+        "anchor": { "type": "frame" },
+        "far": false
+      }
+    },
+    {
+      "id": "frame-round-half-up",
+      "note": "frames 25.5 and 51.5 at 25 fps round up to 26 and 52",
+      "timeline": "clips",
+      "kind": "retime",
+      "asked": { "from_ms": 1020, "to_ms": 2060 },
+      "expect": {
+        "snapped": { "from_ms": 1040, "to_ms": 2080 },
+        "anchor": { "type": "frame" },
+        "far": false
+      }
+    },
+    {
+      "id": "frame-min-one-frame",
+      "note": "rounds to nothing, so keeps one frame",
+      "timeline": "bare",
+      "kind": "cut",
+      "asked": { "from_ms": 1000, "to_ms": 1010 },
+      "expect": {
+        "snapped": { "from_ms": 1000, "to_ms": 1042 },
+        "anchor": { "type": "frame" },
+        "far": false
+      }
+    },
+    {
+      "id": "frame-clamped-to-end",
+      "note": "clamped to the film's 10 s",
+      "timeline": "bare",
+      "kind": "cut",
+      "asked": { "from_ms": 9000, "to_ms": 12000 },
+      "expect": {
+        "snapped": { "from_ms": 9000, "to_ms": 10000 },
+        "anchor": { "type": "frame" },
+        "far": false
+      }
+    },
+    {
+      "id": "frame-start-zero",
+      "note": "from the first frame",
+      "timeline": "bare",
+      "kind": "cut",
+      "asked": { "from_ms": 0, "to_ms": 333 },
+      "expect": {
+        "snapped": { "from_ms": 0, "to_ms": 333 },
+        "anchor": { "type": "frame" },
+        "far": false
+      }
+    },
+    {
+      "id": "frame-retime",
+      "note": "a retime rounds to 30 fps frames",
+      "timeline": "footage",
+      "kind": "retime",
+      "asked": { "from_ms": 1234, "to_ms": 5678 },
+      "expect": {
+        "snapped": { "from_ms": 1233, "to_ms": 5667 },
+        "anchor": { "type": "frame" },
+        "far": false
+      }
+    },
+    {
+      "id": "frame-swap-clip",
+      "note": "swap_clip rounds to 25 fps frames",
+      "timeline": "clips",
+      "kind": "swap_clip",
+      "asked": { "from_ms": 4010, "to_ms": 9990 },
+      "expect": {
+        "snapped": { "from_ms": 4000, "to_ms": 10000 },
+        "anchor": { "type": "frame" },
+        "far": false
+      }
+    },
+    {
+      "id": "frame-move-on-words",
+      "note": "a move on a word timeline still rounds to frames",
+      "timeline": "narration",
+      "kind": "move",
+      "asked": { "from_ms": 3333, "to_ms": 4444 },
+      "expect": {
+        "snapped": { "from_ms": 3333, "to_ms": 4458 },
+        "anchor": { "type": "frame" },
+        "far": false
+      }
+    },
+    {
+      "id": "trim-item-frames",
+      "note": "a trim rounds to frames and anchors to its item",
+      "timeline": "footage",
+      "kind": "trim",
+      "asked": { "from_ms": 3010, "to_ms": 5490 },
+      "item_id": "s2",
+      "expect": {
+        "snapped": { "from_ms": 3000, "to_ms": 5500 },
+        "anchor": { "type": "item", "item_id": "s2" },
+        "far": false
+      }
+    },
+    {
+      "id": "trim-item-one-frame",
+      "note": "keeps at least one frame",
+      "timeline": "footage",
+      "kind": "trim",
+      "asked": { "from_ms": 3000, "to_ms": 3010 },
+      "item_id": "s2",
+      "expect": {
+        "snapped": { "from_ms": 3000, "to_ms": 3033 },
+        "anchor": { "type": "item", "item_id": "s2" },
+        "far": false
+      }
+    },
+    {
+      "id": "trim-bed",
+      "note": "trimming the music bed",
+      "timeline": "bare",
+      "kind": "trim",
+      "asked": { "from_ms": 500, "to_ms": 9500 },
+      "item_id": "m1",
+      "expect": {
+        "snapped": { "from_ms": 500, "to_ms": 9500 },
+        "anchor": { "type": "item", "item_id": "m1" },
+        "far": false
+      }
+    },
+    {
+      "id": "trim-clip",
+      "note": "at 25 fps",
+      "timeline": "clips",
+      "kind": "trim",
+      "asked": { "from_ms": 4000, "to_ms": 6020 },
+      "item_id": "c2",
+      "expect": {
+        "snapped": { "from_ms": 4000, "to_ms": 6040 },
+        "anchor": { "type": "item", "item_id": "c2" },
+        "far": false
+      }
+    },
+    {
+      "id": "trim-voice-on-words",
+      "note": "a trim ignores words",
+      "timeline": "narration",
+      "kind": "trim",
+      "asked": { "from_ms": 100, "to_ms": 2000 },
+      "item_id": "vo",
+      "expect": {
+        "snapped": { "from_ms": 83, "to_ms": 2000 },
+        "anchor": { "type": "item", "item_id": "vo" },
+        "far": false
+      }
+    },
+    {
+      "id": "trim-past-end",
+      "note": "clamped to the film's 14 s",
+      "timeline": "footage",
+      "kind": "trim",
+      "asked": { "from_ms": 13000, "to_ms": 15000 },
+      "item_id": "s4",
+      "expect": {
+        "snapped": { "from_ms": 13000, "to_ms": 14000 },
+        "anchor": { "type": "item", "item_id": "s4" },
+        "far": false
+      }
+    }
+  ]
+}

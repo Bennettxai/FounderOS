@@ -1,0 +1,536 @@
+{
+  "$id": "records.schema.json",
+  "title": "FounderOS layout parity record (W16)",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "screen": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^W\\d\\d$"
+    },
+    "route": {
+      "type": "string",
+      "format": "starts_with",
+      "pattern": "^\\/.*"
+    },
+    "phase": {
+      "type": "string",
+      "pattern": "^P[0-9]$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "enforced"
+      ]
+    },
+    "source": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "glados_sha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{7,40}$"
+            },
+            "measured": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "captures": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\.png$"
+              }
+            },
+            "measures": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "glados_sha",
+            "measured",
+            "captures",
+            "measures"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "founderos_tag": {
+              "type": "string",
+              "pattern": "^fos-p[0-9]+$"
+            },
+            "founderos_sha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{7,40}$"
+            },
+            "measured": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "captures": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\.png$"
+              }
+            },
+            "measures": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "founderos_tag",
+            "founderos_sha",
+            "measured",
+            "captures",
+            "measures"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "viewport": {
+      "type": "object",
+      "properties": {
+        "w": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "h": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "w",
+        "h"
+      ],
+      "additionalProperties": false
+    },
+    "content": {
+      "type": "object",
+      "properties": {
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "w"
+      ],
+      "additionalProperties": false
+    },
+    "states": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-z][a-zA-Z0-9]*Mock:[a-z0-9_]+$"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "mock": {
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9]*Mock:[a-z0-9_]+$"
+              },
+              "path": {
+                "type": "string",
+                "format": "starts_with",
+                "pattern": "^\\/.*"
+              },
+              "keeps": {
+                "type": "string",
+                "minLength": 1
+              },
+              "capture": {
+                "type": "string",
+                "pattern": "\\.png$"
+              }
+            },
+            "required": [
+              "mock"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "regions": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$"
+          },
+          "parent": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$"
+          },
+          "w": {
+            "type": "number",
+            "minimum": 0
+          },
+          "h": {
+            "type": "number",
+            "minimum": 0
+          },
+          "h_min": {
+            "type": "number",
+            "minimum": 0
+          },
+          "gladOS": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "row": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fixed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "w",
+                  "h"
+                ]
+              }
+            ]
+          },
+          "bleed": {
+            "type": "string",
+            "enum": [
+              "content",
+              "right-of-sidebar"
+            ]
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "center",
+              "viewport-center"
+            ]
+          },
+          "valign": {
+            "type": "string",
+            "enum": [
+              "above-center"
+            ]
+          },
+          "cols": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "pans": {
+            "type": "boolean"
+          },
+          "sticky": {
+            "type": "boolean"
+          },
+          "floats": {
+            "type": "boolean"
+          },
+          "states": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "estimated": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "order": {
+      "type": "array",
+      "items": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$"
+        }
+      }
+    },
+    "children_order": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$"
+      },
+      "additionalProperties": {
+        "minItems": 2,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$"
+        }
+      }
+    },
+    "gaps": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "row_align": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "top",
+          "center"
+        ]
+      }
+    },
+    "scroll": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "boolean"
+        },
+        "inner": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$"
+          }
+        }
+      },
+      "required": [
+        "page",
+        "inner"
+      ],
+      "additionalProperties": false
+    },
+    "tolerance": {
+      "type": "object",
+      "properties": {
+        "w_pts": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h_pct": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "gap_px": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "align_px": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "fixed_px": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "keep_h_pct": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "w_pts",
+        "h_pct",
+        "gap_px",
+        "align_px",
+        "fixed_px",
+        "keep_h_pct"
+      ],
+      "additionalProperties": false
+    },
+    "overrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$"
+          },
+          "check": {
+            "type": "string",
+            "enum": [
+              "presence",
+              "width",
+              "height",
+              "rows",
+              "order",
+              "containment",
+              "overlap",
+              "placement",
+              "scroll",
+              "sideways",
+              "order@390",
+              "column@390"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 1440
+              },
+              {
+                "type": "number",
+                "const": 390
+              }
+            ]
+          },
+          "tolerance": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "skip": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10
+          }
+        },
+        "required": [
+          "check",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "at390": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "states": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "order": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$"
+              }
+            },
+            "captures": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "\\.png$"
+              }
+            }
+          },
+          "required": [
+            "states",
+            "order"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "screen",
+    "owner",
+    "route",
+    "phase",
+    "status",
+    "source",
+    "viewport",
+    "content",
+    "states",
+    "regions",
+    "order",
+    "children_order",
+    "gaps",
+    "scroll",
+    "tolerance",
+    "overrides",
+    "at390"
+  ],
+  "additionalProperties": false
+}

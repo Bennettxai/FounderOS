@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/share/session.json",
+  "title": "K5.3 and K5.4 guest session",
+  "$comment": "K5 v1. The cookie fos_guest is HttpOnly, Secure except on loopback, SameSite=Lax, with the paths /api/v1/fos-share and /s. It lives for the shorter of 12 hours sliding and the link's expiry, and never satisfies a member route.",
+  "type": "object",
+  "required": ["id", "needs_identity", "name_required"],
+  "properties": {
+    "id": { "$ref": "../common.json#/$defs/uuid7" },
+    "needs_identity": { "type": "boolean" },
+    "name_required": { "type": "boolean" },
+    "display_name": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "expires_at": { "$ref": "../common.json#/$defs/time_http" }
+  },
+  "$defs": {
+    "resume": {
+      "$comment": "GET /api/v1/fos-share/session: 200 with this body, or 401 (CP-M-12).",
+      "type": "object",
+      "required": ["session"],
+      "properties": {
+        "session": { "$ref": "#" },
+        "scope": {
+          "enum": ["space", "window"]
+        },
+        "role": { "$ref": "../common.json#/$defs/guest_role" },
+        "allow_prompting": { "type": "boolean" }
+      }
+    }
+  }
+}

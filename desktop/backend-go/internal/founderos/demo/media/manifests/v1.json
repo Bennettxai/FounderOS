@@ -1,0 +1,564 @@
+{
+ "world_version": 1,
+ "built_at": "2026-11-25T21:51:26.634Z",
+ "items": [
+  {
+   "id": "tour-home-16x9",
+   "kind": "tour_16x9",
+   "file": "tour-home-16x9.mp4",
+   "title": "Home",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 2328636,
+   "sha256": "40b380cf74c9039252227802e8b4b5c6b61391dba2cac08de3c3b6160cde581c",
+   "duration_s": 14.8
+  },
+  {
+   "id": "poster-home-16x9",
+   "kind": "poster",
+   "file": "tour-home-16x9-poster.png",
+   "of": "tour-home-16x9",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 555587,
+   "sha256": "daabb5e5cf04eb1ff2ee655ed6dab6bc355393f6edd8851b4ab24932334e8c00"
+  },
+  {
+   "id": "thumb-home-16x9",
+   "kind": "thumbnail",
+   "file": "tour-home-16x9-thumb.jpg",
+   "of": "tour-home-16x9",
+   "width": 480,
+   "height": 270,
+   "bytes": 17406,
+   "sha256": "cd357864f171616e3650bbbb9d79e97caff0d6c75d3ededb48b9e4c9007bdd2a"
+  },
+  {
+   "id": "tour-home-9x16",
+   "kind": "tour_9x16",
+   "file": "tour-home-9x16.mp4",
+   "title": "Home",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 1749898,
+   "sha256": "138cd2848f333e17210df0f44e51d924ed559085ce035581346077131583b04a",
+   "duration_s": 13.933
+  },
+  {
+   "id": "poster-home-9x16",
+   "kind": "poster",
+   "file": "tour-home-9x16-poster.png",
+   "of": "tour-home-9x16",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 535371,
+   "sha256": "f2a65c25217a00e5f5892434024414d59d690b441611b5b831abec3df44daf7e"
+  },
+  {
+   "id": "thumb-home-9x16",
+   "kind": "thumbnail",
+   "file": "tour-home-9x16-thumb.jpg",
+   "of": "tour-home-9x16",
+   "width": 270,
+   "height": 480,
+   "bytes": 15294,
+   "sha256": "aa480c01503e0d4d187208698864634073af4e7f3cd3ef26a80aac720ee00e97"
+  },
+  {
+   "id": "tour-studio-16x9",
+   "kind": "tour_16x9",
+   "file": "tour-studio-16x9.mp4",
+   "title": "Studio",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 1028260,
+   "sha256": "746516dbbf9791f00c7b421ffd96519c064f40286be5f47f8417666ff25e5011",
+   "duration_s": 14.733
+  },
+  {
+   "id": "poster-studio-16x9",
+   "kind": "poster",
+   "file": "tour-studio-16x9-poster.png",
+   "of": "tour-studio-16x9",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 378924,
+   "sha256": "f9abd3d0745142a5b01435c0d48a884edb0dad365fb5303f79b3e7c1be891917"
+  },
+  {
+   "id": "thumb-studio-16x9",
+   "kind": "thumbnail",
+   "file": "tour-studio-16x9-thumb.jpg",
+   "of": "tour-studio-16x9",
+   "width": 480,
+   "height": 270,
+   "bytes": 10815,
+   "sha256": "07b527c4a1b09ac87332d04fb317998cc02d572cc82dbc997df6755fc8c0db33"
+  },
+  {
+   "id": "tour-studio-9x16",
+   "kind": "tour_9x16",
+   "file": "tour-studio-9x16.mp4",
+   "title": "Studio",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 2793975,
+   "sha256": "10a838fc9340dc8beb3933f5ae14e9eb269476eb2b915898ce5751519a676eb4",
+   "duration_s": 14.733
+  },
+  {
+   "id": "poster-studio-9x16",
+   "kind": "poster",
+   "file": "tour-studio-9x16-poster.png",
+   "of": "tour-studio-9x16",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 505277,
+   "sha256": "2e99f489ed9c076c027ba453047d7dd92472fc3ba487ccc89aa6b4d32d4e82f6"
+  },
+  {
+   "id": "thumb-studio-9x16",
+   "kind": "thumbnail",
+   "file": "tour-studio-9x16-thumb.jpg",
+   "of": "tour-studio-9x16",
+   "width": 270,
+   "height": 480,
+   "bytes": 15701,
+   "sha256": "00f73389f7e95c57bf736fcbeca4c38fadaa06fdcb735a1f1abd24d6f58ec60e"
+  },
+  {
+   "id": "tour-library-16x9",
+   "kind": "tour_16x9",
+   "file": "tour-library-16x9.mp4",
+   "title": "Studio library",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 319021,
+   "sha256": "be4442ed44d028ea2bde2bc7def7804470487d9f30c64cd0121db4922182a0f7",
+   "duration_s": 14.7
+  },
+  {
+   "id": "poster-library-16x9",
+   "kind": "poster",
+   "file": "tour-library-16x9-poster.png",
+   "of": "tour-library-16x9",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 209310,
+   "sha256": "1fa86d7a1831a7d933592f2dd49505be0e26ce86fe577f39611c93f1c8a8fe59"
+  },
+  {
+   "id": "thumb-library-16x9",
+   "kind": "thumbnail",
+   "file": "tour-library-16x9-thumb.jpg",
+   "of": "tour-library-16x9",
+   "width": 480,
+   "height": 270,
+   "bytes": 7814,
+   "sha256": "eeb36d5212a1bbfe93b9cded6b514eb251b6753e965e47599094935466370b28"
+  },
+  {
+   "id": "tour-library-9x16",
+   "kind": "tour_9x16",
+   "file": "tour-library-9x16.mp4",
+   "title": "Studio library",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 597358,
+   "sha256": "60afe42beeeaaced12e65a572da752fea4d7a7b448fbb46150a2a9c09dca5b35",
+   "duration_s": 13.933
+  },
+  {
+   "id": "poster-library-9x16",
+   "kind": "poster",
+   "file": "tour-library-9x16-poster.png",
+   "of": "tour-library-9x16",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 145697,
+   "sha256": "a34a6611bfd8c18dd61b42628084d3d7243a18ea86391626895001f500114e61"
+  },
+  {
+   "id": "thumb-library-9x16",
+   "kind": "thumbnail",
+   "file": "tour-library-9x16-thumb.jpg",
+   "of": "tour-library-9x16",
+   "width": 270,
+   "height": 480,
+   "bytes": 5924,
+   "sha256": "335248ce558c79b4ec002ef0605f8f26bd867bbf886beb13d9e390f873f3873b"
+  },
+  {
+   "id": "tour-lab-16x9",
+   "kind": "tour_16x9",
+   "file": "tour-lab-16x9.mp4",
+   "title": "Content Lab",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 1788337,
+   "sha256": "7ab5b78c55a5ffb01d0933c24124574ad2e9586bd2e86259fef906f9fa52dbfb",
+   "duration_s": 14.667
+  },
+  {
+   "id": "poster-lab-16x9",
+   "kind": "poster",
+   "file": "tour-lab-16x9-poster.png",
+   "of": "tour-lab-16x9",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 333224,
+   "sha256": "655e678eaf4dfcfa01970cdacfa4892aa3d8f105347bb47388e923f52eb195b9"
+  },
+  {
+   "id": "thumb-lab-16x9",
+   "kind": "thumbnail",
+   "file": "tour-lab-16x9-thumb.jpg",
+   "of": "tour-lab-16x9",
+   "width": 480,
+   "height": 270,
+   "bytes": 10391,
+   "sha256": "43f08c9b513c6098f61557c7abb984d148519a08ba03153dbff472c1424bc1ab"
+  },
+  {
+   "id": "tour-lab-9x16",
+   "kind": "tour_9x16",
+   "file": "tour-lab-9x16.mp4",
+   "title": "Content Lab",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 2502390,
+   "sha256": "d91f8741bc8ce7cc60daf6bf2b0f000fd0aa4acb7590cc2eb0ee131a11903c8b",
+   "duration_s": 14.733
+  },
+  {
+   "id": "poster-lab-9x16",
+   "kind": "poster",
+   "file": "tour-lab-9x16-poster.png",
+   "of": "tour-lab-9x16",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 436249,
+   "sha256": "da37eaf9f18c45c45aeef067f5230840e7d8d042dd276d3eac01c15e1a943461"
+  },
+  {
+   "id": "thumb-lab-9x16",
+   "kind": "thumbnail",
+   "file": "tour-lab-9x16-thumb.jpg",
+   "of": "tour-lab-9x16",
+   "width": 270,
+   "height": 480,
+   "bytes": 14274,
+   "sha256": "014fbf1281876cf103463f49db206137fc18e5119623f5318869c77880ac2357"
+  },
+  {
+   "id": "tour-funnel-16x9",
+   "kind": "tour_16x9",
+   "file": "tour-funnel-16x9.mp4",
+   "title": "Funnel",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 1820122,
+   "sha256": "b85acfc89a12ef612c7d701ad7b00aaa499a1789b68002ab6cdfa8bcc870df0a",
+   "duration_s": 14.7
+  },
+  {
+   "id": "poster-funnel-16x9",
+   "kind": "poster",
+   "file": "tour-funnel-16x9-poster.png",
+   "of": "tour-funnel-16x9",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 378057,
+   "sha256": "b09ef44bc4dd03323c472103ef5263eab589066cf5972959ce0607eaf04d1a3e"
+  },
+  {
+   "id": "thumb-funnel-16x9",
+   "kind": "thumbnail",
+   "file": "tour-funnel-16x9-thumb.jpg",
+   "of": "tour-funnel-16x9",
+   "width": 480,
+   "height": 270,
+   "bytes": 13399,
+   "sha256": "6fee726641a008399a99a24b3d376f851e7473e451fcf2276f26a133a492c3fc"
+  },
+  {
+   "id": "tour-funnel-9x16",
+   "kind": "tour_9x16",
+   "file": "tour-funnel-9x16.mp4",
+   "title": "Funnel",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 2464587,
+   "sha256": "a06e90e069d8c07739b58fc258b167d3820dd9ea3fed4522818f59526d70d334",
+   "duration_s": 13.9
+  },
+  {
+   "id": "poster-funnel-9x16",
+   "kind": "poster",
+   "file": "tour-funnel-9x16-poster.png",
+   "of": "tour-funnel-9x16",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 438546,
+   "sha256": "70ee643e124be77ac5b4ecf55cbd8d95370466d3f2897976bf2d7e8a71d973dd"
+  },
+  {
+   "id": "thumb-funnel-9x16",
+   "kind": "thumbnail",
+   "file": "tour-funnel-9x16-thumb.jpg",
+   "of": "tour-funnel-9x16",
+   "width": 270,
+   "height": 480,
+   "bytes": 14551,
+   "sha256": "589a9a66a4467c4c57ba5b1b789f5a58b5e3b33b060cfb4c1735762a4115af52"
+  },
+  {
+   "id": "tour-agents-16x9",
+   "kind": "tour_16x9",
+   "file": "tour-agents-16x9.mp4",
+   "title": "Agents",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 2175711,
+   "sha256": "1b976f58fafeb46c8bdc6ce81cf107bc3a29ba792f5e9a3cfd8e998f47400d0b",
+   "duration_s": 14.733
+  },
+  {
+   "id": "poster-agents-16x9",
+   "kind": "poster",
+   "file": "tour-agents-16x9-poster.png",
+   "of": "tour-agents-16x9",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 414891,
+   "sha256": "7cc08aee3efdbdda67641f22aab19d1c78772baae17c34c529b6b8e5f68893d8"
+  },
+  {
+   "id": "thumb-agents-16x9",
+   "kind": "thumbnail",
+   "file": "tour-agents-16x9-thumb.jpg",
+   "of": "tour-agents-16x9",
+   "width": 480,
+   "height": 270,
+   "bytes": 11545,
+   "sha256": "d4bc254d617f90a7afc73263c34db039b0d75787ff9fd129a00b3317a27969a5"
+  },
+  {
+   "id": "tour-agents-9x16",
+   "kind": "tour_9x16",
+   "file": "tour-agents-9x16.mp4",
+   "title": "Agents",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 2339775,
+   "sha256": "b0e24e696f9cc5b2f94634fc7053386f98aa04cfc9260ba44d4dc368bacc8388",
+   "duration_s": 14.733
+  },
+  {
+   "id": "poster-agents-9x16",
+   "kind": "poster",
+   "file": "tour-agents-9x16-poster.png",
+   "of": "tour-agents-9x16",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 537829,
+   "sha256": "60d08c386fd55370d3d064244eae01ee9bb7990f2b6e5f0a674f350cd73982d4"
+  },
+  {
+   "id": "thumb-agents-9x16",
+   "kind": "thumbnail",
+   "file": "tour-agents-9x16-thumb.jpg",
+   "of": "tour-agents-9x16",
+   "width": 270,
+   "height": 480,
+   "bytes": 16231,
+   "sha256": "912422741b03163d08cced759f0942cc0669e4ce317265b929745f19bb2980e6"
+  },
+  {
+   "id": "tour-brain-16x9",
+   "kind": "tour_16x9",
+   "file": "tour-brain-16x9.mp4",
+   "title": "Brain",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 1606548,
+   "sha256": "aa01eb3ea54c887801d1958f9234c57334fe02f0cb5386ae98ce64fcc0c5c6c8",
+   "duration_s": 14.733
+  },
+  {
+   "id": "poster-brain-16x9",
+   "kind": "poster",
+   "file": "tour-brain-16x9-poster.png",
+   "of": "tour-brain-16x9",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 307675,
+   "sha256": "ba65c455bf97603b807cb8fff101537b60f902a4fc2615295fcd1d73203c8ffa"
+  },
+  {
+   "id": "thumb-brain-16x9",
+   "kind": "thumbnail",
+   "file": "tour-brain-16x9-thumb.jpg",
+   "of": "tour-brain-16x9",
+   "width": 480,
+   "height": 270,
+   "bytes": 8623,
+   "sha256": "afb98ed50395620ce84254a02a2afd0e9bb9262fe13dc56d9c60751f04710d0a"
+  },
+  {
+   "id": "tour-brain-9x16",
+   "kind": "tour_9x16",
+   "file": "tour-brain-9x16.mp4",
+   "title": "Brain",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 2854654,
+   "sha256": "02bd96deffabb970f0bb06fe88de54051b8226250a190fcc2295adeea362cf9d",
+   "duration_s": 14.8
+  },
+  {
+   "id": "poster-brain-9x16",
+   "kind": "poster",
+   "file": "tour-brain-9x16-poster.png",
+   "of": "tour-brain-9x16",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 916969,
+   "sha256": "7167e18355f60cceaec7551b2345750bb9725f5a13df50282b94e039f1e2708c"
+  },
+  {
+   "id": "thumb-brain-9x16",
+   "kind": "thumbnail",
+   "file": "tour-brain-9x16-thumb.jpg",
+   "of": "tour-brain-9x16",
+   "width": 270,
+   "height": 480,
+   "bytes": 25004,
+   "sha256": "6aa55e317785cd93271b09796a7596ff0a6f06f3470d94ac4330cdfec56d3a0f"
+  },
+  {
+   "id": "tour-usage-16x9",
+   "kind": "tour_16x9",
+   "file": "tour-usage-16x9.mp4",
+   "title": "Usage",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 2334647,
+   "sha256": "498ee721f3ea1e7da92dd964c906535d8f70376fb1236eaa3c30dea139be3ae8",
+   "duration_s": 13.933
+  },
+  {
+   "id": "poster-usage-16x9",
+   "kind": "poster",
+   "file": "tour-usage-16x9-poster.png",
+   "of": "tour-usage-16x9",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 545082,
+   "sha256": "ee12773949a1b4b8da7d50f4924d5d43376af5dd2c49017ff01b5d07a5dc1385"
+  },
+  {
+   "id": "thumb-usage-16x9",
+   "kind": "thumbnail",
+   "file": "tour-usage-16x9-thumb.jpg",
+   "of": "tour-usage-16x9",
+   "width": 480,
+   "height": 270,
+   "bytes": 17580,
+   "sha256": "1b53ab785933379001ecf2c2db44213e8129265839c637ee8316f114829ae745"
+  },
+  {
+   "id": "tour-usage-9x16",
+   "kind": "tour_9x16",
+   "file": "tour-usage-9x16.mp4",
+   "title": "Usage",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 3125792,
+   "sha256": "bbaf5e23febb37796d0f6609c2569eed14d248f46b4dc2dd66e39a8312636667",
+   "duration_s": 14
+  },
+  {
+   "id": "poster-usage-9x16",
+   "kind": "poster",
+   "file": "tour-usage-9x16-poster.png",
+   "of": "tour-usage-9x16",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 489251,
+   "sha256": "338a18f11a6a2713e3179a629bf99fe81204f57cd7d7d6354f89c164a871d2a4"
+  },
+  {
+   "id": "thumb-usage-9x16",
+   "kind": "thumbnail",
+   "file": "tour-usage-9x16-thumb.jpg",
+   "of": "tour-usage-9x16",
+   "width": 270,
+   "height": 480,
+   "bytes": 15344,
+   "sha256": "0774485ab609e178de8ec8fd305bfbd513a789f93d388048dd27f4ad1c6cbfd1"
+  },
+  {
+   "id": "tour-compute-16x9",
+   "kind": "tour_16x9",
+   "file": "tour-compute-16x9.mp4",
+   "title": "Compute",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 286367,
+   "sha256": "21a5e04f4a825885226aa46a5fe5bde445375e0be45336413d52dd5c989b8fe3",
+   "duration_s": 14.667
+  },
+  {
+   "id": "poster-compute-16x9",
+   "kind": "poster",
+   "file": "tour-compute-16x9-poster.png",
+   "of": "tour-compute-16x9",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 332089,
+   "sha256": "6270378be685f34d453a1264309088c87931e349457c588b49ff1144e349daac"
+  },
+  {
+   "id": "thumb-compute-16x9",
+   "kind": "thumbnail",
+   "file": "tour-compute-16x9-thumb.jpg",
+   "of": "tour-compute-16x9",
+   "width": 480,
+   "height": 270,
+   "bytes": 9644,
+   "sha256": "8fbf3db6e838adb0dbc018341178ef2f49260b3b9b8c71d81a8cd113cb39a9c6"
+  },
+  {
+   "id": "tour-compute-9x16",
+   "kind": "tour_9x16",
+   "file": "tour-compute-9x16.mp4",
+   "title": "Compute",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 1415961,
+   "sha256": "14866ae9ee2fe5a62c37d1ecd30f3f697346503fc4f2d2e40d3ff386a8fbe323",
+   "duration_s": 14
+  },
+  {
+   "id": "poster-compute-9x16",
+   "kind": "poster",
+   "file": "tour-compute-9x16-poster.png",
+   "of": "tour-compute-9x16",
+   "width": 1080,
+   "height": 1920,
+   "bytes": 514259,
+   "sha256": "c521390dcdbad94a93d3698f4b5dbf666b2c114fcea444d4b29119e9191a5fac"
+  },
+  {
+   "id": "thumb-compute-9x16",
+   "kind": "thumbnail",
+   "file": "tour-compute-9x16-thumb.jpg",
+   "of": "tour-compute-9x16",
+   "width": 270,
+   "height": 480,
+   "bytes": 15579,
+   "sha256": "9e125d364192ac15f0ced794106a7af0c0429cb0783eb9bd535c11f22ecb7579"
+  }
+ ]
+}

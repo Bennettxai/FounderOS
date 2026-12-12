@@ -1,0 +1,137 @@
+{
+  "id": "home",
+  "name": "Home",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "house",
+  "order": 10,
+  "routes": [
+    {
+      "path": "/home",
+      "title": "Home"
+    }
+  ],
+  "windows": [],
+  "widgets": [
+    {
+      "id": "home.done_today",
+      "title": "Done today",
+      "default": {
+        "w": 360,
+        "h": 320
+      }
+    },
+    {
+      "id": "home.spend",
+      "title": "Spend",
+      "default": {
+        "w": 360,
+        "h": 240
+      }
+    },
+    {
+      "id": "home.computers",
+      "title": "Computers running",
+      "default": {
+        "w": 360,
+        "h": 280
+      }
+    },
+    {
+      "id": "home.outputs",
+      "title": "Latest outputs",
+      "default": {
+        "w": 480,
+        "h": 320
+      }
+    },
+    {
+      "id": "home.checklist",
+      "title": "Set up your workspace",
+      "default": {
+        "w": 420,
+        "h": 360
+      }
+    },
+    {
+      "id": "home.revenue",
+      "title": "Revenue",
+      "default": {
+        "w": 480,
+        "h": 200
+      }
+    },
+    {
+      "id": "home.kpis",
+      "title": "KPIs",
+      "default": {
+        "w": 480,
+        "h": 160
+      }
+    },
+    {
+      "id": "home.inbound",
+      "title": "Inbound",
+      "default": {
+        "w": 420,
+        "h": 280
+      }
+    },
+    {
+      "id": "home.by_category",
+      "title": "Revenue by source",
+      "default": {
+        "w": 420,
+        "h": 300
+      }
+    },
+    {
+      "id": "home.brain",
+      "title": "Brain freshness",
+      "default": {
+        "w": 360,
+        "h": 220
+      }
+    },
+    {
+      "id": "home.audience",
+      "title": "Audience",
+      "default": {
+        "w": 360,
+        "h": 240
+      }
+    },
+    {
+      "id": "home.usage",
+      "title": "Claude Code and Codex usage",
+      "default": {
+        "w": 420,
+        "h": 160
+      }
+    }
+  ],
+  "permissions": [
+    "read:chat",
+    "read:graph",
+    "read:home",
+    "read:phone",
+    "write:agents",
+    "write:brain",
+    "write:chat",
+    "write:home",
+    "write:platform",
+    "write:settings"
+  ],
+  "data": [
+    "chat",
+    "graph",
+    "home",
+    "phone"
+  ],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "home",
+    "setup": [],
+    "private": false
+  }
+}

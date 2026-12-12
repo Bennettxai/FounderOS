@@ -1,0 +1,6 @@
+{
+  "_fixture": {"source": "Trakyo API v1 openapi.json as GladOS read it 2026-10-12: GET /v1/metrics/timeseries?period=7d&metric=clicks&interval=day (zero-filled)", "verified": false},
+  "metric": "clicks", "interval": "day",
+  "points": [{"date": "2026-11-17", "value": 10}, {"date": "2026-11-18", "value": 0}, {"date": "2026-11-19", "value": "12"}, {"date": "2026-11-20", "value": 8},
+             {"date": "2026-11-21", "value": 0}, {"date": "2026-11-22", "value": 4}, {"date": "2026-11-23", "value": 9}]
+}

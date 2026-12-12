@@ -1,0 +1,31 @@
+/* Canopy v2 — Terminal Palette
+ * color-mix ANSI colors derived from semantic tokens.
+ * Cabinet pattern: theme switch → terminal matches instantly.
+ * From FRONTEND-DESIGN.md §1.
+ */
+
+:root {
+  --term-bg: color-mix(in oklch, var(--bg-inset) 96%, black 4%);
+  --term-fg: var(--fg);
+  --term-cursor: var(--cnp-accent);
+
+  /* Standard ANSI 8 */
+  --term-black: color-mix(in oklch, var(--bg) 92%, var(--fg) 8%);
+  --term-red: color-mix(in oklch, var(--signal-error) 82%, var(--fg) 18%);
+  --term-green: color-mix(in oklch, var(--signal-running) 82%, var(--fg) 18%);
+  --term-yellow: color-mix(in oklch, var(--signal-warn) 82%, var(--fg) 18%);
+  --term-blue: color-mix(in oklch, var(--signal-info) 82%, var(--fg) 18%);
+  --term-magenta: color-mix(in oklch, var(--signal-thinking) 82%, var(--fg) 18%);
+  --term-cyan: color-mix(in oklch, var(--cnp-accent) 68%, var(--fg) 32%);
+  --term-white: var(--fg-muted);
+
+  /* Bright variants — L + 0.08 approximated via higher fg mix */
+  --term-bright-black: color-mix(in oklch, var(--bg) 80%, var(--fg) 20%);
+  --term-bright-red: color-mix(in oklch, var(--signal-error) 70%, var(--fg) 30%);
+  --term-bright-green: color-mix(in oklch, var(--signal-running) 70%, var(--fg) 30%);
+  --term-bright-yellow: color-mix(in oklch, var(--signal-warn) 70%, var(--fg) 30%);
+  --term-bright-blue: color-mix(in oklch, var(--signal-info) 70%, var(--fg) 30%);
+  --term-bright-magenta: color-mix(in oklch, var(--signal-thinking) 70%, var(--fg) 30%);
+  --term-bright-cyan: color-mix(in oklch, var(--cnp-accent) 55%, var(--fg) 45%);
+  --term-bright-white: var(--fg);
+}

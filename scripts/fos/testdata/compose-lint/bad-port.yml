@@ -1,0 +1,7 @@
+services:
+  api:
+    image: api
+    ports:
+      - "8001:8001"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY}

@@ -1,0 +1,521 @@
+{
+ "screen": "studio-chat",
+ "glados_sha": "35231b1b27a69103f6932a7d69dbbe8191375390",
+ "measured": "2026-11-24",
+ "tool": "scripts/fos/parity/capture-gladOS.mjs",
+ "selectors": "scripts/fos/parity/gladOS-regions.json",
+ "captures": {
+  "studio": {
+   "state": "empty",
+   "at": 1440,
+   "url": "/studio",
+   "regions": [
+    "studio-chat.tabs",
+    "studio-chat.main",
+    "studio-chat.prompt"
+   ],
+   "measurement": {
+    "url": "/studio",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 823.5
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 915.5
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 968,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "studio-chat.tabs": {
+      "id": "studio-chat.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 345.39,
+       "y": 80,
+       "w": 469.61,
+       "h": 39.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 8
+     },
+     "studio-chat.main": {
+      "id": "studio-chat.main",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 137.5,
+       "w": 1144,
+       "h": 710
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-chat.prompt": {
+      "id": "studio-chat.prompt",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 456,
+       "y": 338.5,
+       "w": 760,
+       "h": 232
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": null
+     }
+    }
+   }
+  },
+  "studio@390": {
+   "state": "empty",
+   "at": 390,
+   "url": "/studio",
+   "regions": [
+    "studio-chat.tabs",
+    "studio-chat.prompt"
+   ],
+   "measurement": {
+    "url": "/studio",
+    "viewport": {
+     "w": 399,
+     "h": 864
+    },
+    "content": {
+     "x": 96,
+     "y": 80,
+     "w": 262,
+     "h": 814.5
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 64,
+     "y": 52,
+     "w": 326,
+     "h": 906.5
+    },
+    "doc": {
+     "scrollW": 399,
+     "scrollH": 959,
+     "innerW": 399,
+     "innerH": 864,
+     "clientW": 390
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1590,
+      "clientH": 800
+     }
+    ],
+    "regions": {
+     "studio-chat.tabs": {
+      "id": "studio-chat.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 96,
+       "y": 127,
+       "w": 262,
+       "h": 39.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 4
+     },
+     "studio-chat.prompt": {
+      "id": "studio-chat.prompt",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 98,
+       "y": 367.36,
+       "w": 258,
+       "h": 219
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": null
+     }
+    }
+   }
+  },
+  "studio--thread": {
+   "state": "thread",
+   "at": 1440,
+   "url": "/studio?t=t_433bc917-73a",
+   "regions": [
+    "studio-chat.tabs",
+    "studio-chat.main",
+    "studio-chat.messages",
+    "studio-chat.composer"
+   ],
+   "measurement": {
+    "url": "/studio?t=t_433bc917-73a",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 1070.7
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 1162.7
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 1215,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "studio-chat.tabs": {
+      "id": "studio-chat.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 345.39,
+       "y": 80,
+       "w": 469.61,
+       "h": 39.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 8
+     },
+     "studio-chat.main": {
+      "id": "studio-chat.main",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 137.5,
+       "w": 1144,
+       "h": 957.2
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-chat.messages": {
+      "id": "studio-chat.messages",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 456,
+       "y": 169.5,
+       "w": 760,
+       "h": 697.2
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 2
+     },
+     "studio-chat.composer": {
+      "id": "studio-chat.composer",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 456,
+       "y": 680,
+       "w": 760,
+       "h": 206
+      },
+      "clipped": false,
+      "sticky": true,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  },
+  "studio--thread@390": {
+   "state": "thread",
+   "at": 390,
+   "url": "/studio?t=t_433bc917-73a",
+   "regions": [
+    "studio-chat.tabs",
+    "studio-chat.messages",
+    "studio-chat.composer"
+   ],
+   "measurement": {
+    "url": "/studio?t=t_433bc917-73a",
+    "viewport": {
+     "w": 399,
+     "h": 864
+    },
+    "content": {
+     "x": 96,
+     "y": 80,
+     "w": 262,
+     "h": 1503.58
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 64,
+     "y": 52,
+     "w": 326,
+     "h": 1595.58
+    },
+    "doc": {
+     "scrollW": 399,
+     "scrollH": 1648,
+     "innerW": 399,
+     "innerH": 864,
+     "clientW": 390
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1590,
+      "clientH": 800
+     }
+    ],
+    "regions": {
+     "studio-chat.tabs": {
+      "id": "studio-chat.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 96,
+       "y": 127,
+       "w": 262,
+       "h": 39.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 4
+     },
+     "studio-chat.messages": {
+      "id": "studio-chat.messages",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 98,
+       "y": 216.5,
+       "w": 258,
+       "h": 1087.08
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-chat.composer": {
+      "id": "studio-chat.composer",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 98,
+       "y": 1097,
+       "w": 206,
+       "h": 202
+      },
+      "clipped": false,
+      "sticky": true,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  },
+  "studio--chats-open": {
+   "state": "history_open",
+   "at": 1440,
+   "url": "/studio?t=t_433bc917-73a",
+   "regions": [
+    "studio-chat.tabs",
+    "studio-chat.history",
+    "studio-chat.main",
+    "studio-chat.messages",
+    "studio-chat.composer"
+   ],
+   "measurement": {
+    "url": "/studio?t=t_433bc917-73a",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 1070.7
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 1162.7
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 1215,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "studio-chat.tabs": {
+      "id": "studio-chat.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 345.39,
+       "y": 80,
+       "w": 469.61,
+       "h": 39.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 8
+     },
+     "studio-chat.history": {
+      "id": "studio-chat.history",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 137.5,
+       "w": 248,
+       "h": 957.2
+      },
+      "clipped": true,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-chat.main": {
+      "id": "studio-chat.main",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 512,
+       "y": 137.5,
+       "w": 896,
+       "h": 957.2
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-chat.messages": {
+      "id": "studio-chat.messages",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 580,
+       "y": 169.5,
+       "w": 760,
+       "h": 697.2
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 2
+     },
+     "studio-chat.composer": {
+      "id": "studio-chat.composer",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 580,
+       "y": 680,
+       "w": 760,
+       "h": 206
+      },
+      "clipped": false,
+      "sticky": true,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  }
+ }
+}

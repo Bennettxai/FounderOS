@@ -1,0 +1,11 @@
+{
+  "sources": [
+    {
+      "source": "disk",
+      "found": { "projects": 0, "workspaces": 0, "presets": 0 },
+      "skipped": [
+        { "reason": "too_big" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "chat",
+  "name": "Chat",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "messages-square",
+  "order": 20,
+  "routes": [
+    {
+      "path": "/chat",
+      "title": "Chat"
+    }
+  ],
+  "windows": [
+    {
+      "kind": "agent_chat",
+      "page": "chat",
+      "title": "Chat",
+      "default": {
+        "w": 440,
+        "h": 600
+      },
+      "min": {
+        "w": 320,
+        "h": 360
+      },
+      "shareable": true,
+      "guest_edit": [
+        "send"
+      ]
+    }
+  ],
+  "permissions": [],
+  "data": [],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "chat",
+    "setup": [
+      "llm"
+    ],
+    "private": false
+  }
+}

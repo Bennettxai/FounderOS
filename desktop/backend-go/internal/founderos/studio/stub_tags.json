@@ -1,0 +1,9 @@
+{
+ "_note": "The llm stub's tagging fixture (spec/modules/M02-studio.md §8.4 llm stub: tagging JSON from fixtures). Shot N of a tagging call gets set N mod 4. Only the stub provider ever answers with these.",
+ "sets": [
+  {"caption": "Man walking down a lit street at night", "activity": ["walking"], "setting": "outdoor", "time_of_day": "night", "shot_type": ["wide"], "people_count": 1, "energy": "calm", "quality": ["good"], "suggested": [], "unclear": false},
+  {"caption": "Man talking to camera at a desk", "activity": ["talking"], "setting": "indoor", "time_of_day": "afternoon", "shot_type": ["talking head", "medium"], "people_count": 1, "energy": "upbeat", "quality": ["good"], "suggested": [], "unclear": false},
+  {"caption": "Coastline from above at golden hour", "activity": ["flying"], "setting": "aerial", "time_of_day": "golden hour", "shot_type": ["drone", "establishing"], "people_count": 0, "energy": "calm", "quality": ["good"], "suggested": [], "unclear": false},
+  {"caption": "Friends eating at a busy market", "activity": ["eating", "shopping"], "setting": "outdoor", "time_of_day": "midday", "shot_type": ["close-up"], "people_count": 3, "energy": "hype", "quality": ["shaky"], "suggested": [], "unclear": false}
+ ]
+}

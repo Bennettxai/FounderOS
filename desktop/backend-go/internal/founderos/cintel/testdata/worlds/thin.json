@@ -1,0 +1,5479 @@
+{
+ "scenario": "thin",
+ "as_of": "2026-11-20T12:00:00.000Z",
+ "pages": {
+  "today": {
+   "page": "today",
+   "frame": {
+    "synced_at": "2026-11-20T07:00:00.000Z",
+    "synced_text": "Synced 5h ago",
+    "mode": {
+     "state": "thin",
+     "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+     "body": null,
+     "provider": null,
+     "setup": null
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab",
+    "ids": [
+     "00000000-0000-4000-8002-000000000011",
+     "00000000-0000-4000-8002-000000000013",
+     "00000000-0000-4000-8002-000000000015"
+    ],
+    "summary": "Today, 30 days. Your posts vs your normal: not enough yet. Breakouts in your niche (7 days): not enough yet."
+   },
+   "period": 30,
+   "platform": null,
+   "platforms": [
+    "instagram"
+   ],
+   "platform_label": "All platforms",
+   "hero_a": {
+    "label": "Your posts vs your normal",
+    "value": {
+     "value": null,
+     "n": 3,
+     "text": "not enough yet"
+    },
+    "delta": null,
+    "tone": null,
+    "age_matched": true,
+    "dots": [
+     {
+      "day": "2026-10-22",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-23",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-24",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-25",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-26",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-27",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-28",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-29",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-30",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-31",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-01",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-02",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-03",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-04",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-05",
+      "value": 2,
+      "lit": true
+     },
+     {
+      "day": "2026-11-06",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-07",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-08",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-09",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-10",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-11",
+      "value": 0.8,
+      "lit": true
+     },
+     {
+      "day": "2026-11-12",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-13",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-14",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-15",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-16",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-17",
+      "value": 1.3,
+      "lit": true
+     },
+     {
+      "day": "2026-11-18",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-19",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-20",
+      "value": null,
+      "lit": false
+     }
+    ],
+    "dots_prev": [
+     {
+      "day": "2026-09-22",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-23",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-24",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-25",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-26",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-27",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-28",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-29",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-30",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-01",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-02",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-03",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-04",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-05",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-06",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-07",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-08",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-09",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-10",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-11",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-12",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-13",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-14",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-15",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-16",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-17",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-18",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-19",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-20",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-21",
+      "value": null,
+      "lit": false
+     }
+    ],
+    "clouds": [
+     {
+      "id": "prev",
+      "label": "The 30 days before: 0 of 30 days with a post",
+      "total": 30,
+      "lit": 0
+     },
+     {
+      "id": "cur",
+      "label": "The last 30 days: 3 of 30 days with a post",
+      "total": 30,
+      "lit": 3
+     }
+    ]
+   },
+   "hero_b": {
+    "label": "Breakouts in your niche",
+    "value": {
+     "value": null,
+     "n": 2,
+     "text": "not enough yet"
+    },
+    "delta": null,
+    "tone": null,
+    "sub": "of 2 tracked posts",
+    "dots": [
+     {
+      "day": "2026-11-14",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-15",
+      "value": 1,
+      "lit": true
+     },
+     {
+      "day": "2026-11-16",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-17",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-18",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-19",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-20",
+      "value": 0,
+      "lit": false
+     }
+    ],
+    "dots_prev": [
+     {
+      "day": "2026-11-07",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-08",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-09",
+      "value": 1,
+      "lit": true
+     },
+     {
+      "day": "2026-11-10",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-11",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-12",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-13",
+      "value": 0,
+      "lit": false
+     }
+    ],
+    "clouds": [
+     {
+      "id": "prev",
+      "label": "The week before: 1 of 7 days with a breakout",
+      "total": 7,
+      "lit": 1
+     },
+     {
+      "id": "cur",
+      "label": "This week: 1 of 7 days with a breakout",
+      "total": 7,
+      "lit": 1
+     }
+    ]
+   },
+   "hero_graphs": {
+    "network": {
+     "state": "ready",
+     "label": "Creator network",
+     "nodes": [
+      {
+       "id": "00000000-0000-4000-8001-000000000011",
+       "handle": "@creator2",
+       "name": "@creator2",
+       "platform": "tiktok",
+       "breakouts": 3,
+       "hot": true,
+       "topic": "ai tool tutorials",
+       "href": "/lab/breakouts?creator=00000000-0000-4000-8001-000000000011&days=30",
+       "title": "@creator2: 3 breakouts in 30 days",
+       "size": 1,
+       "labelled": true,
+       "x": -1,
+       "y": 0,
+       "z": 0
+      },
+      {
+       "id": "00000000-0000-4000-8001-000000000010",
+       "handle": "@creator1",
+       "name": "@creator1",
+       "platform": "instagram",
+       "breakouts": 0,
+       "hot": false,
+       "topic": "ai tool tutorials",
+       "href": "/lab/breakouts?creator=00000000-0000-4000-8001-000000000010&days=30",
+       "title": "@creator1: 0 breakouts in 30 days",
+       "size": 0,
+       "labelled": false,
+       "x": 1,
+       "y": 0,
+       "z": 0
+      }
+     ],
+     "edges": [],
+     "max_breakouts": 3,
+     "drawn": 2,
+     "total": 2,
+     "summary": "2 tracked creators, 1 with breakouts in the last 30 days. Linked when they covered the same launch or share a topic; the 0 strongest links are drawn. Most breakouts: @creator2 (3). Topic links need post embeddings, so only launch links are drawn.",
+     "brief_finding": null,
+     "action": null
+    },
+    "chart": {
+     "window_days": 14,
+     "x_domain": [
+      14,
+      0
+     ],
+     "x_ticks": [
+      {
+       "value": 14,
+       "label": "14d ago"
+      },
+      {
+       "value": 7,
+       "label": "7d"
+      },
+      {
+       "value": 0,
+       "label": "now"
+      }
+     ],
+     "y_domain": [
+      0.1,
+      10
+     ],
+     "guides": [
+      {
+       "value": 0.1,
+       "label": "0.1x",
+       "emphasis": false,
+       "dashed": false
+      },
+      {
+       "value": 0.3,
+       "label": "0.3x",
+       "emphasis": false,
+       "dashed": false
+      },
+      {
+       "value": 1,
+       "label": "1x",
+       "emphasis": true,
+       "dashed": false
+      },
+      {
+       "value": 3,
+       "label": "3x",
+       "emphasis": true,
+       "dashed": true
+      },
+      {
+       "value": 10,
+       "label": "10x",
+       "emphasis": false,
+       "dashed": false
+      }
+     ],
+     "band": {
+      "from": 7,
+      "to": 0,
+      "label": "Last 7 days"
+     },
+     "threshold": 3,
+     "state": "ready",
+     "label": "Breakouts",
+     "points": [
+      {
+       "post_id": "00000000-0000-4000-8002-000000000014",
+       "href": "?post=00000000-0000-4000-8002-000000000014",
+       "handle": "@creator1",
+       "age_d": 14,
+       "ratio": 1,
+       "y": 1,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@creator1: 1.0x at 14d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000002",
+       "href": "?post=00000000-0000-4000-8002-000000000002",
+       "handle": "@brodyautomates",
+       "age_d": 9,
+       "ratio": 0.8,
+       "y": 0.8,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@brodyautomates: 0.8x at 9d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000012",
+       "href": "?post=00000000-0000-4000-8002-000000000012",
+       "handle": "@creator1",
+       "age_d": 8,
+       "ratio": 1,
+       "y": 1,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@creator1: 1.0x at 8d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000001",
+       "href": "?post=00000000-0000-4000-8002-000000000001",
+       "handle": "@brodyautomates",
+       "age_d": 3,
+       "ratio": 1.3,
+       "y": 1.3,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@brodyautomates: 1.3x at 3d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000010",
+       "href": "?post=00000000-0000-4000-8002-000000000010",
+       "handle": "@creator1",
+       "age_d": 2,
+       "ratio": 1,
+       "y": 1,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@creator1: 1.0x at 2d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000013",
+       "href": "?post=00000000-0000-4000-8002-000000000013",
+       "handle": "@creator2",
+       "age_d": 11,
+       "ratio": 1,
+       "y": 1,
+       "breakout": true,
+       "this_week": false,
+       "level": "breakout",
+       "title": "@creator2: 1.0x at 11d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000011",
+       "href": "?post=00000000-0000-4000-8002-000000000011",
+       "handle": "@creator2",
+       "age_d": 5,
+       "ratio": 3.6,
+       "y": 3.6,
+       "breakout": true,
+       "this_week": true,
+       "level": "glow",
+       "title": "@creator2: 3.6x at 5d"
+      }
+     ],
+     "this_week": 1,
+     "last_week": 1,
+     "not_drawn": 0,
+     "not_drawn_text": null,
+     "summary": "7 posts from the last 14 days by age and ratio to their creator's normal. 1 broke out this week, 1 the week before. Highest: @creator2 at 3.6x.",
+     "window": null,
+     "action": null
+    }
+   },
+   "brief": null,
+   "window": null,
+   "your_posts": [
+    {
+     "id": "00000000-0000-4000-8002-000000000001",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 1",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/1",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      975,
+      1170,
+      1690
+     ],
+     "posted_at": "2026-11-17T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000002",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 2",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/2",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      600,
+      720,
+      1040,
+      1600
+     ],
+     "posted_at": "2026-11-11T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000003",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 3",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/3",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1500,
+      1800,
+      2600,
+      4000,
+      4000
+     ],
+     "posted_at": "2026-11-05T12:00:00.000Z"
+    }
+   ],
+   "your_posts_total": 3,
+   "launches": [],
+   "next_to_make": [],
+   "pipeline": [
+    {
+     "key": "sources",
+     "label": "Sources",
+     "count": {
+      "value": 3,
+      "n": null,
+      "text": "3"
+     },
+     "conversion": null
+    },
+    {
+     "key": "read",
+     "label": "Posts read",
+     "count": {
+      "value": 9,
+      "n": null,
+      "text": "9"
+     },
+     "conversion": null
+    },
+    {
+     "key": "analysed",
+     "label": "Analysed",
+     "count": {
+      "value": 9,
+      "n": null,
+      "text": "9"
+     },
+     "conversion": "100%"
+    },
+    {
+     "key": "measured",
+     "label": "Measured",
+     "count": {
+      "value": 9,
+      "n": null,
+      "text": "9"
+     },
+     "conversion": "100%"
+    },
+    {
+     "key": "judged",
+     "label": "Judged",
+     "count": {
+      "value": 2,
+      "n": null,
+      "text": "2"
+     },
+     "conversion": "22%"
+    }
+   ],
+   "ledger_line": "Predictions this month: 0 graded, pairwise not enough yet (n 0)",
+   "ledger": {
+    "predictions": {
+     "value": 0,
+     "n": null,
+     "text": "0"
+    },
+    "pairwise": {
+     "value": null,
+     "n": 0,
+     "text": "not enough yet"
+    },
+    "note": "at chance until n 20"
+   },
+   "checklist": [
+    {
+     "id": "apify",
+     "label": "Add an Apify key",
+     "done": true,
+     "href": "/connections#apify"
+    },
+    {
+     "id": "owned",
+     "label": "Add your own accounts",
+     "done": true,
+     "href": "?setup=sources"
+    },
+    {
+     "id": "tracked",
+     "label": "Track 5 creators in your niche",
+     "done": false,
+     "href": "?setup=sources"
+    },
+    {
+     "id": "first_run",
+     "label": "Run the first sync",
+     "done": false,
+     "href": null
+    },
+    {
+     "id": "gemini",
+     "label": "Analysis key (Gemini) on the service",
+     "done": true,
+     "href": "/connections#contentlab"
+    }
+   ],
+   "setup_bar": {
+    "done": 3,
+    "total": 5,
+    "text": "Setup: 3 of 5 done"
+   }
+  },
+  "radar": {
+   "page": "radar",
+   "frame": {
+    "synced_at": "2026-11-20T07:00:00.000Z",
+    "synced_text": "Synced 5h ago",
+    "mode": {
+     "state": "thin",
+     "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+     "body": null,
+     "provider": null,
+     "setup": null
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/radar",
+    "ids": [],
+    "summary": "Radar filters: class all, state all. Vendor pages through RSSHub (Anthropic, Meta AI): not set up. Wikipedia pageviews (spike or adopted): not set up. X watch list: not set up."
+   },
+   "filters": {
+    "class": [],
+    "state": []
+   },
+   "open": {
+    "count": {
+     "value": 0,
+     "n": null,
+     "text": "0"
+    },
+    "soonest": []
+   },
+   "lanes": [],
+   "selected_event": null,
+   "pings": null,
+   "watching": [],
+   "watching_count": {
+    "value": 0,
+    "n": null,
+    "text": "0"
+   },
+   "tide": {
+    "weeks": [
+     "2026-08-29",
+     "2026-09-05",
+     "2026-09-12",
+     "2026-09-19",
+     "2026-09-26",
+     "2026-10-03",
+     "2026-10-10",
+     "2026-10-17",
+     "2026-10-24",
+     "2026-10-31",
+     "2026-11-07",
+     "2026-11-14"
+    ],
+    "series": [
+     {
+      "topic": "ai tool tutorials",
+      "values": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       3,
+       3,
+       3
+      ]
+     }
+    ]
+   },
+   "rising": [
+    {
+     "topic": "ai tool tutorials",
+     "trend": "declining",
+     "velocity": {
+      "value": 2.25,
+      "n": 9,
+      "text": "2.3 a week"
+     },
+     "delta": {
+      "value": null,
+      "n": 9,
+      "text": "Not reported"
+     },
+     "spark": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      3,
+      3
+     ]
+    }
+   ],
+   "lead_time": [],
+   "sources": [
+    {
+     "id": "hn",
+     "label": "Hacker News",
+     "family": "hn",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "hf",
+     "label": "Hugging Face models and spaces",
+     "family": "hf",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "github",
+     "label": "GitHub",
+     "family": "github",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": "No GITHUB_TOKEN: the fake-star check is off, so only organisations and accounts older than 180 days count.",
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "vendor",
+     "label": "Vendor posts",
+     "family": "vendor",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "vendor_rsshub",
+     "label": "Vendor pages through RSSHub (Anthropic, Meta AI)",
+     "family": "vendor",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "not_set_up",
+     "detail": "Set RSSHUB_URL in the Content Lab service's .env. These pages have no feed of their own.",
+     "setup": "/connections#contentlab",
+     "last_ok": null
+    },
+    {
+     "id": "wikipedia",
+     "label": "Wikipedia pageviews (spike or adopted)",
+     "family": null,
+     "cadence": "daily",
+     "cost": "free",
+     "line": null,
+     "state": "not_set_up",
+     "detail": "Set LAB_CONTACT_URL in the Content Lab service's .env. Wikimedia asks for a contact in the User-Agent.",
+     "setup": "/connections#contentlab",
+     "last_ok": null
+    },
+    {
+     "id": "x",
+     "label": "X watch list",
+     "family": "x",
+     "cadence": "hourly",
+     "cost": "priced",
+     "line": "apify.radar_x",
+     "state": "not_set_up",
+     "detail": "Add X accounts to watch in Setup, Sources.",
+     "setup": "?setup=sources",
+     "last_ok": null
+    },
+    {
+     "id": "tiktok_cc",
+     "label": "TikTok Creative Center",
+     "family": "tiktok",
+     "cadence": "daily",
+     "cost": "priced",
+     "line": "apify.radar_tiktok",
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "producthunt",
+     "label": "Product Hunt",
+     "family": "producthunt",
+     "cadence": "daily",
+     "cost": "priced",
+     "line": "apify.radar_producthunt",
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    }
+   ]
+  },
+  "breakouts": {
+   "page": "breakouts",
+   "frame": {
+    "synced_at": "2026-11-20T07:00:00.000Z",
+    "synced_text": "Synced 5h ago",
+    "mode": {
+     "state": "thin",
+     "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+     "body": null,
+     "provider": null,
+     "setup": null
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/breakouts",
+    "ids": [
+     "00000000-0000-4000-8002-000000000011",
+     "00000000-0000-4000-8002-000000000003",
+     "00000000-0000-4000-8002-000000000001",
+     "00000000-0000-4000-8002-000000000010",
+     "00000000-0000-4000-8002-000000000012",
+     "00000000-0000-4000-8002-000000000013",
+     "00000000-0000-4000-8002-000000000014",
+     "00000000-0000-4000-8002-000000000015",
+     "00000000-0000-4000-8002-000000000002"
+    ],
+    "summary": "Breakouts: 30 days. 00000000-0000-4000-8002-000000000011 creator2 3.6x. 00000000-0000-4000-8002-000000000003 brodyautomates not enough yet. 00000000-0000-4000-8002-000000000001 brodyautomates not enough yet. 00000000-0000-4000-8002-000000000010 creator1 1.0x. 00000000-0000-4000-8002-000000000012 creator1 not enough yet. 00000000-0000-4000-8002-000000000013 creator2 not enough yet. 00000000-0000-4000-8002-000000000014 creator1 not enough yet. 00000000-0000-4000-8002-000000000015 creator2 not enough yet. 00000000-0000-4000-8002-000000000002 brodyautomates not enough yet."
+   },
+   "filters": {
+    "platform": null,
+    "format": null,
+    "quadrant": null,
+    "days": 30,
+    "dual_high": false,
+    "mine": false,
+    "creator": null
+   },
+   "creator": null,
+   "platforms": [
+    "instagram",
+    "tiktok"
+   ],
+   "formats": [
+    "AI tool tutorials"
+   ],
+   "dual_high_gate": null,
+   "field": {
+    "points": [
+     {
+      "post_id": "00000000-0000-4000-8002-000000000010",
+      "x": -1.0511525224473812,
+      "y": 0,
+      "owned": false,
+      "dual_high": false,
+      "quadrant": null,
+      "label": "creator1: 1.0x"
+     },
+     {
+      "post_id": "00000000-0000-4000-8002-000000000011",
+      "x": -1.2108533653148932,
+      "y": 0.5563025007672873,
+      "owned": false,
+      "dual_high": false,
+      "quadrant": null,
+      "label": "creator2: 3.6x"
+     }
+    ],
+    "x_label": "Depth (likes, comments and saves per view, log)",
+    "y_label": "Breakout ratio (log)",
+    "x_split": null,
+    "y_split": null,
+    "bins": {
+     "x_edges": [
+      -1.2108533653148932,
+      -1.1908907598314542,
+      -1.1709281543480152,
+      -1.1509655488645762,
+      -1.1310029433811373,
+      -1.111040337897698,
+      -1.091077732414259,
+      -1.0711151269308201,
+      -1.0511525214473811
+     ],
+     "y_edges": [
+      0,
+      0.0695378127209109,
+      0.1390756254418218,
+      0.2086134381627327,
+      0.2781512508836436,
+      0.34768906360455454,
+      0.4172268763254654,
+      0.4867646890463763,
+      0.5563025017672872
+     ],
+     "counts": [
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "n": 2,
+    "not_drawn_text": "7 not drawn: no ratio, no depth or under 5 posts of baseline yet"
+   },
+   "cards": [
+    {
+     "id": "00000000-0000-4000-8002-000000000011",
+     "platform": "tiktok",
+     "creator": "creator2",
+     "caption": "creator post 1",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/tiktok/creator2/11",
+     "owned": false,
+     "ratio": {
+      "value": 3.6,
+      "n": 6,
+      "text": "3.6x",
+      "lo": 2.736,
+      "hi": 4.716
+     },
+     "interval_text": "90% interval 2.7x to 4.7x",
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": true,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      7500,
+      9000,
+      13000
+     ],
+     "posted_at": "2026-11-15T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000003",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 3",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/3",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1500,
+      1800,
+      2600,
+      4000,
+      4000
+     ],
+     "posted_at": "2026-11-05T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000001",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 1",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/1",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      975,
+      1170,
+      1690
+     ],
+     "posted_at": "2026-11-17T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000010",
+     "platform": "instagram",
+     "creator": "creator1",
+     "caption": "creator post 0",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/creator1/10",
+     "owned": false,
+     "ratio": {
+      "value": 1,
+      "n": 6,
+      "text": "1.0x",
+      "lo": 0.76,
+      "hi": 1.31
+     },
+     "interval_text": "90% interval 0.8x to 1.3x",
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1875,
+      2250
+     ],
+     "posted_at": "2026-11-18T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000012",
+     "platform": "instagram",
+     "creator": "creator1",
+     "caption": "creator post 2",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/creator1/12",
+     "owned": false,
+     "ratio": {
+      "value": null,
+      "n": 4,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1875,
+      2250,
+      3250,
+      5000
+     ],
+     "posted_at": "2026-11-12T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000013",
+     "platform": "tiktok",
+     "creator": "creator2",
+     "caption": "creator post 3",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/tiktok/creator2/13",
+     "owned": false,
+     "ratio": {
+      "value": null,
+      "n": 4,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": true,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1875,
+      2250,
+      3250,
+      5000
+     ],
+     "posted_at": "2026-11-09T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000014",
+     "platform": "instagram",
+     "creator": "creator1",
+     "caption": "creator post 4",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/creator1/14",
+     "owned": false,
+     "ratio": {
+      "value": null,
+      "n": 4,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1875,
+      2250,
+      3250,
+      5000,
+      5000
+     ],
+     "posted_at": "2026-11-06T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000015",
+     "platform": "tiktok",
+     "creator": "creator2",
+     "caption": "creator post 5",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/tiktok/creator2/15",
+     "owned": false,
+     "ratio": {
+      "value": null,
+      "n": 4,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": true,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1875,
+      2250,
+      3250,
+      5000,
+      5000
+     ],
+     "posted_at": "2026-11-03T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000002",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 2",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/2",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      600,
+      720,
+      1040,
+      1600
+     ],
+     "posted_at": "2026-11-11T12:00:00.000Z"
+    }
+   ],
+   "next_cursor": null
+  },
+  "playbook": {
+   "page": "playbook",
+   "frame": {
+    "synced_at": "2026-11-20T07:00:00.000Z",
+    "synced_text": "Synced 5h ago",
+    "mode": {
+     "state": "thin",
+     "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+     "body": null,
+     "provider": null,
+     "setup": null
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/playbook",
+    "ids": [],
+    "summary": "Playbook: AI tool tutorials. Under the family gate."
+   },
+   "families": [
+    {
+     "id": "AI tool tutorials",
+     "label": "AI tool tutorials",
+     "breakouts": 3
+    }
+   ],
+   "family": "AI tool tutorials",
+   "gate": {
+    "text": "AI tool tutorials needs 8 breakouts and 8 controls before it gets a profile (now 3 and 3). At the recent pace that is about 2027-01-06.",
+    "cases": 3,
+    "controls": 3,
+    "eta": "2027-01-06"
+   },
+   "beats": {
+    "labels": [
+     "Hook",
+     "Setup",
+     "Body",
+     "Payoff"
+    ],
+    "breakouts": [
+     0.1,
+     0.25,
+     0.5,
+     0.15
+    ],
+    "yours": [
+     0.1,
+     0.25,
+     0.5,
+     0.15
+    ],
+    "wpm": {
+     "breakouts": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "yours": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     }
+    },
+    "duration": {
+     "breakouts": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "yours": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     }
+    }
+   },
+   "lifts": [],
+   "hidden_line": null,
+   "dna": null,
+   "rules": []
+  },
+  "ideas": {
+   "page": "ideas",
+   "frame": {
+    "synced_at": "2026-11-20T07:00:00.000Z",
+    "synced_text": "Synced 5h ago",
+    "mode": {
+     "state": "thin",
+     "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+     "body": null,
+     "provider": null,
+     "setup": null
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/ideas",
+    "ids": [],
+    "summary": "No idea selected. Group all."
+   },
+   "spread": {
+    "text": "Spread: not enough yet (n 0).",
+    "pct": {
+     "value": null,
+     "n": 0,
+     "text": "not enough yet"
+    }
+   },
+   "groups": [
+    {
+     "id": "window_open",
+     "label": "Window open",
+     "items": []
+    },
+    {
+     "id": "early",
+     "label": "Early",
+     "items": []
+    },
+    {
+     "id": "no_window",
+     "label": "No window",
+     "items": []
+    },
+    {
+     "id": "scripts",
+     "label": "Scripts",
+     "items": []
+    },
+    {
+     "id": "used",
+     "label": "Used",
+     "items": []
+    },
+    {
+     "id": "dismissed",
+     "label": "Dismissed",
+     "items": []
+    }
+   ],
+   "selected": null,
+   "generate": {
+    "enabled": true,
+    "text": "Writes 24, keeps the 10 most different."
+   }
+  },
+  "ledger": {
+   "page": "ledger",
+   "frame": {
+    "synced_at": "2026-11-20T07:00:00.000Z",
+    "synced_text": "Synced 5h ago",
+    "mode": {
+     "state": "thin",
+     "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+     "body": null,
+     "provider": null,
+     "setup": null
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/ledger",
+    "ids": [],
+    "summary": "When your pick said Above your normal: not enough yet (n 0)."
+   },
+   "calibration": "When your pick said Above your normal: not enough yet (n 0).",
+   "calibration_figure": null,
+   "calibration_note": null,
+   "reliability": [
+    {
+     "band": "below",
+     "predicted": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "landed": {
+      "value": null,
+      "n": 0,
+      "text": "not enough yet"
+     },
+     "n": 0
+    },
+    {
+     "band": "normal",
+     "predicted": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "landed": {
+      "value": null,
+      "n": 0,
+      "text": "not enough yet"
+     },
+     "n": 0
+    },
+    {
+     "band": "above",
+     "predicted": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "landed": {
+      "value": null,
+      "n": 0,
+      "text": "not enough yet"
+     },
+     "n": 0
+    },
+    {
+     "band": "breakout",
+     "predicted": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "landed": {
+      "value": null,
+      "n": 0,
+      "text": "not enough yet"
+     },
+     "n": 0
+    }
+   ],
+   "predictors": [
+    {
+     "id": "creator_median",
+     "label": "Your normal",
+     "verdict": "baseline",
+     "text": "not enough yet",
+     "n": 0,
+     "hidden": false,
+     "reason": null,
+     "never_hidden": true
+    },
+    {
+     "id": "brody",
+     "label": "Your pick",
+     "verdict": "not_enough",
+     "text": "not enough yet",
+     "n": 0,
+     "hidden": false,
+     "reason": null,
+     "never_hidden": false
+    },
+    {
+     "id": "sh_24h",
+     "label": "24-hour forecast",
+     "verdict": "not_enough",
+     "text": "not enough yet",
+     "n": 0,
+     "hidden": true,
+     "reason": "Hidden: 24-hour forecast has 0 graded posts. It shows once it beats your normal on 20.",
+     "never_hidden": false
+    }
+   ],
+   "predictions": [],
+   "tests": [],
+   "forecasts": []
+  }
+ },
+ "variants": {
+  "today?period=7": {
+   "page": "today",
+   "frame": {
+    "synced_at": "2026-11-20T07:00:00.000Z",
+    "synced_text": "Synced 5h ago",
+    "mode": {
+     "state": "thin",
+     "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+     "body": null,
+     "provider": null,
+     "setup": null
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab",
+    "ids": [
+     "00000000-0000-4000-8002-000000000011",
+     "00000000-0000-4000-8002-000000000013",
+     "00000000-0000-4000-8002-000000000015"
+    ],
+    "summary": "Today, 7 days. Your posts vs your normal: not enough yet. Breakouts in your niche (7 days): not enough yet."
+   },
+   "period": 7,
+   "platform": null,
+   "platforms": [
+    "instagram"
+   ],
+   "platform_label": "All platforms",
+   "hero_a": {
+    "label": "Your posts vs your normal",
+    "value": {
+     "value": null,
+     "n": 1,
+     "text": "not enough yet"
+    },
+    "delta": null,
+    "tone": null,
+    "age_matched": true,
+    "dots": [
+     {
+      "day": "2026-10-22",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-23",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-24",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-25",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-26",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-27",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-28",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-29",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-30",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-31",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-01",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-02",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-03",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-04",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-05",
+      "value": 2,
+      "lit": true
+     },
+     {
+      "day": "2026-11-06",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-07",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-08",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-09",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-10",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-11",
+      "value": 0.8,
+      "lit": true
+     },
+     {
+      "day": "2026-11-12",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-13",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-14",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-15",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-16",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-17",
+      "value": 1.3,
+      "lit": true
+     },
+     {
+      "day": "2026-11-18",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-19",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-20",
+      "value": null,
+      "lit": false
+     }
+    ],
+    "dots_prev": [
+     {
+      "day": "2026-09-22",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-23",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-24",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-25",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-26",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-27",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-28",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-29",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-30",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-01",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-02",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-03",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-04",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-05",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-06",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-07",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-08",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-09",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-10",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-11",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-12",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-13",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-14",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-15",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-16",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-17",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-18",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-19",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-20",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-21",
+      "value": null,
+      "lit": false
+     }
+    ],
+    "clouds": [
+     {
+      "id": "prev",
+      "label": "The 30 days before: 0 of 30 days with a post",
+      "total": 30,
+      "lit": 0
+     },
+     {
+      "id": "cur",
+      "label": "The last 30 days: 3 of 30 days with a post",
+      "total": 30,
+      "lit": 3
+     }
+    ]
+   },
+   "hero_b": {
+    "label": "Breakouts in your niche",
+    "value": {
+     "value": null,
+     "n": 2,
+     "text": "not enough yet"
+    },
+    "delta": null,
+    "tone": null,
+    "sub": "of 2 tracked posts",
+    "dots": [
+     {
+      "day": "2026-11-14",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-15",
+      "value": 1,
+      "lit": true
+     },
+     {
+      "day": "2026-11-16",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-17",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-18",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-19",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-20",
+      "value": 0,
+      "lit": false
+     }
+    ],
+    "dots_prev": [
+     {
+      "day": "2026-11-07",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-08",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-09",
+      "value": 1,
+      "lit": true
+     },
+     {
+      "day": "2026-11-10",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-11",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-12",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-13",
+      "value": 0,
+      "lit": false
+     }
+    ],
+    "clouds": [
+     {
+      "id": "prev",
+      "label": "The week before: 1 of 7 days with a breakout",
+      "total": 7,
+      "lit": 1
+     },
+     {
+      "id": "cur",
+      "label": "This week: 1 of 7 days with a breakout",
+      "total": 7,
+      "lit": 1
+     }
+    ]
+   },
+   "hero_graphs": {
+    "network": {
+     "state": "ready",
+     "label": "Creator network",
+     "nodes": [
+      {
+       "id": "00000000-0000-4000-8001-000000000011",
+       "handle": "@creator2",
+       "name": "@creator2",
+       "platform": "tiktok",
+       "breakouts": 3,
+       "hot": true,
+       "topic": "ai tool tutorials",
+       "href": "/lab/breakouts?creator=00000000-0000-4000-8001-000000000011&days=30",
+       "title": "@creator2: 3 breakouts in 30 days",
+       "size": 1,
+       "labelled": true,
+       "x": -1,
+       "y": 0,
+       "z": 0
+      },
+      {
+       "id": "00000000-0000-4000-8001-000000000010",
+       "handle": "@creator1",
+       "name": "@creator1",
+       "platform": "instagram",
+       "breakouts": 0,
+       "hot": false,
+       "topic": "ai tool tutorials",
+       "href": "/lab/breakouts?creator=00000000-0000-4000-8001-000000000010&days=30",
+       "title": "@creator1: 0 breakouts in 30 days",
+       "size": 0,
+       "labelled": false,
+       "x": 1,
+       "y": 0,
+       "z": 0
+      }
+     ],
+     "edges": [],
+     "max_breakouts": 3,
+     "drawn": 2,
+     "total": 2,
+     "summary": "2 tracked creators, 1 with breakouts in the last 30 days. Linked when they covered the same launch or share a topic; the 0 strongest links are drawn. Most breakouts: @creator2 (3). Topic links need post embeddings, so only launch links are drawn.",
+     "brief_finding": null,
+     "action": null
+    },
+    "chart": {
+     "window_days": 14,
+     "x_domain": [
+      14,
+      0
+     ],
+     "x_ticks": [
+      {
+       "value": 14,
+       "label": "14d ago"
+      },
+      {
+       "value": 7,
+       "label": "7d"
+      },
+      {
+       "value": 0,
+       "label": "now"
+      }
+     ],
+     "y_domain": [
+      0.1,
+      10
+     ],
+     "guides": [
+      {
+       "value": 0.1,
+       "label": "0.1x",
+       "emphasis": false,
+       "dashed": false
+      },
+      {
+       "value": 0.3,
+       "label": "0.3x",
+       "emphasis": false,
+       "dashed": false
+      },
+      {
+       "value": 1,
+       "label": "1x",
+       "emphasis": true,
+       "dashed": false
+      },
+      {
+       "value": 3,
+       "label": "3x",
+       "emphasis": true,
+       "dashed": true
+      },
+      {
+       "value": 10,
+       "label": "10x",
+       "emphasis": false,
+       "dashed": false
+      }
+     ],
+     "band": {
+      "from": 7,
+      "to": 0,
+      "label": "Last 7 days"
+     },
+     "threshold": 3,
+     "state": "ready",
+     "label": "Breakouts",
+     "points": [
+      {
+       "post_id": "00000000-0000-4000-8002-000000000014",
+       "href": "?post=00000000-0000-4000-8002-000000000014",
+       "handle": "@creator1",
+       "age_d": 14,
+       "ratio": 1,
+       "y": 1,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@creator1: 1.0x at 14d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000002",
+       "href": "?post=00000000-0000-4000-8002-000000000002",
+       "handle": "@brodyautomates",
+       "age_d": 9,
+       "ratio": 0.8,
+       "y": 0.8,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@brodyautomates: 0.8x at 9d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000012",
+       "href": "?post=00000000-0000-4000-8002-000000000012",
+       "handle": "@creator1",
+       "age_d": 8,
+       "ratio": 1,
+       "y": 1,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@creator1: 1.0x at 8d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000001",
+       "href": "?post=00000000-0000-4000-8002-000000000001",
+       "handle": "@brodyautomates",
+       "age_d": 3,
+       "ratio": 1.3,
+       "y": 1.3,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@brodyautomates: 1.3x at 3d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000010",
+       "href": "?post=00000000-0000-4000-8002-000000000010",
+       "handle": "@creator1",
+       "age_d": 2,
+       "ratio": 1,
+       "y": 1,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@creator1: 1.0x at 2d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000013",
+       "href": "?post=00000000-0000-4000-8002-000000000013",
+       "handle": "@creator2",
+       "age_d": 11,
+       "ratio": 1,
+       "y": 1,
+       "breakout": true,
+       "this_week": false,
+       "level": "breakout",
+       "title": "@creator2: 1.0x at 11d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000011",
+       "href": "?post=00000000-0000-4000-8002-000000000011",
+       "handle": "@creator2",
+       "age_d": 5,
+       "ratio": 3.6,
+       "y": 3.6,
+       "breakout": true,
+       "this_week": true,
+       "level": "glow",
+       "title": "@creator2: 3.6x at 5d"
+      }
+     ],
+     "this_week": 1,
+     "last_week": 1,
+     "not_drawn": 0,
+     "not_drawn_text": null,
+     "summary": "7 posts from the last 14 days by age and ratio to their creator's normal. 1 broke out this week, 1 the week before. Highest: @creator2 at 3.6x.",
+     "window": null,
+     "action": null
+    }
+   },
+   "brief": null,
+   "window": null,
+   "your_posts": [
+    {
+     "id": "00000000-0000-4000-8002-000000000001",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 1",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/1",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      975,
+      1170,
+      1690
+     ],
+     "posted_at": "2026-11-17T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000002",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 2",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/2",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      600,
+      720,
+      1040,
+      1600
+     ],
+     "posted_at": "2026-11-11T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000003",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 3",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/3",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1500,
+      1800,
+      2600,
+      4000,
+      4000
+     ],
+     "posted_at": "2026-11-05T12:00:00.000Z"
+    }
+   ],
+   "your_posts_total": 3,
+   "launches": [],
+   "next_to_make": [],
+   "pipeline": [
+    {
+     "key": "sources",
+     "label": "Sources",
+     "count": {
+      "value": 3,
+      "n": null,
+      "text": "3"
+     },
+     "conversion": null
+    },
+    {
+     "key": "read",
+     "label": "Posts read",
+     "count": {
+      "value": 9,
+      "n": null,
+      "text": "9"
+     },
+     "conversion": null
+    },
+    {
+     "key": "analysed",
+     "label": "Analysed",
+     "count": {
+      "value": 9,
+      "n": null,
+      "text": "9"
+     },
+     "conversion": "100%"
+    },
+    {
+     "key": "measured",
+     "label": "Measured",
+     "count": {
+      "value": 9,
+      "n": null,
+      "text": "9"
+     },
+     "conversion": "100%"
+    },
+    {
+     "key": "judged",
+     "label": "Judged",
+     "count": {
+      "value": 2,
+      "n": null,
+      "text": "2"
+     },
+     "conversion": "22%"
+    }
+   ],
+   "ledger_line": "Predictions this month: 0 graded, pairwise not enough yet (n 0)",
+   "ledger": {
+    "predictions": {
+     "value": 0,
+     "n": null,
+     "text": "0"
+    },
+    "pairwise": {
+     "value": null,
+     "n": 0,
+     "text": "not enough yet"
+    },
+    "note": "at chance until n 20"
+   },
+   "checklist": [
+    {
+     "id": "apify",
+     "label": "Add an Apify key",
+     "done": true,
+     "href": "/connections#apify"
+    },
+    {
+     "id": "owned",
+     "label": "Add your own accounts",
+     "done": true,
+     "href": "?setup=sources"
+    },
+    {
+     "id": "tracked",
+     "label": "Track 5 creators in your niche",
+     "done": false,
+     "href": "?setup=sources"
+    },
+    {
+     "id": "first_run",
+     "label": "Run the first sync",
+     "done": false,
+     "href": null
+    },
+    {
+     "id": "gemini",
+     "label": "Analysis key (Gemini) on the service",
+     "done": true,
+     "href": "/connections#contentlab"
+    }
+   ],
+   "setup_bar": {
+    "done": 3,
+    "total": 5,
+    "text": "Setup: 3 of 5 done"
+   }
+  },
+  "radar?state=open": {
+   "page": "radar",
+   "frame": {
+    "synced_at": "2026-11-20T07:00:00.000Z",
+    "synced_text": "Synced 5h ago",
+    "mode": {
+     "state": "thin",
+     "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+     "body": null,
+     "provider": null,
+     "setup": null
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/radar",
+    "ids": [],
+    "summary": "Radar filters: class all, state open. Vendor pages through RSSHub (Anthropic, Meta AI): not set up. Wikipedia pageviews (spike or adopted): not set up. X watch list: not set up."
+   },
+   "filters": {
+    "class": [],
+    "state": [
+     "open"
+    ]
+   },
+   "open": {
+    "count": {
+     "value": 0,
+     "n": null,
+     "text": "0"
+    },
+    "soonest": []
+   },
+   "lanes": [],
+   "selected_event": null,
+   "pings": null,
+   "watching": [],
+   "watching_count": {
+    "value": 0,
+    "n": null,
+    "text": "0"
+   },
+   "tide": {
+    "weeks": [
+     "2026-08-29",
+     "2026-09-05",
+     "2026-09-12",
+     "2026-09-19",
+     "2026-09-26",
+     "2026-10-03",
+     "2026-10-10",
+     "2026-10-17",
+     "2026-10-24",
+     "2026-10-31",
+     "2026-11-07",
+     "2026-11-14"
+    ],
+    "series": [
+     {
+      "topic": "ai tool tutorials",
+      "values": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       3,
+       3,
+       3
+      ]
+     }
+    ]
+   },
+   "rising": [
+    {
+     "topic": "ai tool tutorials",
+     "trend": "declining",
+     "velocity": {
+      "value": 2.25,
+      "n": 9,
+      "text": "2.3 a week"
+     },
+     "delta": {
+      "value": null,
+      "n": 9,
+      "text": "Not reported"
+     },
+     "spark": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      3,
+      3
+     ]
+    }
+   ],
+   "lead_time": [],
+   "sources": [
+    {
+     "id": "hn",
+     "label": "Hacker News",
+     "family": "hn",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "hf",
+     "label": "Hugging Face models and spaces",
+     "family": "hf",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "github",
+     "label": "GitHub",
+     "family": "github",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": "No GITHUB_TOKEN: the fake-star check is off, so only organisations and accounts older than 180 days count.",
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "vendor",
+     "label": "Vendor posts",
+     "family": "vendor",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "vendor_rsshub",
+     "label": "Vendor pages through RSSHub (Anthropic, Meta AI)",
+     "family": "vendor",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "not_set_up",
+     "detail": "Set RSSHUB_URL in the Content Lab service's .env. These pages have no feed of their own.",
+     "setup": "/connections#contentlab",
+     "last_ok": null
+    },
+    {
+     "id": "wikipedia",
+     "label": "Wikipedia pageviews (spike or adopted)",
+     "family": null,
+     "cadence": "daily",
+     "cost": "free",
+     "line": null,
+     "state": "not_set_up",
+     "detail": "Set LAB_CONTACT_URL in the Content Lab service's .env. Wikimedia asks for a contact in the User-Agent.",
+     "setup": "/connections#contentlab",
+     "last_ok": null
+    },
+    {
+     "id": "x",
+     "label": "X watch list",
+     "family": "x",
+     "cadence": "hourly",
+     "cost": "priced",
+     "line": "apify.radar_x",
+     "state": "not_set_up",
+     "detail": "Add X accounts to watch in Setup, Sources.",
+     "setup": "?setup=sources",
+     "last_ok": null
+    },
+    {
+     "id": "tiktok_cc",
+     "label": "TikTok Creative Center",
+     "family": "tiktok",
+     "cadence": "daily",
+     "cost": "priced",
+     "line": "apify.radar_tiktok",
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "producthunt",
+     "label": "Product Hunt",
+     "family": "producthunt",
+     "cadence": "daily",
+     "cost": "priced",
+     "line": "apify.radar_producthunt",
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    }
+   ]
+  },
+  "radar?class=spike": {
+   "page": "radar",
+   "frame": {
+    "synced_at": "2026-11-20T07:00:00.000Z",
+    "synced_text": "Synced 5h ago",
+    "mode": {
+     "state": "thin",
+     "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+     "body": null,
+     "provider": null,
+     "setup": null
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/radar",
+    "ids": [],
+    "summary": "Radar filters: class spike, state all. Vendor pages through RSSHub (Anthropic, Meta AI): not set up. Wikipedia pageviews (spike or adopted): not set up. X watch list: not set up."
+   },
+   "filters": {
+    "class": [
+     "spike"
+    ],
+    "state": []
+   },
+   "open": {
+    "count": {
+     "value": 0,
+     "n": null,
+     "text": "0"
+    },
+    "soonest": []
+   },
+   "lanes": [],
+   "selected_event": null,
+   "pings": null,
+   "watching": [],
+   "watching_count": {
+    "value": 0,
+    "n": null,
+    "text": "0"
+   },
+   "tide": {
+    "weeks": [
+     "2026-08-29",
+     "2026-09-05",
+     "2026-09-12",
+     "2026-09-19",
+     "2026-09-26",
+     "2026-10-03",
+     "2026-10-10",
+     "2026-10-17",
+     "2026-10-24",
+     "2026-10-31",
+     "2026-11-07",
+     "2026-11-14"
+    ],
+    "series": [
+     {
+      "topic": "ai tool tutorials",
+      "values": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       3,
+       3,
+       3
+      ]
+     }
+    ]
+   },
+   "rising": [
+    {
+     "topic": "ai tool tutorials",
+     "trend": "declining",
+     "velocity": {
+      "value": 2.25,
+      "n": 9,
+      "text": "2.3 a week"
+     },
+     "delta": {
+      "value": null,
+      "n": 9,
+      "text": "Not reported"
+     },
+     "spark": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      3,
+      3
+     ]
+    }
+   ],
+   "lead_time": [],
+   "sources": [
+    {
+     "id": "hn",
+     "label": "Hacker News",
+     "family": "hn",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "hf",
+     "label": "Hugging Face models and spaces",
+     "family": "hf",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "github",
+     "label": "GitHub",
+     "family": "github",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": "No GITHUB_TOKEN: the fake-star check is off, so only organisations and accounts older than 180 days count.",
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "vendor",
+     "label": "Vendor posts",
+     "family": "vendor",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "vendor_rsshub",
+     "label": "Vendor pages through RSSHub (Anthropic, Meta AI)",
+     "family": "vendor",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "not_set_up",
+     "detail": "Set RSSHUB_URL in the Content Lab service's .env. These pages have no feed of their own.",
+     "setup": "/connections#contentlab",
+     "last_ok": null
+    },
+    {
+     "id": "wikipedia",
+     "label": "Wikipedia pageviews (spike or adopted)",
+     "family": null,
+     "cadence": "daily",
+     "cost": "free",
+     "line": null,
+     "state": "not_set_up",
+     "detail": "Set LAB_CONTACT_URL in the Content Lab service's .env. Wikimedia asks for a contact in the User-Agent.",
+     "setup": "/connections#contentlab",
+     "last_ok": null
+    },
+    {
+     "id": "x",
+     "label": "X watch list",
+     "family": "x",
+     "cadence": "hourly",
+     "cost": "priced",
+     "line": "apify.radar_x",
+     "state": "not_set_up",
+     "detail": "Add X accounts to watch in Setup, Sources.",
+     "setup": "?setup=sources",
+     "last_ok": null
+    },
+    {
+     "id": "tiktok_cc",
+     "label": "TikTok Creative Center",
+     "family": "tiktok",
+     "cadence": "daily",
+     "cost": "priced",
+     "line": "apify.radar_tiktok",
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "producthunt",
+     "label": "Product Hunt",
+     "family": "producthunt",
+     "cadence": "daily",
+     "cost": "priced",
+     "line": "apify.radar_producthunt",
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    }
+   ]
+  },
+  "breakouts?dual_high=1": {
+   "page": "breakouts",
+   "frame": {
+    "synced_at": "2026-11-20T07:00:00.000Z",
+    "synced_text": "Synced 5h ago",
+    "mode": {
+     "state": "thin",
+     "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+     "body": null,
+     "provider": null,
+     "setup": null
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/breakouts",
+    "ids": [],
+    "summary": "Breakouts: 30 days, Dual-High only."
+   },
+   "filters": {
+    "platform": null,
+    "format": null,
+    "quadrant": null,
+    "days": 30,
+    "dual_high": true,
+    "mine": false,
+    "creator": null
+   },
+   "creator": null,
+   "platforms": [
+    "instagram",
+    "tiktok"
+   ],
+   "formats": [
+    "AI tool tutorials"
+   ],
+   "dual_high_gate": "not enough yet",
+   "field": {
+    "points": [],
+    "x_label": "Depth (likes, comments and saves per view, log)",
+    "y_label": "Breakout ratio (log)",
+    "x_split": null,
+    "y_split": null,
+    "bins": {
+     "x_edges": [
+      0,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1
+     ],
+     "y_edges": [
+      0,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1
+     ],
+     "counts": [
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "n": 0,
+    "not_drawn_text": null
+   },
+   "cards": [],
+   "next_cursor": null
+  },
+  "breakouts?mine=1": {
+   "page": "breakouts",
+   "frame": {
+    "synced_at": "2026-11-20T07:00:00.000Z",
+    "synced_text": "Synced 5h ago",
+    "mode": {
+     "state": "thin",
+     "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+     "body": null,
+     "provider": null,
+     "setup": null
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/breakouts",
+    "ids": [
+     "00000000-0000-4000-8002-000000000003",
+     "00000000-0000-4000-8002-000000000001",
+     "00000000-0000-4000-8002-000000000002"
+    ],
+    "summary": "Breakouts: 30 days, mine only. 00000000-0000-4000-8002-000000000003 brodyautomates not enough yet. 00000000-0000-4000-8002-000000000001 brodyautomates not enough yet. 00000000-0000-4000-8002-000000000002 brodyautomates not enough yet."
+   },
+   "filters": {
+    "platform": null,
+    "format": null,
+    "quadrant": null,
+    "days": 30,
+    "dual_high": false,
+    "mine": true,
+    "creator": null
+   },
+   "creator": null,
+   "platforms": [
+    "instagram",
+    "tiktok"
+   ],
+   "formats": [
+    "AI tool tutorials"
+   ],
+   "dual_high_gate": null,
+   "field": {
+    "points": [],
+    "x_label": "Depth (likes, comments and saves per view, log)",
+    "y_label": "Breakout ratio (log)",
+    "x_split": null,
+    "y_split": null,
+    "bins": {
+     "x_edges": [
+      0,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1
+     ],
+     "y_edges": [
+      0,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1
+     ],
+     "counts": [
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "n": 0,
+    "not_drawn_text": "3 not drawn: no ratio, no depth or under 5 posts of baseline yet"
+   },
+   "cards": [
+    {
+     "id": "00000000-0000-4000-8002-000000000003",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 3",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/3",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1500,
+      1800,
+      2600,
+      4000,
+      4000
+     ],
+     "posted_at": "2026-11-05T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000001",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 1",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/1",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      975,
+      1170,
+      1690
+     ],
+     "posted_at": "2026-11-17T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000002",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 2",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/2",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      600,
+      720,
+      1040,
+      1600
+     ],
+     "posted_at": "2026-11-11T12:00:00.000Z"
+    }
+   ],
+   "next_cursor": null
+  },
+  "today?platform=instagram": {
+   "page": "today",
+   "frame": {
+    "synced_at": "2026-11-20T07:00:00.000Z",
+    "synced_text": "Synced 5h ago",
+    "mode": {
+     "state": "thin",
+     "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+     "body": null,
+     "provider": null,
+     "setup": null
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab",
+    "ids": [],
+    "summary": "Today, 30 days, instagram. Your posts vs your normal: not enough yet. Breakouts in your niche (7 days): not enough yet."
+   },
+   "period": 30,
+   "platform": "instagram",
+   "platforms": [
+    "instagram"
+   ],
+   "platform_label": "instagram",
+   "hero_a": {
+    "label": "Your posts vs your normal",
+    "value": {
+     "value": null,
+     "n": 3,
+     "text": "not enough yet"
+    },
+    "delta": null,
+    "tone": null,
+    "age_matched": true,
+    "dots": [
+     {
+      "day": "2026-10-22",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-23",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-24",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-25",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-26",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-27",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-28",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-29",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-30",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-31",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-01",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-02",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-03",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-04",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-05",
+      "value": 2,
+      "lit": true
+     },
+     {
+      "day": "2026-11-06",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-07",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-08",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-09",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-10",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-11",
+      "value": 0.8,
+      "lit": true
+     },
+     {
+      "day": "2026-11-12",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-13",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-14",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-15",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-16",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-17",
+      "value": 1.3,
+      "lit": true
+     },
+     {
+      "day": "2026-11-18",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-19",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-20",
+      "value": null,
+      "lit": false
+     }
+    ],
+    "dots_prev": [
+     {
+      "day": "2026-09-22",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-23",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-24",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-25",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-26",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-27",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-28",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-29",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-30",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-01",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-02",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-03",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-04",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-05",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-06",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-07",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-08",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-09",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-10",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-11",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-12",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-13",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-14",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-15",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-16",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-17",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-18",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-19",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-20",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-21",
+      "value": null,
+      "lit": false
+     }
+    ],
+    "clouds": [
+     {
+      "id": "prev",
+      "label": "The 30 days before: 0 of 30 days with a post",
+      "total": 30,
+      "lit": 0
+     },
+     {
+      "id": "cur",
+      "label": "The last 30 days: 3 of 30 days with a post",
+      "total": 30,
+      "lit": 3
+     }
+    ]
+   },
+   "hero_b": {
+    "label": "Breakouts in your niche",
+    "value": {
+     "value": null,
+     "n": 1,
+     "text": "not enough yet"
+    },
+    "delta": null,
+    "tone": null,
+    "sub": "of 1 tracked posts",
+    "dots": [
+     {
+      "day": "2026-11-14",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-15",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-16",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-17",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-18",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-19",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-20",
+      "value": 0,
+      "lit": false
+     }
+    ],
+    "dots_prev": [
+     {
+      "day": "2026-11-07",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-08",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-09",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-10",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-11",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-12",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-13",
+      "value": 0,
+      "lit": false
+     }
+    ],
+    "clouds": [
+     {
+      "id": "prev",
+      "label": "The week before: 0 of 7 days with a breakout",
+      "total": 7,
+      "lit": 0
+     },
+     {
+      "id": "cur",
+      "label": "This week: 0 of 7 days with a breakout",
+      "total": 7,
+      "lit": 0
+     }
+    ]
+   },
+   "hero_graphs": {
+    "network": {
+     "state": "ready",
+     "label": "Creator network",
+     "nodes": [
+      {
+       "id": "00000000-0000-4000-8001-000000000011",
+       "handle": "@creator2",
+       "name": "@creator2",
+       "platform": "tiktok",
+       "breakouts": 3,
+       "hot": true,
+       "topic": "ai tool tutorials",
+       "href": "/lab/breakouts?creator=00000000-0000-4000-8001-000000000011&days=30",
+       "title": "@creator2: 3 breakouts in 30 days",
+       "size": 1,
+       "labelled": true,
+       "x": -1,
+       "y": 0,
+       "z": 0
+      },
+      {
+       "id": "00000000-0000-4000-8001-000000000010",
+       "handle": "@creator1",
+       "name": "@creator1",
+       "platform": "instagram",
+       "breakouts": 0,
+       "hot": false,
+       "topic": "ai tool tutorials",
+       "href": "/lab/breakouts?creator=00000000-0000-4000-8001-000000000010&days=30",
+       "title": "@creator1: 0 breakouts in 30 days",
+       "size": 0,
+       "labelled": false,
+       "x": 1,
+       "y": 0,
+       "z": 0
+      }
+     ],
+     "edges": [],
+     "max_breakouts": 3,
+     "drawn": 2,
+     "total": 2,
+     "summary": "2 tracked creators, 1 with breakouts in the last 30 days. Linked when they covered the same launch or share a topic; the 0 strongest links are drawn. Most breakouts: @creator2 (3). Topic links need post embeddings, so only launch links are drawn.",
+     "brief_finding": null,
+     "action": null
+    },
+    "chart": {
+     "window_days": 14,
+     "x_domain": [
+      14,
+      0
+     ],
+     "x_ticks": [
+      {
+       "value": 14,
+       "label": "14d ago"
+      },
+      {
+       "value": 7,
+       "label": "7d"
+      },
+      {
+       "value": 0,
+       "label": "now"
+      }
+     ],
+     "y_domain": [
+      0.1,
+      10
+     ],
+     "guides": [
+      {
+       "value": 0.1,
+       "label": "0.1x",
+       "emphasis": false,
+       "dashed": false
+      },
+      {
+       "value": 0.3,
+       "label": "0.3x",
+       "emphasis": false,
+       "dashed": false
+      },
+      {
+       "value": 1,
+       "label": "1x",
+       "emphasis": true,
+       "dashed": false
+      },
+      {
+       "value": 3,
+       "label": "3x",
+       "emphasis": true,
+       "dashed": true
+      },
+      {
+       "value": 10,
+       "label": "10x",
+       "emphasis": false,
+       "dashed": false
+      }
+     ],
+     "band": {
+      "from": 7,
+      "to": 0,
+      "label": "Last 7 days"
+     },
+     "threshold": 3,
+     "state": "ready",
+     "label": "Breakouts",
+     "points": [
+      {
+       "post_id": "00000000-0000-4000-8002-000000000014",
+       "href": "?post=00000000-0000-4000-8002-000000000014",
+       "handle": "@creator1",
+       "age_d": 14,
+       "ratio": 1,
+       "y": 1,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@creator1: 1.0x at 14d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000002",
+       "href": "?post=00000000-0000-4000-8002-000000000002",
+       "handle": "@brodyautomates",
+       "age_d": 9,
+       "ratio": 0.8,
+       "y": 0.8,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@brodyautomates: 0.8x at 9d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000012",
+       "href": "?post=00000000-0000-4000-8002-000000000012",
+       "handle": "@creator1",
+       "age_d": 8,
+       "ratio": 1,
+       "y": 1,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@creator1: 1.0x at 8d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000001",
+       "href": "?post=00000000-0000-4000-8002-000000000001",
+       "handle": "@brodyautomates",
+       "age_d": 3,
+       "ratio": 1.3,
+       "y": 1.3,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@brodyautomates: 1.3x at 3d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000010",
+       "href": "?post=00000000-0000-4000-8002-000000000010",
+       "handle": "@creator1",
+       "age_d": 2,
+       "ratio": 1,
+       "y": 1,
+       "breakout": false,
+       "this_week": false,
+       "level": "field",
+       "title": "@creator1: 1.0x at 2d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000013",
+       "href": "?post=00000000-0000-4000-8002-000000000013",
+       "handle": "@creator2",
+       "age_d": 11,
+       "ratio": 1,
+       "y": 1,
+       "breakout": true,
+       "this_week": false,
+       "level": "breakout",
+       "title": "@creator2: 1.0x at 11d"
+      },
+      {
+       "post_id": "00000000-0000-4000-8002-000000000011",
+       "href": "?post=00000000-0000-4000-8002-000000000011",
+       "handle": "@creator2",
+       "age_d": 5,
+       "ratio": 3.6,
+       "y": 3.6,
+       "breakout": true,
+       "this_week": true,
+       "level": "glow",
+       "title": "@creator2: 3.6x at 5d"
+      }
+     ],
+     "this_week": 1,
+     "last_week": 1,
+     "not_drawn": 0,
+     "not_drawn_text": null,
+     "summary": "7 posts from the last 14 days by age and ratio to their creator's normal. 1 broke out this week, 1 the week before. Highest: @creator2 at 3.6x.",
+     "window": null,
+     "action": null
+    }
+   },
+   "brief": null,
+   "window": null,
+   "your_posts": [
+    {
+     "id": "00000000-0000-4000-8002-000000000001",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 1",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/1",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      975,
+      1170,
+      1690
+     ],
+     "posted_at": "2026-11-17T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000002",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 2",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/2",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      600,
+      720,
+      1040,
+      1600
+     ],
+     "posted_at": "2026-11-11T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000003",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 3",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/3",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1500,
+      1800,
+      2600,
+      4000,
+      4000
+     ],
+     "posted_at": "2026-11-05T12:00:00.000Z"
+    }
+   ],
+   "your_posts_total": 3,
+   "launches": [],
+   "next_to_make": [],
+   "pipeline": [
+    {
+     "key": "sources",
+     "label": "Sources",
+     "count": {
+      "value": 3,
+      "n": null,
+      "text": "3"
+     },
+     "conversion": null
+    },
+    {
+     "key": "read",
+     "label": "Posts read",
+     "count": {
+      "value": 9,
+      "n": null,
+      "text": "9"
+     },
+     "conversion": null
+    },
+    {
+     "key": "analysed",
+     "label": "Analysed",
+     "count": {
+      "value": 9,
+      "n": null,
+      "text": "9"
+     },
+     "conversion": "100%"
+    },
+    {
+     "key": "measured",
+     "label": "Measured",
+     "count": {
+      "value": 9,
+      "n": null,
+      "text": "9"
+     },
+     "conversion": "100%"
+    },
+    {
+     "key": "judged",
+     "label": "Judged",
+     "count": {
+      "value": 2,
+      "n": null,
+      "text": "2"
+     },
+     "conversion": "22%"
+    }
+   ],
+   "ledger_line": "Predictions this month: 0 graded, pairwise not enough yet (n 0)",
+   "ledger": {
+    "predictions": {
+     "value": 0,
+     "n": null,
+     "text": "0"
+    },
+    "pairwise": {
+     "value": null,
+     "n": 0,
+     "text": "not enough yet"
+    },
+    "note": "at chance until n 20"
+   },
+   "checklist": [
+    {
+     "id": "apify",
+     "label": "Add an Apify key",
+     "done": true,
+     "href": "/connections#apify"
+    },
+    {
+     "id": "owned",
+     "label": "Add your own accounts",
+     "done": true,
+     "href": "?setup=sources"
+    },
+    {
+     "id": "tracked",
+     "label": "Track 5 creators in your niche",
+     "done": false,
+     "href": "?setup=sources"
+    },
+    {
+     "id": "first_run",
+     "label": "Run the first sync",
+     "done": false,
+     "href": null
+    },
+    {
+     "id": "gemini",
+     "label": "Analysis key (Gemini) on the service",
+     "done": true,
+     "href": "/connections#contentlab"
+    }
+   ],
+   "setup_bar": {
+    "done": 3,
+    "total": 5,
+    "text": "Setup: 3 of 5 done"
+   }
+  },
+  "breakouts?creator=00000000-0000-4000-8001-000000000010&days=30": {
+   "page": "breakouts",
+   "frame": {
+    "synced_at": "2026-11-20T07:00:00.000Z",
+    "synced_text": "Synced 5h ago",
+    "mode": {
+     "state": "thin",
+     "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+     "body": null,
+     "provider": null,
+     "setup": null
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/breakouts",
+    "ids": [
+     "00000000-0000-4000-8002-000000000010",
+     "00000000-0000-4000-8002-000000000012",
+     "00000000-0000-4000-8002-000000000014"
+    ],
+    "summary": "Breakouts: 30 days, @creator1. 00000000-0000-4000-8002-000000000010 creator1 1.0x. 00000000-0000-4000-8002-000000000012 creator1 not enough yet. 00000000-0000-4000-8002-000000000014 creator1 not enough yet."
+   },
+   "filters": {
+    "platform": null,
+    "format": null,
+    "quadrant": null,
+    "days": 30,
+    "dual_high": false,
+    "mine": false,
+    "creator": "00000000-0000-4000-8001-000000000010"
+   },
+   "creator": {
+    "id": "00000000-0000-4000-8001-000000000010",
+    "handle": "@creator1"
+   },
+   "platforms": [
+    "instagram",
+    "tiktok"
+   ],
+   "formats": [
+    "AI tool tutorials"
+   ],
+   "dual_high_gate": null,
+   "field": {
+    "points": [
+     {
+      "post_id": "00000000-0000-4000-8002-000000000010",
+      "x": -1.0511525224473812,
+      "y": 0,
+      "owned": false,
+      "dual_high": false,
+      "quadrant": null,
+      "label": "creator1: 1.0x"
+     }
+    ],
+    "x_label": "Depth (likes, comments and saves per view, log)",
+    "y_label": "Breakout ratio (log)",
+    "x_split": null,
+    "y_split": null,
+    "bins": {
+     "x_edges": [
+      -1.0511525224473812,
+      -1.0511525223223812,
+      -1.0511525221973812,
+      -1.0511525220723812,
+      -1.0511525219473812,
+      -1.0511525218223812,
+      -1.0511525216973812,
+      -1.0511525215723811,
+      -1.0511525214473811
+     ],
+     "y_edges": [
+      0,
+      1.25e-10,
+      2.5e-10,
+      3.7500000000000005e-10,
+      5e-10,
+      6.25e-10,
+      7.500000000000001e-10,
+      8.750000000000001e-10,
+      1e-9
+     ],
+     "counts": [
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "n": 1,
+    "not_drawn_text": "2 not drawn: no ratio, no depth or under 5 posts of baseline yet"
+   },
+   "cards": [
+    {
+     "id": "00000000-0000-4000-8002-000000000010",
+     "platform": "instagram",
+     "creator": "creator1",
+     "caption": "creator post 0",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/creator1/10",
+     "owned": false,
+     "ratio": {
+      "value": 1,
+      "n": 6,
+      "text": "1.0x",
+      "lo": 0.76,
+      "hi": 1.31
+     },
+     "interval_text": "90% interval 0.8x to 1.3x",
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1875,
+      2250
+     ],
+     "posted_at": "2026-11-18T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000012",
+     "platform": "instagram",
+     "creator": "creator1",
+     "caption": "creator post 2",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/creator1/12",
+     "owned": false,
+     "ratio": {
+      "value": null,
+      "n": 4,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1875,
+      2250,
+      3250,
+      5000
+     ],
+     "posted_at": "2026-11-12T12:00:00.000Z"
+    },
+    {
+     "id": "00000000-0000-4000-8002-000000000014",
+     "platform": "instagram",
+     "creator": "creator1",
+     "caption": "creator post 4",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/creator1/14",
+     "owned": false,
+     "ratio": {
+      "value": null,
+      "n": 4,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1875,
+      2250,
+      3250,
+      5000,
+      5000
+     ],
+     "posted_at": "2026-11-06T12:00:00.000Z"
+    }
+   ],
+   "next_cursor": null
+  }
+ },
+ "sheets": {
+  "post": {
+   "00000000-0000-4000-8002-000000000001": {
+    "kind": "post",
+    "frame": {
+     "synced_at": "2026-11-20T07:00:00.000Z",
+     "synced_text": "Synced 5h ago",
+     "mode": {
+      "state": "thin",
+      "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+      "body": null,
+      "provider": null,
+      "setup": null
+     },
+     "open_windows": 0,
+     "open_ideas": 0,
+     "graded_month": 0,
+     "checklist_done": false,
+     "dry": false,
+     "active_run": null
+    },
+    "sample": false,
+    "as_of": "2026-11-20T12:00:00.000Z",
+    "context": {
+     "route": "/lab",
+     "ids": [
+      "00000000-0000-4000-8002-000000000001"
+     ],
+     "summary": "Post 00000000-0000-4000-8002-000000000001 by brodyautomates: not enough yet. not enough yet"
+    },
+    "post": {
+     "id": "00000000-0000-4000-8002-000000000001",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 1",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/1",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      975,
+      1170,
+      1690
+     ],
+     "posted_at": "2026-11-17T12:00:00.000Z"
+    },
+    "z_text": "not enough yet",
+    "confidence": "low",
+    "checkpoints": [
+     {
+      "age_h": 3,
+      "age_text": "3h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 6,
+      "age_text": "6h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 12,
+      "age_text": "12h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 24,
+      "age_text": "24h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 48,
+      "age_text": "2d",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 72,
+      "age_text": "3d",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     }
+    ],
+    "platform_note": null,
+    "outside_push": {
+     "allowed": true,
+     "reason": null,
+     "note": null,
+     "auto": false,
+     "auto_text": null
+    }
+   },
+   "00000000-0000-4000-8002-000000000002": {
+    "kind": "post",
+    "frame": {
+     "synced_at": "2026-11-20T07:00:00.000Z",
+     "synced_text": "Synced 5h ago",
+     "mode": {
+      "state": "thin",
+      "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+      "body": null,
+      "provider": null,
+      "setup": null
+     },
+     "open_windows": 0,
+     "open_ideas": 0,
+     "graded_month": 0,
+     "checklist_done": false,
+     "dry": false,
+     "active_run": null
+    },
+    "sample": false,
+    "as_of": "2026-11-20T12:00:00.000Z",
+    "context": {
+     "route": "/lab",
+     "ids": [
+      "00000000-0000-4000-8002-000000000002"
+     ],
+     "summary": "Post 00000000-0000-4000-8002-000000000002 by brodyautomates: not enough yet. not enough yet"
+    },
+    "post": {
+     "id": "00000000-0000-4000-8002-000000000002",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 2",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/2",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      600,
+      720,
+      1040,
+      1600
+     ],
+     "posted_at": "2026-11-11T12:00:00.000Z"
+    },
+    "z_text": "not enough yet",
+    "confidence": "low",
+    "checkpoints": [
+     {
+      "age_h": 3,
+      "age_text": "3h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 6,
+      "age_text": "6h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 12,
+      "age_text": "12h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 24,
+      "age_text": "24h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 48,
+      "age_text": "2d",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 72,
+      "age_text": "3d",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 168,
+      "age_text": "7d",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     }
+    ],
+    "platform_note": null,
+    "outside_push": {
+     "allowed": true,
+     "reason": null,
+     "note": null,
+     "auto": false,
+     "auto_text": null
+    }
+   },
+   "00000000-0000-4000-8002-000000000003": {
+    "kind": "post",
+    "frame": {
+     "synced_at": "2026-11-20T07:00:00.000Z",
+     "synced_text": "Synced 5h ago",
+     "mode": {
+      "state": "thin",
+      "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+      "body": null,
+      "provider": null,
+      "setup": null
+     },
+     "open_windows": 0,
+     "open_ideas": 0,
+     "graded_month": 0,
+     "checklist_done": false,
+     "dry": false,
+     "active_run": null
+    },
+    "sample": false,
+    "as_of": "2026-11-20T12:00:00.000Z",
+    "context": {
+     "route": "/lab",
+     "ids": [
+      "00000000-0000-4000-8002-000000000003"
+     ],
+     "summary": "Post 00000000-0000-4000-8002-000000000003 by brodyautomates: not enough yet. not enough yet"
+    },
+    "post": {
+     "id": "00000000-0000-4000-8002-000000000003",
+     "platform": "instagram",
+     "creator": "brodyautomates",
+     "caption": "My post 3",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/brodyautomates/3",
+     "owned": true,
+     "ratio": {
+      "value": null,
+      "n": 3,
+      "text": "not enough yet"
+     },
+     "interval_text": null,
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1500,
+      1800,
+      2600,
+      4000,
+      4000
+     ],
+     "posted_at": "2026-11-05T12:00:00.000Z"
+    },
+    "z_text": "not enough yet",
+    "confidence": "low",
+    "checkpoints": [
+     {
+      "age_h": 3,
+      "age_text": "3h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 6,
+      "age_text": "6h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 12,
+      "age_text": "12h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 24,
+      "age_text": "24h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 48,
+      "age_text": "2d",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 72,
+      "age_text": "3d",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 168,
+      "age_text": "7d",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 336,
+      "age_text": "14d",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     }
+    ],
+    "platform_note": null,
+    "outside_push": {
+     "allowed": true,
+     "reason": null,
+     "note": null,
+     "auto": false,
+     "auto_text": null
+    }
+   },
+   "00000000-0000-4000-8002-000000000010": {
+    "kind": "post",
+    "frame": {
+     "synced_at": "2026-11-20T07:00:00.000Z",
+     "synced_text": "Synced 5h ago",
+     "mode": {
+      "state": "thin",
+      "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+      "body": null,
+      "provider": null,
+      "setup": null
+     },
+     "open_windows": 0,
+     "open_ideas": 0,
+     "graded_month": 0,
+     "checklist_done": false,
+     "dry": false,
+     "active_run": null
+    },
+    "sample": false,
+    "as_of": "2026-11-20T12:00:00.000Z",
+    "context": {
+     "route": "/lab",
+     "ids": [
+      "00000000-0000-4000-8002-000000000010"
+     ],
+     "summary": "Post 00000000-0000-4000-8002-000000000010 by creator1: 1.0x. 1.0x their normal, inside their usual swing (n 6)"
+    },
+    "post": {
+     "id": "00000000-0000-4000-8002-000000000010",
+     "platform": "instagram",
+     "creator": "creator1",
+     "caption": "creator post 0",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/instagram/creator1/10",
+     "owned": false,
+     "ratio": {
+      "value": 1,
+      "n": 6,
+      "text": "1.0x",
+      "lo": 0.76,
+      "hi": 1.31
+     },
+     "interval_text": "90% interval 0.8x to 1.3x",
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": false,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      1875,
+      2250
+     ],
+     "posted_at": "2026-11-18T12:00:00.000Z"
+    },
+    "z_text": "1.0x their normal, inside their usual swing (n 6)",
+    "confidence": "ok",
+    "checkpoints": [
+     {
+      "age_h": 3,
+      "age_text": "3h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 6,
+      "age_text": "6h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 12,
+      "age_text": "12h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 24,
+      "age_text": "24h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 48,
+      "age_text": "2d",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     }
+    ],
+    "platform_note": null,
+    "outside_push": {
+     "allowed": false,
+     "reason": null,
+     "note": null,
+     "auto": false,
+     "auto_text": null
+    }
+   },
+   "00000000-0000-4000-8002-000000000011": {
+    "kind": "post",
+    "frame": {
+     "synced_at": "2026-11-20T07:00:00.000Z",
+     "synced_text": "Synced 5h ago",
+     "mode": {
+      "state": "thin",
+      "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+      "body": null,
+      "provider": null,
+      "setup": null
+     },
+     "open_windows": 0,
+     "open_ideas": 0,
+     "graded_month": 0,
+     "checklist_done": false,
+     "dry": false,
+     "active_run": null
+    },
+    "sample": false,
+    "as_of": "2026-11-20T12:00:00.000Z",
+    "context": {
+     "route": "/lab",
+     "ids": [
+      "00000000-0000-4000-8002-000000000011"
+     ],
+     "summary": "Post 00000000-0000-4000-8002-000000000011 by creator2: 3.6x. 3.6x their normal, outside their usual swing (n 6)"
+    },
+    "post": {
+     "id": "00000000-0000-4000-8002-000000000011",
+     "platform": "tiktok",
+     "creator": "creator2",
+     "caption": "creator post 1",
+     "thumb_url": null,
+     "post_url": "https://example.invalid/tiktok/creator2/11",
+     "owned": false,
+     "ratio": {
+      "value": 3.6,
+      "n": 6,
+      "text": "3.6x",
+      "lo": 2.736,
+      "hi": 4.716
+     },
+     "interval_text": "90% interval 2.7x to 4.7x",
+     "read_state": "judged at 24h",
+     "dual_high": false,
+     "is_breakout": true,
+     "volatility_class": "normal",
+     "quadrant": null,
+     "spark": [
+      7500,
+      9000,
+      13000
+     ],
+     "posted_at": "2026-11-15T12:00:00.000Z"
+    },
+    "z_text": "3.6x their normal, outside their usual swing (n 6)",
+    "confidence": "ok",
+    "checkpoints": [
+     {
+      "age_h": 3,
+      "age_text": "3h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 6,
+      "age_text": "6h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 12,
+      "age_text": "12h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 24,
+      "age_text": "24h",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 48,
+      "age_text": "2d",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     },
+     {
+      "age_h": 72,
+      "age_text": "3d",
+      "views": null,
+      "base_lo": null,
+      "base_hi": null
+     }
+    ],
+    "platform_note": null,
+    "outside_push": {
+     "allowed": false,
+     "reason": null,
+     "note": null,
+     "auto": false,
+     "auto_text": null
+    }
+   }
+  },
+  "event": {},
+  "idea": {},
+  "script": {},
+  "test": {
+   "new": {
+    "kind": "test",
+    "frame": {
+     "synced_at": "2026-11-20T07:00:00.000Z",
+     "synced_text": "Synced 5h ago",
+     "mode": {
+      "state": "thin",
+      "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+      "body": null,
+      "provider": null,
+      "setup": null
+     },
+     "open_windows": 0,
+     "open_ideas": 0,
+     "graded_month": 0,
+     "checklist_done": false,
+     "dry": false,
+     "active_run": null
+    },
+    "sample": false,
+    "as_of": "2026-11-20T12:00:00.000Z",
+    "context": {
+     "route": "/lab/ledger",
+     "ids": [],
+     "summary": "New test."
+    },
+    "test": {
+     "id": null,
+     "hypothesis": "",
+     "arms": [
+      {
+       "label": "A",
+       "posts": []
+      },
+      {
+       "label": "B",
+       "posts": []
+      }
+     ],
+     "state": "draft",
+     "verdict": ""
+    }
+   }
+  }
+ },
+ "ask": {
+  "kind": "ask",
+  "frame": {
+   "synced_at": "2026-11-20T07:00:00.000Z",
+   "synced_text": "Synced 5h ago",
+   "mode": {
+    "state": "thin",
+    "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+    "body": null,
+    "provider": null,
+    "setup": null
+   },
+   "open_windows": 0,
+   "open_ideas": 0,
+   "graded_month": 0,
+   "checklist_done": false,
+   "dry": false,
+   "active_run": null
+  },
+  "sample": false,
+  "as_of": "2026-11-20T12:00:00.000Z",
+  "context": {
+   "route": "/lab",
+   "ids": [
+    "00000000-0000-4000-8002-000000000011",
+    "00000000-0000-4000-8002-000000000001",
+    "00000000-0000-4000-8002-000000000010"
+   ],
+   "summary": "Ask the Lab: What broke out this week? 3 posts match (all platforms, last 7 days). The top 3 by breakout ratio are cited below."
+  },
+  "q": "What broke out this week?",
+  "answer": "3 posts match (all platforms, last 7 days). The top 3 by breakout ratio are cited below.",
+  "cited": [
+   {
+    "post_id": "00000000-0000-4000-8002-000000000011",
+    "caption": "creator post 1",
+    "ratio_text": "3.6x",
+    "creator": "creator2"
+   },
+   {
+    "post_id": "00000000-0000-4000-8002-000000000001",
+    "caption": "My post 1",
+    "ratio_text": "not enough yet",
+    "creator": "brodyautomates"
+   },
+   {
+    "post_id": "00000000-0000-4000-8002-000000000010",
+    "caption": "creator post 0",
+    "ratio_text": "1.0x",
+    "creator": "creator1"
+   }
+  ],
+  "suggestions": [
+   "What broke out this week?",
+   "Which of my posts beat my normal?",
+   "Breakouts on TikTok in 30 days"
+  ]
+ },
+ "setup": {
+  "kind": "setup",
+  "frame": {
+   "synced_at": "2026-11-20T07:00:00.000Z",
+   "synced_text": "Synced 5h ago",
+   "mode": {
+    "state": "thin",
+    "banner": "Thin data: numbers with fewer than 5 posts behind them say \"not enough yet\" until more are read.",
+    "body": null,
+    "provider": null,
+    "setup": null
+   },
+   "open_windows": 0,
+   "open_ideas": 0,
+   "graded_month": 0,
+   "checklist_done": false,
+   "dry": false,
+   "active_run": null
+  },
+  "sample": false,
+  "as_of": "2026-11-20T12:00:00.000Z",
+  "context": {
+   "route": "/lab",
+   "ids": [],
+   "summary": "Setup: 3 sources."
+  },
+  "checklist": [
+   {
+    "id": "apify",
+    "label": "Add an Apify key",
+    "done": true,
+    "href": "/connections#apify"
+   },
+   {
+    "id": "owned",
+    "label": "Add your own accounts",
+    "done": true,
+    "href": "?setup=sources"
+   },
+   {
+    "id": "tracked",
+    "label": "Track 5 creators in your niche",
+    "done": false,
+    "href": "?setup=sources"
+   },
+   {
+    "id": "first_run",
+    "label": "Run the first sync",
+    "done": false,
+    "href": null
+   },
+   {
+    "id": "gemini",
+    "label": "Analysis key (Gemini) on the service",
+    "done": true,
+    "href": "/connections#contentlab"
+   }
+  ],
+  "sources": [
+   {
+    "id": "00000000-0000-4000-8001-000000000001",
+    "platform": "instagram",
+    "handle": "brodyautomates",
+    "kind": "owned",
+    "paused": false,
+    "label": null,
+    "posts": 3,
+    "volatility_class": "normal"
+   },
+   {
+    "id": "00000000-0000-4000-8001-000000000010",
+    "platform": "instagram",
+    "handle": "creator1",
+    "kind": "tracked",
+    "paused": false,
+    "label": null,
+    "posts": 3,
+    "volatility_class": "normal"
+   },
+   {
+    "id": "00000000-0000-4000-8001-000000000011",
+    "platform": "tiktok",
+    "handle": "creator2",
+    "kind": "tracked",
+    "paused": false,
+    "label": null,
+    "posts": 3,
+    "volatility_class": "normal"
+   }
+  ],
+  "schedule": [],
+  "keys": [
+   {
+    "id": "apify",
+    "label": "Apify",
+    "state": "live",
+    "detail": null,
+    "setup": "/connections#apify"
+   },
+   {
+    "id": "gemini",
+    "label": "Gemini (analysis)",
+    "state": "live",
+    "detail": null,
+    "setup": "/connections#contentlab"
+   },
+   {
+    "id": "stt",
+    "label": "Speech to text",
+    "state": "not_set_up",
+    "detail": "TikTok and Reels transcripts need OPENAI_API_KEY or the Gemini key on the service.",
+    "setup": "/connections#contentlab"
+   }
+  ]
+ },
+ "audience": {
+  "as_of": "2026-11-20T12:00:00.000Z",
+  "rows": [
+   {
+    "source_id": "00000000-0000-4000-8001-000000000001",
+    "platform": "instagram",
+    "handle": "@brodyautomates",
+    "followers": 4000,
+    "series": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "delta_pct": null
+   }
+  ]
+ }
+}

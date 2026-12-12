@@ -1,0 +1,17 @@
+# Control-plane changes require explicit owner review under branch protection.
+/backend/mix.exs @robertohluna @jmanhype @seanchatmangpt
+*.md @robertohluna @jmanhype @seanchatmangpt
+/skills/ @robertohluna @jmanhype @seanchatmangpt
+/AGENTS.md @robertohluna @jmanhype @seanchatmangpt
+/CLAUDE.md @robertohluna @jmanhype @seanchatmangpt
+/BOOT.md @robertohluna @jmanhype @seanchatmangpt
+/SYSTEM.md @robertohluna @jmanhype @seanchatmangpt
+/CONTEXT.md @robertohluna @jmanhype @seanchatmangpt
+/OPINIONS.md @robertohluna @jmanhype @seanchatmangpt
+/agent-authority.json @robertohluna @jmanhype @seanchatmangpt
+/engine-contract.json @robertohluna @jmanhype @seanchatmangpt
+/docs/ @robertohluna @jmanhype @seanchatmangpt
+/wiring/ @robertohluna @jmanhype @seanchatmangpt
+/scripts/ @robertohluna @jmanhype @seanchatmangpt
+/.github/ @robertohluna @jmanhype @seanchatmangpt
+/evidence/ @robertohluna @jmanhype @seanchatmangpt

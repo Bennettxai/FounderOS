@@ -1,0 +1,12 @@
+{
+  "session": {
+    "id": "0193a1b2-c3d4-7e5f-8a6b-000000000a10",
+    "needs_identity": false,
+    "name_required": false,
+    "display_name": "Sam",
+    "expires_at": "2026-12-11T22:00:00Z"
+  },
+  "scope": "window",
+  "role": "view",
+  "allow_prompting": false
+}

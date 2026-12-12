@@ -1,0 +1,188 @@
+{
+  "catalog_version": 1,
+  "rule": "fnv1a32(utf8(lowercase(agent_id))) = h; character = characters[h mod 12]; palette = palettes[floor(h / 12) mod 5]; accessory = null",
+  "vectors": [
+    {
+      "id": "00000000-0000-0000-0000-000000000000",
+      "builtin_key": null,
+      "fnv1a32": 3192360657,
+      "character": "quill",
+      "palette": "cat-11"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "builtin_key": null,
+      "fnv1a32": 3480239522,
+      "character": "bolt",
+      "palette": "cat-7"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "builtin_key": null,
+      "fnv1a32": 3463461903,
+      "character": "fern",
+      "palette": "cat-7"
+    },
+    {
+      "id": "3f2b8c1e-9a4d-4e57-b1c2-7d8e9f0a1b2c",
+      "builtin_key": null,
+      "fnv1a32": 485583694,
+      "character": "ember",
+      "palette": "cat-9"
+    },
+    {
+      "id": "3F2B8C1E-9A4D-4E57-B1C2-7D8E9F0A1B2C",
+      "builtin_key": null,
+      "fnv1a32": 485583694,
+      "character": "ember",
+      "palette": "cat-9"
+    },
+    {
+      "id": "a1b2c3d4-e5f6-4789-8abc-def012345678",
+      "builtin_key": null,
+      "fnv1a32": 2954762584,
+      "character": "moss",
+      "palette": "cat-7"
+    },
+    {
+      "id": "ffffffff-ffff-4fff-bfff-ffffffffffff",
+      "builtin_key": null,
+      "fnv1a32": 334240139,
+      "character": "tock",
+      "palette": "cat-11"
+    },
+    {
+      "id": "5d41402a-bc4b-4a76-b971-9d911017c592",
+      "builtin_key": null,
+      "fnv1a32": 341161929,
+      "character": "quill",
+      "palette": "cat-7"
+    },
+    {
+      "id": "c4ca4238-a0b9-4382-8dcc-509a6f75849b",
+      "builtin_key": null,
+      "fnv1a32": 2386667822,
+      "character": "bolt",
+      "palette": "cat-7"
+    },
+    {
+      "id": "agent-conductor",
+      "builtin_key": null,
+      "fnv1a32": 2833456890,
+      "character": "kit",
+      "palette": "cat-9"
+    },
+    {
+      "id": "agent-ada",
+      "builtin_key": null,
+      "fnv1a32": 1962380359,
+      "character": "drift",
+      "palette": "cat-8"
+    },
+    {
+      "id": "agent-bea",
+      "builtin_key": null,
+      "fnv1a32": 2322279871,
+      "character": "drift",
+      "palette": "cat-9"
+    },
+    {
+      "id": "agent-cy",
+      "builtin_key": null,
+      "fnv1a32": 3261942109,
+      "character": "juno",
+      "palette": "cat-11"
+    },
+    {
+      "id": "agent-dee",
+      "builtin_key": null,
+      "fnv1a32": 2475066689,
+      "character": "nova",
+      "palette": "cat-9"
+    },
+    {
+      "id": "agent-eli",
+      "builtin_key": null,
+      "fnv1a32": 388860667,
+      "character": "drift",
+      "palette": "cat-7"
+    },
+    {
+      "id": "agent-fay",
+      "builtin_key": null,
+      "fnv1a32": 1463413119,
+      "character": "fern",
+      "palette": "cat-10"
+    },
+    {
+      "id": "agent-gus",
+      "builtin_key": null,
+      "fnv1a32": 3834183250,
+      "character": "ember",
+      "palette": "cat-7"
+    },
+    {
+      "id": "agent-hal",
+      "builtin_key": null,
+      "fnv1a32": 526934630,
+      "character": "bolt",
+      "palette": "cat-11"
+    },
+    {
+      "id": "agent-ivy",
+      "builtin_key": null,
+      "fnv1a32": 3216626617,
+      "character": "juno",
+      "palette": "cat-10"
+    },
+    {
+      "id": "agent-jo",
+      "builtin_key": null,
+      "fnv1a32": 2894261514,
+      "character": "kit",
+      "palette": "cat-11"
+    },
+    {
+      "id": "agent-kai",
+      "builtin_key": null,
+      "fnv1a32": 2897521532,
+      "character": "orbit",
+      "palette": "cat-9"
+    },
+    {
+      "id": "agent-lu",
+      "builtin_key": null,
+      "fnv1a32": 3062435062,
+      "character": "ember",
+      "palette": "cat-8"
+    },
+    {
+      "id": "é-agent-ünïcode",
+      "builtin_key": null,
+      "fnv1a32": 2881911468,
+      "character": "pip",
+      "palette": "cat-11"
+    },
+    {
+      "id": "",
+      "builtin_key": null,
+      "fnv1a32": 2166136261,
+      "character": "juno",
+      "palette": "cat-7"
+    },
+    {
+      "id": "9e107d9d-372b-4b68-8f3c-6c6e1e5a1f00",
+      "builtin_key": "conductor",
+      "fnv1a32": null,
+      "character": "orbit",
+      "palette": "cat-8"
+    },
+    {
+      "id": "9e107d9d-372b-4b68-8f3c-6c6e1e5a1f00",
+      "builtin_key": "studio",
+      "fnv1a32": null,
+      "character": "quill",
+      "palette": "cat-9"
+    }
+  ]
+}

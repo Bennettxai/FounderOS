@@ -1,0 +1,419 @@
+/*
+ * The shared graph engine's canvas styles (SPEC §7.4, M07 §3.2). Module code,
+ * not library UI: the canvas holds no glass (no backdrop-filter), and every
+ * colour is a graph token (--kg-*, aliases of library tokens in
+ * src/styles/fos.css) or a department's library colour token.
+ */
+.kg-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: var(--radius-nested, 14px);
+}
+
+/* The drifting grid behind the SVG (white, grey, black grounds); on dots the ground's own dots show. */
+.kg-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--kg-edge) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--kg-edge) 7%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: kg-grid-drift 60s linear infinite;
+}
+:root[data-ground='dots'] .kg-grid {
+  display: none;
+}
+@keyframes kg-grid-drift {
+  to {
+    background-position: 40px 40px;
+  }
+}
+
+.kg-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+  user-select: none;
+  --kg-cam-k: 1;
+}
+.kg-svg:focus-visible {
+  outline: none;
+}
+
+/* Labels keep one screen size at every zoom (--kg-cam-k is viewBox width over canvas width). */
+.kg-label {
+  font-size: calc(10px * var(--kg-cam-k));
+  fill: var(--kg-ink);
+  stroke: var(--kg-ground);
+  stroke-width: calc(2.6px * var(--kg-cam-k));
+  stroke-linejoin: round;
+  paint-order: stroke;
+  text-anchor: middle;
+  pointer-events: none;
+  font-family: inherit;
+}
+.kg-label[data-size='lg'] {
+  font-size: calc(11.5px * var(--kg-cam-k));
+  font-weight: 500;
+}
+
+/* Rings: the memoised orbital backdrop. */
+.kg-ring {
+  fill: none;
+  stroke: var(--kg-edge);
+  stroke-opacity: 0.1;
+  stroke-width: calc(0.8px * var(--kg-cam-k));
+}
+.kg-svg[data-mode='focus'] .kg-backdrop {
+  opacity: 0;
+}
+.kg-backdrop {
+  transition: opacity 400ms ease;
+}
+
+/* Org edges: unfocused edges wear their department's tint at 0.08; hover raises incident ones to 0.6. */
+.kg-edge {
+  fill: none;
+  stroke: var(--kg-tint, var(--kg-edge));
+  stroke-opacity: 0.08;
+  stroke-width: calc(1.1px * var(--kg-cam-k));
+  transition: stroke-opacity 160ms ease;
+}
+.kg-edge[data-kind='pillar'] {
+  stroke: var(--kg-tint, var(--kg-ink));
+  stroke-opacity: 0.22;
+}
+.kg-edge[data-kind='reports_to'] {
+  stroke: var(--kg-accent);
+}
+.kg-edge[data-kind='uses_tool'] {
+  stroke: var(--kg-tool);
+}
+.kg-edge[data-kind='uses_skill'] {
+  stroke: var(--kg-skill);
+}
+.kg-edge[data-lit] {
+  stroke-opacity: 0.6;
+}
+.kg-edge[data-dim] {
+  stroke-opacity: 0.02;
+}
+.kg-svg[data-mode='focus'] .kg-edge[data-infocus] {
+  opacity: 0;
+}
+.kg-svg[data-mode='open'] .kg-edge {
+  stroke-opacity: 0.02;
+}
+/* Open core: the department spokes become tinted rays into each department. */
+.kg-svg[data-mode='open'] .kg-edge[data-kind='pillar'] {
+  stroke-opacity: 0.55;
+  stroke-width: calc(2.2px * var(--kg-cam-k));
+  stroke-dasharray: 0.02 0.03;
+  animation: kg-ray 3s linear infinite;
+}
+@keyframes kg-ray {
+  to {
+    stroke-dashoffset: -0.25;
+  }
+}
+
+/* Nodes. */
+.kg-node {
+  cursor: pointer;
+  transition: opacity 180ms ease;
+}
+.kg-node .kg-glyph {
+  stroke-width: calc(1.4px * var(--kg-cam-k));
+}
+.kg-node[data-kind='department'] .kg-glyph {
+  fill: var(--kg-tint, var(--kg-ink));
+  stroke: var(--kg-ground);
+}
+.kg-node[data-kind='agent'] .kg-glyph {
+  fill: var(--kg-ground);
+  stroke: var(--kg-agent);
+}
+.kg-node[data-kind='person'] .kg-glyph {
+  fill: var(--kg-ground);
+  stroke: var(--kg-person);
+}
+.kg-node[data-kind='skill'] .kg-glyph {
+  fill: var(--kg-skill);
+  stroke: var(--kg-ground);
+}
+.kg-node[data-kind='tool'] .kg-glyph {
+  fill: var(--kg-tool);
+  stroke: var(--kg-ground);
+}
+.kg-node .kg-status {
+  stroke: var(--kg-ground);
+  stroke-width: calc(1px * var(--kg-cam-k));
+}
+.kg-node .kg-status[data-status='running'] {
+  fill: var(--kg-accent);
+}
+.kg-node .kg-status[data-status='needs_setup'] {
+  fill: var(--kg-person);
+}
+.kg-node .kg-status[data-status='error'] {
+  fill: var(--g-err);
+}
+.kg-node .kg-hit {
+  fill: transparent;
+  stroke: none;
+}
+.kg-node[data-kind='skill'] .kg-label,
+.kg-node[data-kind='tool'] .kg-label {
+  display: none;
+}
+.kg-svg[data-mode='focus'] .kg-node[data-infocus] .kg-label {
+  display: inline;
+}
+.kg-svg[data-mode='focus'] .kg-node:not([data-infocus]):not([data-kind='core']) {
+  opacity: 0.38;
+}
+.kg-svg[data-mode='focus'] .kg-node[data-support] {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+.kg-svg[data-hot] .kg-node:not([data-lit]):not([data-kind='core']) {
+  opacity: 0.34;
+}
+.kg-svg[data-mode='open'] .kg-node:not([data-kind='core']) {
+  opacity: 0.06;
+}
+.kg-svg[data-mode='open'] .kg-node[data-kind='department'] {
+  opacity: 0.85;
+}
+.kg-node[data-dim] {
+  opacity: 0.06 !important;
+}
+/* Leaves pop on a focus draw-in. */
+.kg-svg[data-mode='focus'] .kg-node[data-infocus][data-kind='tool'] .kg-pop,
+.kg-svg[data-mode='focus'] .kg-node[data-infocus][data-kind='skill'] .kg-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kg-leaf 520ms var(--ease-spring, ease-out) both;
+  animation-delay: calc(700ms + var(--kg-i, 0) * 18ms);
+}
+@keyframes kg-leaf {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* The core disc and its constellation. */
+.kg-disc {
+  fill: color-mix(in srgb, var(--kg-mem) 5%, transparent);
+  stroke: var(--kg-mem);
+  stroke-opacity: 0.32;
+  stroke-width: calc(1px * var(--kg-cam-k));
+}
+.kg-core-hit {
+  cursor: pointer;
+}
+.kg-svg[data-mode='open'] .kg-core-hit {
+  cursor: default;
+}
+.kg-core-state {
+  font-size: calc(9px * var(--kg-cam-k));
+  fill: var(--kg-muted);
+  text-anchor: middle;
+  pointer-events: none;
+}
+.kg-note {
+  fill: var(--kg-mem);
+  cursor: pointer;
+}
+.kg-note[data-kind='knowledge_folder'] {
+  fill: none;
+  stroke: var(--kg-mem);
+  stroke-width: 0.5;
+}
+.kg-svg:not([data-mode='open']) .kg-note:not([data-rest]) {
+  display: none;
+}
+.kg-links {
+  fill: none;
+  stroke: var(--kg-mem);
+  stroke-width: 0.18;
+  pointer-events: none;
+}
+.kg-links[data-kind='cites'] {
+  stroke-opacity: 0.15;
+}
+.kg-links[data-kind='related'] {
+  stroke-opacity: 0.1;
+}
+.kg-links[data-kind='member_of'] {
+  stroke-opacity: 0.2;
+}
+.kg-svg[data-mode='open'] .kg-links[data-tier='rest'],
+.kg-svg:not([data-mode='open']) .kg-links[data-tier='full'] {
+  display: none;
+}
+.kg-spark {
+  fill: var(--kg-synapse);
+  pointer-events: none;
+}
+/* Three per-layer animations (never per node): drift and breathe. */
+.kg-layer {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.kg-layer[data-layer='0'] {
+  animation: kg-drift-a 17s ease-in-out infinite alternate;
+}
+.kg-layer[data-layer='1'] {
+  animation: kg-drift-b 23s ease-in-out infinite alternate;
+}
+.kg-layer[data-layer='2'] {
+  animation: kg-drift-c 29s ease-in-out infinite alternate;
+}
+@keyframes kg-drift-a {
+  to {
+    transform: translate(0.9px, -0.6px) scale(1.012);
+  }
+}
+@keyframes kg-drift-b {
+  to {
+    transform: translate(-0.7px, 0.8px) scale(0.99);
+  }
+}
+@keyframes kg-drift-c {
+  to {
+    transform: translate(0.5px, 0.7px) scale(1.008);
+  }
+}
+.kg-stir[data-stir] {
+  animation: kg-stir 2.4s ease-in-out infinite alternate;
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+@keyframes kg-stir {
+  to {
+    transform: rotate(1.2deg) scale(1.01);
+  }
+}
+
+/* The focused tree: branches grow (1.1 s), pulses travel them, a soft tinted glow behind. */
+.kg-branch {
+  fill: none;
+  stroke: var(--kg-tint, var(--kg-ink));
+  stroke-opacity: 0.55;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: kg-grow 1.1s var(--ease-enter, ease-out) both;
+}
+.kg-pulse {
+  fill: none;
+  stroke: var(--kg-accent);
+  stroke-linecap: round;
+  stroke-dasharray: 0.04 0.96;
+  animation: kg-dash 2.6s linear infinite;
+  animation-delay: calc(var(--kg-i, 0) * -0.41s);
+  pointer-events: none;
+}
+@keyframes kg-grow {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes kg-dash {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.kg-glow {
+  pointer-events: none;
+  animation: kg-glow-in 900ms ease-out both;
+}
+@keyframes kg-glow-in {
+  from {
+    opacity: 0;
+  }
+}
+.kg-exit {
+  pointer-events: none;
+  animation: kg-fade 240ms ease-out both;
+}
+@keyframes kg-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The overlay layer: hover, selection and the keyboard focus ring. */
+.kg-ring-focus {
+  fill: none;
+  stroke: var(--g-accent);
+  stroke-width: calc(2px * var(--kg-cam-k));
+  pointer-events: none;
+}
+.kg-ring-select {
+  fill: none;
+  stroke: var(--kg-ink);
+  stroke-opacity: 0.7;
+  stroke-width: calc(1.3px * var(--kg-cam-k));
+  stroke-dasharray: calc(3px * var(--kg-cam-k)) calc(2px * var(--kg-cam-k));
+  pointer-events: none;
+}
+.kg-note-lit {
+  fill: none;
+  stroke: var(--kg-synapse);
+  stroke-width: 0.35;
+  pointer-events: none;
+}
+
+/* Reduced motion: every animation off; the camera snaps (camera.ts). */
+.kg-svg[data-reduced='true'] *,
+.kg-stage[data-reduced='true'] .kg-grid {
+  animation: none !important;
+  transition: none !important;
+}
+/* The appearance's motion setting decides (data-motion; a user's Full wins over the OS, library v1.0.0). */
+:root[data-motion='reduced'] .kg-svg *,
+:root[data-motion='reduced'] .kg-grid {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* The legend's glyphs match the canvas (chrome, but token colours only). */
+.kg-legend-glyph[data-kind='department'] {
+  fill: var(--kg-ink);
+}
+.kg-legend-glyph[data-kind='agent'] {
+  fill: none;
+  stroke: var(--kg-agent);
+  stroke-width: 1.4;
+}
+.kg-legend-glyph[data-kind='person'] {
+  fill: none;
+  stroke: var(--kg-person);
+  stroke-width: 1.4;
+}
+.kg-legend-glyph[data-kind='skill'] {
+  fill: var(--kg-skill);
+}
+.kg-legend-glyph[data-kind='tool'] {
+  fill: var(--kg-tool);
+}
+.kg-legend-glyph[data-kind='knowledge_page'] {
+  fill: var(--kg-mem);
+}

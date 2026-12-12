@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/canvas/props/brain.json",
+  "title": "Window props: brain",
+  "$comment": "K2 (CP-B-6).",
+  "allOf": [
+    { "$ref": "base.json" }
+  ],
+  "type": "object",
+  "required": ["level"],
+  "properties": {
+    "level": {
+      "enum": ["dial", "department", "documents"]
+    },
+    "department_id": { "$ref": "../../common.json#/$defs/uuid" }
+  }
+}

@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Content Lab service check (M03 §6.2, S02). Run after `make fos-lab-up`
+# (Supabase on Docker) or `make fos-lab-dev` (no Docker: local Postgres).
+#   config     supabase/config.toml has the local project id (W18), no cloud ref
+#   tools      docker and the supabase CLI (only needed for the Supabase path)
+#   service    GET /api/v1/health answers on CONTENT_LAB_HOST:PORT (loopback)
+#   details    GET /api/v1/health/details with X-Internal-Key answers ok
+#   internal   /internal/v1 refuses a call without the key (401)
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+LAB="$ROOT/services/content-lab"
+[ -f "$LAB/.env" ] && { set -a; . "$LAB/.env"; set +a; }
+HOST="${CONTENT_LAB_HOST:-127.0.0.1}"
+PORT="${PORT:-3001}"
+BASE="http://$HOST:$PORT"
+fails=0
+row() { printf '%-10s %-52s %s\n' "$1" "$2" "$3"; }
+pass() { row "$1" "$2" "ok"; }
+fail() { row "$1" "$2" "FAIL ${3:-}"; fails=$((fails + 1)); }
+code() { curl -s -o /dev/null -w '%{http_code}' -m 5 "$@" 2>/dev/null || echo 000; }
+
+row "check" "what" "result"
+if grep -q 'project_id = "founderos-content-lab"' "$LAB/supabase/config.toml" && ! grep -q nbcfilwevvsdmguxocsc "$LAB/supabase/config.toml"; then
+  pass config "project_id founderos-content-lab, no remote link"
+else
+  fail config "project_id founderos-content-lab, no remote link"
+fi
+if command -v docker >/dev/null 2>&1 && command -v supabase >/dev/null 2>&1; then
+  pass tools "docker and supabase CLI present"
+else
+  row tools "docker and supabase CLI present" "absent (use make fos-lab-dev: local Postgres)"
+fi
+[ "$HOST" = "127.0.0.1" ] || [ "$HOST" = "localhost" ] && pass bind "service binds loopback ($HOST)" || row bind "service binds loopback" "deliberately exposed on $HOST"
+c=$(code "$BASE/api/v1/health")
+[ "$c" = 200 ] && pass service "GET $BASE/api/v1/health" || fail service "GET $BASE/api/v1/health" "($c)"
+if [ -n "${INTERNAL_API_KEY:-}" ]; then
+  c=$(code -H "X-Internal-Key: $INTERNAL_API_KEY" "$BASE/api/v1/health/details")
+  [ "$c" = 200 ] && pass details "GET /api/v1/health/details with the key" || fail details "GET /api/v1/health/details with the key" "($c)"
+else
+  fail details "INTERNAL_API_KEY in services/content-lab/.env" "(unset: run the bootstrap)"
+fi
+c=$(code "$BASE/internal/v1/sources")
+[ "$c" = 401 ] && pass internal "/internal/v1 refuses a call without the key" || fail internal "/internal/v1 refuses a call without the key" "($c)"
+[ "$fails" -eq 0 ] && echo "content lab: all checks passed" || { echo "content lab: $fails check(s) failed"; exit 1; }

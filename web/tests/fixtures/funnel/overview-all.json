@@ -1,0 +1,981 @@
+{
+ "state": "ready",
+ "cards": {
+  "touches": {
+   "meta": {
+    "state": "ready",
+    "setup": null,
+    "error": null
+   },
+   "series": "touches",
+   "grain": "weekly",
+   "recorded": true,
+   "points": [
+    {
+     "at": "2026-05-18",
+     "count": 0
+    },
+    {
+     "at": "2026-05-25",
+     "count": 0
+    },
+    {
+     "at": "2026-06-01",
+     "count": 0
+    },
+    {
+     "at": "2026-06-08",
+     "count": 0
+    },
+    {
+     "at": "2026-06-15",
+     "count": 1
+    },
+    {
+     "at": "2026-06-22",
+     "count": 0
+    },
+    {
+     "at": "2026-06-29",
+     "count": 0
+    },
+    {
+     "at": "2026-07-06",
+     "count": 1
+    },
+    {
+     "at": "2026-07-13",
+     "count": 0
+    },
+    {
+     "at": "2026-07-20",
+     "count": 5
+    },
+    {
+     "at": "2026-07-27",
+     "count": 0
+    },
+    {
+     "at": "2026-08-03",
+     "count": 0
+    },
+    {
+     "at": "2026-08-10",
+     "count": 1
+    },
+    {
+     "at": "2026-08-17",
+     "count": 1
+    },
+    {
+     "at": "2026-08-24",
+     "count": 0
+    },
+    {
+     "at": "2026-08-31",
+     "count": 3
+    },
+    {
+     "at": "2026-09-07",
+     "count": 4
+    },
+    {
+     "at": "2026-09-14",
+     "count": 2
+    },
+    {
+     "at": "2026-09-21",
+     "count": 4
+    },
+    {
+     "at": "2026-09-28",
+     "count": 3
+    },
+    {
+     "at": "2026-10-05",
+     "count": 6
+    },
+    {
+     "at": "2026-10-12",
+     "count": 5
+    },
+    {
+     "at": "2026-10-19",
+     "count": 12
+    },
+    {
+     "at": "2026-10-26",
+     "count": 8
+    },
+    {
+     "at": "2026-11-02",
+     "count": 8
+    },
+    {
+     "at": "2026-11-09",
+     "count": 12
+    },
+    {
+     "at": "2026-11-16",
+     "count": 11
+    },
+    {
+     "at": "2026-11-23",
+     "count": 0
+    }
+   ],
+   "stage_points": [
+    {
+     "at": "2026-07-20",
+     "counts": {
+      "converted": 1,
+      "engaged": 3,
+      "first_touch": 3,
+      "nurtured": 2,
+      "opted_in": 3
+     }
+    },
+    {
+     "at": "2026-07-27",
+     "counts": {
+      "converted": 1,
+      "engaged": 3,
+      "first_touch": 3,
+      "nurtured": 2,
+      "opted_in": 3
+     }
+    },
+    {
+     "at": "2026-08-03",
+     "counts": {
+      "converted": 2,
+      "engaged": 3,
+      "first_touch": 3,
+      "nurtured": 2,
+      "opted_in": 4
+     }
+    },
+    {
+     "at": "2026-08-10",
+     "counts": {
+      "converted": 2,
+      "engaged": 3,
+      "first_touch": 3,
+      "nurtured": 2,
+      "opted_in": 4
+     }
+    },
+    {
+     "at": "2026-08-17",
+     "counts": {
+      "converted": 2,
+      "engaged": 3,
+      "first_touch": 3,
+      "nurtured": 2,
+      "opted_in": 4
+     }
+    },
+    {
+     "at": "2026-08-24",
+     "counts": {
+      "converted": 2,
+      "engaged": 3,
+      "first_touch": 4,
+      "nurtured": 2,
+      "opted_in": 4
+     }
+    },
+    {
+     "at": "2026-08-31",
+     "counts": {
+      "converted": 2,
+      "engaged": 3,
+      "first_touch": 4,
+      "nurtured": 2,
+      "opted_in": 4
+     }
+    },
+    {
+     "at": "2026-09-07",
+     "counts": {
+      "converted": 2,
+      "engaged": 4,
+      "first_touch": 5,
+      "nurtured": 2,
+      "opted_in": 4
+     }
+    },
+    {
+     "at": "2026-09-14",
+     "counts": {
+      "converted": 2,
+      "engaged": 4,
+      "first_touch": 5,
+      "nurtured": 2,
+      "opted_in": 4
+     }
+    },
+    {
+     "at": "2026-09-21",
+     "counts": {
+      "converted": 2,
+      "engaged": 4,
+      "first_touch": 5,
+      "nurtured": 3,
+      "opted_in": 5
+     }
+    },
+    {
+     "at": "2026-09-28",
+     "counts": {
+      "converted": 2,
+      "engaged": 4,
+      "first_touch": 4,
+      "nurtured": 3,
+      "opted_in": 5
+     }
+    },
+    {
+     "at": "2026-10-05",
+     "counts": {
+      "converted": 3,
+      "engaged": 4,
+      "first_touch": 4,
+      "nurtured": 3,
+      "opted_in": 6
+     }
+    },
+    {
+     "at": "2026-10-12",
+     "counts": {
+      "converted": 3,
+      "engaged": 4,
+      "first_touch": 5,
+      "nurtured": 2,
+      "opted_in": 6
+     }
+    },
+    {
+     "at": "2026-10-19",
+     "counts": {
+      "converted": 3,
+      "engaged": 4,
+      "first_touch": 5,
+      "nurtured": 2,
+      "opted_in": 5
+     }
+    },
+    {
+     "at": "2026-10-26",
+     "counts": {
+      "converted": 3,
+      "engaged": 4,
+      "first_touch": 6,
+      "nurtured": 2,
+      "opted_in": 5
+     }
+    },
+    {
+     "at": "2026-11-02",
+     "counts": {
+      "converted": 3,
+      "engaged": 5,
+      "first_touch": 6,
+      "nurtured": 3,
+      "opted_in": 5
+     }
+    },
+    {
+     "at": "2026-11-09",
+     "counts": {
+      "converted": 2,
+      "engaged": 6,
+      "first_touch": 6,
+      "nurtured": 3,
+      "opted_in": 5
+     }
+    },
+    {
+     "at": "2026-11-16",
+     "counts": {
+      "converted": 3,
+      "engaged": 6,
+      "first_touch": 6,
+      "nurtured": 3,
+      "opted_in": 6
+     }
+    },
+    {
+     "at": "2026-11-23",
+     "counts": {
+      "converted": 3,
+      "engaged": 6,
+      "first_touch": 6,
+      "nurtured": 3,
+      "opted_in": 6
+     }
+    }
+   ]
+  },
+  "new_leads": {
+   "meta": {
+    "state": "ready",
+    "setup": null,
+    "error": null
+   },
+   "count": 29,
+   "by_weekday": [
+    5,
+    2,
+    6,
+    3,
+    5,
+    4,
+    4
+   ],
+   "peak": {
+    "weekday": 2,
+    "count": 6
+   },
+   "vs_previous": {
+    "value": null,
+    "recorded": false
+   }
+  },
+  "converted": {
+   "meta": {
+    "state": "ready",
+    "setup": null,
+    "error": null
+   },
+   "count": 4,
+   "by_weekday": [
+    0,
+    2,
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "peak": {
+    "weekday": 1,
+    "count": 2
+   },
+   "vs_previous": {
+    "value": null,
+    "recorded": false
+   },
+   "median_days_to_convert": 47.5
+  },
+  "revenue": {
+   "meta": {
+    "state": "ready",
+    "setup": null,
+    "error": null
+   },
+   "total": {
+    "amount_cents": 4299700,
+    "currency": "USD"
+   },
+   "other_currencies": [
+    {
+     "currency": "EUR",
+     "amount_cents": 3100000
+    }
+   ],
+   "delta": null,
+   "lanes": {
+    "organic": 0,
+    "ads": 0,
+    "crm_inbound": 4299700
+   },
+   "closed_count": 4
+  },
+  "pipeline": {
+   "meta": {
+    "state": "ready",
+    "setup": null,
+    "error": null
+   },
+   "lane": "all",
+   "active": 21,
+   "stalled": 11,
+   "stages": [
+    {
+     "stage": "first_touch",
+     "label": "First touch",
+     "count": 25,
+     "conv_from_prev": null
+    },
+    {
+     "stage": "engaged",
+     "label": "Engaged",
+     "count": 22,
+     "conv_from_prev": 88
+    },
+    {
+     "stage": "nurtured",
+     "label": "Nurtured",
+     "count": 18,
+     "conv_from_prev": 81.8
+    },
+    {
+     "stage": "opted_in",
+     "label": "Opted in",
+     "count": 13,
+     "conv_from_prev": 72.2
+    },
+    {
+     "stage": "converted",
+     "label": "Converted",
+     "count": 4,
+     "conv_from_prev": 30.8
+    }
+   ],
+   "leak_stage": "converted",
+   "closed_lost": 5
+  },
+  "insight": {
+   "meta": {
+    "state": "ready",
+    "setup": null,
+    "error": null
+   },
+   "converted_pct": 0.16,
+   "leak_text": "The leak is Opted in → Converted: 30.8% convert. 9 journeys are waiting there.",
+   "push_total": 5,
+   "save_total": 6
+  },
+  "links": {
+   "meta": {
+    "state": "ready",
+    "setup": null,
+    "error": null
+   },
+   "period": "90d",
+   "items": [
+    {
+     "label": "How I built an AI agency in 90 days",
+     "url": null,
+     "clicks": 8424,
+     "bookings": 65,
+     "revenue_cents": 4968000
+    },
+    {
+     "label": "3 AI offers that sell themselves",
+     "url": null,
+     "clicks": 5967,
+     "bookings": 30,
+     "revenue_cents": 1674000
+    },
+    {
+     "label": "Meta ad 4: the audit offer",
+     "url": null,
+     "clicks": 5346,
+     "bookings": 24,
+     "revenue_cents": 1377000
+    },
+    {
+     "label": "Claude Code for founders",
+     "url": null,
+     "clicks": 3915,
+     "bookings": 22,
+     "revenue_cents": 1296000
+    },
+    {
+     "label": "The overnight checklist reel",
+     "url": null,
+     "clicks": 2646,
+     "bookings": 11,
+     "revenue_cents": 567000
+    }
+   ]
+  },
+  "channels": {
+   "meta": {
+    "state": "ready",
+    "setup": null,
+    "error": null
+   },
+   "source": "trakyo",
+   "period": "90d",
+   "items": [
+    {
+     "channel": "YouTube",
+     "leads": 646,
+     "bookings": 92,
+     "revenue_cents": 6588000
+    },
+    {
+     "channel": "Instagram",
+     "leads": 357,
+     "bookings": 44,
+     "revenue_cents": 2403000
+    },
+    {
+     "channel": "Meta ads",
+     "leads": 180,
+     "bookings": 24,
+     "revenue_cents": 1377000
+    },
+    {
+     "channel": "Referrer",
+     "leads": 68,
+     "bookings": 8,
+     "revenue_cents": 513000
+    },
+    {
+     "channel": "Podcasts",
+     "leads": 20,
+     "bookings": 3,
+     "revenue_cents": 0
+    }
+   ]
+  }
+ },
+ "sample": true,
+ "empty": false,
+ "period": "all",
+ "grain": "weekly",
+ "compare": "previous",
+ "lane": "all",
+ "stages": [
+  {
+   "stage": "first_touch",
+   "label": "First touch",
+   "count": 25,
+   "organic": 4,
+   "ads": 1,
+   "crm": 20,
+   "conv_from_prev": null
+  },
+  {
+   "stage": "engaged",
+   "label": "Engaged",
+   "count": 22,
+   "organic": 3,
+   "ads": 1,
+   "crm": 18,
+   "conv_from_prev": 88
+  },
+  {
+   "stage": "nurtured",
+   "label": "Nurtured",
+   "count": 18,
+   "organic": 3,
+   "ads": 0,
+   "crm": 15,
+   "conv_from_prev": 81.8
+  },
+  {
+   "stage": "opted_in",
+   "label": "Opted in",
+   "count": 13,
+   "organic": 3,
+   "ads": 0,
+   "crm": 10,
+   "conv_from_prev": 72.2
+  },
+  {
+   "stage": "converted",
+   "label": "Converted",
+   "count": 4,
+   "organic": 0,
+   "ads": 0,
+   "crm": 4,
+   "conv_from_prev": 30.8
+  }
+ ],
+ "stats": {
+  "active": 21,
+  "converted": 4,
+  "stalled": 11,
+  "median_days_to_convert": 47.5,
+  "deltas": {
+   "active": {
+    "value": null,
+    "recorded": false
+   },
+   "converted": {
+    "value": null,
+    "recorded": false
+   }
+  }
+ },
+ "trend": {
+  "grain": "weekly",
+  "recorded": true,
+  "points": [
+   {
+    "at": "2026-07-20",
+    "counts": {
+     "converted": 1,
+     "engaged": 3,
+     "first_touch": 3,
+     "nurtured": 2,
+     "opted_in": 3
+    }
+   },
+   {
+    "at": "2026-07-27",
+    "counts": {
+     "converted": 1,
+     "engaged": 3,
+     "first_touch": 3,
+     "nurtured": 2,
+     "opted_in": 3
+    }
+   },
+   {
+    "at": "2026-08-03",
+    "counts": {
+     "converted": 2,
+     "engaged": 3,
+     "first_touch": 3,
+     "nurtured": 2,
+     "opted_in": 4
+    }
+   },
+   {
+    "at": "2026-08-10",
+    "counts": {
+     "converted": 2,
+     "engaged": 3,
+     "first_touch": 3,
+     "nurtured": 2,
+     "opted_in": 4
+    }
+   },
+   {
+    "at": "2026-08-17",
+    "counts": {
+     "converted": 2,
+     "engaged": 3,
+     "first_touch": 3,
+     "nurtured": 2,
+     "opted_in": 4
+    }
+   },
+   {
+    "at": "2026-08-24",
+    "counts": {
+     "converted": 2,
+     "engaged": 3,
+     "first_touch": 4,
+     "nurtured": 2,
+     "opted_in": 4
+    }
+   },
+   {
+    "at": "2026-08-31",
+    "counts": {
+     "converted": 2,
+     "engaged": 3,
+     "first_touch": 4,
+     "nurtured": 2,
+     "opted_in": 4
+    }
+   },
+   {
+    "at": "2026-09-07",
+    "counts": {
+     "converted": 2,
+     "engaged": 4,
+     "first_touch": 5,
+     "nurtured": 2,
+     "opted_in": 4
+    }
+   },
+   {
+    "at": "2026-09-14",
+    "counts": {
+     "converted": 2,
+     "engaged": 4,
+     "first_touch": 5,
+     "nurtured": 2,
+     "opted_in": 4
+    }
+   },
+   {
+    "at": "2026-09-21",
+    "counts": {
+     "converted": 2,
+     "engaged": 4,
+     "first_touch": 5,
+     "nurtured": 3,
+     "opted_in": 5
+    }
+   },
+   {
+    "at": "2026-09-28",
+    "counts": {
+     "converted": 2,
+     "engaged": 4,
+     "first_touch": 4,
+     "nurtured": 3,
+     "opted_in": 5
+    }
+   },
+   {
+    "at": "2026-10-05",
+    "counts": {
+     "converted": 3,
+     "engaged": 4,
+     "first_touch": 4,
+     "nurtured": 3,
+     "opted_in": 6
+    }
+   },
+   {
+    "at": "2026-10-12",
+    "counts": {
+     "converted": 3,
+     "engaged": 4,
+     "first_touch": 5,
+     "nurtured": 2,
+     "opted_in": 6
+    }
+   },
+   {
+    "at": "2026-10-19",
+    "counts": {
+     "converted": 3,
+     "engaged": 4,
+     "first_touch": 5,
+     "nurtured": 2,
+     "opted_in": 5
+    }
+   },
+   {
+    "at": "2026-10-26",
+    "counts": {
+     "converted": 3,
+     "engaged": 4,
+     "first_touch": 6,
+     "nurtured": 2,
+     "opted_in": 5
+    }
+   },
+   {
+    "at": "2026-11-02",
+    "counts": {
+     "converted": 3,
+     "engaged": 5,
+     "first_touch": 6,
+     "nurtured": 3,
+     "opted_in": 5
+    }
+   },
+   {
+    "at": "2026-11-09",
+    "counts": {
+     "converted": 2,
+     "engaged": 6,
+     "first_touch": 6,
+     "nurtured": 3,
+     "opted_in": 5
+    }
+   },
+   {
+    "at": "2026-11-16",
+    "counts": {
+     "converted": 3,
+     "engaged": 6,
+     "first_touch": 6,
+     "nurtured": 3,
+     "opted_in": 6
+    }
+   },
+   {
+    "at": "2026-11-23",
+    "counts": {
+     "converted": 3,
+     "engaged": 6,
+     "first_touch": 6,
+     "nurtured": 3,
+     "opted_in": 6
+    }
+   }
+  ]
+ },
+ "attention": {
+  "push_now": [
+   {
+    "id": "attio:d01",
+    "name": "Northwind retainer",
+    "source": "attio",
+    "stage": "opted_in",
+    "days_quiet": 1,
+    "likelihood": 100,
+    "decay": 0,
+    "reason": "likelihood 100, 1 day quiet",
+    "crm_url": "https://app.attio.com/sample/deals/d01"
+   },
+   {
+    "id": "attio:d02",
+    "name": "Halcyon AI pilot",
+    "source": "attio",
+    "stage": "opted_in",
+    "days_quiet": 2,
+    "likelihood": 90,
+    "decay": 0,
+    "reason": "likelihood 90, 2 days quiet",
+    "crm_url": "https://app.attio.com/sample/deals/d02"
+   },
+   {
+    "id": "attio:d03",
+    "name": "Brightline ops build",
+    "source": "attio",
+    "stage": "opted_in",
+    "days_quiet": 3,
+    "likelihood": 85,
+    "decay": 0,
+    "reason": "likelihood 85, 3 days quiet",
+    "crm_url": "https://app.attio.com/sample/deals/d03"
+   },
+   {
+    "id": "attio:d04",
+    "name": "Mara Okafor coaching",
+    "source": "attio",
+    "stage": "engaged",
+    "days_quiet": 4,
+    "likelihood": 75,
+    "decay": 0,
+    "reason": "likelihood 75, 4 days quiet",
+    "crm_url": "https://app.attio.com/sample/deals/d04"
+   }
+  ],
+  "save_now": [
+   {
+    "id": "attio:d07",
+    "name": "Ridgeway Realty CRM",
+    "source": "attio",
+    "stage": "opted_in",
+    "days_quiet": 44,
+    "likelihood": 100,
+    "decay": 0.333,
+    "reason": "likelihood 100, 44 days quiet",
+    "crm_url": "https://app.attio.com/sample/deals/d07"
+   },
+   {
+    "id": "attio:d06",
+    "name": "Cobalt Legal intake",
+    "source": "attio",
+    "stage": "opted_in",
+    "days_quiet": 30,
+    "likelihood": 90,
+    "decay": 0.13,
+    "reason": "likelihood 90, 30 days quiet",
+    "crm_url": "https://app.attio.com/sample/deals/d06"
+   },
+   {
+    "id": "attio:d09",
+    "name": "Atlas Roofing leads",
+    "source": "attio",
+    "stage": "engaged",
+    "days_quiet": 26,
+    "likelihood": 55,
+    "decay": 0.072,
+    "reason": "likelihood 55, 26 days quiet",
+    "crm_url": "https://app.attio.com/sample/deals/d09"
+   },
+   {
+    "id": "attio:d08",
+    "name": "Juniper Fitness funnel",
+    "source": "attio",
+    "stage": "nurtured",
+    "days_quiet": 38,
+    "likelihood": 40,
+    "decay": 0.246,
+    "reason": "likelihood 40, 38 days quiet",
+    "crm_url": "https://app.attio.com/sample/deals/d08"
+   }
+  ]
+ },
+ "decay_map": {
+  "buckets": [
+   "0 to 7 days",
+   "8 to 21 days",
+   "22 to 45 days",
+   "46 to 90 days"
+  ],
+  "rows": [
+   {
+    "stage": "first_touch",
+    "label": "First touch",
+    "cells": [
+     2,
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "stage": "engaged",
+    "label": "Engaged",
+    "cells": [
+     2,
+     1,
+     1,
+     0
+    ]
+   },
+   {
+    "stage": "nurtured",
+    "label": "Nurtured",
+    "cells": [
+     1,
+     2,
+     2,
+     0
+    ]
+   },
+   {
+    "stage": "opted_in",
+    "label": "Opted in",
+    "cells": [
+     4,
+     2,
+     3,
+     0
+    ]
+   }
+  ]
+ },
+ "closed_lost": 5,
+ "sources": [
+  {
+   "slug": "attio",
+   "name": "Attio",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#attio",
+   "usable": false,
+   "truncated": false
+  },
+  {
+   "slug": "gohighlevel",
+   "name": "GoHighLevel",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#gohighlevel",
+   "usable": false,
+   "truncated": false
+  },
+  {
+   "slug": "trakyo",
+   "name": "Trakyo",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#trakyo",
+   "usable": false,
+   "truncated": false
+  }
+ ],
+ "partial": [],
+ "trakyo_merged": true
+}

@@ -1,0 +1,401 @@
+{
+ "ld_01": [
+  {
+   "id": "ld_01_e5",
+   "type": "payment",
+   "at": "2026-10-15T12:00:00Z",
+   "title": null,
+   "source": null,
+   "url": null,
+   "amount": {
+    "amount": 12000,
+    "currency": "USD"
+   },
+   "form_name": null,
+   "answers": []
+  },
+  {
+   "id": "ld_01_e4",
+   "type": "booking",
+   "at": "2026-10-13T12:00:00Z",
+   "title": "Strategy call",
+   "source": null,
+   "url": null,
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  },
+  {
+   "id": "ld_01_e3",
+   "type": "form",
+   "at": "2026-10-12T12:00:00Z",
+   "title": null,
+   "source": null,
+   "url": null,
+   "amount": null,
+   "form_name": "Apply",
+   "answers": [
+    [
+     "budget",
+     "$5k to $10k"
+    ],
+    [
+     "team_size",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "ld_01_e2",
+   "type": "visit",
+   "at": "2026-10-11T12:00:00Z",
+   "title": "Landing page",
+   "source": null,
+   "url": "https://brody.example/ai-agency-kit",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  },
+  {
+   "id": "ld_01_e1",
+   "type": "click",
+   "at": "2026-10-10T12:00:00Z",
+   "title": "How I built an AI agency in 90 days",
+   "source": "YouTube",
+   "url": "https://brody.example/ai-agency-kit",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  }
+ ],
+ "ld_02": [
+  {
+   "id": "ld_02_e4",
+   "type": "booking",
+   "at": "2026-10-30T12:00:00Z",
+   "title": "Strategy call",
+   "source": null,
+   "url": null,
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  },
+  {
+   "id": "ld_02_e3",
+   "type": "form",
+   "at": "2026-10-29T12:00:00Z",
+   "title": null,
+   "source": null,
+   "url": null,
+   "amount": null,
+   "form_name": "Apply",
+   "answers": [
+    [
+     "budget",
+     "$5k to $10k"
+    ],
+    [
+     "team_size",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "ld_02_e2",
+   "type": "visit",
+   "at": "2026-10-28T12:00:00Z",
+   "title": "Landing page",
+   "source": null,
+   "url": "https://brody.example/offers",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  },
+  {
+   "id": "ld_02_e1",
+   "type": "click",
+   "at": "2026-10-27T12:00:00Z",
+   "title": "3 AI offers that sell themselves",
+   "source": "Instagram",
+   "url": "https://brody.example/offers",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  }
+ ],
+ "ld_03": [
+  {
+   "id": "ld_03_e3",
+   "type": "form",
+   "at": "2026-11-14T12:00:00Z",
+   "title": null,
+   "source": null,
+   "url": null,
+   "amount": null,
+   "form_name": "Apply",
+   "answers": [
+    [
+     "budget",
+     "$5k to $10k"
+    ],
+    [
+     "team_size",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "ld_03_e2",
+   "type": "visit",
+   "at": "2026-11-13T12:00:00Z",
+   "title": "Landing page",
+   "source": null,
+   "url": "https://brody.example/audit",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  },
+  {
+   "id": "ld_03_e1",
+   "type": "click",
+   "at": "2026-11-12T12:00:00Z",
+   "title": "Meta ad 4: the audit offer",
+   "source": "Meta ads",
+   "url": "https://brody.example/audit",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  }
+ ],
+ "ld_04": [
+  {
+   "id": "ld_04_e3",
+   "type": "form",
+   "at": "2026-10-21T12:00:00Z",
+   "title": null,
+   "source": null,
+   "url": null,
+   "amount": null,
+   "form_name": "Apply",
+   "answers": [
+    [
+     "budget",
+     "$5k to $10k"
+    ],
+    [
+     "team_size",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "ld_04_e2",
+   "type": "visit",
+   "at": "2026-10-20T12:00:00Z",
+   "title": "Landing page",
+   "source": null,
+   "url": "https://brody.example/ai-agency-kit/",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  },
+  {
+   "id": "ld_04_e1",
+   "type": "click",
+   "at": "2026-10-19T12:00:00Z",
+   "title": "Claude Code for founders",
+   "source": "YouTube",
+   "url": "https://brody.example/ai-agency-kit/",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  }
+ ],
+ "ld_05": [
+  {
+   "id": "ld_05_e3",
+   "type": "form",
+   "at": "2026-11-19T12:00:00Z",
+   "title": null,
+   "source": null,
+   "url": null,
+   "amount": null,
+   "form_name": "Apply",
+   "answers": [
+    [
+     "budget",
+     "$5k to $10k"
+    ],
+    [
+     "team_size",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "ld_05_e2",
+   "type": "visit",
+   "at": "2026-11-18T12:00:00Z",
+   "title": "Landing page",
+   "source": null,
+   "url": "https://brody.example/overnight?utm=ig",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  },
+  {
+   "id": "ld_05_e1",
+   "type": "click",
+   "at": "2026-11-17T12:00:00Z",
+   "title": "The overnight checklist reel",
+   "source": "Instagram",
+   "url": "https://brody.example/overnight?utm=ig",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  }
+ ],
+ "ld_06": [
+  {
+   "id": "ld_06_e3",
+   "type": "form",
+   "at": "2026-11-22T12:00:00Z",
+   "title": null,
+   "source": null,
+   "url": null,
+   "amount": null,
+   "form_name": "Apply",
+   "answers": [
+    [
+     "budget",
+     "$5k to $10k"
+    ],
+    [
+     "team_size",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "ld_06_e2",
+   "type": "visit",
+   "at": "2026-11-21T12:00:00Z",
+   "title": "Landing page",
+   "source": null,
+   "url": "https://brody.example/offers",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  },
+  {
+   "id": "ld_06_e1",
+   "type": "click",
+   "at": "2026-11-20T12:00:00Z",
+   "title": "newsletter.example",
+   "source": "Referrer",
+   "url": "https://brody.example/offers",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  }
+ ],
+ "ld_07": [
+  {
+   "id": "ld_07_e3",
+   "type": "form",
+   "at": "2026-10-06T12:00:00Z",
+   "title": null,
+   "source": null,
+   "url": null,
+   "amount": null,
+   "form_name": "Apply",
+   "answers": [
+    [
+     "budget",
+     "$5k to $10k"
+    ],
+    [
+     "team_size",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "ld_07_e2",
+   "type": "visit",
+   "at": "2026-10-05T12:00:00Z",
+   "title": "Landing page",
+   "source": null,
+   "url": "https://brody.example/webinar",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  },
+  {
+   "id": "ld_07_e1",
+   "type": "click",
+   "at": "2026-10-04T12:00:00Z",
+   "title": "Meta ad 7: webinar",
+   "source": "Meta ads",
+   "url": "https://brody.example/webinar",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  }
+ ],
+ "ld_08": [
+  {
+   "id": "ld_08_e4",
+   "type": "booking",
+   "at": "2026-11-22T12:00:00Z",
+   "title": "Strategy call",
+   "source": null,
+   "url": null,
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  },
+  {
+   "id": "ld_08_e3",
+   "type": "form",
+   "at": "2026-11-21T12:00:00Z",
+   "title": null,
+   "source": null,
+   "url": null,
+   "amount": null,
+   "form_name": "Apply",
+   "answers": [
+    [
+     "budget",
+     "$5k to $10k"
+    ],
+    [
+     "team_size",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "ld_08_e2",
+   "type": "visit",
+   "at": "2026-11-20T12:00:00Z",
+   "title": "Landing page",
+   "source": null,
+   "url": "https://brody.example/offers",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  },
+  {
+   "id": "ld_08_e1",
+   "type": "click",
+   "at": "2026-11-19T12:00:00Z",
+   "title": "3 AI offers that sell themselves",
+   "source": "Instagram",
+   "url": "https://brody.example/offers",
+   "amount": null,
+   "form_name": null,
+   "answers": []
+  }
+ ]
+}

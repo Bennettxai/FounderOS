@@ -1,0 +1,2701 @@
+{
+ "scenario": "fresh",
+ "as_of": "2026-11-20T12:00:00.000Z",
+ "pages": {
+  "today": {
+   "page": "today",
+   "frame": {
+    "synced_at": null,
+    "synced_text": "Not synced yet",
+    "mode": {
+     "state": "empty",
+     "banner": "Add your accounts to start. The first run reads your last 30 posts per account.",
+     "body": null,
+     "provider": null,
+     "setup": "?setup=sources"
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab",
+    "ids": [],
+    "summary": "Today, 30 days. Your posts vs your normal: not enough yet. Breakouts in your niche (7 days): not enough yet."
+   },
+   "period": 30,
+   "platform": null,
+   "platforms": [],
+   "platform_label": "All platforms",
+   "hero_a": {
+    "label": "Your posts vs your normal",
+    "value": {
+     "value": null,
+     "n": 0,
+     "text": "not enough yet"
+    },
+    "delta": null,
+    "tone": null,
+    "age_matched": true,
+    "dots": [
+     {
+      "day": "2026-10-22",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-23",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-24",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-25",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-26",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-27",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-28",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-29",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-30",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-31",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-01",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-02",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-03",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-04",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-05",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-06",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-07",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-08",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-09",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-10",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-11",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-12",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-13",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-14",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-15",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-16",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-17",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-18",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-19",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-20",
+      "value": null,
+      "lit": false
+     }
+    ],
+    "dots_prev": [
+     {
+      "day": "2026-09-22",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-23",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-24",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-25",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-26",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-27",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-28",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-29",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-30",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-01",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-02",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-03",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-04",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-05",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-06",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-07",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-08",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-09",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-10",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-11",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-12",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-13",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-14",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-15",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-16",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-17",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-18",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-19",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-20",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-21",
+      "value": null,
+      "lit": false
+     }
+    ],
+    "clouds": [
+     {
+      "id": "prev",
+      "label": "The 30 days before: 0 of 30 days with a post",
+      "total": 30,
+      "lit": 0
+     },
+     {
+      "id": "cur",
+      "label": "The last 30 days: 0 of 30 days with a post",
+      "total": 30,
+      "lit": 0
+     }
+    ]
+   },
+   "hero_b": {
+    "label": "Breakouts in your niche",
+    "value": {
+     "value": null,
+     "n": 0,
+     "text": "not enough yet"
+    },
+    "delta": null,
+    "tone": null,
+    "sub": "of 0 tracked posts",
+    "dots": [
+     {
+      "day": "2026-11-14",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-15",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-16",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-17",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-18",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-19",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-20",
+      "value": 0,
+      "lit": false
+     }
+    ],
+    "dots_prev": [
+     {
+      "day": "2026-11-07",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-08",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-09",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-10",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-11",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-12",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-13",
+      "value": 0,
+      "lit": false
+     }
+    ],
+    "clouds": [
+     {
+      "id": "prev",
+      "label": "The week before: 0 of 7 days with a breakout",
+      "total": 7,
+      "lit": 0
+     },
+     {
+      "id": "cur",
+      "label": "This week: 0 of 7 days with a breakout",
+      "total": 7,
+      "lit": 0
+     }
+    ]
+   },
+   "hero_graphs": {
+    "network": {
+     "label": "Creator network",
+     "nodes": [],
+     "edges": [],
+     "max_breakouts": 0,
+     "drawn": 0,
+     "total": 0,
+     "brief_finding": null,
+     "state": "empty",
+     "summary": "No tracked creators yet.",
+     "action": {
+      "label": "Add creators",
+      "href": "?setup=sources"
+     }
+    },
+    "chart": {
+     "label": "Breakouts",
+     "points": [],
+     "this_week": 0,
+     "last_week": 0,
+     "not_drawn": 0,
+     "not_drawn_text": null,
+     "window": null,
+     "window_days": 14,
+     "x_domain": [
+      14,
+      0
+     ],
+     "x_ticks": [
+      {
+       "value": 14,
+       "label": "14d ago"
+      },
+      {
+       "value": 7,
+       "label": "7d"
+      },
+      {
+       "value": 0,
+       "label": "now"
+      }
+     ],
+     "y_domain": [
+      0.1,
+      10
+     ],
+     "guides": [
+      {
+       "value": 0.1,
+       "label": "0.1x",
+       "emphasis": false,
+       "dashed": false
+      },
+      {
+       "value": 0.3,
+       "label": "0.3x",
+       "emphasis": false,
+       "dashed": false
+      },
+      {
+       "value": 1,
+       "label": "1x",
+       "emphasis": true,
+       "dashed": false
+      },
+      {
+       "value": 3,
+       "label": "3x",
+       "emphasis": true,
+       "dashed": true
+      },
+      {
+       "value": 10,
+       "label": "10x",
+       "emphasis": false,
+       "dashed": false
+      }
+     ],
+     "band": {
+      "from": 7,
+      "to": 0,
+      "label": "Last 7 days"
+     },
+     "threshold": 3,
+     "state": "empty",
+     "summary": "No judged posts from your creators in the last 14 days.",
+     "action": {
+      "label": "Schedule runs",
+      "href": "?setup=schedule"
+     }
+    }
+   },
+   "brief": null,
+   "window": null,
+   "your_posts": [],
+   "your_posts_total": 0,
+   "launches": [],
+   "next_to_make": [],
+   "pipeline": [
+    {
+     "key": "sources",
+     "label": "Sources",
+     "count": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "conversion": null
+    },
+    {
+     "key": "read",
+     "label": "Posts read",
+     "count": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "conversion": null
+    },
+    {
+     "key": "analysed",
+     "label": "Analysed",
+     "count": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "conversion": null
+    },
+    {
+     "key": "measured",
+     "label": "Measured",
+     "count": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "conversion": null
+    },
+    {
+     "key": "judged",
+     "label": "Judged",
+     "count": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "conversion": null
+    }
+   ],
+   "ledger_line": "Predictions this month: 0 graded, pairwise not enough yet (n 0)",
+   "ledger": {
+    "predictions": {
+     "value": 0,
+     "n": null,
+     "text": "0"
+    },
+    "pairwise": {
+     "value": null,
+     "n": 0,
+     "text": "not enough yet"
+    },
+    "note": "at chance until n 20"
+   },
+   "checklist": [
+    {
+     "id": "apify",
+     "label": "Add an Apify key",
+     "done": true,
+     "href": "/connections#apify"
+    },
+    {
+     "id": "owned",
+     "label": "Add your own accounts",
+     "done": false,
+     "href": "?setup=sources"
+    },
+    {
+     "id": "tracked",
+     "label": "Track 5 creators in your niche",
+     "done": false,
+     "href": "?setup=sources"
+    },
+    {
+     "id": "first_run",
+     "label": "Run the first sync",
+     "done": false,
+     "href": null
+    },
+    {
+     "id": "gemini",
+     "label": "Analysis key (Gemini) on the service",
+     "done": true,
+     "href": "/connections#contentlab"
+    }
+   ],
+   "setup_bar": {
+    "done": 2,
+    "total": 5,
+    "text": "Setup: 2 of 5 done"
+   }
+  },
+  "radar": {
+   "page": "radar",
+   "frame": {
+    "synced_at": null,
+    "synced_text": "Not synced yet",
+    "mode": {
+     "state": "empty",
+     "banner": "Add your accounts to start. The first run reads your last 30 posts per account.",
+     "body": null,
+     "provider": null,
+     "setup": "?setup=sources"
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/radar",
+    "ids": [],
+    "summary": "Radar filters: class all, state all. Vendor pages through RSSHub (Anthropic, Meta AI): not set up. Wikipedia pageviews (spike or adopted): not set up. X watch list: not set up."
+   },
+   "filters": {
+    "class": [],
+    "state": []
+   },
+   "open": {
+    "count": {
+     "value": 0,
+     "n": null,
+     "text": "0"
+    },
+    "soonest": []
+   },
+   "lanes": [],
+   "selected_event": null,
+   "pings": null,
+   "watching": [],
+   "watching_count": {
+    "value": 0,
+    "n": null,
+    "text": "0"
+   },
+   "tide": {
+    "weeks": [],
+    "series": []
+   },
+   "rising": [],
+   "lead_time": [],
+   "sources": [
+    {
+     "id": "hn",
+     "label": "Hacker News",
+     "family": "hn",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "hf",
+     "label": "Hugging Face models and spaces",
+     "family": "hf",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "github",
+     "label": "GitHub",
+     "family": "github",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": "No GITHUB_TOKEN: the fake-star check is off, so only organisations and accounts older than 180 days count.",
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "vendor",
+     "label": "Vendor posts",
+     "family": "vendor",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "vendor_rsshub",
+     "label": "Vendor pages through RSSHub (Anthropic, Meta AI)",
+     "family": "vendor",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "not_set_up",
+     "detail": "Set RSSHUB_URL in the Content Lab service's .env. These pages have no feed of their own.",
+     "setup": "/connections#contentlab",
+     "last_ok": null
+    },
+    {
+     "id": "wikipedia",
+     "label": "Wikipedia pageviews (spike or adopted)",
+     "family": null,
+     "cadence": "daily",
+     "cost": "free",
+     "line": null,
+     "state": "not_set_up",
+     "detail": "Set LAB_CONTACT_URL in the Content Lab service's .env. Wikimedia asks for a contact in the User-Agent.",
+     "setup": "/connections#contentlab",
+     "last_ok": null
+    },
+    {
+     "id": "x",
+     "label": "X watch list",
+     "family": "x",
+     "cadence": "hourly",
+     "cost": "priced",
+     "line": "apify.radar_x",
+     "state": "not_set_up",
+     "detail": "Add X accounts to watch in Setup, Sources.",
+     "setup": "?setup=sources",
+     "last_ok": null
+    },
+    {
+     "id": "tiktok_cc",
+     "label": "TikTok Creative Center",
+     "family": "tiktok",
+     "cadence": "daily",
+     "cost": "priced",
+     "line": "apify.radar_tiktok",
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "producthunt",
+     "label": "Product Hunt",
+     "family": "producthunt",
+     "cadence": "daily",
+     "cost": "priced",
+     "line": "apify.radar_producthunt",
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    }
+   ]
+  },
+  "breakouts": {
+   "page": "breakouts",
+   "frame": {
+    "synced_at": null,
+    "synced_text": "Not synced yet",
+    "mode": {
+     "state": "empty",
+     "banner": "Add your accounts to start. The first run reads your last 30 posts per account.",
+     "body": null,
+     "provider": null,
+     "setup": "?setup=sources"
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/breakouts",
+    "ids": [],
+    "summary": "Breakouts: 30 days."
+   },
+   "filters": {
+    "platform": null,
+    "format": null,
+    "quadrant": null,
+    "days": 30,
+    "dual_high": false,
+    "mine": false,
+    "creator": null
+   },
+   "creator": null,
+   "platforms": [],
+   "formats": [],
+   "dual_high_gate": null,
+   "field": {
+    "points": [],
+    "x_label": "Depth (likes, comments and saves per view, log)",
+    "y_label": "Breakout ratio (log)",
+    "x_split": null,
+    "y_split": null,
+    "bins": {
+     "x_edges": [
+      0,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1
+     ],
+     "y_edges": [
+      0,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1
+     ],
+     "counts": [
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "n": 0,
+    "not_drawn_text": null
+   },
+   "cards": [],
+   "next_cursor": null
+  },
+  "playbook": {
+   "page": "playbook",
+   "frame": {
+    "synced_at": null,
+    "synced_text": "Not synced yet",
+    "mode": {
+     "state": "empty",
+     "banner": "Add your accounts to start. The first run reads your last 30 posts per account.",
+     "body": null,
+     "provider": null,
+     "setup": "?setup=sources"
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/playbook",
+    "ids": [],
+    "summary": "Playbook: no family yet. Under the family gate."
+   },
+   "families": [],
+   "family": null,
+   "gate": null,
+   "beats": null,
+   "lifts": [],
+   "hidden_line": null,
+   "dna": null,
+   "rules": []
+  },
+  "ideas": {
+   "page": "ideas",
+   "frame": {
+    "synced_at": null,
+    "synced_text": "Not synced yet",
+    "mode": {
+     "state": "empty",
+     "banner": "Add your accounts to start. The first run reads your last 30 posts per account.",
+     "body": null,
+     "provider": null,
+     "setup": "?setup=sources"
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/ideas",
+    "ids": [],
+    "summary": "No idea selected. Group all."
+   },
+   "spread": {
+    "text": "Spread: not enough yet (n 0).",
+    "pct": {
+     "value": null,
+     "n": 0,
+     "text": "not enough yet"
+    }
+   },
+   "groups": [
+    {
+     "id": "window_open",
+     "label": "Window open",
+     "items": []
+    },
+    {
+     "id": "early",
+     "label": "Early",
+     "items": []
+    },
+    {
+     "id": "no_window",
+     "label": "No window",
+     "items": []
+    },
+    {
+     "id": "scripts",
+     "label": "Scripts",
+     "items": []
+    },
+    {
+     "id": "used",
+     "label": "Used",
+     "items": []
+    },
+    {
+     "id": "dismissed",
+     "label": "Dismissed",
+     "items": []
+    }
+   ],
+   "selected": null,
+   "generate": {
+    "enabled": false,
+    "text": "Generate needs scraped posts first. Run a sync."
+   }
+  },
+  "ledger": {
+   "page": "ledger",
+   "frame": {
+    "synced_at": null,
+    "synced_text": "Not synced yet",
+    "mode": {
+     "state": "empty",
+     "banner": "Add your accounts to start. The first run reads your last 30 posts per account.",
+     "body": null,
+     "provider": null,
+     "setup": "?setup=sources"
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/ledger",
+    "ids": [],
+    "summary": "When your pick said Above your normal: not enough yet (n 0)."
+   },
+   "calibration": "When your pick said Above your normal: not enough yet (n 0).",
+   "calibration_figure": null,
+   "calibration_note": null,
+   "reliability": [
+    {
+     "band": "below",
+     "predicted": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "landed": {
+      "value": null,
+      "n": 0,
+      "text": "not enough yet"
+     },
+     "n": 0
+    },
+    {
+     "band": "normal",
+     "predicted": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "landed": {
+      "value": null,
+      "n": 0,
+      "text": "not enough yet"
+     },
+     "n": 0
+    },
+    {
+     "band": "above",
+     "predicted": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "landed": {
+      "value": null,
+      "n": 0,
+      "text": "not enough yet"
+     },
+     "n": 0
+    },
+    {
+     "band": "breakout",
+     "predicted": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "landed": {
+      "value": null,
+      "n": 0,
+      "text": "not enough yet"
+     },
+     "n": 0
+    }
+   ],
+   "predictors": [
+    {
+     "id": "creator_median",
+     "label": "Your normal",
+     "verdict": "baseline",
+     "text": "not enough yet",
+     "n": 0,
+     "hidden": false,
+     "reason": null,
+     "never_hidden": true
+    },
+    {
+     "id": "brody",
+     "label": "Your pick",
+     "verdict": "not_enough",
+     "text": "not enough yet",
+     "n": 0,
+     "hidden": false,
+     "reason": null,
+     "never_hidden": false
+    },
+    {
+     "id": "sh_24h",
+     "label": "24-hour forecast",
+     "verdict": "not_enough",
+     "text": "not enough yet",
+     "n": 0,
+     "hidden": true,
+     "reason": "Hidden: 24-hour forecast has 0 graded posts. It shows once it beats your normal on 20.",
+     "never_hidden": false
+    }
+   ],
+   "predictions": [],
+   "tests": [],
+   "forecasts": []
+  }
+ },
+ "variants": {
+  "today?period=7": {
+   "page": "today",
+   "frame": {
+    "synced_at": null,
+    "synced_text": "Not synced yet",
+    "mode": {
+     "state": "empty",
+     "banner": "Add your accounts to start. The first run reads your last 30 posts per account.",
+     "body": null,
+     "provider": null,
+     "setup": "?setup=sources"
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab",
+    "ids": [],
+    "summary": "Today, 7 days. Your posts vs your normal: not enough yet. Breakouts in your niche (7 days): not enough yet."
+   },
+   "period": 7,
+   "platform": null,
+   "platforms": [],
+   "platform_label": "All platforms",
+   "hero_a": {
+    "label": "Your posts vs your normal",
+    "value": {
+     "value": null,
+     "n": 0,
+     "text": "not enough yet"
+    },
+    "delta": null,
+    "tone": null,
+    "age_matched": true,
+    "dots": [
+     {
+      "day": "2026-10-22",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-23",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-24",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-25",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-26",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-27",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-28",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-29",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-30",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-31",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-01",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-02",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-03",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-04",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-05",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-06",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-07",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-08",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-09",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-10",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-11",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-12",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-13",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-14",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-15",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-16",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-17",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-18",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-19",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-11-20",
+      "value": null,
+      "lit": false
+     }
+    ],
+    "dots_prev": [
+     {
+      "day": "2026-09-22",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-23",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-24",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-25",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-26",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-27",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-28",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-29",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-09-30",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-01",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-02",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-03",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-04",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-05",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-06",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-07",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-08",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-09",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-10",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-11",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-12",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-13",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-14",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-15",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-16",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-17",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-18",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-19",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-20",
+      "value": null,
+      "lit": false
+     },
+     {
+      "day": "2026-10-21",
+      "value": null,
+      "lit": false
+     }
+    ],
+    "clouds": [
+     {
+      "id": "prev",
+      "label": "The 30 days before: 0 of 30 days with a post",
+      "total": 30,
+      "lit": 0
+     },
+     {
+      "id": "cur",
+      "label": "The last 30 days: 0 of 30 days with a post",
+      "total": 30,
+      "lit": 0
+     }
+    ]
+   },
+   "hero_b": {
+    "label": "Breakouts in your niche",
+    "value": {
+     "value": null,
+     "n": 0,
+     "text": "not enough yet"
+    },
+    "delta": null,
+    "tone": null,
+    "sub": "of 0 tracked posts",
+    "dots": [
+     {
+      "day": "2026-11-14",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-15",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-16",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-17",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-18",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-19",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-20",
+      "value": 0,
+      "lit": false
+     }
+    ],
+    "dots_prev": [
+     {
+      "day": "2026-11-07",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-08",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-09",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-10",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-11",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-12",
+      "value": 0,
+      "lit": false
+     },
+     {
+      "day": "2026-11-13",
+      "value": 0,
+      "lit": false
+     }
+    ],
+    "clouds": [
+     {
+      "id": "prev",
+      "label": "The week before: 0 of 7 days with a breakout",
+      "total": 7,
+      "lit": 0
+     },
+     {
+      "id": "cur",
+      "label": "This week: 0 of 7 days with a breakout",
+      "total": 7,
+      "lit": 0
+     }
+    ]
+   },
+   "hero_graphs": {
+    "network": {
+     "label": "Creator network",
+     "nodes": [],
+     "edges": [],
+     "max_breakouts": 0,
+     "drawn": 0,
+     "total": 0,
+     "brief_finding": null,
+     "state": "empty",
+     "summary": "No tracked creators yet.",
+     "action": {
+      "label": "Add creators",
+      "href": "?setup=sources"
+     }
+    },
+    "chart": {
+     "label": "Breakouts",
+     "points": [],
+     "this_week": 0,
+     "last_week": 0,
+     "not_drawn": 0,
+     "not_drawn_text": null,
+     "window": null,
+     "window_days": 14,
+     "x_domain": [
+      14,
+      0
+     ],
+     "x_ticks": [
+      {
+       "value": 14,
+       "label": "14d ago"
+      },
+      {
+       "value": 7,
+       "label": "7d"
+      },
+      {
+       "value": 0,
+       "label": "now"
+      }
+     ],
+     "y_domain": [
+      0.1,
+      10
+     ],
+     "guides": [
+      {
+       "value": 0.1,
+       "label": "0.1x",
+       "emphasis": false,
+       "dashed": false
+      },
+      {
+       "value": 0.3,
+       "label": "0.3x",
+       "emphasis": false,
+       "dashed": false
+      },
+      {
+       "value": 1,
+       "label": "1x",
+       "emphasis": true,
+       "dashed": false
+      },
+      {
+       "value": 3,
+       "label": "3x",
+       "emphasis": true,
+       "dashed": true
+      },
+      {
+       "value": 10,
+       "label": "10x",
+       "emphasis": false,
+       "dashed": false
+      }
+     ],
+     "band": {
+      "from": 7,
+      "to": 0,
+      "label": "Last 7 days"
+     },
+     "threshold": 3,
+     "state": "empty",
+     "summary": "No judged posts from your creators in the last 14 days.",
+     "action": {
+      "label": "Schedule runs",
+      "href": "?setup=schedule"
+     }
+    }
+   },
+   "brief": null,
+   "window": null,
+   "your_posts": [],
+   "your_posts_total": 0,
+   "launches": [],
+   "next_to_make": [],
+   "pipeline": [
+    {
+     "key": "sources",
+     "label": "Sources",
+     "count": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "conversion": null
+    },
+    {
+     "key": "read",
+     "label": "Posts read",
+     "count": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "conversion": null
+    },
+    {
+     "key": "analysed",
+     "label": "Analysed",
+     "count": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "conversion": null
+    },
+    {
+     "key": "measured",
+     "label": "Measured",
+     "count": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "conversion": null
+    },
+    {
+     "key": "judged",
+     "label": "Judged",
+     "count": {
+      "value": 0,
+      "n": null,
+      "text": "0"
+     },
+     "conversion": null
+    }
+   ],
+   "ledger_line": "Predictions this month: 0 graded, pairwise not enough yet (n 0)",
+   "ledger": {
+    "predictions": {
+     "value": 0,
+     "n": null,
+     "text": "0"
+    },
+    "pairwise": {
+     "value": null,
+     "n": 0,
+     "text": "not enough yet"
+    },
+    "note": "at chance until n 20"
+   },
+   "checklist": [
+    {
+     "id": "apify",
+     "label": "Add an Apify key",
+     "done": true,
+     "href": "/connections#apify"
+    },
+    {
+     "id": "owned",
+     "label": "Add your own accounts",
+     "done": false,
+     "href": "?setup=sources"
+    },
+    {
+     "id": "tracked",
+     "label": "Track 5 creators in your niche",
+     "done": false,
+     "href": "?setup=sources"
+    },
+    {
+     "id": "first_run",
+     "label": "Run the first sync",
+     "done": false,
+     "href": null
+    },
+    {
+     "id": "gemini",
+     "label": "Analysis key (Gemini) on the service",
+     "done": true,
+     "href": "/connections#contentlab"
+    }
+   ],
+   "setup_bar": {
+    "done": 2,
+    "total": 5,
+    "text": "Setup: 2 of 5 done"
+   }
+  },
+  "radar?state=open": {
+   "page": "radar",
+   "frame": {
+    "synced_at": null,
+    "synced_text": "Not synced yet",
+    "mode": {
+     "state": "empty",
+     "banner": "Add your accounts to start. The first run reads your last 30 posts per account.",
+     "body": null,
+     "provider": null,
+     "setup": "?setup=sources"
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/radar",
+    "ids": [],
+    "summary": "Radar filters: class all, state open. Vendor pages through RSSHub (Anthropic, Meta AI): not set up. Wikipedia pageviews (spike or adopted): not set up. X watch list: not set up."
+   },
+   "filters": {
+    "class": [],
+    "state": [
+     "open"
+    ]
+   },
+   "open": {
+    "count": {
+     "value": 0,
+     "n": null,
+     "text": "0"
+    },
+    "soonest": []
+   },
+   "lanes": [],
+   "selected_event": null,
+   "pings": null,
+   "watching": [],
+   "watching_count": {
+    "value": 0,
+    "n": null,
+    "text": "0"
+   },
+   "tide": {
+    "weeks": [],
+    "series": []
+   },
+   "rising": [],
+   "lead_time": [],
+   "sources": [
+    {
+     "id": "hn",
+     "label": "Hacker News",
+     "family": "hn",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "hf",
+     "label": "Hugging Face models and spaces",
+     "family": "hf",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "github",
+     "label": "GitHub",
+     "family": "github",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": "No GITHUB_TOKEN: the fake-star check is off, so only organisations and accounts older than 180 days count.",
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "vendor",
+     "label": "Vendor posts",
+     "family": "vendor",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "vendor_rsshub",
+     "label": "Vendor pages through RSSHub (Anthropic, Meta AI)",
+     "family": "vendor",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "not_set_up",
+     "detail": "Set RSSHUB_URL in the Content Lab service's .env. These pages have no feed of their own.",
+     "setup": "/connections#contentlab",
+     "last_ok": null
+    },
+    {
+     "id": "wikipedia",
+     "label": "Wikipedia pageviews (spike or adopted)",
+     "family": null,
+     "cadence": "daily",
+     "cost": "free",
+     "line": null,
+     "state": "not_set_up",
+     "detail": "Set LAB_CONTACT_URL in the Content Lab service's .env. Wikimedia asks for a contact in the User-Agent.",
+     "setup": "/connections#contentlab",
+     "last_ok": null
+    },
+    {
+     "id": "x",
+     "label": "X watch list",
+     "family": "x",
+     "cadence": "hourly",
+     "cost": "priced",
+     "line": "apify.radar_x",
+     "state": "not_set_up",
+     "detail": "Add X accounts to watch in Setup, Sources.",
+     "setup": "?setup=sources",
+     "last_ok": null
+    },
+    {
+     "id": "tiktok_cc",
+     "label": "TikTok Creative Center",
+     "family": "tiktok",
+     "cadence": "daily",
+     "cost": "priced",
+     "line": "apify.radar_tiktok",
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "producthunt",
+     "label": "Product Hunt",
+     "family": "producthunt",
+     "cadence": "daily",
+     "cost": "priced",
+     "line": "apify.radar_producthunt",
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    }
+   ]
+  },
+  "radar?class=spike": {
+   "page": "radar",
+   "frame": {
+    "synced_at": null,
+    "synced_text": "Not synced yet",
+    "mode": {
+     "state": "empty",
+     "banner": "Add your accounts to start. The first run reads your last 30 posts per account.",
+     "body": null,
+     "provider": null,
+     "setup": "?setup=sources"
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/radar",
+    "ids": [],
+    "summary": "Radar filters: class spike, state all. Vendor pages through RSSHub (Anthropic, Meta AI): not set up. Wikipedia pageviews (spike or adopted): not set up. X watch list: not set up."
+   },
+   "filters": {
+    "class": [
+     "spike"
+    ],
+    "state": []
+   },
+   "open": {
+    "count": {
+     "value": 0,
+     "n": null,
+     "text": "0"
+    },
+    "soonest": []
+   },
+   "lanes": [],
+   "selected_event": null,
+   "pings": null,
+   "watching": [],
+   "watching_count": {
+    "value": 0,
+    "n": null,
+    "text": "0"
+   },
+   "tide": {
+    "weeks": [],
+    "series": []
+   },
+   "rising": [],
+   "lead_time": [],
+   "sources": [
+    {
+     "id": "hn",
+     "label": "Hacker News",
+     "family": "hn",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "hf",
+     "label": "Hugging Face models and spaces",
+     "family": "hf",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "github",
+     "label": "GitHub",
+     "family": "github",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": "No GITHUB_TOKEN: the fake-star check is off, so only organisations and accounts older than 180 days count.",
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "vendor",
+     "label": "Vendor posts",
+     "family": "vendor",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "vendor_rsshub",
+     "label": "Vendor pages through RSSHub (Anthropic, Meta AI)",
+     "family": "vendor",
+     "cadence": "hourly",
+     "cost": "free",
+     "line": null,
+     "state": "not_set_up",
+     "detail": "Set RSSHUB_URL in the Content Lab service's .env. These pages have no feed of their own.",
+     "setup": "/connections#contentlab",
+     "last_ok": null
+    },
+    {
+     "id": "wikipedia",
+     "label": "Wikipedia pageviews (spike or adopted)",
+     "family": null,
+     "cadence": "daily",
+     "cost": "free",
+     "line": null,
+     "state": "not_set_up",
+     "detail": "Set LAB_CONTACT_URL in the Content Lab service's .env. Wikimedia asks for a contact in the User-Agent.",
+     "setup": "/connections#contentlab",
+     "last_ok": null
+    },
+    {
+     "id": "x",
+     "label": "X watch list",
+     "family": "x",
+     "cadence": "hourly",
+     "cost": "priced",
+     "line": "apify.radar_x",
+     "state": "not_set_up",
+     "detail": "Add X accounts to watch in Setup, Sources.",
+     "setup": "?setup=sources",
+     "last_ok": null
+    },
+    {
+     "id": "tiktok_cc",
+     "label": "TikTok Creative Center",
+     "family": "tiktok",
+     "cadence": "daily",
+     "cost": "priced",
+     "line": "apify.radar_tiktok",
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    },
+    {
+     "id": "producthunt",
+     "label": "Product Hunt",
+     "family": "producthunt",
+     "cadence": "daily",
+     "cost": "priced",
+     "line": "apify.radar_producthunt",
+     "state": "live",
+     "detail": null,
+     "setup": null,
+     "last_ok": null
+    }
+   ]
+  },
+  "breakouts?dual_high=1": {
+   "page": "breakouts",
+   "frame": {
+    "synced_at": null,
+    "synced_text": "Not synced yet",
+    "mode": {
+     "state": "empty",
+     "banner": "Add your accounts to start. The first run reads your last 30 posts per account.",
+     "body": null,
+     "provider": null,
+     "setup": "?setup=sources"
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/breakouts",
+    "ids": [],
+    "summary": "Breakouts: 30 days, Dual-High only."
+   },
+   "filters": {
+    "platform": null,
+    "format": null,
+    "quadrant": null,
+    "days": 30,
+    "dual_high": true,
+    "mine": false,
+    "creator": null
+   },
+   "creator": null,
+   "platforms": [],
+   "formats": [],
+   "dual_high_gate": "not enough yet",
+   "field": {
+    "points": [],
+    "x_label": "Depth (likes, comments and saves per view, log)",
+    "y_label": "Breakout ratio (log)",
+    "x_split": null,
+    "y_split": null,
+    "bins": {
+     "x_edges": [
+      0,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1
+     ],
+     "y_edges": [
+      0,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1
+     ],
+     "counts": [
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "n": 0,
+    "not_drawn_text": null
+   },
+   "cards": [],
+   "next_cursor": null
+  },
+  "breakouts?mine=1": {
+   "page": "breakouts",
+   "frame": {
+    "synced_at": null,
+    "synced_text": "Not synced yet",
+    "mode": {
+     "state": "empty",
+     "banner": "Add your accounts to start. The first run reads your last 30 posts per account.",
+     "body": null,
+     "provider": null,
+     "setup": "?setup=sources"
+    },
+    "open_windows": 0,
+    "open_ideas": 0,
+    "graded_month": 0,
+    "checklist_done": false,
+    "dry": false,
+    "active_run": null
+   },
+   "sample": false,
+   "as_of": "2026-11-20T12:00:00.000Z",
+   "context": {
+    "route": "/lab/breakouts",
+    "ids": [],
+    "summary": "Breakouts: 30 days, mine only."
+   },
+   "filters": {
+    "platform": null,
+    "format": null,
+    "quadrant": null,
+    "days": 30,
+    "dual_high": false,
+    "mine": true,
+    "creator": null
+   },
+   "creator": null,
+   "platforms": [],
+   "formats": [],
+   "dual_high_gate": null,
+   "field": {
+    "points": [],
+    "x_label": "Depth (likes, comments and saves per view, log)",
+    "y_label": "Breakout ratio (log)",
+    "x_split": null,
+    "y_split": null,
+    "bins": {
+     "x_edges": [
+      0,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1
+     ],
+     "y_edges": [
+      0,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1
+     ],
+     "counts": [
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "n": 0,
+    "not_drawn_text": null
+   },
+   "cards": [],
+   "next_cursor": null
+  }
+ },
+ "sheets": {
+  "post": {},
+  "event": {},
+  "idea": {},
+  "script": {},
+  "test": {
+   "new": {
+    "kind": "test",
+    "frame": {
+     "synced_at": null,
+     "synced_text": "Not synced yet",
+     "mode": {
+      "state": "empty",
+      "banner": "Add your accounts to start. The first run reads your last 30 posts per account.",
+      "body": null,
+      "provider": null,
+      "setup": "?setup=sources"
+     },
+     "open_windows": 0,
+     "open_ideas": 0,
+     "graded_month": 0,
+     "checklist_done": false,
+     "dry": false,
+     "active_run": null
+    },
+    "sample": false,
+    "as_of": "2026-11-20T12:00:00.000Z",
+    "context": {
+     "route": "/lab/ledger",
+     "ids": [],
+     "summary": "New test."
+    },
+    "test": {
+     "id": null,
+     "hypothesis": "",
+     "arms": [
+      {
+       "label": "A",
+       "posts": []
+      },
+      {
+       "label": "B",
+       "posts": []
+      }
+     ],
+     "state": "draft",
+     "verdict": ""
+    }
+   }
+  }
+ },
+ "ask": {
+  "kind": "ask",
+  "frame": {
+   "synced_at": null,
+   "synced_text": "Not synced yet",
+   "mode": {
+    "state": "empty",
+    "banner": "Add your accounts to start. The first run reads your last 30 posts per account.",
+    "body": null,
+    "provider": null,
+    "setup": "?setup=sources"
+   },
+   "open_windows": 0,
+   "open_ideas": 0,
+   "graded_month": 0,
+   "checklist_done": false,
+   "dry": false,
+   "active_run": null
+  },
+  "sample": false,
+  "as_of": "2026-11-20T12:00:00.000Z",
+  "context": {
+   "route": "/lab",
+   "ids": [],
+   "summary": "Ask the Lab: What broke out this week? Nothing in the Lab matches that (all platforms, last 7 days)."
+  },
+  "q": "What broke out this week?",
+  "answer": "Nothing in the Lab matches that (all platforms, last 7 days).",
+  "cited": [],
+  "suggestions": [
+   "What broke out this week?",
+   "Which of my posts beat my normal?",
+   "Breakouts on TikTok in 30 days"
+  ]
+ },
+ "setup": {
+  "kind": "setup",
+  "frame": {
+   "synced_at": null,
+   "synced_text": "Not synced yet",
+   "mode": {
+    "state": "empty",
+    "banner": "Add your accounts to start. The first run reads your last 30 posts per account.",
+    "body": null,
+    "provider": null,
+    "setup": "?setup=sources"
+   },
+   "open_windows": 0,
+   "open_ideas": 0,
+   "graded_month": 0,
+   "checklist_done": false,
+   "dry": false,
+   "active_run": null
+  },
+  "sample": false,
+  "as_of": "2026-11-20T12:00:00.000Z",
+  "context": {
+   "route": "/lab",
+   "ids": [],
+   "summary": "Setup: 0 sources."
+  },
+  "checklist": [
+   {
+    "id": "apify",
+    "label": "Add an Apify key",
+    "done": true,
+    "href": "/connections#apify"
+   },
+   {
+    "id": "owned",
+    "label": "Add your own accounts",
+    "done": false,
+    "href": "?setup=sources"
+   },
+   {
+    "id": "tracked",
+    "label": "Track 5 creators in your niche",
+    "done": false,
+    "href": "?setup=sources"
+   },
+   {
+    "id": "first_run",
+    "label": "Run the first sync",
+    "done": false,
+    "href": null
+   },
+   {
+    "id": "gemini",
+    "label": "Analysis key (Gemini) on the service",
+    "done": true,
+    "href": "/connections#contentlab"
+   }
+  ],
+  "sources": [],
+  "schedule": [],
+  "keys": [
+   {
+    "id": "apify",
+    "label": "Apify",
+    "state": "live",
+    "detail": null,
+    "setup": "/connections#apify"
+   },
+   {
+    "id": "gemini",
+    "label": "Gemini (analysis)",
+    "state": "live",
+    "detail": null,
+    "setup": "/connections#contentlab"
+   },
+   {
+    "id": "stt",
+    "label": "Speech to text",
+    "state": "not_set_up",
+    "detail": "TikTok and Reels transcripts need OPENAI_API_KEY or the Gemini key on the service.",
+    "setup": "/connections#contentlab"
+   }
+  ]
+ },
+ "audience": {
+  "as_of": "2026-11-20T12:00:00.000Z",
+  "rows": []
+ }
+}

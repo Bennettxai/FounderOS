@@ -1,0 +1,415 @@
+/*
+ * The canvas engine's chrome (C §3.2, §3.13). Glass: frost is pre-baked
+ * (the kit's opaque `glass-layer` face), there is no backdrop-filter anywhere
+ * in the canvas, every colour is a token (tokens.css), and the one curve is
+ * the only easing. tokens.test.ts scans this file.
+ */
+
+.cv-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  outline: none;
+  touch-action: none;
+  contain: strict;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cv-stage:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--window-ring);
+}
+
+/* The plane: one transformed world; windows are absolutely placed in world units. */
+.cv-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+/* The pointer shield (§3.2): while a drag, resize, pan or marquee runs, no iframe or native view takes the pointer. */
+.cv-stage.is-interacting iframe,
+.cv-stage.is-interacting [data-native-view] {
+  pointer-events: none;
+}
+.cv-stage.is-interacting {
+  cursor: grabbing;
+}
+
+/* ---------------------------------------------------------------- frames */
+
+.cv-win {
+  position: absolute;
+  left: 0;
+  top: 0;
+  /* A view's screen placement (Grid) scales a frame about its top left. */
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--g-r-nested);
+  contain: layout style;
+  outline: none;
+}
+.cv-win[hidden] {
+  display: none;
+}
+.cv-win[data-selected] {
+  box-shadow:
+    0 0 0 calc(1.5px / var(--canvas-zoom, 1)) var(--canvas-selection),
+    var(--window-shadow);
+}
+.cv-win[data-focused] {
+  background-color: var(--window-chrome-focused);
+  box-shadow:
+    0 0 0 calc(2px / var(--canvas-zoom, 1)) var(--window-ring),
+    var(--window-shadow-focused);
+}
+.cv-win:focus-visible {
+  box-shadow:
+    0 0 0 calc(2px / var(--canvas-zoom, 1)) var(--window-ring),
+    var(--window-shadow-focused);
+}
+.cv-win.cv-arranging {
+  transition:
+    transform var(--canvas-dur-arrange) var(--canvas-ease),
+    width var(--canvas-dur-arrange) var(--canvas-ease),
+    height var(--canvas-dur-arrange) var(--canvas-ease);
+}
+
+.cv-bar {
+  flex: none;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 10px;
+  cursor: grab;
+  color: var(--g-ink);
+  font-size: var(--g-fs-cap);
+  border-bottom: 1px solid var(--window-line);
+}
+.cv-win[data-locked] .cv-bar {
+  cursor: default;
+}
+.cv-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--g-muted);
+}
+.cv-title {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--g-fw-badge);
+}
+.cv-rename {
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 22px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--g-r-input);
+  background: var(--g-well);
+  color: var(--g-ink);
+  font: inherit;
+  outline: none;
+  box-shadow: 0 0 0 1px var(--window-ring);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.cv-lock {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--g-muted);
+}
+.cv-slots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.cv-buttons {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+.cv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--g-r-pill);
+  background: transparent;
+  color: var(--g-muted);
+  cursor: pointer;
+}
+.cv-btn svg {
+  width: 14px;
+  height: 14px;
+}
+.cv-btn:hover {
+  background: var(--gl-row-hover-bg);
+  color: var(--g-ink);
+}
+.cv-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--window-ring);
+}
+.cv-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.cv-content {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0 0 var(--g-r-nested) var(--g-r-nested);
+}
+.cv-zoom {
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+}
+.cv-zoom > * {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* An unfocused window's content sits under this: the wheel pans the canvas and the first click focuses the window. */
+.cv-inert {
+  position: absolute;
+  inset: 32px 0 0 0;
+  z-index: 2;
+  border-radius: 0 0 var(--g-r-nested) var(--g-r-nested);
+}
+
+.cv-state {
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+/* Eight handles: edges 6 px, corners 12 px, constant on screen (scaled by 1 / zoom once the camera settles). */
+.cv-h {
+  --hz: calc(1 / var(--canvas-zoom, 1));
+  position: absolute;
+  z-index: 3;
+}
+.cv-h-n,
+.cv-h-s {
+  left: calc(12px * var(--hz));
+  right: calc(12px * var(--hz));
+  height: calc(6px * var(--hz));
+  cursor: ns-resize;
+}
+.cv-h-n {
+  top: calc(-3px * var(--hz));
+}
+.cv-h-s {
+  bottom: calc(-3px * var(--hz));
+}
+.cv-h-e,
+.cv-h-w {
+  top: calc(12px * var(--hz));
+  bottom: calc(12px * var(--hz));
+  width: calc(6px * var(--hz));
+  cursor: ew-resize;
+}
+.cv-h-e {
+  right: calc(-3px * var(--hz));
+}
+.cv-h-w {
+  left: calc(-3px * var(--hz));
+}
+.cv-h-ne,
+.cv-h-nw,
+.cv-h-se,
+.cv-h-sw {
+  width: calc(12px * var(--hz));
+  height: calc(12px * var(--hz));
+}
+.cv-h-ne {
+  top: calc(-6px * var(--hz));
+  right: calc(-6px * var(--hz));
+  cursor: nesw-resize;
+}
+.cv-h-sw {
+  bottom: calc(-6px * var(--hz));
+  left: calc(-6px * var(--hz));
+  cursor: nesw-resize;
+}
+.cv-h-nw {
+  top: calc(-6px * var(--hz));
+  left: calc(-6px * var(--hz));
+  cursor: nwse-resize;
+}
+.cv-h-se {
+  bottom: calc(-6px * var(--hz));
+  right: calc(-6px * var(--hz));
+  cursor: nwse-resize;
+}
+
+/* ---------------------------------------------------------------- groups */
+
+.cv-groups {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.cv-group {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: var(--g-r-card);
+  box-shadow: inset 0 0 0 calc(1px / var(--canvas-zoom, 1)) var(--canvas-selection);
+  background: var(--canvas-selection-fill);
+  pointer-events: none;
+}
+.cv-group-label {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--g-r-pill);
+  background: var(--window-chrome);
+  color: var(--g-ink);
+  font: inherit;
+  font-size: var(--g-fs-cap);
+  box-shadow: 0 0 0 1px var(--window-line);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+/* ---------------------------------------------------------------- overlay */
+
+.cv-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.cv-guides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cv-guide {
+  stroke: var(--canvas-guide);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.cv-guide-gap {
+  stroke-dasharray: 3 3;
+}
+.cv-guide-viewport {
+  stroke-dasharray: 6 4;
+  opacity: 0.6;
+}
+.cv-guide-label {
+  fill: var(--canvas-guide);
+  font-size: var(--g-fs-faint);
+  text-anchor: middle;
+}
+.cv-marquee,
+.cv-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--canvas-selection);
+  background: var(--canvas-selection-fill);
+}
+.cv-ghost {
+  border-radius: var(--g-r-nested);
+  padding: 8px 10px;
+  color: var(--g-ink);
+  font-size: var(--g-fs-cap);
+  overflow: hidden;
+}
+.cv-marquee[hidden],
+.cv-ghost[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- stage chrome */
+
+.cv-corner-tr {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+}
+.cv-corner-bl {
+  position: absolute;
+  left: 12px;
+  bottom: 104px;
+  z-index: 5;
+  max-width: calc(100% - 24px);
+}
+.cv-zoom-pct {
+  min-width: 3.5ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cv-dock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cv-dock-title {
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cv-keys {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.cv-keys-row {
+  display: grid;
+  gap: 4px;
+}
+.cv-keys-row dd {
+  margin: 0;
+  color: var(--g-muted);
+}
+
+.cv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The Grid view (C §3.11): windows are laid out in screen space; group outlines and resize handles belong to the plane. */
+.cv-stage[data-layout='grid'] .cv-groups,
+.cv-stage[data-layout='grid'] [data-resize-handle] {
+  display: none;
+}
+.cv-stage[data-layout='grid'] .cv-bar {
+  cursor: default;
+}

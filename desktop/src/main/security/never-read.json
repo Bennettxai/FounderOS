@@ -1,0 +1,39 @@
+{
+  "$comment": "S-I-02 (S §4, THREAT-MODEL.md §6, research 02 §3.1, §3.3, §5.2): what the importer never opens. Data, read by read-guard.ts; T's importer imports it from here and keeps no copy (S-I-11, CR65). It wins over import-allow.json. Paths are relative to home; `*` is one path segment, `**` any depth. `anywhere` is matched against every segment of a path (the file's name and each folder above it). `fields`, `columns` and `settings` are never decoded or selected inside a file the allowlist does open; the importer's picker and SQL enforce them, and import-canary.test.ts and import-sql.test.ts prove it.",
+  "files": [
+    ".paradev/auth-token.enc",
+    ".paradev/terminal-host.token",
+    ".paradev/host/*/manifest.json",
+    ".paradev/**/chat.db",
+    ".paradev/resources.jsonl",
+    ".paradev/daemon.log",
+    "Library/Application Support/Orca/orca-e2ee-keypair.json",
+    "Library/Application Support/Orca/daemon/*.token",
+    "Library/Application Support/Orca/orca-devices.json",
+    "Library/Application Support/Orca/Cookies",
+    "Library/Application Support/Cursor/**/state.vscdb"
+  ],
+  "dirs": [
+    "Library/Application Support/Orca/codex-accounts",
+    "Library/Application Support/Orca/codex-runtime-home",
+    "Library/Application Support/Orca/terminal-history",
+    "Library/Application Support/Orca/daemon",
+    "Library/Application Support/Cursor",
+    ".ssh",
+    ".claude",
+    ".codex",
+    ".gnupg",
+    ".aws",
+    "Library/Keychains",
+    "Library/Cookies"
+  ],
+  "anywhere": ["*.token", "*.log", "Cookies", ".env", ".env.*", "*.pem", "*.key", "id_rsa*", "id_ed25519*", "*.vscdb"],
+  "fields": {
+    "Library/Application Support/Orca/profiles/*/orca-data.json": ["settings", "sshTargets", "automations", "workspaceSession"],
+    ".paradev/app-state.json": ["themeState", "hotkeysState"]
+  },
+  "columns": {
+    "host_agent_configs": ["env_json"]
+  },
+  "settings": ["agent_custom_definitions"]
+}

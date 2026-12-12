@@ -1,0 +1,876 @@
+# Shared header and components. Module routes go in their own fragment.
+openapi: 3.1.0
+info:
+  title: FounderOS API
+  version: 0.1.0
+  description: |
+    The FounderOS contract (SPEC §6.4). Every `/api/v1/fos/**`, `/api/v1/fos-worker/**`
+    and `/api/v1/fos-hooks/**` route is here, and `scripts/fos/contract-check` fails when a
+    registered route is missing from this file or a path here has no route. It also covers the
+    upstream BusinessOS routes the web app uses (auth, session, csrf, workspaces, members,
+    invites, integrations, notifications, onboarding), taken from the Go handlers.
+
+    Calls from `web/` send the session cookie (`credentials: 'include'`), the CSRF header from
+    `GET /api/v1/auth/csrf` on unsafe methods, and `X-Workspace-ID` on FounderOS routes. The web
+    origins (`http://localhost:5300`, `http://127.0.0.1:5300`) must be in the backend's
+    `ALLOWED_ORIGINS`; `scripts/dev-local.sh` adds them from `FOS_WEB_PORT`.
+
+    FounderOS errors use one shape (`Error`, §6.3). Upstream routes keep upstream's
+    `{"error": "..."}` shape (`UpstreamError`).
+
+    Extensions: `x-action-class` (§6.10 class), `x-min-role` (lowest member role allowed),
+    `x-sse-events` (the events an SSE route sends, each `{event, schema}`).
+servers:
+  - url: http://127.0.0.1:8001
+    description: Packaged app default (FOUNDEROS_API_URL)
+  - url: http://localhost:8801
+    description: make dev-local
+tags:
+  - name: Platform
+  - name: Approvals
+  - name: Media
+  - name: Worker
+  - name: Auth
+  - name: Workspaces
+  - name: Integrations
+  - name: Notifications
+  - name: Onboarding
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: better-auth.session_token
+    csrfHeader:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+    machineToken:
+      type: http
+      scheme: bearer
+      description: A machine token from the M06 registry (fosm_...); stored only as SHA-256.
+  parameters:
+    WorkspaceHeader:
+      name: X-Workspace-ID
+      in: header
+      required: true
+      description: The active workspace. Not a member, or no such workspace, is a 404.
+      schema:
+        type: string
+        format: uuid
+    WorkspaceHeaderOptional:
+      name: X-Workspace-ID
+      in: header
+      required: false
+      description: The active workspace; required unless `workspace_id` is given. Wins over the query parameter.
+      schema:
+        type: string
+        format: uuid
+    WorkspaceQuery:
+      name: workspace_id
+      in: query
+      required: false
+      description: The active workspace, for EventSource (which can't send headers). Same membership check as the header.
+      schema:
+        type: string
+        format: uuid
+    LastEventIDHeader:
+      name: Last-Event-ID
+      in: header
+      required: false
+      description: Resume after this event id (sent by EventSource on reconnect). Wins over the query parameter.
+      schema:
+        type: string
+    LastEventIDQuery:
+      name: last_event_id
+      in: query
+      required: false
+      description: Resume after this event id on the first connect.
+      schema:
+        type: string
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: >-
+        Repeating a request with the same key replays the stored result for 24 h. A reused key with a different body is
+        a 409.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+    Cursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+    IdPath:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    MediaToken:
+      name: token
+      in: path
+      required: true
+      description: The signed media capability from a module response.
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: No session or no machine token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Below the route's role, or an expired or invalid media link
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Not found, or another workspace
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: State conflict, with a plain reason in message
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotConfigured:
+      description: Not set up; error.setup is the Set up href
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    MFARequired:
+      description: >-
+        mfa_required (W01-SEC-06b, master D26): the caller's role in this workspace is admin or owner and they have no
+        verified MFA factor. Any session route can answer it. error.setup is the web app's two-step page (/mfa); the
+        account routes under /api/v1/fos/account stay open so they can set one up.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ReauthRequired:
+      description: >-
+        No session, or reauth_required (W01-SEC-06e): this action needs a sign-in in the last 10 minutes (with an MFA
+        code when the caller has a factor). Re-auth at POST /api/v1/fos/account/reauth, then send it again.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    RangeNotSatisfiable:
+      description: The range is outside the object (Content-Range bytes */size)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Media:
+      description: The whole object
+      headers:
+        Accept-Ranges:
+          schema:
+            type: string
+            const: bytes
+        Content-Length:
+          schema:
+            type: integer
+      content:
+        application/octet-stream:
+          schema:
+            type: string
+            contentMediaType: application/octet-stream
+    MediaPartial:
+      description: One byte range
+      headers:
+        Content-Range:
+          schema:
+            type: string
+            example: bytes 0-1023/4096
+        Content-Length:
+          schema:
+            type: integer
+      content:
+        application/octet-stream:
+          schema:
+            type: string
+            contentMediaType: application/octet-stream
+    UpstreamError:
+      description: Upstream error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpstreamError'
+    UpstreamBadRequest:
+      description: Upstream validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpstreamError'
+    UpstreamOK:
+      description: Done
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: true
+  schemas:
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+            - ref
+          properties:
+            code:
+              type: string
+              description: snake_case and stable
+              example: approval_expired
+            message:
+              type: string
+              description: A plain sentence a person can act on
+            detail: {}
+            setup:
+              type: string
+              description: Set up href (503 not_configured)
+            ref:
+              type: string
+              description: Request id
+              also in X-Request-ID and the server log: null
+    UpstreamError:
+      type: object
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+    Topic:
+      type: string
+      enum:
+        - agents
+        - threads
+        - approvals
+        - studio
+        - compute
+        - brain
+        - skills
+        - usage
+        - connections
+        - contentlab
+        - funnel
+        - settings
+        - activity
+    Event:
+      type: object
+      required:
+        - id
+        - topic
+        - type
+        - subject_id
+        - at
+        - data
+      properties:
+        id:
+          type: string
+          description: The fos_activity row id; send it back as Last-Event-ID
+        topic:
+          $ref: '#/components/schemas/Topic'
+        type:
+          type: string
+          example: approval.approved
+        subject_id:
+          type:
+            - string
+            - 'null'
+        at:
+          type: string
+          format: date-time
+        data:
+          type: object
+          additionalProperties: true
+    Heartbeat:
+      type: object
+      required:
+        - at
+      properties:
+        at:
+          type: string
+          format: date-time
+    StreamReset:
+      type: object
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+          enum:
+            - unknown_event_id
+            - too_far_behind
+            - resume_failed
+    ActionClass:
+      type: string
+      enum:
+        - read
+        - write
+        - spend
+        - send
+        - destroy
+    Role:
+      type: string
+      enum:
+        - owner
+        - admin
+        - manager
+        - member
+    ApprovalStatus:
+      type: string
+      enum:
+        - pending
+        - approved
+        - rejected
+        - expired
+        - cancelled
+    Actor:
+      type: object
+      required:
+        - kind
+        - id
+      properties:
+        kind:
+          type: string
+          enum:
+            - user
+            - agent
+            - system
+            - machine
+        id:
+          type:
+            - string
+            - 'null'
+    Approval:
+      type: object
+      required:
+        - id
+        - kind
+        - action_class
+        - summary
+        - payload
+        - status
+        - requested_by
+        - min_role
+        - created_at
+        - expires_at
+        - reason_required
+        - can_decide
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          example: studio.post
+        action_class:
+          $ref: '#/components/schemas/ActionClass'
+        subject_kind:
+          type:
+            - string
+            - 'null'
+        subject_id:
+          type:
+            - string
+            - 'null'
+        summary:
+          type: string
+        statement:
+          type:
+            - string
+            - 'null'
+          description: The cost or loss statement (always set for destroy)
+        payload:
+          type: object
+          additionalProperties: true
+          description: The exact payload that runs on approve
+        estimate_cents:
+          type:
+            - number
+            - 'null'
+          description: null means "Cost not given"
+        requested_by:
+          $ref: '#/components/schemas/Actor'
+        thread_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        min_role:
+          $ref: '#/components/schemas/Role'
+        href:
+          type:
+            - string
+            - 'null'
+        status:
+          $ref: '#/components/schemas/ApprovalStatus'
+        decided_by:
+          type:
+            - string
+            - 'null'
+        decided_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        reason:
+          type:
+            - string
+            - 'null'
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        executed_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        result:
+          description: What the action returned
+          or null: null
+        exec_error:
+          type:
+            - string
+            - 'null'
+        reason_required:
+          type: boolean
+          description: Reject needs a reason
+        can_decide:
+          type: boolean
+          description: The viewer can approve or reject it now
+    ApprovalList:
+      type: object
+      required:
+        - items
+        - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Approval'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+    DecideBody:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 2000
+    MFAChallenge:
+      type: object
+      description: >-
+        W01-SEC-06b. The first factor passed and the account has a verified MFA factor, so there is no session yet.
+        Complete it at POST /api/v1/fos/auth/mfa/verify within expires_in seconds.
+      required:
+        - mfa_required
+        - challenge
+      properties:
+        mfa_required:
+          type: boolean
+          enum:
+            - true
+        challenge:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{43}$'
+        methods:
+          type: array
+          items:
+            type: string
+            enum:
+              - totp
+              - recovery_code
+        expires_in:
+          type: integer
+    MFAStatus:
+      type: object
+      required:
+        - enrolled
+        - pending
+        - verified_at
+        - recovery_codes_left
+        - required
+        - available
+      properties:
+        enrolled:
+          type: boolean
+          description: A verified TOTP factor is on
+        pending:
+          type: boolean
+          description: Enrolment started and not confirmed yet
+        verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        recovery_codes_left:
+          type: integer
+        required:
+          type: boolean
+          description: The caller owns a workspace or is an admin in one (D26), so a factor is required
+        available:
+          type: boolean
+          description: False when the server can't store a factor (TOKEN_ENCRYPTION_KEY isn't set)
+    RecoveryCodes:
+      type: object
+      required:
+        - recovery_codes
+      properties:
+        recovery_codes:
+          type: array
+          description: Ten one-time codes, shown once. Only their sha256 is stored.
+          minItems: 10
+          maxItems: 10
+          items:
+            type: string
+    AuthResult:
+      type: object
+      required:
+        - user
+      properties:
+        user:
+          type: object
+          required:
+            - id
+            - email
+          properties:
+            id:
+              type: string
+            email:
+              type: string
+            name:
+              type: string
+        message:
+          type: string
+    Workspace:
+      type: object
+      required:
+        - id
+        - name
+        - slug
+        - owner_id
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type:
+            - string
+            - 'null'
+        logo_url:
+          type:
+            - string
+            - 'null'
+        plan_type:
+          type: string
+        max_members:
+          type: integer
+        max_projects:
+          type: integer
+        max_storage_gb:
+          type: integer
+        settings:
+          type: object
+          additionalProperties: true
+        owner_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    WorkspaceMember:
+      type: object
+      required:
+        - id
+        - workspace_id
+        - user_id
+        - role
+        - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        workspace_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+        invited_by:
+          type:
+            - string
+            - 'null'
+        invited_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        joined_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        custom_permissions:
+          type: object
+          additionalProperties: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        name:
+          type:
+            - string
+            - 'null'
+        email:
+          type:
+            - string
+            - 'null'
+        image:
+          type:
+            - string
+            - 'null'
+    WorkspaceInvite:
+      type: object
+      required:
+        - id
+        - workspace_id
+        - email
+        - role
+        - status
+        - expires_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        workspace_id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        role:
+          type: string
+        invited_by:
+          type: string
+        token:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - accepted
+            - expired
+            - revoked
+        expires_at:
+          type: string
+          format: date-time
+        accepted_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+    IntegrationStatus:
+      type: object
+      required:
+        - provider_id
+        - provider_name
+        - category
+        - connected
+        - status
+      properties:
+        provider_id:
+          type: string
+        provider_name:
+          type: string
+        category:
+          type: string
+        connected:
+          type: boolean
+        status:
+          type: string
+        account_name:
+          type:
+            - string
+            - 'null'
+        workspace_name:
+          type:
+            - string
+            - 'null'
+        connected_at: {}
+        icon_url:
+          type:
+            - string
+            - 'null'
+    Notification:
+      type: object
+      required:
+        - id
+        - user_id
+        - type
+        - title
+        - is_read
+        - priority
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+        workspace_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        type:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        entity_type:
+          type: string
+        entity_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        sender_id:
+          type: string
+        sender_name:
+          type: string
+        is_read:
+          type: boolean
+        read_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        batch_count:
+          type: integer
+        priority:
+          type: string
+        channels_sent:
+          type: array
+          items:
+            type: string
+        metadata:
+          type: object
+          description: 'Free-form. FounderOS notices (W14 §4.5) set href (the same-origin path the notice opens) and source (founderos); a notice from an agent (a chat reply) also sets agent_id, for the agent''s avatar (W05-15).'
+          additionalProperties: true
+          properties:
+            href:
+              type: string
+            source:
+              type: string
+            agent_id:
+              type: string
+              format: uuid
+        created_at:
+          type: string
+          format: date-time
+    UpstreamPagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_items:
+          type: integer
+        total_pages:
+          type: integer
+        has_more:
+          type: boolean
+    OnboardingSession:
+      type: object
+      required:
+        - id
+        - user_id
+        - status
+        - current_step
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+        status:
+          type: string
+        current_step:
+          type: string
+        steps_completed:
+          type: array
+          items:
+            type: string
+        extracted_data:
+          type: object
+          additionalProperties: true
+        low_confidence_count:
+          type: integer
+        fallback_triggered:
+          type: boolean
+        workspace_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        started_at:
+          type: string
+          format: date-time
+        completed_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time

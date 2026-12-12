@@ -1,0 +1,2651 @@
+# Funnel routes (spec/modules/M04-funnel.md §5): journeys, attribution, settings and the lead magnets register. Owner: M04. Generated from a script, then kept by hand.
+tags:
+  - name: Funnel
+    description: 'M04: read-only journeys and attribution on Attio, GoHighLevel and Trakyo, plus the lead magnets register'
+paths:
+  /api/v1/fos/funnel/status:
+    get:
+      tags:
+        - Funnel
+      operationId: funnelStatus
+      summary: Every source chip with its honest state
+      description: >-
+        Attio, GoHighLevel and Trakyo: M10's state (live, key_saved, error, not_set_up), or the fake's when FOS_FAKES
+        names the source (fake: true, never live).
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/FunnelSample'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunnelStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/funnel/overview:
+    get:
+      tags:
+        - Funnel
+      operationId: funnelOverview
+      summary: Stage funnel, lanes, stats, trend, attention rail and decay map
+      description: >-
+        Read live from the CRMs (60 s fresh, 10 min stale cache). Stage counts are reached counts for journeys that
+        moved in the period; the attention rail and decay map use every journey that has not decayed. Trend and deltas
+        come from fos_funnel_daily ("Not recorded" before the first row). One source failing is partial (200 with
+        partial[]); every keyed source failing is that source's error. W11: the GladOS card grid (cards) carries
+        each card's state, Set up link and error; with no CRM keyed it is 200 with state not_configured, every
+        card in place and every number null (503 not_configured is retired).
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum:
+              - 30d
+              - 90d
+              - 365d
+              - all
+        - name: grain
+          in: query
+          schema:
+            type: string
+            enum:
+              - weekly
+              - monthly
+        - name: compare
+          in: query
+          schema:
+            type: string
+            enum:
+              - previous
+              - year
+              - none
+        - name: lane
+          in: query
+          schema:
+            type: string
+            enum:
+              - organic
+              - ads
+              - crm
+              - all
+        - $ref: '#/components/parameters/FunnelSample'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunnelOverview'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/FunnelRateLimited'
+        '502':
+          $ref: '#/components/responses/FunnelUpstreamFailed'
+  /api/v1/fos/funnel/attention:
+    get:
+      tags:
+        - Funnel
+      operationId: funnelAttention
+      summary: The full Push now or Save now queue, paged (the tabs)
+      description: >-
+        The same rule and order as the Overview's attention rail, uncapped. With no CRM keyed it is 200 with no items,
+        a null total and the not_configured meta.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum:
+              - push
+              - save
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/FunnelSample'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunnelAttentionPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/FunnelRateLimited'
+        '502':
+          $ref: '#/components/responses/FunnelUpstreamFailed'
+  /api/v1/fos/funnel/journeys:
+    get:
+      tags:
+        - Funnel
+      operationId: funnelJourneys
+      summary: Active journeys (not decayed), freshest first
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: stage
+          in: query
+          schema:
+            type: string
+            enum:
+              - first_touch
+              - engaged
+              - nurtured
+              - opted_in
+              - converted
+        - name: state
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - stalled
+              - converted
+        - name: lane
+          in: query
+          schema:
+            type: string
+            enum:
+              - organic
+              - ads
+              - crm
+              - all
+        - name: source
+          in: query
+          schema:
+            type: string
+            enum:
+              - attio
+              - gohighlevel
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 200
+          description: Search by name, email or company
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum:
+              - 30d
+              - 90d
+              - 365d
+              - all
+        - name: quiet
+          in: query
+          description: A decay map bucket (days quiet)
+          schema:
+            type: string
+            enum:
+              - 0-7
+              - 8-21
+              - 22-45
+              - 46-90
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/FunnelSample'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunnelJourneyList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/FunnelRateLimited'
+        '502':
+          $ref: '#/components/responses/FunnelUpstreamFailed'
+  /api/v1/fos/funnel/journeys/{id}:
+    get:
+      tags:
+        - Funnel
+      operationId: funnelJourney
+      summary: One journey with its touches and merged Trakyo events
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: <source>:<record id>, e.g. attio:rec_123
+        - $ref: '#/components/parameters/FunnelSample'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunnelJourney'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/FunnelRateLimited'
+        '502':
+          $ref: '#/components/responses/FunnelUpstreamFailed'
+  /api/v1/fos/funnel/archive:
+    get:
+      tags:
+        - Funnel
+      operationId: funnelArchive
+      summary: Journeys past 90 quiet days, and what was excluded (Closed Lost)
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/FunnelSample'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunnelArchive'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/FunnelRateLimited'
+        '502':
+          $ref: '#/components/responses/FunnelUpstreamFailed'
+  /api/v1/fos/funnel/attribution:
+    get:
+      tags:
+        - Funnel
+      operationId: funnelAttribution
+      summary: Content to cash from Trakyo
+      description: >-
+        Ten Trakyo GETs (funnel, metrics, content, sources, leads, five series). A 403 names the missing scope in
+        detail.scope (metrics:read or leads:read).
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum:
+              - 7d
+              - 30d
+              - 90d
+        - name: touch
+          in: query
+          schema:
+            type: string
+            enum:
+              - first
+              - last
+        - $ref: '#/components/parameters/FunnelSample'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunnelAttribution'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/FunnelRateLimited'
+        '502':
+          $ref: '#/components/responses/FunnelUpstreamFailed'
+  /api/v1/fos/funnel/attribution/leads:
+    get:
+      tags:
+        - Funnel
+      operationId: funnelAttributionLeads
+      summary: Trakyo leads by warmth (hot, warm, cold)
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum:
+              - warmth
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/FunnelSample'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunnelLeadList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/FunnelRateLimited'
+        '502':
+          $ref: '#/components/responses/FunnelUpstreamFailed'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/funnel/attribution/leads/{id}/events:
+    get:
+      tags:
+        - Funnel
+      operationId: funnelLeadEvents
+      summary: One Trakyo lead's events, newest first
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: A Trakyo lead id
+        - $ref: '#/components/parameters/FunnelSample'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunnelLeadEvents'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/FunnelRateLimited'
+        '502':
+          $ref: '#/components/responses/FunnelUpstreamFailed'
+  /api/v1/fos/funnel/refresh:
+    post:
+      tags:
+        - Funnel
+      operationId: funnelRefresh
+      summary: Bust the workspace's read cache
+      x-action-class: read
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - refreshed
+                properties:
+                  refreshed:
+                    type: boolean
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/funnel/settings:
+    get:
+      tags:
+        - Funnel
+      operationId: funnelSettings
+      summary: Source order, likelihood fields and stage maps (with the default rule for unmapped stages)
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunnelSettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Funnel
+      operationId: funnelPutSettings
+      summary: Save the settings
+      description: >-
+        An empty stage in a stage map removes it (the default rule applies again). An unknown stage is 400
+        unknown_stage.
+      x-action-class: write
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/FunnelSample'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FunnelSettingsInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunnelSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/funnel/lead-magnets:
+    get:
+      tags:
+        - Funnel
+      operationId: funnelLeadMagnets
+      summary: The lead magnets register with captures
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - draft
+              - live
+              - paused
+              - archived
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/FunnelSample'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadMagnetList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Funnel
+      operationId: funnelCreateLeadMagnet
+      summary: Register a page
+      description: >-
+        400 invalid_url: "Use an https link with no username or password in it." The same schema is the
+        funnel_lead_magnet_register tool's input.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/FunnelSample'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadMagnetInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadMagnet'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/funnel/lead-magnets/charts:
+    get:
+      tags:
+        - Funnel
+      operationId: funnelLeadMagnetCharts
+      summary: Pages gone live per week (12 weeks) and where live pages land
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/FunnelSample'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadMagnetCharts'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/funnel/lead-magnets/{id}:
+    patch:
+      tags:
+        - Funnel
+      operationId: funnelUpdateLeadMagnet
+      summary: Change a register entry
+      description: went_live_at is set the first time status becomes live and never cleared. A null clears an optional field.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The lead magnet
+        - $ref: '#/components/parameters/FunnelSample'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadMagnetPatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadMagnet'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags:
+        - Funnel
+      operationId: funnelDeleteLeadMagnet
+      summary: Delete a register entry (the page is not touched)
+      description: 'The confirm is the approval: an approved fos_approvals row (kind funnel.lead_magnet_delete) records it.'
+      x-action-class: destroy
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The lead magnet
+        - name: confirm
+          in: query
+          schema:
+            type: string
+            enum:
+              - '1'
+          description: 'Required: without it the answer is 412 with the loss sentence'
+        - $ref: '#/components/parameters/FunnelSample'
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/FunnelConfirmRequired'
+components:
+  parameters:
+    FunnelSample:
+      name: sample
+      in: query
+      description: '1: the badged sample world through the same parsers; writes answer 409'
+      schema:
+        type: string
+        enum:
+          - '1'
+  responses:
+    FunnelRateLimited:
+      description: >-
+        The provider is rate limiting; detail.retry_after is the seconds until a retry ("Attio is rate limiting.
+        Retrying in {s} s.")
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    FunnelUpstreamFailed:
+      description: The provider failed with its real error; a 403 names the missing scope in detail.scope; a timeout is 10 s
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    FunnelConfirmRequired:
+      description: 'confirm_required: "Deletes the register entry. The page itself is not touched."'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    FunnelStage:
+      type: string
+      enum:
+        - first_touch
+        - engaged
+        - nurtured
+        - opted_in
+        - converted
+    FunnelStageCounts:
+      type: object
+      required:
+        - first_touch
+        - engaged
+        - nurtured
+        - opted_in
+        - converted
+      properties:
+        first_touch:
+          type: integer
+        engaged:
+          type: integer
+        nurtured:
+          type: integer
+        opted_in:
+          type: integer
+        converted:
+          type: integer
+    FunnelSourceStatus:
+      type: object
+      required:
+        - slug
+        - name
+        - state
+        - fake
+        - checked_at
+        - setup
+        - usable
+        - truncated
+      properties:
+        slug:
+          type: string
+          enum:
+            - attio
+            - gohighlevel
+            - trakyo
+        name:
+          type: string
+        state:
+          type: string
+          enum:
+            - live
+            - key_saved
+            - error
+            - not_set_up
+        fake:
+          type: boolean
+        error:
+          type: string
+          description: The real error when state is error
+        checked_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        setup:
+          type: string
+        usable:
+          type: boolean
+        truncated:
+          type: boolean
+          description: The pull hit its cap; more records exist
+    FunnelSourceFailure:
+      type: object
+      required:
+        - slug
+        - code
+        - message
+      properties:
+        slug:
+          type: string
+        code:
+          type: string
+        message:
+          type: string
+        retry_after:
+          type: integer
+    FunnelStatus:
+      type: object
+      required:
+        - sources
+        - counts
+        - sample_available
+        - sample
+      properties:
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelSourceStatus'
+        counts:
+          $ref: '#/components/schemas/FunnelStatusCounts'
+        sample_available:
+          type: boolean
+        sample:
+          type: boolean
+    FunnelMoney:
+      type: object
+      required:
+        - amount
+        - currency
+      properties:
+        amount:
+          type: number
+        currency:
+          type: string
+          description: ISO code; never converted
+    FunnelTouch:
+      type: object
+      required:
+        - seq
+        - stage
+        - channel
+        - label
+        - source
+        - at
+      properties:
+        seq:
+          type: integer
+        stage:
+          $ref: '#/components/schemas/FunnelStage'
+        channel:
+          type: string
+          enum:
+            - organic
+            - ads
+            - dm
+            - email
+            - webinar
+            - call
+            - checkout
+            - crm
+        label:
+          type: string
+        source:
+          type: string
+        at:
+          type: string
+          format: date
+    FunnelEvent:
+      type: object
+      required:
+        - id
+        - type
+        - at
+        - title
+        - source
+        - url
+        - amount
+        - form_name
+        - answers
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        at:
+          type: string
+        title:
+          type:
+            - string
+            - 'null'
+        source:
+          type:
+            - string
+            - 'null'
+        url:
+          type:
+            - string
+            - 'null'
+        amount:
+          oneOf:
+            - $ref: '#/components/schemas/FunnelMoney'
+            - type: 'null'
+        form_name:
+          type:
+            - string
+            - 'null'
+        answers:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
+            minItems: 2
+            maxItems: 2
+    FunnelJourney:
+      type: object
+      required:
+        - id
+        - source
+        - name
+        - stage
+        - external_stage
+        - state
+        - days_quiet
+        - decay
+        - likelihood
+        - relationship
+        - value
+        - person
+        - company
+        - role
+        - email
+        - phone
+        - linkedin
+        - crm_url
+        - created_at
+        - lane
+        - first_touch_channel
+        - last_touch_at
+        - trakyo_lead_id
+        - touches
+      properties:
+        id:
+          type: string
+          description: <source>:<record id>
+        source:
+          type: string
+          enum:
+            - attio
+            - gohighlevel
+        name:
+          type: string
+        stage:
+          $ref: '#/components/schemas/FunnelStage'
+        external_stage:
+          type: string
+        state:
+          type: string
+          enum:
+            - active
+            - stalled
+            - decayed
+            - converted
+        days_quiet:
+          type: integer
+        decay:
+          type: number
+          minimum: 0
+          maximum: 1
+        likelihood:
+          type:
+            - integer
+            - 'null'
+          minimum: 20
+          maximum: 100
+          description: 'null: Not scored (no fields mapped)'
+        relationship:
+          type:
+            - string
+            - 'null'
+          enum:
+            - hot
+            - warm
+            - cold
+            - null
+        value:
+          oneOf:
+            - $ref: '#/components/schemas/FunnelMoney'
+            - type: 'null'
+        person:
+          type:
+            - string
+            - 'null'
+        company:
+          type:
+            - string
+            - 'null'
+        role:
+          type:
+            - string
+            - 'null'
+        email:
+          type:
+            - string
+            - 'null'
+        phone:
+          type:
+            - string
+            - 'null'
+        linkedin:
+          type:
+            - string
+            - 'null'
+        crm_url:
+          type:
+            - string
+            - 'null'
+        created_at:
+          type: string
+          format: date
+        lane:
+          type: string
+          enum:
+            - organic
+            - ads
+            - crm
+        first_touch_channel:
+          type: string
+        last_touch_at:
+          type: string
+        trakyo_lead_id:
+          type:
+            - string
+            - 'null'
+        touches:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelTouch'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelEvent'
+    FunnelJourneyList:
+      type: object
+      required:
+        - meta
+        - decay_map
+        - items
+        - next_cursor
+        - total
+        - sample
+        - sources
+        - partial
+      properties:
+        meta:
+          $ref: '#/components/schemas/FunnelCardMeta'
+        decay_map:
+          $ref: '#/components/schemas/FunnelDecayMap'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelJourney'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+        total:
+          type: integer
+        sample:
+          type: boolean
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelSourceStatus'
+        partial:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelSourceFailure'
+    FunnelArchive:
+      type: object
+      required:
+        - meta
+        - items
+        - next_cursor
+        - closed_lost
+        - sample
+        - sources
+        - partial
+      properties:
+        meta:
+          $ref: '#/components/schemas/FunnelCardMeta'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelJourney'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+        closed_lost:
+          type:
+            - integer
+            - 'null'
+        sample:
+          type: boolean
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelSourceStatus'
+        partial:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelSourceFailure'
+    FunnelStageRow:
+      type: object
+      required:
+        - stage
+        - label
+        - count
+        - organic
+        - ads
+        - crm
+        - conv_from_prev
+      properties:
+        stage:
+          $ref: '#/components/schemas/FunnelStage'
+        label:
+          type: string
+        count:
+          type: integer
+        organic:
+          type: integer
+        ads:
+          type: integer
+        crm:
+          type: integer
+        conv_from_prev:
+          type:
+            - number
+            - 'null'
+          description: Percent, one decimal
+    FunnelDelta:
+      type: object
+      required:
+        - value
+        - recorded
+      properties:
+        value:
+          type:
+            - integer
+            - 'null'
+        recorded:
+          type: boolean
+          description: 'false: Not recorded'
+    FunnelStats:
+      type: object
+      required:
+        - active
+        - converted
+        - stalled
+        - median_days_to_convert
+        - deltas
+      properties:
+        active:
+          type: integer
+        converted:
+          type: integer
+        stalled:
+          type: integer
+        median_days_to_convert:
+          type:
+            - number
+            - 'null'
+        deltas:
+          type: object
+          required:
+            - active
+            - converted
+          properties:
+            active:
+              $ref: '#/components/schemas/FunnelDelta'
+            converted:
+              $ref: '#/components/schemas/FunnelDelta'
+    FunnelAttentionItem:
+      type: object
+      required:
+        - id
+        - name
+        - source
+        - stage
+        - days_quiet
+        - likelihood
+        - decay
+        - reason
+        - crm_url
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        source:
+          type: string
+        stage:
+          $ref: '#/components/schemas/FunnelStage'
+        days_quiet:
+          type: integer
+        likelihood:
+          type:
+            - integer
+            - 'null'
+        decay:
+          type: number
+        reason:
+          type: string
+        crm_url:
+          type:
+            - string
+            - 'null'
+    FunnelTrend:
+      type: object
+      required:
+        - grain
+        - recorded
+        - points
+      properties:
+        grain:
+          type: string
+          enum:
+            - weekly
+            - monthly
+        recorded:
+          type: boolean
+        points:
+          type: array
+          items:
+            type: object
+            required:
+              - at
+              - counts
+            properties:
+              at:
+                type: string
+                format: date
+              counts:
+                $ref: '#/components/schemas/FunnelStageCounts'
+    FunnelDecayMap:
+      type: object
+      required:
+        - buckets
+        - rows
+      properties:
+        buckets:
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            type: object
+            required:
+              - stage
+              - label
+              - cells
+            properties:
+              stage:
+                $ref: '#/components/schemas/FunnelStage'
+              label:
+                type: string
+              cells:
+                type: array
+                items:
+                  type: integer
+    FunnelOverview:
+      type: object
+      required:
+        - state
+        - cards
+        - sample
+        - empty
+        - period
+        - grain
+        - compare
+        - lane
+        - stages
+        - stats
+        - trend
+        - attention
+        - decay_map
+        - closed_lost
+        - sources
+        - partial
+        - trakyo_merged
+      properties:
+        sample:
+          type: boolean
+        empty:
+          type: boolean
+        period:
+          type: string
+        grain:
+          type: string
+        compare:
+          type: string
+        lane:
+          type: string
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelStageRow'
+        stats:
+          $ref: '#/components/schemas/FunnelStats'
+        trend:
+          $ref: '#/components/schemas/FunnelTrend'
+        attention:
+          type: object
+          required:
+            - push_now
+            - save_now
+          properties:
+            push_now:
+              type: array
+              items:
+                $ref: '#/components/schemas/FunnelAttentionItem'
+            save_now:
+              type: array
+              items:
+                $ref: '#/components/schemas/FunnelAttentionItem'
+        decay_map:
+          $ref: '#/components/schemas/FunnelDecayMap'
+        closed_lost:
+          type: integer
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelSourceStatus'
+        partial:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelSourceFailure'
+        trakyo_merged:
+          type: boolean
+        state:
+          type: string
+          enum:
+            - ready
+            - empty
+            - not_configured
+            - partial
+        cards:
+          $ref: '#/components/schemas/FunnelOverviewCards'
+    FunnelRate:
+      type: object
+      required:
+        - value
+        - low_sample
+      properties:
+        value:
+          type:
+            - number
+            - 'null'
+        low_sample:
+          type: boolean
+    FunnelStep:
+      type: object
+      required:
+        - metric
+        - label
+        - value
+        - rate_from_prev
+      properties:
+        metric:
+          type: string
+          enum:
+            - clicks
+            - visits
+            - forms
+            - bookings
+            - revenue
+        label:
+          type: string
+        value:
+          type: number
+        rate_from_prev:
+          oneOf:
+            - type: object
+              required:
+                - label
+                - value
+                - low_sample
+                - money
+              properties:
+                label:
+                  type: string
+                value:
+                  type:
+                    - number
+                    - 'null'
+                low_sample:
+                  type: boolean
+                money:
+                  type: boolean
+            - type: 'null'
+    FunnelContentRates:
+      type: object
+      required:
+        - optin
+        - booking
+        - click_to_cash
+      properties:
+        optin:
+          $ref: '#/components/schemas/FunnelRate'
+        booking:
+          $ref: '#/components/schemas/FunnelRate'
+        click_to_cash:
+          $ref: '#/components/schemas/FunnelRate'
+    FunnelContentItem:
+      type: object
+      required:
+        - key
+        - id
+        - name
+        - type
+        - channel
+        - published_at
+        - clicks
+        - visits
+        - forms
+        - bookings
+        - revenue
+        - share
+        - rates
+        - remainder
+      properties:
+        key:
+          type: string
+        id:
+          type:
+            - string
+            - 'null'
+        name:
+          type: string
+        type:
+          type: string
+        channel:
+          type: string
+        published_at:
+          type:
+            - string
+            - 'null'
+        clicks:
+          type: number
+        visits:
+          type: number
+        forms:
+          type: number
+        bookings:
+          type: number
+        revenue:
+          type: number
+        share:
+          type:
+            - number
+            - 'null'
+        rates:
+          $ref: '#/components/schemas/FunnelContentRates'
+        remainder:
+          type: boolean
+          description: The "Everything else, N more" or "Untracked" row
+    FunnelChannel:
+      type: object
+      required:
+        - key
+        - name
+        - type
+        - content_count
+        - unique_leads
+        - clicks
+        - bookings
+        - revenue
+        - booked_rate
+        - dollars_per_click
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+        content_count:
+          type: number
+        unique_leads:
+          type: number
+        clicks:
+          type: number
+        bookings:
+          type: number
+        revenue:
+          type: number
+        booked_rate:
+          $ref: '#/components/schemas/FunnelRate'
+        dollars_per_click:
+          $ref: '#/components/schemas/FunnelRate'
+    FunnelAttribution:
+      type: object
+      required:
+        - meta
+        - sample
+        - period
+        - touch
+        - currency
+        - headline
+        - steps
+        - deltas
+        - content
+        - leaderboard
+        - more_count
+        - channels
+        - timeseries
+        - no_clicks
+        - sources
+      properties:
+        meta:
+          $ref: '#/components/schemas/FunnelCardMeta'
+        sample:
+          type: boolean
+        period:
+          type: string
+          enum:
+            - 7d
+            - 30d
+            - 90d
+        touch:
+          type: string
+          enum:
+            - first
+            - last
+        currency:
+          type: string
+        headline:
+          type: object
+          required:
+            - dollars_per_click
+            - days_to_book
+            - days_to_close
+          properties:
+            dollars_per_click:
+              $ref: '#/components/schemas/FunnelRate'
+            days_to_book:
+              $ref: '#/components/schemas/FunnelRate'
+            days_to_close:
+              $ref: '#/components/schemas/FunnelRate'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelStep'
+        deltas:
+          type: object
+          additionalProperties:
+            type:
+              - number
+              - 'null'
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelContentItem'
+        leaderboard:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelContentItem'
+        more_count:
+          type: integer
+        channels:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelChannel'
+        timeseries:
+          type: object
+          required:
+            - interval
+            - metrics
+          properties:
+            interval:
+              type: string
+              enum:
+                - day
+                - week
+            metrics:
+              type: object
+              additionalProperties:
+                type: array
+                items:
+                  type: number
+        no_clicks:
+          type: boolean
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelSourceStatus'
+    FunnelLeadTouch:
+      type: object
+      required:
+        - type
+        - name
+        - source
+        - at
+      properties:
+        type:
+          type: string
+        name:
+          type: string
+        source:
+          type:
+            - string
+            - 'null'
+        at:
+          type: string
+        landing_url:
+          type:
+            - string
+            - 'null'
+    FunnelLead:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - created_at
+        - warmth
+        - score
+        - has_booking
+        - has_transaction
+        - first_touch
+        - last_touch
+        - content_count
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type:
+            - string
+            - 'null'
+        created_at:
+          type: string
+        warmth:
+          type:
+            - string
+            - 'null'
+          enum:
+            - hot
+            - warm
+            - cold
+            - null
+        score:
+          type:
+            - number
+            - 'null'
+        has_booking:
+          type: boolean
+        has_transaction:
+          type: boolean
+        first_touch:
+          oneOf:
+            - $ref: '#/components/schemas/FunnelLeadTouch'
+            - type: 'null'
+        last_touch:
+          oneOf:
+            - $ref: '#/components/schemas/FunnelLeadTouch'
+            - type: 'null'
+        content_count:
+          type: number
+    FunnelLeadList:
+      type: object
+      required:
+        - items
+        - next_cursor
+        - sample
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelLead'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+        sample:
+          type: boolean
+    FunnelLeadEvents:
+      type: object
+      required:
+        - events
+        - sample
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelEvent'
+        sample:
+          type: boolean
+    FunnelLikelihoodField:
+      type: object
+      required:
+        - field
+        - weight
+      properties:
+        field:
+          type: string
+          minLength: 1
+          maxLength: 100
+        weight:
+          type: integer
+          minimum: 0
+          maximum: 80
+    FunnelStageMap:
+      type: object
+      required:
+        - source
+        - external_stage
+        - stage
+        - rule
+      properties:
+        source:
+          type: string
+          enum:
+            - attio
+            - gohighlevel
+            - businessos_crm
+        external_stage:
+          type: string
+        stage:
+          type: string
+          enum:
+            - first_touch
+            - engaged
+            - nurtured
+            - opted_in
+            - converted
+            - excluded
+        rule:
+          type: string
+          enum:
+            - saved
+            - attio_default
+            - position
+            - won
+    FunnelSettings:
+      type: object
+      required:
+        - source_order
+        - likelihood_fields
+        - likelihood_default
+        - stage_maps
+        - updated_at
+        - updated_by
+      properties:
+        source_order:
+          type: array
+          items:
+            type: string
+        likelihood_fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/FunnelLikelihoodField'
+        likelihood_default:
+          type: object
+          additionalProperties:
+            type: boolean
+        stage_maps:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelStageMap'
+        updated_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        updated_by:
+          type:
+            - string
+            - 'null'
+    FunnelSettingsInput:
+      type: object
+      required: []
+      properties:
+        source_order:
+          type: array
+          items:
+            type: string
+            enum:
+              - attio
+              - gohighlevel
+              - businessos_crm
+        likelihood_fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/FunnelLikelihoodField'
+        stage_maps:
+          type: array
+          items:
+            type: object
+            required:
+              - source
+              - external_stage
+              - stage
+            properties:
+              source:
+                type: string
+                enum:
+                  - attio
+                  - gohighlevel
+                  - businessos_crm
+              external_stage:
+                type: string
+                minLength: 1
+                maxLength: 200
+              stage:
+                type: string
+                enum:
+                  - first_touch
+                  - engaged
+                  - nurtured
+                  - opted_in
+                  - converted
+                  - excluded
+                  - ''
+                description: Empty removes the map
+    LeadMagnetInput:
+      type: object
+      required:
+        - name
+        - offer
+        - destination
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        offer:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        live_url:
+          type:
+            - string
+            - 'null'
+          maxLength: 2048
+          pattern: ^[Hh][Tt][Tt][Pp][Ss]://[^/@?#]+([/?#]|$)
+          description: https only, no username or password
+        destination:
+          type: string
+          enum:
+            - email
+            - booking
+        campaign:
+          type:
+            - string
+            - 'null'
+          maxLength: 200
+        status:
+          type: string
+          enum:
+            - draft
+            - live
+            - paused
+            - archived
+        notes:
+          type:
+            - string
+            - 'null'
+          maxLength: 4000
+    LeadMagnetPatch:
+      type: object
+      required: []
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        offer:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        live_url:
+          type:
+            - string
+            - 'null'
+          maxLength: 2048
+          pattern: ^[Hh][Tt][Tt][Pp][Ss]://[^/@?#]+([/?#]|$)
+          description: https only, no username or password
+        destination:
+          type: string
+          enum:
+            - email
+            - booking
+        campaign:
+          type:
+            - string
+            - 'null'
+          maxLength: 200
+        status:
+          type: string
+          enum:
+            - draft
+            - live
+            - paused
+            - archived
+        notes:
+          type:
+            - string
+            - 'null'
+          maxLength: 4000
+    FunnelCaptures:
+      type: object
+      required:
+        - state
+      properties:
+        state:
+          type: string
+          enum:
+            - tracked
+            - not_tracked
+        count:
+          type: integer
+          minimum: 0
+          description: 'Only when tracked: never 0 for not tracked'
+        period:
+          type: string
+        setup:
+          type: string
+          description: Set up link when Trakyo is the reason
+        reason:
+          type: string
+    LeadMagnet:
+      type: object
+      required:
+        - id
+        - name
+        - offer
+        - live_url
+        - destination
+        - campaign
+        - status
+        - went_live_at
+        - notes
+        - created_by
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        offer:
+          type: string
+        live_url:
+          type:
+            - string
+            - 'null'
+        destination:
+          type: string
+          enum:
+            - email
+            - booking
+        campaign:
+          type:
+            - string
+            - 'null'
+        status:
+          type: string
+          enum:
+            - draft
+            - live
+            - paused
+            - archived
+        went_live_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        notes:
+          type:
+            - string
+            - 'null'
+        created_by:
+          type:
+            - string
+            - 'null'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        captures:
+          $ref: '#/components/schemas/FunnelCaptures'
+    LeadMagnetList:
+      type: object
+      required:
+        - items
+        - next_cursor
+        - sample
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeadMagnet'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+        sample:
+          type: boolean
+    LeadMagnetCharts:
+      type: object
+      required:
+        - went_live_by_week
+        - lands
+        - volume
+        - sample
+      properties:
+        went_live_by_week:
+          type: array
+          items:
+            type: object
+            required:
+              - week_start
+              - count
+            properties:
+              week_start:
+                type: string
+                format: date
+              count:
+                type: integer
+        lands:
+          type: object
+          required:
+            - email
+            - booking
+          properties:
+            email:
+              type: integer
+            booking:
+              type: integer
+        volume:
+          type: object
+          additionalProperties:
+            type: integer
+        sample:
+          type: boolean
+    FunnelEvents:
+      description: >-
+        Event data on the workspace stream, topic funnel (M04 §5): lead_magnet.created, lead_magnet.updated (changed[],
+        from_status) and lead_magnet.deleted {id, name, status}; sources.state_changed {slug, from, to, error?} when a
+        source chip's state changes; settings.updated; daily.written {day, sources[], rows} after fos-funnel-daily. Each
+        also writes fos_activity. No journey or contact data is ever sent.
+      oneOf:
+        - title: lead_magnet.created
+          type: object
+          required:
+            - id
+            - name
+            - status
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            status:
+              type: string
+        - title: lead_magnet.updated
+          type: object
+          required:
+            - id
+            - name
+            - status
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            status:
+              type: string
+            changed:
+              type: array
+              items:
+                type: string
+            from_status:
+              type: string
+        - title: lead_magnet.deleted
+          type: object
+          required:
+            - id
+            - name
+            - status
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            status:
+              type: string
+        - title: sources.state_changed
+          type: object
+          required:
+            - slug
+            - from
+            - to
+          properties:
+            slug:
+              type: string
+            from:
+              type: string
+            to:
+              type: string
+            error:
+              type: string
+        - title: settings.updated
+          type: object
+          required:
+            - stage_maps
+            - likelihood_sources
+          properties:
+            stage_maps:
+              type: integer
+            likelihood_sources:
+              type: integer
+        - title: daily.written
+          type: object
+          required:
+            - day
+            - sources
+            - rows
+          properties:
+            day:
+              type: string
+              format: date
+            sources:
+              type: array
+              items:
+                type: string
+            rows:
+              type: integer
+    FunnelCardState:
+      type: string
+      enum:
+        - ready
+        - empty
+        - not_configured
+        - partial
+        - error
+    FunnelCardMeta:
+      type: object
+      description: One card's state. setup is /connections#<slug> when its source isn't set up; error is the source's own message.
+      required:
+        - state
+        - setup
+        - error
+      properties:
+        state:
+          $ref: '#/components/schemas/FunnelCardState'
+        setup:
+          type:
+            - string
+            - 'null'
+        error:
+          type:
+            - string
+            - 'null'
+    FunnelStatusCounts:
+      type: object
+      description: The header tabs' counts; each null until a CRM is live.
+      required:
+        - push_now
+        - save_now
+        - journeys
+        - archive
+      properties:
+        push_now:
+          type:
+            - integer
+            - 'null'
+        save_now:
+          type:
+            - integer
+            - 'null'
+        journeys:
+          type:
+            - integer
+            - 'null'
+        archive:
+          type:
+            - integer
+            - 'null'
+    FunnelAttentionPage:
+      type: object
+      required:
+        - kind
+        - items
+        - next_cursor
+        - total
+        - meta
+        - sample
+        - sources
+        - partial
+      properties:
+        kind:
+          type: string
+          enum:
+            - push
+            - save
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelAttentionItem'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+        total:
+          type:
+            - integer
+            - 'null'
+        meta:
+          $ref: '#/components/schemas/FunnelCardMeta'
+        sample:
+          type: boolean
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelSourceStatus'
+        partial:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelSourceFailure'
+    FunnelCountPoint:
+      type: object
+      required:
+        - at
+        - count
+      properties:
+        at:
+          type: string
+          format: date
+        count:
+          type:
+            - integer
+            - 'null'
+    FunnelStagePoint:
+      type: object
+      required:
+        - at
+        - counts
+      properties:
+        at:
+          type: string
+          format: date
+        counts:
+          $ref: '#/components/schemas/FunnelStageCounts'
+    FunnelTouchesCard:
+      type: object
+      required:
+        - meta
+        - series
+        - grain
+        - recorded
+        - points
+        - stage_points
+      properties:
+        meta:
+          $ref: '#/components/schemas/FunnelCardMeta'
+        series:
+          type: string
+          enum:
+            - touches
+            - stages
+        grain:
+          type: string
+          enum:
+            - weekly
+            - monthly
+        recorded:
+          type: boolean
+          description: The stage trend has a daily row (fos_funnel_daily)
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelCountPoint'
+        stage_points:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelStagePoint'
+    FunnelPeak:
+      type: object
+      required:
+        - weekday
+        - count
+      properties:
+        weekday:
+          type: integer
+          minimum: 0
+          maximum: 6
+          description: 0 is Monday
+        count:
+          type: integer
+    FunnelCountCard:
+      type: object
+      required:
+        - meta
+        - count
+        - by_weekday
+        - peak
+        - vs_previous
+      properties:
+        meta:
+          $ref: '#/components/schemas/FunnelCardMeta'
+        count:
+          type:
+            - integer
+            - 'null'
+        by_weekday:
+          type: array
+          minItems: 7
+          maxItems: 7
+          description: Monday first
+          items:
+            type:
+              - integer
+              - 'null'
+        peak:
+          oneOf:
+            - $ref: '#/components/schemas/FunnelPeak'
+            - type: 'null'
+        vs_previous:
+          $ref: '#/components/schemas/FunnelDelta'
+    FunnelConvertedCard:
+      allOf:
+        - $ref: '#/components/schemas/FunnelCountCard'
+        - type: object
+          required:
+            - median_days_to_convert
+          properties:
+            median_days_to_convert:
+              type:
+                - number
+                - 'null'
+    FunnelRevenueCard:
+      type: object
+      required:
+        - meta
+        - total
+        - other_currencies
+        - delta
+        - lanes
+        - closed_count
+      properties:
+        meta:
+          $ref: '#/components/schemas/FunnelCardMeta'
+        total:
+          type: object
+          required:
+            - amount_cents
+            - currency
+          properties:
+            amount_cents:
+              type:
+                - integer
+                - 'null'
+            currency:
+              type: string
+        other_currencies:
+          type: array
+          description: Converted value in other currencies, never converted to USD
+          items:
+            type: object
+            required:
+              - currency
+              - amount_cents
+            properties:
+              currency:
+                type: string
+              amount_cents:
+                type: integer
+        delta:
+          type:
+            - number
+            - 'null'
+          description: Change against the compare window as a fraction
+        lanes:
+          type: object
+          required:
+            - organic
+            - ads
+            - crm_inbound
+          properties:
+            organic:
+              type:
+                - integer
+                - 'null'
+            ads:
+              type:
+                - integer
+                - 'null'
+            crm_inbound:
+              type:
+                - integer
+                - 'null'
+        closed_count:
+          type:
+            - integer
+            - 'null'
+    FunnelPipelineStage:
+      type: object
+      required:
+        - stage
+        - label
+        - count
+        - conv_from_prev
+      properties:
+        stage:
+          $ref: '#/components/schemas/FunnelStage'
+        label:
+          type: string
+        count:
+          type:
+            - integer
+            - 'null'
+        conv_from_prev:
+          type:
+            - number
+            - 'null'
+    FunnelPipelineCard:
+      type: object
+      required:
+        - meta
+        - lane
+        - active
+        - stalled
+        - stages
+        - leak_stage
+        - closed_lost
+      properties:
+        meta:
+          $ref: '#/components/schemas/FunnelCardMeta'
+        lane:
+          type: string
+        active:
+          type:
+            - integer
+            - 'null'
+        stalled:
+          type:
+            - integer
+            - 'null'
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelPipelineStage'
+        leak_stage:
+          oneOf:
+            - $ref: '#/components/schemas/FunnelStage'
+            - type: 'null'
+        closed_lost:
+          type:
+            - integer
+            - 'null'
+    FunnelInsightCard:
+      type: object
+      required:
+        - meta
+        - converted_pct
+        - leak_text
+        - push_total
+        - save_total
+      properties:
+        meta:
+          $ref: '#/components/schemas/FunnelCardMeta'
+        converted_pct:
+          type:
+            - number
+            - 'null'
+          description: 0 to 1
+        leak_text:
+          type:
+            - string
+            - 'null'
+        push_total:
+          type:
+            - integer
+            - 'null'
+        save_total:
+          type:
+            - integer
+            - 'null'
+    FunnelLinkItem:
+      type: object
+      required:
+        - label
+        - url
+        - clicks
+        - bookings
+        - revenue_cents
+      properties:
+        label:
+          type: string
+        url:
+          type:
+            - string
+            - 'null'
+        clicks:
+          type: integer
+        bookings:
+          type: integer
+        revenue_cents:
+          type:
+            - integer
+            - 'null'
+    FunnelLinksCard:
+      type: object
+      required:
+        - meta
+        - period
+        - items
+      properties:
+        meta:
+          $ref: '#/components/schemas/FunnelCardMeta'
+        period:
+          type:
+            - string
+            - 'null'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelLinkItem'
+    FunnelChannelItem:
+      type: object
+      required:
+        - channel
+        - leads
+        - bookings
+        - revenue_cents
+      properties:
+        channel:
+          type: string
+        leads:
+          type: integer
+        bookings:
+          type:
+            - integer
+            - 'null'
+        revenue_cents:
+          type:
+            - integer
+            - 'null'
+    FunnelChannelsCard:
+      type: object
+      required:
+        - meta
+        - source
+        - period
+        - items
+      properties:
+        meta:
+          $ref: '#/components/schemas/FunnelCardMeta'
+        source:
+          type:
+            - string
+            - 'null'
+          enum:
+            - trakyo
+            - crm
+            - null
+        period:
+          type:
+            - string
+            - 'null'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FunnelChannelItem'
+    FunnelOverviewCards:
+      type: object
+      required:
+        - touches
+        - new_leads
+        - converted
+        - revenue
+        - pipeline
+        - insight
+        - links
+        - channels
+      properties:
+        touches:
+          $ref: '#/components/schemas/FunnelTouchesCard'
+        new_leads:
+          $ref: '#/components/schemas/FunnelCountCard'
+        converted:
+          $ref: '#/components/schemas/FunnelConvertedCard'
+        revenue:
+          $ref: '#/components/schemas/FunnelRevenueCard'
+        pipeline:
+          $ref: '#/components/schemas/FunnelPipelineCard'
+        insight:
+          $ref: '#/components/schemas/FunnelInsightCard'
+        links:
+          $ref: '#/components/schemas/FunnelLinksCard'
+        channels:
+          $ref: '#/components/schemas/FunnelChannelsCard'

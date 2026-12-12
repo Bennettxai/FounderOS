@@ -1,0 +1,148 @@
+{
+  "screen": "studio-library",
+  "owner": "W09",
+  "route": "/studio/library",
+  "phase": "P4",
+  "note": "The hub tabs and queue bar, then the sub-tab pill group; Styles in 216 px columns, 5 across; the style page's 360 px player on the left of its notes (research 01 §4). Each state's route (a tab, a style) comes from W09's layoutStates.",
+  "captures": [
+    "studio-library.png",
+    "studio-library--assets.png",
+    "studio-library--rules.png",
+    "studio-library-styles-talking-head-reel.png"
+  ],
+  "states": {
+    "styles": {
+      "mock": "studioMock:library_styles",
+      "capture": "studio-library.png"
+    },
+    "assets": {
+      "mock": "studioMock:library_assets",
+      "capture": "studio-library--assets.png"
+    },
+    "rules": {
+      "mock": "studioMock:library_rules",
+      "capture": "studio-library--rules.png"
+    },
+    "style": {
+      "mock": "studioMock:library_style",
+      "capture": "studio-library-styles-talking-head-reel.png"
+    }
+  },
+  "regions": [
+    {
+      "id": "studio-library.tabs"
+    },
+    {
+      "id": "studio-library.queue-bar"
+    },
+    {
+      "id": "studio-library.subtabs",
+      "fixed": "w",
+      "measure": [
+        "w"
+      ],
+      "states": [
+        "styles",
+        "assets",
+        "rules"
+      ]
+    },
+    {
+      "id": "studio-library.grid",
+      "cols": 5,
+      "states": [
+        "styles"
+      ]
+    },
+    {
+      "id": "studio-library.card",
+      "parent": "studio-library.grid",
+      "fixed": true,
+      "measure": [
+        "w",
+        "h"
+      ],
+      "states": [
+        "styles"
+      ]
+    },
+    {
+      "id": "studio-library.assets",
+      "states": [
+        "assets"
+      ]
+    },
+    {
+      "id": "studio-library.rules",
+      "states": [
+        "rules"
+      ]
+    },
+    {
+      "id": "studio-library.player",
+      "fixed": "w",
+      "measure": [
+        "w"
+      ],
+      "row": "style",
+      "states": [
+        "style"
+      ]
+    },
+    {
+      "id": "studio-library.notes",
+      "row": "style",
+      "states": [
+        "style"
+      ]
+    }
+  ],
+  "order": [
+    [
+      "studio-library.tabs"
+    ],
+    [
+      "studio-library.queue-bar"
+    ],
+    [
+      "studio-library.subtabs"
+    ],
+    [
+      "studio-library.grid"
+    ],
+    [
+      "studio-library.assets"
+    ],
+    [
+      "studio-library.rules"
+    ],
+    [
+      "studio-library.player",
+      "studio-library.notes"
+    ]
+  ],
+  "children_order": {},
+  "gaps": {
+    "style": "measure"
+  },
+  "scroll": {
+    "page": true,
+    "inner": []
+  },
+  "overrides": [
+    {
+      "region": "studio-library.subtabs",
+      "check": "width",
+      "tolerance": 28,
+      "reason": "The kit pill-nav pads each pill wider than GladOS's (308 against 284); kit-owned, the four tabs and their order match"
+    },
+    {
+      "region": "studio-library.card",
+      "check": "height",
+      "skip": true,
+      "reason": "Kit v1.2.0 portrait card (L-W09-5) is 216 wide with a 9:16 thumb, so the thumb alone is 384 and the card 453; GladOS's 349 can't hold a 9:16 thumb at 216. CR32 (2026-11-26) takes 453: the width is enforced here and layout/studio-library-styles.spec.ts asserts 216 x 453 (± 4)"
+    }
+  ],
+  "at390": null,
+  "status": "enforced"
+}

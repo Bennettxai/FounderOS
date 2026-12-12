@@ -1,0 +1,133 @@
+# Desktop release matrix: builds FounderOS installers for macOS, Windows and
+# Linux, each on its own runner (a BEAM engine release is OS+arch-locked, so it
+# is built on the target OS). Every installer bundles the local Go server and a
+# native OptimalEngine (desktop/scripts/package-resources.ts).
+#
+# Trigger: push a version tag (v1.0.1) or run manually. Nothing here runs
+# until this repository is pushed somewhere with Actions enabled.
+#
+# Secrets and variables (Settings > Secrets and variables > Actions), all
+# optional; each step that needs one is skipped without it:
+#   FOUNDEROS_DOWNLOADS_BUCKET (variable) - R2 bucket for installers; no upload when empty
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID - R2 write access to that bucket
+#   Mac signing: APPLE_IDENTITY ("Developer ID Application: <name> (<team>)"),
+#                APPLE_CERT_P12_BASE64 + APPLE_CERT_PASSWORD (the Developer ID cert)
+#   Mac notarization: APPLE_ID, APPLE_PASSWORD (app-specific), APPLE_TEAM_ID
+# Without the mac secrets the mac build is unsigned (Gatekeeper warns on other
+# machines); Linux is unsigned by design; Windows unsigned shows SmartScreen.
+
+name: Desktop Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload installers to the FOUNDEROS_DOWNLOADS_BUCKET R2 bucket"
+        type: boolean
+        default: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            platform: darwin
+            arch: arm64
+          - os: macos-13
+            platform: darwin
+            arch: x64
+          - os: windows-latest
+            platform: win32
+            arch: x64
+          - os: ubuntu-latest
+            platform: linux
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Erlang/Elixir on the TARGET OS so the engine release is native.
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: "28"
+          elixir-version: "1.18"
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: desktop/backend-go/go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # Web app, local server and engine release for this runner's target.
+      - name: Build web, server and engine
+        shell: bash
+        working-directory: desktop
+        run: |
+          (cd ../optimal-engine && MIX_ENV=prod mix deps.get)
+          npm ci
+          npm run build:all
+
+      # Mac: import the Developer ID cert so forge can sign + notarize.
+      - name: Import macOS signing cert
+        if: matrix.platform == 'darwin' && env.APPLE_CERT_P12_BASE64 != ''
+        env:
+          APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+        run: |
+          echo "$APPLE_CERT_P12_BASE64" | base64 --decode > /tmp/cert.p12
+          security create-keychain -p ci build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p ci build.keychain
+          security import /tmp/cert.p12 -k build.keychain -P "$APPLE_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci build.keychain
+
+      - name: Package + make installers
+        shell: bash
+        working-directory: desktop
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_IDENTITY: ${{ secrets.APPLE_IDENTITY }}
+        run: |
+          npx electron-forge make --arch=${{ matrix.arch }}
+
+      - name: Push to download bucket (Cloudflare R2)
+        if: ${{ inputs.upload != false && vars.FOUNDEROS_DOWNLOADS_BUCKET != '' }}
+        shell: bash
+        working-directory: desktop
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BUCKET: ${{ vars.FOUNDEROS_DOWNLOADS_BUCKET }}
+        run: |
+          # Upload whatever installers forge produced for this OS to the R2 bucket,
+          # keyed by filename (which is what the landing page and updater fetch).
+          while IFS= read -r -d '' f; do
+            name="$(basename "$f")"
+            case "$f" in
+              *.dmg) ct="application/x-apple-diskimage" ;;
+              *.exe) ct="application/vnd.microsoft.portable-executable" ;;
+              *.deb) ct="application/vnd.debian.binary-package" ;;
+              *.rpm) ct="application/x-rpm" ;;
+              *.zip) ct="application/zip" ;;
+              *)     ct="application/octet-stream" ;;
+            esac
+            npx --yes wrangler r2 object put "$BUCKET/$name" \
+              --file "$f" --content-type "$ct" --remote
+          done < <(find out/make -type f \
+            \( -name "*.dmg" -o -name "*.exe" -o -name "*.deb" -o -name "*.rpm" -o -name "*.AppImage" -o -name "*.zip" \) -print0)
+
+      - name: Upload build artifacts (always, for inspection)
+        uses: actions/upload-artifact@v4
+        with:
+          name: founderos-${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            desktop/out/make/**/*
+          if-no-files-found: warn

@@ -1,0 +1,39 @@
+{
+ "_fixture": "Shape from GladOS 05 \u00a73 (verified there 2026-10-11); values built for the test, not recorded (this source needs a contact URL or a priced Apify run). rastriq/tiktok-trends-scraper hashtag rows.",
+ "items": [
+  {
+   "type": "hashtag",
+   "country": "US",
+   "period_days": 7,
+   "rank": 3,
+   "hashtag_name": "veo3",
+   "hashtag_id": "1",
+   "industry": "Tech",
+   "publish_count": 42000,
+   "video_views": 91000000,
+   "detail_url": "https://ads.tiktok.com/business/creativecenter/hashtag/veo3"
+  },
+  {
+   "type": "hashtag",
+   "country": "US",
+   "period_days": 7,
+   "rank": 7,
+   "hashtag_name": "aiart",
+   "hashtag_id": "2",
+   "publish_count": 30000,
+   "video_views": 50000000,
+   "detail_url": "https://ads.tiktok.com/business/creativecenter/hashtag/aiart"
+  },
+  {
+   "type": "hashtag",
+   "country": "US",
+   "period_days": 7,
+   "rank": 1,
+   "hashtag_name": "football",
+   "hashtag_id": "3",
+   "publish_count": 900000,
+   "video_views": 900000000,
+   "detail_url": "https://ads.tiktok.com/business/creativecenter/hashtag/football"
+  }
+ ]
+}

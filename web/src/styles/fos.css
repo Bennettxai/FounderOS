@@ -1,0 +1,55 @@
+/*
+ * FounderOS overrides of the FounderOS Glass tokens (SPEC §6.6).
+ *
+ * Rules:
+ * - Tokens only: set custom properties the library defines in glass-base.css
+ *   or glass-motion.css, and only to other tokens (var(--...)) or plain
+ *   numbers. No component rules, no selectors beyond :root and the library's
+ *   own [data-ground] / [data-accent] attributes.
+ * - No raw colours. scripts/fos/no-raw-colour fails on hex values and on the
+ *   rgb, rgba and hsl functions here like anywhere else in web/src.
+ * - Never edit glass-base.css or glass-motion.css; this file is the place.
+ *
+ * Nothing is overridden yet: FounderOS 2.0 uses the library defaults.
+ */
+
+/*
+ * M07 Knowledge tree graph tokens (spec/modules/M07-brain.md §3.2.11): aliases
+ * of library tokens, so every ground and accent re-inks the graph. The graph
+ * engine reads them once per ground or accent change (web/src/graph/tokens.ts).
+ */
+:root[data-ground] {
+  --kg-ink: var(--g-ink);
+  --kg-muted: var(--g-muted);
+  --kg-edge: var(--g-viz-ink);
+  --kg-accent: var(--g-accent);
+  --kg-mem: var(--g-accent);
+  --kg-synapse: var(--g-accent-2);
+  --kg-person: var(--g-warn);
+  --kg-agent: var(--g-ink);
+  --kg-skill: var(--chart-3);
+  --kg-tool: var(--g-muted);
+  --kg-ground: var(--g-bg);
+}
+
+/*
+ * W06 Brain graph tokens (spec/v2/workstreams/W06-brain.md §2, §6.2, §6.4).
+ * Department tints: a department with a chart colour_token uses that token;
+ * the rest take --kg-dept-N by seat: eight distinct tints, the kit's
+ * --chart-1 to --chart-8 (--chart-7 and --chart-8 from kit v1.1.0, L-W06-2).
+ */
+:root[data-ground] {
+  --kg-dept-1: var(--chart-1);
+  --kg-dept-2: var(--chart-2);
+  --kg-dept-3: var(--chart-3);
+  --kg-dept-4: var(--chart-4);
+  --kg-dept-5: var(--chart-5);
+  --kg-dept-6: var(--chart-6);
+  --kg-dept-7: var(--chart-7);
+  --kg-dept-8: var(--chart-8);
+}
+:root {
+  /* The wheel's turn on focus, and the ingest pulse (§6.4). */
+  --kg-dur-turn: 720ms;
+  --kg-dur-pulse: 900ms;
+}

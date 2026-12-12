@@ -1,0 +1,644 @@
+{
+ "about": "W03-21, the ratchet. Failures the gate tolerates because a library request explains them; each cites its request and BLOCKERS.md row. A failure not listed here fails the gate, and so does an entry that stopped failing (delete it). Seeded by seed-known.mjs from a full run; edit by hand after that.",
+ "entries": [
+  {
+   "probe": "idle",
+   "route": "/lab",
+   "mode": "grey",
+   "trigger": "(idle, 0 unread)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 120 frames in 2 s at rest outside the named stage (0 whole-viewport): kit narrative-card's mesh drifts for ever (gl-drift, 38 s infinite), on the Breakouts card too, which isn't /lab's CR12 stage"
+  },
+  {
+   "probe": "idle",
+   "route": "/lab",
+   "mode": "grey",
+   "trigger": "(idle, 3 unread)",
+   "request": "L-W03-2",
+   "blocker": "W03-03 (L-W03-2)",
+   "why": "after kit v1.1.0 and v1.2.0, the narrative-card mesh drift draws every frame at rest outside the network stage (120 frames in 2 s with 0 unread); the bell itself now rests"
+  },
+  {
+   "probe": "idle",
+   "route": "/lab",
+   "mode": "white",
+   "trigger": "(idle, 0 unread)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 120 frames in 2 s at rest outside the named stage (0 whole-viewport): kit narrative-card's mesh drifts for ever (gl-drift, 38 s infinite), on the Breakouts card too, which isn't /lab's CR12 stage"
+  },
+  {
+   "probe": "idle",
+   "route": "/lab",
+   "mode": "white",
+   "trigger": "(idle, 3 unread)",
+   "request": "L-W03-2",
+   "blocker": "W03-03 (L-W03-2)",
+   "why": "after kit v1.1.0 and v1.2.0, the narrative-card mesh drift draws every frame at rest outside the network stage (120 frames in 2 s with 0 unread); the bell itself now rests"
+  },
+  {
+   "probe": "resize",
+   "route": "/lab/breakouts",
+   "mode": "grey",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 6 render passes a frame on resize against 5.3"
+  },
+  {
+   "probe": "resize",
+   "route": "/lab/breakouts",
+   "mode": "white",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 6 render passes a frame on resize against 5.3"
+  },
+  {
+   "probe": "resize",
+   "route": "/brain",
+   "mode": "grey",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 13 render passes a frame on resize against 5.3: the stage is on screen with the kit Orb's real frost (CR14) and the stage's frosted overlays"
+  },
+  {
+   "probe": "resize",
+   "route": "/brain",
+   "mode": "white",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 13 render passes a frame on resize against 5.3: the stage is on screen with the kit Orb's real frost (CR14) and the stage's frosted overlays"
+  },
+  {
+   "probe": "frost-scope",
+   "route": "/connections",
+   "mode": "grey",
+   "trigger": "(layers)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 4 layers composited for BackdropFilter at rest against 3 (15 layers in all; it was 97 and 75 with every face frosted): the sticky top bar, the fixed chat dock and the page's sticky chrome"
+  },
+  {
+   "probe": "frost-scope",
+   "route": "/connections",
+   "mode": "white",
+   "trigger": "(layers)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 4 layers composited for BackdropFilter at rest against 3 (15 layers in all; it was 97 and 75 with every face frosted): the sticky top bar, the fixed chat dock and the page's sticky chrome"
+  },
+  {
+   "probe": "frost-scope",
+   "route": "/join/$token",
+   "mode": "black",
+   "trigger": "(rest)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, one frosted card at rest outside W03 §7's surfaces: the kit LoginBlock's sign-in card is the float recipe (glass-float frosts by design) though nothing moves under it"
+  },
+  {
+   "probe": "frost-scope",
+   "route": "/join/$token",
+   "mode": "dots",
+   "trigger": "(rest)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, one frosted card at rest outside W03 §7's surfaces: the kit LoginBlock's sign-in card is the float recipe (glass-float frosts by design) though nothing moves under it"
+  },
+  {
+   "probe": "frost-scope",
+   "route": "/join/$token",
+   "mode": "grey",
+   "trigger": "(rest)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, one frosted card at rest outside W03 §7's surfaces: the kit LoginBlock's sign-in card is the float recipe (glass-float frosts by design) though nothing moves under it"
+  },
+  {
+   "probe": "frost-scope",
+   "route": "/join/$token",
+   "mode": "white",
+   "trigger": "(rest)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, one frosted card at rest outside W03 §7's surfaces: the kit LoginBlock's sign-in card is the float recipe (glass-float frosts by design) though nothing moves under it"
+  },
+  {
+   "probe": "motion",
+   "route": "/connections",
+   "mode": "grey",
+   "trigger": "(sheet open and close)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 3.1 render passes a frame (gate 5) but 13 dropped frames against 11 over the Notifications sheet's open and close"
+  },
+  {
+   "probe": "motion",
+   "route": "/connections",
+   "mode": "white",
+   "trigger": "(sheet open and close)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 3.1 render passes a frame (gate 5) but 13 dropped frames against 11 over the Notifications sheet's open and close"
+  },
+  {
+   "probe": "overlay",
+   "route": "/connections",
+   "mode": "dots",
+   "trigger": "(sheet pixels)",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "after kit v1.1.0 and v1.2.0, 0.018 % of the page beside the sheet flashes on Dots against 0.01 % (was 0.122 %)"
+  },
+  {
+   "probe": "overlay",
+   "route": "/connections",
+   "mode": "grey",
+   "trigger": "(sheet raster)",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "after kit v1.1.0 and v1.2.0, raster 101 to 125 ms over one Notifications sheet open and close against 110, at its bound: failed 4 of 10 runs of overlay.vis.ts at 3928a9e2 (CR33, load 4.9 to 6.8, 101 to 120 ms), and 2 of 3 full runs at f4c7e6e4 and 04e48ba7 before that. The raster is the kit sheet's own: glass-slide transitions the registered --gl-rim-a, --gl-low-a, --gl-pool-a and --gl-edge-a, so the face repaints on every frame of its slide (24 to 28 ms with the sheet hidden, 29 to 33 with transitions off; hiding its list, the avatars, its frost, the scrim, the page or the shell chrome leaves 94 to 137)",
+   "flaky": {
+    "failed": 4,
+    "runs": 10
+   }
+  },
+  {
+   "probe": "overlay",
+   "route": "/connections",
+   "mode": "white",
+   "trigger": "(sheet raster)",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "after kit v1.1.0 and v1.2.0, raster 105 to 162 ms over one Notifications sheet open and close against 110, at its bound like the grey twin: failed 3 of 10 runs of overlay.vis.ts at 3928a9e2 (CR33, load 4.9 to 6.8), and passed the gate at 8259d240. The same cause as grey: the kit's glass-slide animates the registered --gl-* light properties, so the sheet's face repaints on every frame of its slide",
+   "flaky": {
+    "failed": 3,
+    "runs": 10
+   }
+  },
+  {
+   "probe": "resize",
+   "route": "/brain/files",
+   "mode": "grey",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 4 render passes a frame (within 5.3) but 100 to 103 dropped against 75; with the stage on screen 13 passes a frame (flaky with the section link's scroll)"
+  },
+  {
+   "probe": "resize",
+   "route": "/funnel/journeys",
+   "mode": "grey",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 7 render passes a frame on resize against 5.3"
+  },
+  {
+   "probe": "resize",
+   "route": "/funnel/journeys",
+   "mode": "white",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 7 render passes a frame on resize against 5.3"
+  },
+  {
+   "probe": "resize",
+   "route": "/funnel",
+   "mode": "grey",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 7 render passes a frame on resize against 5.3 (the faces no longer frost; the chart canvases and sticky chrome remain)"
+  },
+  {
+   "probe": "resize",
+   "route": "/funnel",
+   "mode": "white",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 7 render passes a frame on resize against 5.3 (the faces no longer frost; the chart canvases and sticky chrome remain)"
+  },
+  {
+   "probe": "resize",
+   "route": "/settings/notifications",
+   "mode": "grey",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 8 render passes a frame on resize against 5.3"
+  },
+  {
+   "probe": "resize",
+   "route": "/settings/notifications",
+   "mode": "white",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 8 render passes a frame on resize against 5.3"
+  },
+  {
+   "probe": "resize",
+   "route": "/studio/videos/$id",
+   "mode": "grey",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 7 render passes a frame on resize against 5.3 (the video's own layer and the player chrome)"
+  },
+  {
+   "probe": "resize",
+   "route": "/studio/videos/$id",
+   "mode": "white",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 7 render passes a frame on resize against 5.3 (the video's own layer and the player chrome)"
+  },
+  {
+   "probe": "resize",
+   "route": "/usage/spend/$by/$key",
+   "mode": "grey",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 5.6 render passes a frame against 5.3 and 91 to 96 dropped against 75 (the drilldown sheet beside the list)"
+  },
+  {
+   "probe": "resize",
+   "route": "/usage/spend/$by/$key",
+   "mode": "white",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 5.6 render passes a frame against 5.3 and 91 to 96 dropped against 75 (the drilldown sheet beside the list)"
+  },
+  {
+   "probe": "frost-change",
+   "route": "/studio",
+   "mode": "grey",
+   "trigger": "main:button:Show chats",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/studio",
+   "mode": "grey",
+   "trigger": "dock:button:Capture",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/studio",
+   "mode": "grey",
+   "trigger": "dock:button:More",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/studio",
+   "mode": "white",
+   "trigger": "main:button:Show chats",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/studio",
+   "mode": "white",
+   "trigger": "dock:button:Capture",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/studio",
+   "mode": "white",
+   "trigger": "dock:button:More",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/compute/$computerId",
+   "mode": "white",
+   "trigger": "main:button:Start",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-scope",
+   "route": "/",
+   "mode": "dots",
+   "trigger": "(dots)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "frost on every card (research 05 §1.1); the phone's glance cards are kit cards",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/compute",
+   "mode": "grey",
+   "trigger": "dock:button:Capture",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/compute",
+   "mode": "grey",
+   "trigger": "dock:button:More",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/compute/$computerId",
+   "mode": "grey",
+   "trigger": "main:button:Start",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/settings/notifications",
+   "mode": "grey",
+   "trigger": "dock:button:Capture",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/settings/notifications",
+   "mode": "grey",
+   "trigger": "dock:button:More",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/settings/notifications",
+   "mode": "white",
+   "trigger": "dock:button:Capture",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/settings/notifications",
+   "mode": "white",
+   "trigger": "dock:button:More",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/compute",
+   "mode": "white",
+   "trigger": "dock:button:Capture",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/compute",
+   "mode": "white",
+   "trigger": "dock:button:More",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/",
+   "mode": "white",
+   "trigger": "dock:button:Capture",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/",
+   "mode": "white",
+   "trigger": "dock:button:More",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/",
+   "mode": "grey",
+   "trigger": "dock:button:Capture",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-change",
+   "route": "/",
+   "mode": "grey",
+   "trigger": "dock:button:More",
+   "request": "L-W03-3",
+   "blocker": "W03-04 (L-W03-3)",
+   "why": "the scrim lock turns every face frost off and on (§1.4); at 390 the phone shell's Capture and More drawers and the confirm sheets open the scrim",
+   "viewport": 390
+  },
+  {
+   "probe": "frost-scope",
+   "route": "/mfa",
+   "mode": "black",
+   "trigger": "(rest)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, one frosted card at rest outside W03 §7's surfaces: /mfa's set-up and code cards copy the kit LoginBlock's float recipe (glass-float frosts by design); they belong on a kit item"
+  },
+  {
+   "probe": "frost-scope",
+   "route": "/mfa",
+   "mode": "dots",
+   "trigger": "(rest)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, one frosted card at rest outside W03 §7's surfaces: /mfa's set-up and code cards copy the kit LoginBlock's float recipe (glass-float frosts by design); they belong on a kit item"
+  },
+  {
+   "probe": "frost-scope",
+   "route": "/mfa",
+   "mode": "grey",
+   "trigger": "(rest)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, one frosted card at rest outside W03 §7's surfaces: /mfa's set-up and code cards copy the kit LoginBlock's float recipe (glass-float frosts by design); they belong on a kit item"
+  },
+  {
+   "probe": "frost-scope",
+   "route": "/mfa",
+   "mode": "white",
+   "trigger": "(rest)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, one frosted card at rest outside W03 §7's surfaces: /mfa's set-up and code cards copy the kit LoginBlock's float recipe (glass-float frosts by design); they belong on a kit item"
+  },
+  {
+   "probe": "clip",
+   "route": "/lab",
+   "mode": "grey",
+   "trigger": "(rest)",
+   "request": "L-W10-4",
+   "blocker": "W10-04, W10-06 card shadows (L-W10-4)",
+   "why": "kit v1.2.0's narrative-card is overflow-hidden and holds its own glass-face light at inset 0, so the face's drop shadow is cut on every side of both cards (the kit's markup, not FounderOS's)"
+  },
+  {
+   "probe": "clip",
+   "route": "/lab",
+   "mode": "white",
+   "trigger": "(rest)",
+   "request": "L-W10-4",
+   "blocker": "W10-04, W10-06 card shadows (L-W10-4)",
+   "why": "kit v1.2.0's narrative-card is overflow-hidden and holds its own glass-face light at inset 0, so the face's drop shadow is cut on every side of both cards (the kit's markup, not FounderOS's)"
+  },
+  {
+   "probe": "clip",
+   "route": "/lab",
+   "mode": "black",
+   "trigger": "(rest)",
+   "request": "L-W10-4",
+   "blocker": "W10-04, W10-06 card shadows (L-W10-4)",
+   "why": "kit v1.2.0's narrative-card is overflow-hidden and holds its own glass-face light at inset 0, so the face's drop shadow is cut on every side of both cards (the kit's markup, not FounderOS's)"
+  },
+  {
+   "probe": "clip",
+   "route": "/lab",
+   "mode": "dots",
+   "trigger": "(rest)",
+   "request": "L-W10-4",
+   "blocker": "W10-04, W10-06 card shadows (L-W10-4)",
+   "why": "kit v1.2.0's narrative-card is overflow-hidden and holds its own glass-face light at inset 0, so the face's drop shadow is cut on every side of both cards (the kit's markup, not FounderOS's)"
+  },
+  {
+   "probe": "frost-scope",
+   "route": "/",
+   "mode": "dots",
+   "trigger": "(dots)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "kit v1.1.0's pre-baked frost on Dots: the hero card (Revenue, glass-hero) still shows the dots, spread 12.5 against 16.95 on the bare ground; its accent glow paints inside the face's isolated stacking context over the dots veil"
+  },
+  {
+   "probe": "idle",
+   "route": "/brain",
+   "mode": "grey",
+   "trigger": "(idle, 0 unread)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "kit v1.1.0 alone (bisected: 1ac707ea passes, f5bed452, the install with no other change, fails): 1 whole-viewport frame in the 2 s idle window, beside the 84 inside the stage that CR12 allows; the item that causes it isn't pinned yet"
+  },
+  {
+   "probe": "idle",
+   "route": "/brain",
+   "mode": "white",
+   "trigger": "(idle, 0 unread)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "kit v1.1.0 alone (bisected: 1ac707ea passes, f5bed452, the install with no other change, fails): 1 whole-viewport frame in the 2 s idle window, beside the 84 inside the stage that CR12 allows; the item that causes it isn't pinned yet"
+  },
+  {
+   "probe": "resize",
+   "route": "/brain/files",
+   "mode": "white",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 and v1.2.0, 4 render passes a frame (within 5.3) but 100 to 103 dropped against 75; with the stage on screen 13 passes a frame (flaky with the section link's scroll)",
+   "flaky": {
+    "failed": 2,
+    "runs": 3
+   }
+  },
+  {
+   "probe": "resize",
+   "route": "/brain/ask",
+   "mode": "grey",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "13 render passes a frame against 5.3 when the Brain stage is on screen during the resize (the kit Orb's real frost, CR14, and the stage's frosted overlays); passes when the section link has scrolled the stage away, so it flakes: failed in 2 of 3 full-route runs after kit v1.1.0",
+   "flaky": {
+    "failed": 2,
+    "runs": 3
+   }
+  },
+  {
+   "probe": "resize",
+   "route": "/brain/ask",
+   "mode": "white",
+   "trigger": "(resize)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "13 render passes a frame against 5.3 when the Brain stage is on screen during the resize (the kit Orb's real frost, CR14, and the stage's frosted overlays); passes when the section link has scrolled the stage away, so it flakes: failed in 2 of 3 full-route runs after kit v1.1.0",
+   "flaky": {
+    "failed": 2,
+    "runs": 3
+   }
+  },
+  {
+   "probe": "motion",
+   "route": "/connections",
+   "mode": "grey",
+   "trigger": "(hover 12 cards)",
+   "request": "L-W03-1",
+   "blocker": "W03-01, W03-02 (L-W03-1)",
+   "why": "after kit v1.1.0 3.2 render passes a frame (gate 4) but 3 dropped frames against 2 in 2 of 3 runs, flaky at its bound (white passes)",
+   "flaky": {
+    "failed": 2,
+    "runs": 3
+   }
+  }
+ ]
+}

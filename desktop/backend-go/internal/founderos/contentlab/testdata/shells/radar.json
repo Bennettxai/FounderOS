@@ -1,0 +1,89 @@
+{
+ "as_of": "2026-11-20T12:00:00Z",
+ "context": {
+  "ids": [],
+  "route": "/lab/radar",
+  "summary": "Content Lab is not configured, so this page has no data."
+ },
+ "filters": {
+  "class": [],
+  "state": []
+ },
+ "frame": {
+  "active_run": null,
+  "checklist_done": false,
+  "dry": false,
+  "graded_month": null,
+  "mode": {
+   "banner": "Content Lab is not set up",
+   "body": "The Content Lab service is not running or its key is not set.",
+   "provider": "contentlab",
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "open_ideas": null,
+  "open_windows": 0,
+  "synced_at": null,
+  "synced_text": "Not synced yet"
+ },
+ "lanes": [],
+ "lead_time": [],
+ "open": {
+  "count": {
+   "n": null,
+   "text": "Not configured",
+   "value": null
+  },
+  "soonest": []
+ },
+ "page": "radar",
+ "pings": null,
+ "rising": [],
+ "sample": false,
+ "sections": {
+  "lead_time": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "open_windows": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "pings": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "rising": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "sources": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "tide": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "timeline": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "watching": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  }
+ },
+ "selected_event": null,
+ "sources": [],
+ "tide": {
+  "series": [],
+  "weeks": []
+ },
+ "watching": [],
+ "watching_count": {
+  "n": null,
+  "text": "Not configured",
+  "value": null
+ }
+}

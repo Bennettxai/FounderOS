@@ -1,0 +1,849 @@
+# Connections routes (spec/modules/M10-connections.md §5.3). Owner: M10. Written by M10 from a script, then kept by hand.
+tags:
+  - name: Connections
+    description: 'M10: the catalogue, honest states, workspace keys, OAuth, checks'
+paths:
+  /api/v1/fos/connections:
+    get:
+      tags:
+        - Connections
+      operationId: connectionsList
+      summary: Every catalogue entry with its honest state
+      description: >-
+        States come only from a check made against the current credential (§5.1). A check older than 60 s is queued in
+        the background; the response never waits on it. Never holds a key, a last 4, or a token.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 100
+        - name: category
+          in: query
+          schema:
+            $ref: '#/components/schemas/ConnectionCategory'
+        - name: state
+          in: query
+          schema:
+            $ref: '#/components/schemas/ConnectionState'
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/ConnectionKind'
+      responses:
+        '200':
+          description: The whole catalogue (69 entries, a bounded list), filtered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/connections/summary:
+    get:
+      tags:
+        - Connections
+      operationId: connectionsSummary
+      summary: Counts by state
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/connections/{slug}:
+    get:
+      tags:
+        - Connections
+      operationId: connectionsGet
+      summary: One entry with its fields, last check and OAuth state
+      description: >-
+        Fields say whether each value is set and where it comes from, never the value. last4 is present for managers and
+        up, and null for values under 12 characters.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          description: A catalogue slug or alias (aliases resolve first).
+          schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]{1,31}$
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/connections/{slug}/secrets:
+    put:
+      tags:
+        - Connections
+      operationId: connectionsPutSecrets
+      summary: Save workspace keys
+      description: >-
+        Sensitive: never idempotent, so no response is stored in fos_idempotency, and no body is logged. Only declared
+        secret fields, 1 to 4,096 characters each. The value is never sent back. 10 saves per minute per workspace.
+      x-action-class: write
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          description: A catalogue slug or alias (aliases resolve first).
+          schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]{1,31}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectionValuesInput'
+      responses:
+        '200':
+          description: Saved; the entry reads Key saved and a check is queued (check is "queued")
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/ReauthRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/ConnectionsRateLimited'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/connections/{slug}/secrets/{field}:
+    delete:
+      tags:
+        - Connections
+      operationId: connectionsDeleteSecret
+      summary: Remove a workspace key
+      description: 'The first call answers 412 with the loss sentence; send {confirm: true} to remove.'
+      x-action-class: destroy
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          description: A catalogue slug or alias (aliases resolve first).
+          schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]{1,31}$
+        - name: field
+          in: path
+          required: true
+          description: A secret field name (the env var name).
+          schema:
+            type: string
+            pattern: ^[A-Z][A-Z0-9_]{1,63}$
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectionConfirmInput'
+      responses:
+        '204':
+          description: Removed
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/ReauthRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/ConnectionsConfirmRequired'
+  /api/v1/fos/connections/{slug}/config:
+    put:
+      tags:
+        - Connections
+      operationId: connectionsPutConfig
+      summary: Save non-secret fields
+      description: A secret field is a 400. An empty value clears the workspace value (the install value applies again).
+      x-action-class: write
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          description: A catalogue slug or alias (aliases resolve first).
+          schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]{1,31}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectionValuesInput'
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/connections/{slug}/test:
+    post:
+      tags:
+        - Connections
+      operationId: connectionsTest
+      summary: Run the check now
+      description: Free read calls only (checks never spend). 10 s timeout. One per 10 s per slug.
+      x-action-class: read
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          description: A catalogue slug or alias (aliases resolve first).
+          schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]{1,31}$
+      responses:
+        '200':
+          description: The check result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionTestResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/ConnectionsRateLimited'
+  /api/v1/fos/connections/{slug}/oauth/start:
+    post:
+      tags:
+        - Connections
+      operationId: connectionsOAuthStart
+      summary: Start an OAuth connection for yourself
+      description: >-
+        Upstream state carries the user and the one redirect target §3.3 allows:
+        http://localhost:<FOS_WEB_PORT>/connections#<slug> (with a safe ?return=), or for the packaged app (Origin
+        app://localhost) the signed oauth/done hand-off to founderos://connections/<slug>. Tokens are saved per user by
+        the upstream callback.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          description: A catalogue slug or alias (aliases resolve first).
+          schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]{1,31}$
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectionOAuthStartInput'
+      responses:
+        '200':
+          description: The provider consent URL
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionOAuthStart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/connections/{slug}/oauth:
+    delete:
+      tags:
+        - Connections
+      operationId: connectionsOAuthDisconnect
+      summary: Disconnect your own OAuth tokens
+      description: 'Your tokens only. The first call answers 412 with the loss sentence; send {confirm: true}.'
+      x-action-class: destroy
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          description: A catalogue slug or alias (aliases resolve first).
+          schema:
+            type: string
+            pattern: ^[a-z][a-z0-9_]{1,31}$
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectionConfirmInput'
+      responses:
+        '204':
+          description: Disconnected
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/ConnectionsConfirmRequired'
+        '502':
+          description: The provider refused the disconnect
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/fos/connections/optimalengine/repair:
+    post:
+      tags:
+        - Connections
+      operationId: connectionsRepairOE
+      summary: Queue the OptimalEngine link repair
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '202':
+          description: fos-links-repair is queued for this workspace
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - queued
+                properties:
+                  queued:
+                    type: boolean
+                    const: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/connections/oauth/done/{token}:
+    get:
+      tags:
+        - Connections
+      operationId: connectionsOAuthDone
+      summary: Hand the system browser back to the packaged app
+      description: >-
+        Upstream's OAuth callback only redirects to http origins and its own scheme, so a packaged install's flow lands
+        here (§11 Q5). The token is the slug signed with SECRET_KEY; the route redirects to
+        founderos://connections/<slug>.
+      x-action-class: read
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirect to founderos://connections/<slug>
+          headers:
+            Location:
+              schema:
+                type: string
+                pattern: ^founderos://connections/[a-z][a-z0-9]{1,31}$
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  responses:
+    ConnectionsConfirmRequired:
+      description: 'confirm_required: error.message is the loss sentence; error.detail.loss repeats it'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ConnectionsRateLimited:
+      description: rate_limited
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    ConnectionState:
+      type: string
+      enum:
+        - live
+        - key_saved
+        - error
+        - not_set_up
+      description: §6.7. Shown only as Live, Key saved, Error, Not set up.
+    ConnectionTone:
+      type: string
+      enum:
+        - ok
+        - warn
+        - err
+        - 'off'
+    ConnectionKind:
+      type: string
+      enum:
+        - oauth
+        - service
+        - catalogue
+    ConnectionScope:
+      type: string
+      enum:
+        - user
+        - install
+        - workspace_or_install
+        - none
+    ConnectionSource:
+      type:
+        - string
+        - 'null'
+      enum:
+        - workspace
+        - install
+        - user
+        - null
+      description: Where the credential in use comes from; null without one.
+    ConnectionCategory:
+      type: string
+      enum:
+        - Core
+        - Communication
+        - Productivity
+        - CRM & Sales
+        - Developer
+        - Scheduling
+        - Finance
+        - Marketing
+        - Storage
+        - Knowledge
+        - AI & Automation
+        - Creative
+    ConnectionCapability:
+      type: object
+      required:
+        - id
+        - label
+        - state
+        - detail
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        state:
+          $ref: '#/components/schemas/ConnectionState'
+        detail:
+          type: string
+    ConnectionEntry:
+      type: object
+      required:
+        - slug
+        - name
+        - tagline
+        - category
+        - kind
+        - scope
+        - popular
+        - state
+        - label
+        - tone
+        - usable
+        - fake
+        - detail
+        - checked_at
+        - source
+        - capabilities
+        - setup_href
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        tagline:
+          type: string
+        category:
+          $ref: '#/components/schemas/ConnectionCategory'
+        kind:
+          $ref: '#/components/schemas/ConnectionKind'
+        scope:
+          $ref: '#/components/schemas/ConnectionScope'
+        popular:
+          type: boolean
+        state:
+          $ref: '#/components/schemas/ConnectionState'
+        label:
+          type: string
+          enum:
+            - Live
+            - Key saved
+            - Error
+            - Not set up
+        tone:
+          $ref: '#/components/schemas/ConnectionTone'
+        usable:
+          type: boolean
+          description: fake, or live, or key_saved. Modules gate on this.
+        fake:
+          type: boolean
+          description: FOS_FAKES covers the entry; a fake is never Live.
+        detail:
+          type: string
+          description: Redacted; never holds a credential.
+        checked_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        source:
+          $ref: '#/components/schemas/ConnectionSource'
+        capabilities:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConnectionCapability'
+        connected_members:
+          type: integer
+          minimum: 0
+          description: 'OAuth entries: members with their own connection.'
+        setup_href:
+          type: string
+          pattern: ^/connections#[a-z][a-z0-9]{1,31}$
+    ConnectionField:
+      type: object
+      required:
+        - name
+        - label
+        - secret
+        - required
+        - set
+        - last4
+        - source
+        - managed
+        - updated_at
+        - updated_by_name
+      description: A field never carries its value.
+      properties:
+        name:
+          type: string
+        label:
+          type: string
+        secret:
+          type: boolean
+        required:
+          type: boolean
+        set:
+          type: boolean
+        last4:
+          type:
+            - string
+            - 'null'
+          maxLength: 4
+          description: Managers and up; null under 12 characters.
+        source:
+          $ref: '#/components/schemas/ConnectionSource'
+        managed:
+          type: boolean
+          description: Written by FounderOS (the OptimalEngine workspace key).
+        updated_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        updated_by_name:
+          type:
+            - string
+            - 'null'
+    ConnectionLastCheck:
+      type: object
+      required:
+        - ok
+        - at
+        - latency_ms
+        - http_status
+        - error_code
+        - detail
+        - degraded
+        - warnings
+        - test_mode
+      properties:
+        ok:
+          type: boolean
+        at:
+          type: string
+          format: date-time
+        latency_ms:
+          type:
+            - integer
+            - 'null'
+        http_status:
+          type:
+            - integer
+            - 'null'
+        error_code:
+          type:
+            - string
+            - 'null'
+          enum:
+            - unauthorized
+            - timeout
+            - unreachable
+            - refused
+            - bad_response
+            - null
+        detail:
+          type:
+            - string
+            - 'null'
+        degraded:
+          type: boolean
+        warnings:
+          type: array
+          items:
+            type: string
+        test_mode:
+          type: boolean
+          description: Stripe answered with livemode false.
+    ConnectionOAuth:
+      type: object
+      required:
+        - connected_for_me
+        - account_hint
+        - scopes
+        - app_configured
+      properties:
+        connected_for_me:
+          type: boolean
+        account_hint:
+          type:
+            - string
+            - 'null'
+          description: 'Masked: b***@domain.com'
+        scopes:
+          type: array
+          items:
+            type: string
+        app_configured:
+          type: boolean
+    ConnectionDetail:
+      allOf:
+        - $ref: '#/components/schemas/ConnectionEntry'
+        - type: object
+          required:
+            - fields
+            - last_check
+            - docs
+            - check_call
+            - env
+            - loss
+          properties:
+            fields:
+              type: array
+              items:
+                $ref: '#/components/schemas/ConnectionField'
+            last_check:
+              oneOf:
+                - $ref: '#/components/schemas/ConnectionLastCheck'
+                - type: 'null'
+            oauth:
+              $ref: '#/components/schemas/ConnectionOAuth'
+            docs:
+              type: string
+              description: SETUP.md anchor
+            check_call:
+              type: string
+              description: What the check calls, in words; empty when no free check exists.
+            env:
+              type: array
+              items:
+                type: string
+              description: The env var names of the fields.
+            loss:
+              type: string
+              description: The sentence the remove and disconnect dialogs show.
+            check:
+              type: string
+              const: queued
+              description: Present right after a key is saved.
+    ConnectionSummary:
+      type: object
+      required:
+        - live
+        - key_saved
+        - error
+        - not_set_up
+        - connectable
+        - fakes
+      properties:
+        live:
+          type: integer
+        key_saved:
+          type: integer
+        error:
+          type: integer
+        not_set_up:
+          type: integer
+          description: Includes the catalogue-only entries.
+        connectable:
+          type: integer
+        fakes:
+          type: array
+          items:
+            type: string
+    ConnectionList:
+      type: object
+      required:
+        - items
+        - summary
+        - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConnectionEntry'
+        summary:
+          $ref: '#/components/schemas/ConnectionSummary'
+        next_cursor:
+          type: 'null'
+    ConnectionValuesInput:
+      type: object
+      required:
+        - values
+      properties:
+        values:
+          type: object
+          minProperties: 1
+          maxProperties: 4
+          additionalProperties:
+            type: string
+            maxLength: 4096
+          description: '{FIELD: value}. Write only: no response holds a value.'
+    ConnectionConfirmInput:
+      type: object
+      properties:
+        confirm:
+          type: boolean
+    ConnectionTestResult:
+      type: object
+      required:
+        - state
+        - ok
+        - latency_ms
+        - detail
+        - checked_at
+        - capabilities
+      properties:
+        state:
+          $ref: '#/components/schemas/ConnectionState'
+        ok:
+          type: boolean
+        latency_ms:
+          type:
+            - integer
+            - 'null'
+        detail:
+          type: string
+        checked_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        capabilities:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConnectionCapability'
+    ConnectionOAuthStartInput:
+      type: object
+      properties:
+        return_to:
+          type: string
+          description: Kept only when it starts with / and not //.
+    ConnectionOAuthStart:
+      type: object
+      required:
+        - auth_url
+      properties:
+        auth_url:
+          type: string

@@ -1,0 +1,218 @@
+{
+ "as_of": "2026-11-20T12:00:00Z",
+ "brief": null,
+ "checklist": null,
+ "context": {
+  "ids": [],
+  "route": "/lab",
+  "summary": "Content Lab is not configured, so this page has no data."
+ },
+ "frame": {
+  "active_run": null,
+  "checklist_done": false,
+  "dry": false,
+  "graded_month": null,
+  "mode": {
+   "banner": "Content Lab is not set up",
+   "body": "The Content Lab service is not running or its key is not set.",
+   "provider": "contentlab",
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "open_ideas": null,
+  "open_windows": 0,
+  "synced_at": null,
+  "synced_text": "Not synced yet"
+ },
+ "hero_a": {
+  "age_matched": true,
+  "clouds": [],
+  "delta": null,
+  "dots": [],
+  "dots_prev": [],
+  "label": "Your posts vs your normal",
+  "tone": null,
+  "value": {
+   "n": null,
+   "text": "Not configured",
+   "value": null
+  }
+ },
+ "hero_b": {
+  "clouds": [],
+  "delta": null,
+  "dots": [],
+  "dots_prev": [],
+  "label": "Breakouts in your niche",
+  "sub": "Not configured",
+  "tone": null,
+  "value": {
+   "n": null,
+   "text": "Not configured",
+   "value": null
+  }
+ },
+ "hero_graphs": {
+  "chart": {
+   "action": null,
+   "band": {
+    "from": 7,
+    "label": "Last 7 days",
+    "to": 0
+   },
+   "guides": [],
+   "label": "Breakouts",
+   "last_week": 0,
+   "not_drawn": 0,
+   "not_drawn_text": null,
+   "points": [],
+   "state": "not_configured",
+   "summary": "Not configured",
+   "this_week": 0,
+   "threshold": 3,
+   "window": null,
+   "window_days": 14,
+   "x_domain": [
+    14,
+    0
+   ],
+   "x_ticks": [],
+   "y_domain": [
+    0.1,
+    10
+   ]
+  },
+  "network": {
+   "action": null,
+   "brief_finding": null,
+   "drawn": 0,
+   "edges": [],
+   "label": "Creator network",
+   "max_breakouts": 0,
+   "nodes": [],
+   "state": "not_configured",
+   "summary": "Not configured",
+   "total": 0
+  }
+ },
+ "launches": [],
+ "ledger": {
+  "note": null,
+  "pairwise": {
+   "n": null,
+   "text": "Not configured",
+   "value": null
+  },
+  "predictions": {
+   "n": null,
+   "text": "Not configured",
+   "value": null
+  }
+ },
+ "ledger_line": "Not configured",
+ "next_to_make": [],
+ "page": "today",
+ "period": 30,
+ "pipeline": [
+  {
+   "conversion": null,
+   "count": {
+    "n": null,
+    "text": "Not configured",
+    "value": null
+   },
+   "key": "sources",
+   "label": "Sources"
+  },
+  {
+   "conversion": null,
+   "count": {
+    "n": null,
+    "text": "Not configured",
+    "value": null
+   },
+   "key": "read",
+   "label": "Posts read"
+  },
+  {
+   "conversion": null,
+   "count": {
+    "n": null,
+    "text": "Not configured",
+    "value": null
+   },
+   "key": "analysed",
+   "label": "Analysed"
+  },
+  {
+   "conversion": null,
+   "count": {
+    "n": null,
+    "text": "Not configured",
+    "value": null
+   },
+   "key": "measured",
+   "label": "Measured"
+  },
+  {
+   "conversion": null,
+   "count": {
+    "n": null,
+    "text": "Not configured",
+    "value": null
+   },
+   "key": "judged",
+   "label": "Judged"
+  }
+ ],
+ "platform": null,
+ "platform_label": "All platforms",
+ "platforms": [],
+ "sample": false,
+ "sections": {
+  "brief": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "chart": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "hero_a": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "hero_b": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "launches": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "ledger": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "network": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "next_to_make": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "pipeline": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "your_posts": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  }
+ },
+ "setup_bar": null,
+ "window": null,
+ "your_posts": [],
+ "your_posts_total": 0
+}

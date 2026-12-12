@@ -1,0 +1,12 @@
+desktop/src/main/pty-daemon/Server.test.ts
+desktop/src/main/terminals/harness/launch.test.ts
+desktop/src/main/terminals/importer/streaming-picker.test.ts
+desktop/src/main/terminals/worktrees.ts
+desktop/src/main/terminals/ports/scanner.ts
+desktop/src/main/security/read-guard.test.ts
+desktop/src/main/browser-view/bounds.test.ts
+desktop/backend-go/internal/founderos/share/s22_projection_test.go
+desktop/backend-go/internal/founderos/share/testdata/redeem-cases.json
+desktop/backend-go/internal/founderos/rooms/hub_test.go
+desktop/backend-go/internal/founderos/canvassync/commit_test.go
+desktop/backend-go/internal/database/migrations/355_fos_coordinator.sql

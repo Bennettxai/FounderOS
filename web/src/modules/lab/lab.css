@@ -1,0 +1,267 @@
+/*
+ * Content Lab (W10): the frame and the pages' layouts. Sizes only: every
+ * colour, face and shadow is the kit's. The signature row keeps GladOS's
+ * measured layout (records/lab-top.json): the hero pair beside two 302 x 420
+ * cards, 48 px apart, the cards 16 px apart, the pair centred against them.
+ */
+.lab-frame-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  min-width: 0;
+}
+.lab-frame-title h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.lab-frame-nav {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.lab-frame-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-inline-start: auto;
+}
+.lab-frame-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lab-frame-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.lab-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* The signature row. */
+.lab-sig {
+  container-type: inline-size;
+  min-width: 0;
+}
+.lab-sig-row {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+}
+.lab-sig-heroes {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.lab-hero-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.lab-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.lab-sig-widgets {
+  flex: none;
+  display: flex;
+  gap: 16px;
+}
+@container (max-width: 1099px) {
+  .lab-sig-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+  }
+  .lab-sig-widgets {
+    flex-wrap: wrap;
+  }
+}
+
+/* The two widgets' cards (the kit's NarrativeCard, 302 x 420; the loading skeleton takes the same box). */
+.lab-widget {
+  flex: none;
+  width: 302px;
+  height: 420px;
+}
+
+/* Bands below the signature row. */
+.lab-band-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lab-posts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+/* The row's viewport reaches past the band's padding so the cards' shadows are never cut (SPEC §3.4). */
+.lab-launch-scroll {
+  margin: -12px -20px -20px;
+}
+.lab-launch-row {
+  display: flex;
+  gap: 12px;
+  padding: 12px 20px 20px;
+}
+.lab-launch {
+  flex: none;
+  width: 190px;
+}
+.lab-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.lab-one-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 20px;
+}
+.lab-two-one {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.lab-cards4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.lab-field {
+  height: 480px;
+}
+@media (max-width: 960px) {
+  .lab-posts,
+  .lab-cards4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab-two,
+  .lab-one-two,
+  .lab-two-one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * Each band keeps its size when it has no data or isn't set up (SPEC §3.3):
+ * the empty or Not configured line sits in a card about the size of a ready one.
+ */
+.lab-band-brief {
+  min-height: 190px;
+}
+.lab-band-posts {
+  min-height: 330px;
+}
+.lab-band-launches {
+  min-height: 172px;
+}
+.lab-band-next {
+  min-height: 200px;
+}
+.lab-band-pair {
+  min-height: 240px;
+}
+[data-layout='lab-radar.open'],
+[data-layout='lab-radar.timeline'] {
+  min-height: 220px;
+}
+[data-layout='lab-radar.pings'],
+[data-layout='lab-radar.watching'] {
+  min-height: 180px;
+}
+[data-layout='lab-radar.tide'] {
+  min-height: 300px;
+}
+[data-layout='lab-radar.rising'],
+[data-layout='lab-radar.lead'] {
+  min-height: 260px;
+}
+[data-layout='lab-radar.sources'] {
+  min-height: 200px;
+}
+[data-layout='lab-playbook.families'] {
+  min-height: 48px;
+}
+[data-layout='lab-playbook.beats'],
+[data-layout='lab-playbook.pace'] {
+  min-height: 300px;
+}
+[data-layout='lab-playbook.lifts'],
+[data-layout='lab-playbook.dna'],
+[data-layout='lab-playbook.gaps'],
+[data-layout='lab-playbook.rules'] {
+  min-height: 140px;
+}
+
+/* The widgets' drawings fill the card's body between its title and caption, a little wider than its text. */
+.lab-network-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -12px;
+  overflow: hidden;
+}
+.lab-chart-stage {
+  margin: 0 -8px;
+}
+
+/*
+ * A kit chart's screen-reader table is sr-only (absolute, 1 px) but a table
+ * still grows to its content, so it can push the page sideways on a narrow
+ * window: the chart's box contains and clips it, sideways only (the table
+ * stays readable to assistive tech).
+ */
+.lab-chart-box {
+  position: relative;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+/* The Ideas panes: room inside each resizable panel for its card's shadow (SPEC §3.4). */
+.lab-ideas-panes {
+  margin: -20px;
+}
+.lab-pane {
+  height: 100%;
+  padding: 20px;
+}
+
+/*
+ * CR21's rule on /lab (as /brain and /skills keep it): the chat dock's
+ * collapsed bar stands down while the turning creator network is on screen,
+ * so its frost never re-blurs the moving stage (CR24). Cmd J and the top bar
+ * still open the chat. Today sets the attributes on <html>.
+ */
+:root[data-lab-today] [data-fos-chat-bar] {
+  transition:
+    opacity var(--dur-colour) var(--ease),
+    visibility 0s linear 0s;
+}
+:root[data-lab-network-onscreen] [data-fos-chat-bar] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-colour) var(--ease),
+    visibility 0s linear var(--dur-colour);
+}

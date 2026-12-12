@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/canvas/props/user_module.json",
+  "title": "Window props: user_module (placeholder)",
+  "$comment": "Placeholder owned by P, which tightens it through the coordinator (run rule 3). The kind is reserved in 2.2 (D52), so creating one is rejected. Until then it is permissive but capped: the K1 base, at most 32 keys, at most 8 KB.",
+  "allOf": [
+    { "$ref": "base.json" }
+  ],
+  "type": "object",
+  "maxProperties": 32
+}

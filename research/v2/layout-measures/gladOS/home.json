@@ -1,0 +1,297 @@
+{
+ "screen": "home",
+ "glados_sha": "35231b1b27a69103f6932a7d69dbbe8191375390",
+ "measured": "2026-11-24",
+ "tool": "scripts/fos/parity/capture-gladOS.mjs",
+ "selectors": "scripts/fos/parity/gladOS-regions.json",
+ "captures": {
+  "home": {
+   "state": "ready",
+   "at": 1440,
+   "url": "/",
+   "regions": [
+    "home.header",
+    "home.left",
+    "home.main",
+    "home.right",
+    "home.heroes",
+    "home.kpis",
+    "home.command",
+    "home.needs-done",
+    "home.inbound",
+    "home.by-category"
+   ],
+   "measurement": {
+    "url": "/",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 1611.31
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 1703.31
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 1755,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "home.header": {
+      "id": "home.header",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 80,
+       "w": 1144,
+       "h": 80.67
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "home.left": {
+      "id": "home.left",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 184.67,
+       "w": 300,
+       "h": 1139.44
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "home.main": {
+      "id": "home.main",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 584,
+       "y": 184.67,
+       "w": 508,
+       "h": 1450.64
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "home.right": {
+      "id": "home.right",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 1112,
+       "y": 184.67,
+       "w": 296,
+       "h": 467.88
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "home.heroes": {
+      "id": "home.heroes",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 584,
+       "y": 184.67,
+       "w": 508,
+       "h": 250
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 2
+     },
+     "home.kpis": {
+      "id": "home.kpis",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 584,
+       "y": 454.67,
+       "w": 508,
+       "h": 75.55
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 4
+     },
+     "home.command": {
+      "id": "home.command",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 584,
+       "y": 550.22,
+       "w": 508,
+       "h": 73.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "home.needs-done": {
+      "id": "home.needs-done",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 584,
+       "y": 643.72,
+       "w": 508,
+       "h": 270.19
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 2
+     },
+     "home.inbound": {
+      "id": "home.inbound",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 584,
+       "y": 933.91,
+       "w": 508,
+       "h": 337.94
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "home.by-category": {
+      "id": "home.by-category",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 584,
+       "y": 1291.84,
+       "w": 508,
+       "h": 343.47
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  },
+  "home--usage-heatmap": {
+   "state": "ready",
+   "at": 1440,
+   "url": "/",
+   "regions": [
+    "home.main",
+    "home.usage"
+   ],
+   "measurement": {
+    "url": "/",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 1365.03
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 1457.03
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 1509,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "home.main": {
+      "id": "home.main",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 584,
+       "y": 184.67,
+       "w": 508,
+       "h": 1204.36
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "home.usage": {
+      "id": "home.usage",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 584,
+       "y": 1095.19,
+       "w": 508,
+       "h": 293.84
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  }
+ }
+}

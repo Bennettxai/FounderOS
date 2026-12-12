@@ -1,0 +1,41 @@
+{
+  "t": "welcome",
+  "seq": 44,
+  "server_now": 1765447200000,
+  "replay": [
+    {
+      "seq": 43,
+      "op_id": "0193a1b2-c3d4-7e5f-8a6b-000000000801",
+      "actor": { "kind": "member", "id": "usr_brody_01" },
+      "ops": [
+        {
+          "k": "win.create",
+          "window": {
+            "id": "0193a1b2-c3d4-7e5f-8a6b-000000000800",
+            "kind": "notes",
+            "ref": { "type": "notes_doc", "id": "0193a1b2-c3d4-7e5f-8a6b-000000000307" },
+            "rect": { "x": 10, "y": 20, "w": 400, "h": 480 },
+            "z": "a2",
+            "title": "Plan",
+            "props": {}
+          }
+        }
+      ]
+    },
+    {
+      "seq": 44,
+      "op_id": "0193a1b2-c3d4-7e5f-8a6b-000000000810",
+      "actor": { "kind": "guest", "id": "0193a1b2-c3d4-7e5f-8a6b-000000000811" },
+      "ops": [
+        {
+          "k": "win.set",
+          "id": "0193a1b2-c3d4-7e5f-8a6b-000000000800",
+          "p": {
+            "rect": { "x": 0, "y": 0, "w": 400, "h": 480 }
+          }
+        }
+      ]
+    }
+  ],
+  "you": { "cid": "g-19", "role": "edit", "scope": "window", "window_id": "0193a1b2-c3d4-7e5f-8a6b-000000000800" }
+}

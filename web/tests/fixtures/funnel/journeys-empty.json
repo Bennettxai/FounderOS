@@ -1,0 +1,94 @@
+{
+ "meta": {
+  "state": "empty",
+  "setup": null,
+  "error": null
+ },
+ "decay_map": {
+  "buckets": [
+   "0 to 7 days",
+   "8 to 21 days",
+   "22 to 45 days",
+   "46 to 90 days"
+  ],
+  "rows": [
+   {
+    "stage": "first_touch",
+    "label": "First touch",
+    "cells": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "stage": "engaged",
+    "label": "Engaged",
+    "cells": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "stage": "nurtured",
+    "label": "Nurtured",
+    "cells": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "stage": "opted_in",
+    "label": "Opted in",
+    "cells": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "items": [],
+ "next_cursor": null,
+ "total": 0,
+ "sample": false,
+ "sources": [
+  {
+   "slug": "attio",
+   "name": "Attio",
+   "state": "key_saved",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#attio",
+   "usable": true,
+   "truncated": false
+  },
+  {
+   "slug": "gohighlevel",
+   "name": "GoHighLevel",
+   "state": "key_saved",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#gohighlevel",
+   "usable": true,
+   "truncated": false
+  },
+  {
+   "slug": "trakyo",
+   "name": "Trakyo",
+   "state": "key_saved",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#trakyo",
+   "usable": true,
+   "truncated": false
+  }
+ ],
+ "partial": []
+}

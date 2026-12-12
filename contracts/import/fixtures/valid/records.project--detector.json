@@ -1,0 +1,9 @@
+{
+  "id": "0193a1b2-c3d4-7e5f-8a6b-000000000d02",
+  "machine_id": "5f0c6d2e-8b1a-4c3d-9e7f-000000000d00",
+  "source": "detector",
+  "source_id": "det:1f3c",
+  "tool": "cursor",
+  "name": "notes-app",
+  "repo_path": "/Users/fixture/code/notes-app"
+}

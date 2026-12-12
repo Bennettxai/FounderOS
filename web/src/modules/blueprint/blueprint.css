@@ -1,0 +1,975 @@
+/*
+ * The Blueprint (W08), drawn the way Brody's GladOS Blueprint was: a
+ * full-bleed canvas on a screen-space dot grid, the chrome floating on it,
+ * glass cards inside containers. Every colour is a library or graph token,
+ * re-read per ground; the kind tints are aliases of existing tokens.
+ */
+.bp-screen {
+  --bp-ink: var(--g-ink);
+  --bp-muted: var(--g-muted);
+  --bp-line: var(--g-line);
+  --bp-live: var(--g-ok);
+  --bp-configured: var(--g-accent);
+  --bp-error: var(--g-err);
+  --bp-not_set_up: var(--g-warn);
+  --bp-off: var(--g-muted);
+  --bp-edge: var(--kg-edge);
+  --bp-spine: var(--g-accent);
+  --bp-edge-pillar: var(--g-accent);
+  --bp-edge-commands: var(--g-accent);
+  --bp-edge-member_of: var(--kg-muted);
+  --bp-edge-reports_to: var(--chart-1);
+  --bp-edge-uses_skill: var(--kg-skill);
+  --bp-edge-uses: var(--chart-2);
+  --bp-edge-runs_on: var(--chart-6);
+  --bp-edge-reads: var(--chart-4);
+  --bp-edge-delivers_to: var(--chart-5);
+  /* Kind tints (W08 §4.2): aliases only; stores and daemons take --chart-7 and --chart-8 (kit v1.1.0, L-W06-2). */
+  --bp-k-core: var(--kg-accent);
+  --bp-k-group: var(--kg-muted);
+  --bp-k-department: var(--chart-1);
+  --bp-k-agent: var(--chart-2);
+  --bp-k-skill: var(--kg-skill);
+  --bp-k-person: var(--kg-person);
+  --bp-k-connector: var(--chart-4);
+  --bp-k-model: var(--chart-5);
+  --bp-k-computer: var(--chart-6);
+  --bp-k-store: var(--chart-7);
+  --bp-k-daemon: var(--chart-8);
+  position: relative;
+  /* The shell's main region under its 56 px top bar, edge to edge (W08-01). */
+  height: calc(100dvh - 3.5rem);
+  min-height: 320px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ── the canvas ─────────────────────────────────────────────────────────── */
+.bp-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  /* W08-04: a soft lift at 50% 30% over the ground. */
+  background:
+    radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--g-accent) 4%, transparent) 0%, transparent 60%),
+    var(--g-bg);
+}
+.bp-canvas[data-panning] {
+  cursor: grabbing;
+}
+/*
+ * W08-03: the grid lives in screen space; its pitch and offset follow the camera (on its own element).
+ * W08-21: drawn once and moved by transform (dot-grid.ts). The layer is larger than the canvas by more
+ * than a period at the smallest scale (110% + 48px, times 2^(-1/8), is the canvas plus 44 px), rastered at the fixed tile pitch `--gt`, translated by the offset
+ * less one on-screen period `--gs`, and scaled by `--gm` (pitch / tile, within 2^(±1/8)). A camera step
+ * changes only its transform: no new raster, and nothing shared with the canvas's own ground repaints.
+ */
+.bp-grid {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(110% + 48px);
+  height: calc(110% + 48px);
+  pointer-events: none;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--g-line) 97%, var(--g-ink)) 1.1px, transparent 1.7px);
+  background-size: var(--gt, 24px) var(--gt, 24px);
+  transform-origin: 0 0;
+  transform: translate(calc(var(--gox, 0px) - var(--gs, 24px)), calc(var(--goy, 0px) - var(--gs, 24px))) scale(var(--gm, 1));
+  will-change: transform;
+  opacity: var(--ga, 1);
+}
+/* W08-04: the pointer glow, moved by transform only. W08-21: its own layer, rastered once (a move or fade repaints nothing). */
+.bp-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 320px;
+  height: 320px;
+  margin: -160px 0 0 -160px;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+  background: radial-gradient(circle, color-mix(in srgb, var(--g-accent) 6%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity var(--dur-overlay, 200ms) var(--ease);
+}
+.bp-canvas:hover .bp-spot {
+  opacity: 1;
+}
+.bp-canvas[data-moving] .bp-spot {
+  opacity: 0;
+}
+.bp-dense {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+/* The world: one transform per frame, will-change on it only (no card or edge carries it; the grid and glow below the world are their own ground layers, W08-21). */
+.bp-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  /* One unit square: the world has a box (so it counts as shown), and its children overflow it. */
+  width: 1px;
+  height: 1px;
+  transform-origin: 0 0;
+  will-change: transform;
+  transition:
+    filter 350ms var(--ease),
+    opacity 350ms var(--ease);
+}
+.bp-lit {
+  pointer-events: none;
+}
+.bp-lit .bp-clone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+}
+.bp-lit .bp-clone > * {
+  position: absolute;
+}
+.bp-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/*
+ * W08-08: focus blurs everything unrelated, as one layer (GladOS's look, one filter).
+ * W08-21: the world's flag is `data-bp-dimmed`, never `data-dimmed`: the kit's
+ * `glass-dimmed` utility has `[data-dimmed='strong'] > *`, and Chrome keys
+ * attribute invalidation by name, so toggling `data-dimmed` on any element
+ * restyles its whole subtree (the world's ~10,000 elements, 25 to 30 ms a focus).
+ */
+.bp-world[data-bp-dimmed] {
+  filter: blur(3px) saturate(0.6);
+  opacity: 0.22;
+}
+.bp-canvas[data-moving] .bp-world[data-bp-dimmed] {
+  filter: none;
+  transition: none;
+}
+:root[data-motion='reduced'] .bp-world[data-bp-dimmed],
+:root[data-transparency='reduced'] .bp-world[data-bp-dimmed] {
+  filter: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bp-world[data-bp-dimmed] {
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .bp-world[data-bp-dimmed] {
+    filter: none;
+  }
+}
+/* Search dims non-matches in place (never a filter). */
+.bp-canvas[data-mode='search'] .bp-world [data-dim] {
+  opacity: 0.15;
+}
+
+/* ── edges ──────────────────────────────────────────────────────────────── */
+.bp-edges {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.bp-edge .line {
+  fill: none;
+  stroke: var(--bp-edge);
+  stroke-opacity: 0.34;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  transition:
+    stroke-opacity 300ms var(--ease),
+    stroke 300ms var(--ease);
+}
+.bp-edge .port {
+  fill: var(--g-bg);
+  stroke: var(--bp-edge);
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.bp-edge[data-spine] .line {
+  stroke: var(--bp-spine);
+  stroke-opacity: 0.62;
+  stroke-width: 1.5;
+}
+.bp-edge[data-spine] .port {
+  stroke: var(--bp-spine);
+}
+.bp-edge[data-lit] .line {
+  stroke-opacity: 0.95;
+  stroke-width: 1.8;
+}
+.bp-edge[data-lit][data-kind='pillar'] .line { stroke: var(--bp-edge-pillar); }
+.bp-edge[data-lit][data-kind='commands'] .line { stroke: var(--bp-edge-commands); }
+.bp-edge[data-lit][data-kind='member_of'] .line { stroke: var(--bp-edge-member_of); }
+.bp-edge[data-lit][data-kind='reports_to'] .line { stroke: var(--bp-edge-reports_to); }
+.bp-edge[data-lit][data-kind='uses_skill'] .line { stroke: var(--bp-edge-uses_skill); }
+.bp-edge[data-lit][data-kind='uses'] .line { stroke: var(--bp-edge-uses); }
+.bp-edge[data-lit][data-kind='runs_on'] .line { stroke: var(--bp-edge-runs_on); }
+.bp-edge[data-lit][data-kind='reads'] .line { stroke: var(--bp-edge-reads); }
+.bp-edge[data-lit][data-kind='delivers_to'] .line { stroke: var(--bp-edge-delivers_to); }
+/* The focused item's relations, in the top layer, in the other end's kind colour. */
+.bp-edges-top .bp-edge .line {
+  stroke: var(--bp-tint, var(--g-accent));
+  stroke-opacity: 0.95;
+  stroke-width: 1.8;
+}
+.bp-edges-top .bp-edge .port {
+  stroke: var(--bp-tint, var(--g-accent));
+  stroke-opacity: 1;
+}
+.bp-edge[data-lit-trace] .line {
+  stroke: var(--g-accent);
+  stroke-opacity: 1;
+  stroke-width: 2.2;
+}
+.bp-flare {
+  fill: color-mix(in srgb, var(--g-accent) 85%, var(--g-ink));
+  stroke: color-mix(in srgb, var(--g-accent) 35%, transparent);
+  stroke-width: 10;
+  pointer-events: none;
+}
+.bp-trace {
+  fill: none;
+  stroke: var(--g-accent);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 4000;
+  stroke-dashoffset: 4000;
+  animation: bp-trace 900ms var(--ease-enter) forwards;
+}
+:root[data-motion='reduced'] .bp-trace {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+@keyframes bp-trace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Edge labels (W08-06): at level 2 and above, at zoom 0.6 and above. */
+.bp-labels {
+  pointer-events: none;
+  display: none;
+}
+.bp-canvas[data-labels]:not([data-level='1']) .bp-labels {
+  display: block;
+}
+.bp-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font: 500 9px/1 var(--g-font-mono);
+  letter-spacing: 0.02em;
+  color: var(--bp-muted);
+  padding: 3px 7px;
+  border-radius: var(--g-r-pill);
+  border: 1px solid var(--bp-line);
+  background: var(--g-bg);
+}
+.bp-pill[data-kind='pillar'],
+.bp-pill[data-kind='commands'] {
+  color: var(--g-accent);
+  border-color: color-mix(in srgb, var(--g-accent) 35%, transparent);
+}
+
+/* ── containers ─────────────────────────────────────────────────────────── */
+.bp-container {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 34px;
+  border: 1.5px dashed color-mix(in srgb, var(--bp-k-computer) 38%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--g-ink) 3%, transparent), color-mix(in srgb, var(--g-bg) 30%, transparent));
+}
+.bp-container[data-kind='workspace'] {
+  border: 1px solid color-mix(in srgb, var(--g-accent) 30%, transparent);
+  background: linear-gradient(170deg, color-mix(in srgb, var(--g-accent) 7%, var(--g-card)), var(--g-card) 40%, var(--g-well));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--g-ink) 7%, transparent),
+    0 30px 70px -20px var(--gl-drop);
+}
+.bp-container[data-kind='cloud'] {
+  border-style: dotted;
+  border-color: color-mix(in srgb, var(--bp-k-connector) 32%, transparent);
+}
+.bp-container[data-selected] {
+  border-color: var(--g-accent);
+}
+.bp-ch {
+  position: absolute;
+  left: 32px;
+  top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  max-width: calc(100% - 64px);
+}
+.bp-ci {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: var(--bp-ink);
+  background: color-mix(in srgb, var(--g-ink) 6%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--g-ink) 25%, transparent);
+}
+.bp-container[data-kind='workspace'] .bp-ci {
+  color: var(--g-accent);
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--g-accent) 40%, transparent);
+}
+.bp-ci svg {
+  width: 17px;
+  height: 17px;
+}
+.bp-ct-wrap {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.bp-ct {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--bp-ink);
+}
+.bp-cs {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--bp-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-cf {
+  position: absolute;
+  right: 32px;
+  top: 30px;
+  display: flex;
+  gap: 6px;
+}
+.bp-cf span {
+  font: 400 10.5px/1 var(--g-font-mono);
+  color: var(--bp-muted);
+  border: 1px solid var(--bp-line);
+  border-radius: var(--g-r-pill);
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+/* ── frames (open groups) ───────────────────────────────────────────────── */
+.bp-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  --c: var(--bp-k-group);
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 8%, var(--g-card)), var(--g-card) 45%, var(--g-well));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--g-ink) 6%, transparent),
+    0 24px 60px -24px var(--gl-drop);
+}
+.bp-frame[data-selected] {
+  border-color: color-mix(in srgb, var(--c) 80%, transparent);
+}
+.bp-fh {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 16px;
+  cursor: pointer;
+  border-radius: 22px 22px 0 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--g-ink) 6%, transparent);
+}
+.bp-lit .bp-fh {
+  width: 100%;
+  background: var(--gl-solid);
+  border: 1px solid color-mix(in srgb, var(--c, var(--g-accent)) 60%, transparent);
+  border-radius: 22px;
+}
+.bp-fh:hover {
+  background: color-mix(in srgb, var(--g-ink) 4%, transparent);
+}
+.bp-fi {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
+}
+.bp-fi svg {
+  width: 15px;
+  height: 15px;
+}
+.bp-ft {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--bp-ink);
+  white-space: nowrap;
+}
+.bp-fs {
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--bp-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-fc {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--bp-muted);
+  font: 400 11px/1 var(--g-font-mono);
+}
+.bp-chev {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  color: var(--bp-muted);
+  cursor: pointer;
+}
+.bp-chev:hover {
+  color: var(--bp-ink);
+  background: color-mix(in srgb, var(--g-ink) 8%, transparent);
+}
+.bp-chev svg {
+  width: 14px;
+  height: 14px;
+}
+.bp-frame .bp-chev svg {
+  transform: rotate(180deg);
+}
+.bp-note {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bp-error);
+  padding: 8px 4px;
+}
+
+/* ── cards ──────────────────────────────────────────────────────────────── */
+.bp-node,
+.bp-gcard {
+  position: absolute;
+  left: 0;
+  top: 0;
+  --c: var(--bp-k-group);
+  contain: layout style;
+}
+.bp-node[data-kind='core'] { --c: var(--bp-k-core); }
+.bp-node[data-kind='department'], .bp-gcard[data-kind='department'], .bp-frame[data-kind='department'] { --c: var(--bp-k-department); }
+.bp-node[data-kind='agent'], .bp-gcard[data-kind='agent'], .bp-frame[data-kind='agent'] { --c: var(--bp-k-agent); }
+.bp-node[data-kind='person'], .bp-gcard[data-kind='person'], .bp-frame[data-kind='person'] { --c: var(--bp-k-person); }
+.bp-node[data-kind='skill'], .bp-gcard[data-kind='skill'], .bp-frame[data-kind='skill'] { --c: var(--bp-k-skill); }
+.bp-node[data-kind='connector'], .bp-gcard[data-kind='connector'], .bp-frame[data-kind='connector'] { --c: var(--bp-k-connector); }
+.bp-node[data-kind='model'], .bp-gcard[data-kind='model'], .bp-frame[data-kind='model'] { --c: var(--bp-k-model); }
+.bp-node[data-kind='computer'], .bp-gcard[data-kind='computer'], .bp-frame[data-kind='computer'] { --c: var(--bp-k-computer); }
+.bp-node[data-kind='store'], .bp-gcard[data-kind='store'], .bp-frame[data-kind='store'] { --c: var(--bp-k-store); }
+.bp-node[data-kind='daemon'], .bp-gcard[data-kind='daemon'], .bp-frame[data-kind='daemon'] { --c: var(--bp-k-daemon); }
+
+/*
+ * A glass face with its frost pre-baked (no backdrop-filter per card): the
+ * solid glass colour, lit by the library's rim and groove recipe.
+ */
+.bp-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  color: var(--bp-ink);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--gl-solid) 90%, var(--c)), var(--gl-solid) 55%);
+  box-shadow:
+    0 0 0 1px var(--gl-groove),
+    0 10px 24px -10px var(--gl-drop),
+    inset 0 0 0 1px color-mix(in srgb, var(--c) 20%, color-mix(in srgb, var(--g-ink) 9%, transparent)),
+    inset 0 -1px 0 color-mix(in srgb, var(--g-ink) 16%, transparent),
+    inset 0 12px 18px -14px var(--gl-shade);
+  transition:
+    box-shadow 200ms var(--ease),
+    translate 200ms var(--ease);
+}
+.bp-node:hover .bp-card,
+.bp-gcard:hover .bp-card {
+  translate: 0 -1px;
+  box-shadow:
+    0 0 0 1px var(--gl-groove),
+    0 12px 28px -10px var(--gl-drop),
+    inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--g-ink) 22%, transparent),
+    inset 0 12px 18px -14px var(--gl-shade);
+}
+[data-selected] > .bp-card {
+  box-shadow:
+    0 0 0 1px var(--gl-groove),
+    0 18px 40px -14px var(--gl-drop),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--g-ink) 80%, transparent),
+    0 0 40px -6px color-mix(in srgb, var(--c) 45%, transparent);
+}
+[data-hot] > .bp-card {
+  box-shadow:
+    0 0 0 1px var(--gl-groove),
+    0 10px 24px -10px var(--gl-drop),
+    inset 0 0 0 1px color-mix(in srgb, var(--c) 70%, transparent),
+    0 0 30px -8px color-mix(in srgb, var(--c) 40%, transparent);
+}
+[data-lit-trace] > .bp-card,
+.bp-fh[data-lit-trace] {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--g-accent) 60%, transparent),
+    0 0 44px -4px color-mix(in srgb, var(--g-accent) 50%, transparent);
+}
+.bp-node[data-problem] > .bp-card {
+  box-shadow:
+    0 0 0 1px var(--gl-groove),
+    inset 0 0 0 1px color-mix(in srgb, var(--bp-error) 70%, transparent);
+}
+.bp-tile {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 28%, transparent);
+}
+.bp-tile svg {
+  width: 15px;
+  height: 15px;
+}
+/* An agent's tile holds its W05 avatar (the kit avatar frame), not a tinted icon well. */
+.bp-tile.bp-avatar {
+  background: none;
+  border: 0;
+}
+/*
+ * Like the graph engines' atlas (W05 §3.3), a resting map holds every avatar's pose; the hovered node's moves.
+ * Hover only sets a custom property on the node, inherited by its avatar. Never `:not(:hover) ... *`: a
+ * universal on the right makes Chrome's :hover invalidation whole-subtree for every element whose hover
+ * changes, so the canvas gaining or losing :hover (the pointer crossing the hover chip) restyled the whole
+ * world, about 10,000 elements and 37 to 42 ms (W08-21, CR37).
+ */
+.bp-node .bp-avatar .fav * {
+  animation-play-state: var(--bp-fav-play, paused) !important;
+}
+.bp-node:hover {
+  --bp-fav-play: running;
+}
+/* The kit's own pauses (avatars.css: off screen, avatars hidden) still win on the hovered node. */
+:root[data-av-hidden] .bp-node .bp-avatar .fav *,
+.bp-node .bp-avatar .fav[data-offscreen] * {
+  animation-play-state: paused !important;
+}
+.bp-node .bp-tile.bp-avatar svg,
+.bp-node[data-shape] .bp-tile.bp-avatar svg {
+  width: 100%;
+  height: 100%;
+}
+.bp-ttl {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+.bp-ttl .t,
+.bp-label .t {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bp-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-ttl .s,
+.bp-label .s {
+  font-size: 10px;
+  color: var(--bp-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bp-pips {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+}
+.bp-pips i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bp-off);
+}
+.bp-pips i[data-status='live'] { background: var(--bp-live); }
+.bp-pips i[data-status='configured'] { background: var(--bp-configured); }
+.bp-pips i[data-status='error'] { background: var(--bp-error); }
+.bp-pips i[data-status='not_set_up'] { background: var(--bp-not_set_up); }
+.bp-pips i[data-status='off'] { background: var(--bp-off); }
+.bp-count {
+  flex: none;
+  font: 400 10px/1 var(--g-font-mono);
+  color: var(--bp-muted);
+}
+.bp-node[data-shape='compact'] .bp-card {
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 10px;
+}
+.bp-node[data-shape='compact'] .bp-tile {
+  width: 24px;
+  height: 24px;
+}
+.bp-node[data-shape='hero'] .bp-card {
+  gap: 14px;
+  padding: 0 18px;
+  border-radius: 16px;
+}
+.bp-node[data-shape='hero'] .bp-tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.bp-node[data-shape='hero'] .bp-tile svg {
+  width: 20px;
+  height: 20px;
+}
+.bp-node[data-shape='hero'] .t {
+  font-size: 16px;
+}
+.bp-node[data-shape='hero'] .s {
+  font-size: 11px;
+}
+/* The operator tile and the routing diamond carry their label under them. */
+.bp-node[data-shape='operator'] .bp-card,
+.bp-node[data-shape='diamond'] .bp-card {
+  justify-content: center;
+  padding: 0;
+  color: var(--c);
+}
+.bp-node[data-shape='operator'] .bp-card {
+  border-radius: 28px;
+}
+.bp-node[data-shape='operator'] .bp-card svg {
+  width: 34px;
+  height: 34px;
+}
+.bp-node[data-shape='diamond'] .bp-card {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  width: 66px;
+  height: 66px;
+  rotate: 45deg;
+  border-radius: 10px;
+}
+.bp-node[data-shape='diamond'] .bp-card svg {
+  width: 24px;
+  height: 24px;
+  rotate: -45deg;
+}
+.bp-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  width: 240px;
+  margin-left: -120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  pointer-events: none;
+}
+.bp-gcard .bp-card {
+  border-radius: 14px;
+}
+
+/* ── motion (W08-19, §4.3) ──────────────────────────────────────────────── */
+/*
+ * A level change glides every box to its new place by transform only (the
+ * compositor's work); sizes land at once, since animating 300 widths and
+ * heights would lay the page out on every frame (§6: no dropped frames).
+ */
+.bp-node,
+.bp-gcard,
+.bp-frame,
+.bp-container {
+  transition: transform var(--dur-page) var(--ease);
+}
+.bp-enter {
+  animation: bp-rise var(--dur-arrive) var(--ease-enter) backwards;
+  animation-delay: var(--d, 0ms);
+}
+.bp-new {
+  animation: bp-fade 240ms var(--ease) backwards;
+}
+@keyframes bp-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes bp-fade {
+  from {
+    opacity: 0;
+  }
+}
+:root[data-motion='reduced'] .bp-screen *,
+:root[data-motion='reduced'] .bp-world {
+  transition: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .bp-screen *,
+  :root:not([data-motion='full']) .bp-world {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ── zoom stack (W08-13) ────────────────────────────────────────────────── */
+.bp-zoom {
+  position: absolute;
+  left: 18px;
+  bottom: 15px;
+  width: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 4;
+}
+.bp-pct {
+  width: 40px;
+  height: 28px;
+  font: 400 10px/1 var(--g-font-mono);
+  color: var(--bp-muted);
+}
+
+/* ── the floating chrome (W08-02, §5) ───────────────────────────────────── */
+/*
+ * The Ask bar takes the bottom centre (§5), where the shell's collapsed chat
+ * bar sits: on this screen the chat stays one click away in the top bar's
+ * dock toggle (GladOS kept a corner button there), so the bar isn't drawn.
+ * W08-21: keyed on the root's data-bp-screen flag, never body:has(.bp-screen): a :has() on body makes
+ * Chrome re-check it for every node the map inserts (118 checks in a level 1 to 3 change's first 200 ms).
+ */
+:root[data-bp-screen] [data-fos-chat-bar] {
+  display: none;
+}
+/*
+ * W08-21: the map never passes under the top bar (it starts at the bar's edge and
+ * the screen doesn't scroll), so the bar's live frost only ever blurs the static
+ * ground. It still costs a backdrop pass on every frame the map moves within the
+ * blur's 84 px reach (CR24), which in an uncapped pan and zoom backed the GPU up
+ * until Commit waited 103 to 147 ms. Here the bar takes the kit's unfrosted
+ * chrome face, as glass-chrome is wherever it isn't sticky: transparent over the
+ * ground, 1.4 to 2.7 RMS (of 255) from the frosted bar on all four grounds.
+ * The screen sets data-bp-screen on the root while it is mounted (screen.tsx).
+ */
+:root[data-bp-screen] [data-slot='app-topbar'] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.bp-chrome {
+  position: absolute;
+  z-index: 5;
+}
+.bp-title {
+  left: 18px;
+  top: 6px;
+  width: 264px;
+  pointer-events: auto;
+}
+.bp-title h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+  color: var(--bp-ink);
+}
+.bp-subline {
+  /* At most two lines, so the block ends by 64 px (where a second chrome row starts). */
+  font-size: 12px;
+  line-height: 15px;
+  max-height: 30px;
+  overflow: hidden;
+  color: var(--bp-muted);
+}
+.bp-center {
+  left: 50%;
+  top: 18px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: calc(100% - 36px);
+}
+.bp-screen[data-chrome-rows='2'] .bp-center {
+  top: 64px;
+}
+.bp-levels {
+  flex: none;
+  width: 300px;
+  height: 34px;
+}
+.bp-levels > * {
+  flex: 1;
+}
+.bp-search {
+  flex: 0 1 278px;
+  width: 278px;
+  min-width: 160px;
+}
+.bp-actions {
+  right: 18px;
+  top: 21px;
+  display: flex;
+  gap: 10px;
+}
+.bp-legend {
+  left: 18px;
+  top: 76px;
+  height: 24px;
+  /* Its right edge sits on the search field's (--bp-cw: the centred group's width, measured). */
+  width: calc(50% + var(--bp-cw, 596px) / 2 - 18px);
+}
+.bp-screen[data-chrome-rows='2'] .bp-legend {
+  top: 106px;
+}
+.bp-legend-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding-right: 32px;
+  height: 24px;
+  align-items: center;
+}
+/* A faded right edge where the row continues (a leaf, never a mask: R4). */
+.bp-legend-fade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 40px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--g-bg));
+}
+.bp-kdot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.bp-path {
+  left: 18px;
+  top: 110px;
+}
+.bp-screen[data-chrome-rows='2'] .bp-path {
+  top: 140px;
+}
+.bp-ask {
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  width: min(758px, calc(100% - 360px));
+  min-width: 300px;
+  container-type: inline-size;
+}
+/* A narrow bar keeps its one input row: the scope still shows in the placeholder. */
+@container (max-width: 420px) {
+  [data-testid='bp-ask-scope'] {
+    display: none;
+  }
+}
+.bp-inspector {
+  right: 0;
+  top: 112px;
+  bottom: 122px;
+  width: 352px;
+  display: flex;
+}
+.bp-screen[data-chrome-rows='2'] .bp-inspector {
+  top: 142px;
+}
+.bp-float {
+  left: 50%;
+  bottom: 130px;
+  translate: -50% 0;
+  width: min(420px, calc(100% - 48px));
+}
+.bp-float-error {
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(480px, calc(100% - 48px));
+}
+
+/* The screen-reader table (§3.3): off screen until a row takes focus. */
+.bp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.bp-sr:focus-within {
+  position: fixed;
+  z-index: 70;
+  inset: auto 16px 16px auto;
+  width: auto;
+  height: auto;
+  max-height: 40vh;
+  overflow: auto;
+  clip: auto;
+  clip-path: none;
+  background: var(--g-bg);
+}

@@ -1,0 +1,510 @@
+# The Instrument Brain (spec/v3/workstreams/B-brain.md §13). Owner: B.
+# K6 Brain events (CONTRACTS K6, contracts/brain/events.json) as SSE on the workspace's own stream, Replay the
+# week over the K6 event log (migration 332), and each person's Instrument prefs (migration 331). The BrainEvent* schemas mirror contracts/brain/events.json (the
+# contract wins; brainevents.ValidateJSON checks every emitted event and every contract fixture against the same
+# rules, TestInstrumentShapes). Guests get the reduced set on the guest socket instead (CR61, K5.5; B-75 in P4).
+tags:
+  - name: Instrument
+    description: '2.2 B: K6 Brain events, Replay and the Instrument prefs'
+paths:
+  /api/v1/fos/brain/events:
+    get:
+      tags:
+        - Instrument
+      operationId: brainEventsStream
+      summary: K6 Brain events for the workspace (SSE)
+      description: >-
+        One SSE stream per client, scoped to the caller's workspace. Each frame's SSE event name is the K6 type and
+        its data the K6 event JSON (`at` as RFC 3339 UTC). Events come only from real operations: an agent's brain
+        search, read or ask (knowledge.read), an ingest OE indexed or a session commit (knowledge.write), the ingest
+        pipeline (ingest.*), and the refresh diff (node.*, or one graph.changed when a refresh changes more than 50
+        nodes). knowledge.* coalesces per agent per 250 ms with count; ingest.progress per ingest_id per 250 ms.
+        A comment line (`: heartbeat <time>`) comes every 15 s and is not an event. There is no replay: no event ids
+        are sent and Last-Event-ID is ignored, so a client that reconnects refetches the graph. While anyone is
+        subscribed, the server refreshes the workspace's graph every 60 s. FOS_BRAIN_EVENTS=off answers 503
+        unavailable (reason brain_events_off). EventSource sends no headers, so the workspace may come as
+        ?workspace_id=.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeaderOptional'
+        - $ref: '#/components/parameters/WorkspaceQuery'
+      x-sse-events:
+        - event: knowledge.read
+          schema:
+            $ref: '#/components/schemas/BrainEventKnowledgeRead'
+        - event: knowledge.write
+          schema:
+            $ref: '#/components/schemas/BrainEventKnowledgeWrite'
+        - event: ingest.started
+          schema:
+            $ref: '#/components/schemas/BrainEventIngest'
+        - event: ingest.progress
+          schema:
+            $ref: '#/components/schemas/BrainEventIngest'
+        - event: ingest.finished
+          schema:
+            $ref: '#/components/schemas/BrainEventIngest'
+        - event: node.added
+          schema:
+            $ref: '#/components/schemas/BrainEventNode'
+        - event: node.removed
+          schema:
+            $ref: '#/components/schemas/BrainEventNode'
+        - event: graph.changed
+          schema:
+            $ref: '#/components/schemas/BrainEventGraphChanged'
+      responses:
+        '200':
+          description: The K6 event stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          description: 'unavailable, reason brain_events_off: FOS_BRAIN_EVENTS=off'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/fos/brain/replay:
+    get:
+      tags:
+        - Instrument
+      operationId: brainReplay
+      summary: The last 7 days of the Brain, for Replay
+      description: >-
+        Reads only stored history: the K6 events the server logged in [from, to] (oldest first), the documents
+        modified in it (from the Brain's current read, never a new engine call when one is cached), and the agents
+        with their hire dates. from and to are RFC 3339 and optional; the window is clamped to the last 7 days
+        (the log keeps 7 days and at most 50,000 events per workspace). truncated says a list was cut (20,000
+        each) or the read holds only some documents.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainReplay'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/instrument/prefs:
+    get:
+      tags:
+        - Instrument
+      operationId: instrumentPrefsGet
+      summary: The caller's Instrument prefs
+      description: >-
+        Calm, Show all documents and the last level for the caller in this workspace (B-73, migration 331); the
+        defaults when they never saved any. instrument says whether the Instrument Brain is on for this server
+        (FOS_INSTRUMENT, CR83): while it is off the web shows 2.1's Brain.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstrumentPrefs'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Instrument
+      operationId: instrumentPrefsPut
+      summary: Save the caller's Instrument prefs
+      description: Merges the fields given into the caller's own row; last_level null clears it. Answers the row.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                calm:
+                  type: boolean
+                show_all_docs:
+                  type: boolean
+                last_level:
+                  type:
+                    - string
+                    - 'null'
+                  enum:
+                    - dial
+                    - department
+                    - documents
+                    - null
+      responses:
+        '200':
+          description: The saved row
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstrumentPrefs'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  schemas:
+    InstrumentPrefs:
+      type: object
+      required:
+        - calm
+        - show_all_docs
+        - last_level
+        - instrument
+      properties:
+        calm:
+          type: boolean
+        show_all_docs:
+          type: boolean
+        last_level:
+          type:
+            - string
+            - 'null'
+          enum:
+            - dial
+            - department
+            - documents
+            - null
+        instrument:
+          type: string
+          enum:
+            - 'on'
+            - 'off'
+          description: FOS_INSTRUMENT on this server (CR83)
+    BrainEventTarget:
+      description: K6 target. Exactly one of uri (a document) or node (a graph node id; core is the core ring).
+      type: object
+      properties:
+        uri:
+          type: string
+          minLength: 1
+          maxLength: 2048
+        node:
+          type: string
+          minLength: 1
+          maxLength: 512
+    BrainEventKnowledgeRead:
+      type: object
+      required:
+        - type
+        - at
+        - agent_id
+        - run_id
+        - target
+      properties:
+        type:
+          type: string
+          enum:
+            - knowledge.read
+        at:
+          type: string
+          format: date-time
+        agent_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        run_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        target:
+          $ref: '#/components/schemas/BrainEventTarget'
+        op:
+          type: string
+          enum:
+            - search
+            - read
+            - ask
+        count:
+          type: integer
+          minimum: 1
+          description: How many reads coalesced into this one (per agent per 250 ms)
+    BrainEventKnowledgeWrite:
+      type: object
+      required:
+        - type
+        - at
+        - agent_id
+        - run_id
+        - target
+        - kind
+      properties:
+        type:
+          type: string
+          enum:
+            - knowledge.write
+        at:
+          type: string
+          format: date-time
+        agent_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        run_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        target:
+          $ref: '#/components/schemas/BrainEventTarget'
+        kind:
+          type: string
+          enum:
+            - ingest
+            - session_commit
+        count:
+          type: integer
+          minimum: 1
+          description: How many writes coalesced into this one (beyond K6 v1's fields; readers ignore it)
+    BrainEventIngest:
+      type: object
+      required:
+        - type
+        - at
+        - agent_id
+        - run_id
+        - ingest_id
+        - source
+        - done
+        - total
+      properties:
+        type:
+          type: string
+          enum:
+            - ingest.started
+            - ingest.progress
+            - ingest.finished
+        at:
+          type: string
+          format: date-time
+        agent_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        run_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        ingest_id:
+          type: string
+          format: uuid
+          description: UUID v7, one per ingest job
+        source:
+          type: string
+          minLength: 1
+          maxLength: 512
+        done:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 0
+          description: The items in the job; done never passes it
+    BrainEventNode:
+      type: object
+      required:
+        - type
+        - at
+        - agent_id
+        - run_id
+        - node
+      properties:
+        type:
+          type: string
+          enum:
+            - node.added
+            - node.removed
+        at:
+          type: string
+          format: date-time
+        agent_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        run_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        node:
+          type: object
+          required:
+            - id
+            - kind
+            - department
+          properties:
+            id:
+              type: string
+              minLength: 1
+              maxLength: 512
+            kind:
+              type: string
+              minLength: 1
+              maxLength: 64
+            department:
+              type:
+                - string
+                - 'null'
+              maxLength: 200
+              description: The department's id, or null when the node maps to none
+    BrainEventGraphChanged:
+      type: object
+      required:
+        - type
+        - at
+        - agent_id
+        - run_id
+        - added
+        - removed
+      properties:
+        type:
+          type: string
+          enum:
+            - graph.changed
+        at:
+          type: string
+          format: date-time
+        agent_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        run_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        added:
+          type: integer
+          minimum: 0
+        removed:
+          type: integer
+          minimum: 0
+    BrainReplay:
+      type: object
+      required:
+        - from
+        - to
+        - events
+        - nodes
+        - agents
+        - truncated
+      properties:
+        from:
+          type: string
+          format: date-time
+        to:
+          type: string
+          format: date-time
+        events:
+          type: array
+          description: K6 events as logged, oldest first
+          items:
+            type: object
+            additionalProperties: true
+        nodes:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - kind
+              - department_id
+              - modified_at
+            properties:
+              id:
+                type: string
+              kind:
+                type: string
+              department_id:
+                type:
+                  - string
+                  - 'null'
+                format: uuid
+              modified_at:
+                type:
+                  - string
+                  - 'null'
+                format: date-time
+        agents:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - department_id
+              - hired_at
+            properties:
+              id:
+                type: string
+                format: uuid
+              department_id:
+                type:
+                  - string
+                  - 'null'
+                format: uuid
+              hired_at:
+                type: string
+                format: date-time
+        truncated:
+          type: boolean

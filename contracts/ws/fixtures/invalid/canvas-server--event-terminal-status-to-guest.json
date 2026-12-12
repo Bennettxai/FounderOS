@@ -1,0 +1,10 @@
+{
+  "t": "event",
+  "type": "terminal.status",
+  "data": {
+    "type": "terminal.status",
+    "session_id": "5f0c6d2e-8b1a-4c3d-9e7f-000000000402",
+    "status": "working",
+    "at": 1765447200000
+  }
+}

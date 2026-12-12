@@ -1,0 +1,12 @@
+{
+  "_fixture": {
+    "source": "research/05-services.md \u00a73 (@miosa/sdk 2.0.6 types and GladOS GP/lib/compute, read 2026-11-22)",
+    "verified": false,
+    "note": "computer.exec.bash: the SDK types an ExecResult with exit code, stdout and stderr; upstream miosa-go v0.5.1 reads {output, exit_code, success}. The client accepts both."
+  },
+  "exit_code": 0,
+  "stdout": "hello\n",
+  "stderr": "",
+  "output": "hello\n",
+  "success": true
+}

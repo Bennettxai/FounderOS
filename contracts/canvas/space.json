@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/canvas/space.json",
+  "title": "K1 space",
+  "$comment": "K1 v1. seq is the last committed op. A win.create over limits.max_windows is rejected with code conflict, reason space_full (CP-C-2, CR52). default marks the member's default Work space (CR73). Served over HTTP, so times are RFC 3339.",
+  "type": "object",
+  "required": ["id", "workspace_id", "name", "seq", "settings", "limits", "default", "created_at", "updated_at"],
+  "properties": {
+    "id": { "$ref": "../common.json#/$defs/uuid7" },
+    "workspace_id": { "$ref": "../common.json#/$defs/uuid" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "seq": { "$ref": "../common.json#/$defs/int64" },
+    "settings": { "$ref": "#/$defs/settings" },
+    "limits": {
+      "type": "object",
+      "required": ["max_windows"],
+      "properties": {
+        "max_windows": { "type": "integer", "minimum": 1, "maximum": 250 }
+      }
+    },
+    "default": { "type": "boolean" },
+    "created_at": { "$ref": "../common.json#/$defs/time_http" },
+    "updated_at": { "$ref": "../common.json#/$defs/time_http" }
+  },
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "required": ["grid", "snap", "background"],
+      "properties": {
+        "grid": { "type": "integer", "minimum": 8, "maximum": 64 },
+        "snap": { "type": "boolean" },
+        "background": {
+          "enum": ["dots", "plain", "grid"]
+        }
+      }
+    },
+    "settings_patch": {
+      "$comment": "The settings in a space.set op: any subset.",
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "grid": { "type": "integer", "minimum": 8, "maximum": 64 },
+        "snap": { "type": "boolean" },
+        "background": {
+          "enum": ["dots", "plain", "grid"]
+        }
+      }
+    }
+  }
+}

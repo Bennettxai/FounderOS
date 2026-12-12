@@ -1,0 +1,94 @@
+{
+  "id": "funnel",
+  "name": "Funnel",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "funnel",
+  "group": "Make",
+  "order": 50,
+  "routes": [
+    {
+      "path": "/funnel",
+      "title": "Overview"
+    },
+    {
+      "path": "/funnel/journeys",
+      "title": "Journeys"
+    },
+    {
+      "path": "/funnel/attribution",
+      "title": "Attribution"
+    },
+    {
+      "path": "/funnel/lead-magnets",
+      "title": "Lead magnets"
+    },
+    {
+      "path": "/funnel/archive",
+      "title": "Archive"
+    }
+  ],
+  "windows": [
+    {
+      "kind": "module",
+      "page": "overview",
+      "title": "Funnel overview",
+      "default": {
+        "w": 960,
+        "h": 640
+      },
+      "min": {
+        "w": 720,
+        "h": 480
+      },
+      "live_cost": "none",
+      "shareable": true,
+      "guest_edit": []
+    },
+    {
+      "kind": "module",
+      "page": "journeys",
+      "title": "Journeys",
+      "default": {
+        "w": 900,
+        "h": 640
+      },
+      "min": {
+        "w": 640,
+        "h": 480
+      },
+      "live_cost": "none",
+      "shareable": false,
+      "guest_edit": []
+    },
+    {
+      "kind": "module",
+      "page": "attribution",
+      "title": "Attribution",
+      "default": {
+        "w": 900,
+        "h": 600
+      },
+      "min": {
+        "w": 640,
+        "h": 480
+      },
+      "live_cost": "none",
+      "shareable": false,
+      "guest_edit": []
+    }
+  ],
+  "permissions": [
+    "read:funnel",
+    "write:funnel"
+  ],
+  "data": [
+    "funnel"
+  ],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "funnel",
+    "setup": [],
+    "private": false
+  }
+}

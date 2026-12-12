@@ -1,0 +1,7 @@
+{
+  "t": "reject",
+  "op_id": "0193a1b2-c3d4-7e5f-8a6b-000000000812",
+  "code": "conflict",
+  "message": "This space already has 250 windows.",
+  "reason": "space_full"
+}

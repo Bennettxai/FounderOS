@@ -1,0 +1,19 @@
+{
+  "_fixture": {
+    "source": "research/05-services.md \u00a73 (@miosa/sdk 2.0.6 types and GladOS GP/lib/compute, read 2026-11-22)",
+    "verified": false,
+    "note": "credits.transactions({page, per_page}); item fields are untyped in the SDK."
+  },
+  "data": [
+    {
+      "id": "txn_1",
+      "amount": -37,
+      "kind": "usage",
+      "description": "sandbox fos-render",
+      "created_at": "2026-11-22T10:30:00Z"
+    }
+  ],
+  "page": 1,
+  "per_page": 50,
+  "total": 1
+}

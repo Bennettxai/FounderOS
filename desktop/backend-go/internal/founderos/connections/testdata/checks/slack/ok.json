@@ -1,0 +1,17 @@
+{
+  "_fixture": {
+    "source": "vendor docs, https://api.slack.com/methods/auth.test (read for the M10 spec; not called live yet)",
+    "verified_live": false,
+    "recorded": "2026-11-22",
+    "note": "Slack answers 200 with ok false on a bad token; the unauthorized fixture is that 200."
+  },
+  "status": 200,
+  "body": {
+    "ok": true,
+    "url": "https://fixture.slack.com/",
+    "team": "Fixture",
+    "user": "founder",
+    "team_id": "T0",
+    "user_id": "U0"
+  }
+}

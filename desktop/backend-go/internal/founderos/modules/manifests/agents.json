@@ -1,0 +1,54 @@
+{
+  "id": "agents",
+  "name": "Agents",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "bot",
+  "group": "Workforce",
+  "order": 60,
+  "routes": [
+    {
+      "path": "/agents",
+      "title": "Agents"
+    }
+  ],
+  "windows": [
+    {
+      "kind": "agents",
+      "page": "agents",
+      "title": "Agents",
+      "default": {
+        "w": 800,
+        "h": 800
+      },
+      "min": {
+        "w": 480,
+        "h": 480
+      },
+      "shareable": true,
+      "guest_edit": []
+    }
+  ],
+  "permissions": [
+    "read:agents",
+    "read:chat",
+    "read:settings",
+    "write:agents",
+    "write:chat",
+    "write:compute",
+    "write:platform"
+  ],
+  "data": [
+    "agents",
+    "chat",
+    "settings"
+  ],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "agents",
+    "setup": [
+      "llm"
+    ],
+    "private": false
+  }
+}

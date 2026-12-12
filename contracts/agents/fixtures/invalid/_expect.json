@@ -1,0 +1,13 @@
+{
+  "events--state-needs-setup.json": {
+    "rule": "K7 (CR55): needs_setup isn't a state; it's disabled with state_reason needs_setup",
+    "path": "/state"
+  },
+  "events.agent--state-needs-setup.json": { "rule": "K7 (CR55): needs_setup isn't a state", "path": "/state" },
+  "events--reason-without-disabled.json": { "rule": "K7 (CP-B-4): state_reason goes only with disabled", "path": "" },
+  "events--finished-outcome.json": { "rule": "K7: outcome is ok, error or cancelled", "path": "/outcome" },
+  "events--terminal-status-no-at.json": { "rule": "K7: terminal.status carries at", "path": "" },
+  "events--runner-miosa.json": { "rule": "K7 (CR73): the internal miosa runner goes out as cloud", "path": "/runner" },
+  "events.guest_dispatch_accepted--task.json": { "rule": "K7 (CP-A5) [sec]: a guest never gets task text", "path": "" },
+  "events--proposed-no-target.json": { "rule": "K7: a dispatch names its target", "path": "" }
+}

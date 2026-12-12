@@ -1,0 +1,2 @@
+desktop/backend-go/internal/founderos/platform/secrets.go
+docs/security/THREAT-MODEL.md

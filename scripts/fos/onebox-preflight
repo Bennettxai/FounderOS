@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+// onebox-preflight (W15-16): check the one box's env file before
+// `docker compose up`. The rules are in onebox-preflight.mjs. Never prints a
+// value.
+// Usage: scripts/fos/onebox-preflight [--loopback] <env file>
+import path from 'node:path';
+import { checkEnvFile } from './onebox-preflight.mjs';
+
+const args = process.argv.slice(2);
+const loopback = args.includes('--loopback');
+const file = args.find((a) => !a.startsWith('--'));
+if (!file) {
+  console.error('usage: scripts/fos/onebox-preflight [--loopback] <env file>');
+  process.exit(2);
+}
+let problems;
+try {
+  problems = checkEnvFile(path.resolve(file), { loopback });
+} catch (e) {
+  console.error(`onebox-preflight: can't read ${file}: ${e.code || e.message}`);
+  process.exit(2);
+}
+for (const [rule, msg] of problems) console.error(`onebox-preflight: [${rule}] ${msg}`);
+if (problems.length) {
+  console.error(`onebox-preflight: ${problems.length} problem${problems.length === 1 ? '' : 's'}; fix them before docker compose up`);
+  process.exit(1);
+}
+console.log(`onebox-preflight: ${file} ok${loopback ? ' (loopback)' : ''}`);

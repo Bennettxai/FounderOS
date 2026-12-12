@@ -1,0 +1,17 @@
+{
+  "_fixture": {"source": "GoHighLevel API v2 reference: GET /opportunities/search?location_id=&limit=100&page= , shape as GladOS lib/funnel-ghl.ts reads it", "verified": false},
+  "opportunities": [
+    {"id": "op1", "name": "Jamie Fox opp", "pipelineId": "pl_main", "pipelineStageId": "st1", "status": "open", "createdAt": "2026-11-20T10:00:00.000Z", "updatedAt": "2026-11-20T10:00:00.000Z",
+     "contactId": "ct1", "contact": {"name": "Jamie Fox", "email": "jamie@fox.example", "phone": "+15550111"}, "source": "Instagram DM", "attributions": [{"utmSource": "ig", "medium": "dm"}, {"utmSource": "2026-11-20T10:00:00.000Z"}]},
+    {"id": "op2", "name": "Riley", "pipelineId": "pl_main", "pipelineStageId": "st2", "status": "open", "monetaryValue": 500, "createdAt": "2026-11-01T10:00:00Z", "lastStageChangeAt": "2026-11-19T10:00:00Z"},
+    {"id": "op3", "name": "Morgan", "pipelineId": "pl_main", "pipelineStageId": "st3", "status": "open", "createdAt": "2026-11-01T10:00:00Z", "lastStatusChangeAt": "2026-11-10T10:00:00Z"},
+    {"id": "op4", "name": "Casey", "pipelineId": "pl_main", "pipelineStageId": "st4", "status": "open", "createdAt": "2026-10-01T10:00:00Z", "updatedAt": "2026-10-20T10:00:00Z"},
+    {"id": "op5", "name": "Drew", "pipelineId": "pl_main", "pipelineStageId": "st5", "status": "open", "createdAt": "2026-10-01T10:00:00Z", "updatedAt": "2026-11-15T10:00:00Z"},
+    {"id": "op6", "name": "Alex", "pipelineId": "pl_main", "pipelineStageId": "st2", "status": "won", "monetaryValue": 2997, "createdAt": "2026-10-01T10:00:00Z", "lastStatusChangeAt": "2026-11-18T10:00:00Z"},
+    {"id": "op7", "name": "Jordan", "pipelineId": "pl_main", "pipelineStageId": "st2", "status": "lost", "createdAt": "2026-10-01T10:00:00Z"},
+    {"id": "op8", "name": "Taylor", "pipelineId": "pl_main", "pipelineStageId": "st1", "status": "abandoned", "createdAt": "2026-10-01T10:00:00Z"},
+    {"id": "op9", "name": "Ghost", "pipelineId": "pl_gone", "pipelineStageId": "x", "status": "open", "createdAt": "2026-10-01T10:00:00Z"},
+    {"id": "op10", "name": "Solo", "pipelineId": "pl_one", "pipelineStageId": "only", "status": "open", "createdAt": "2026-11-21T10:00:00Z", "customFields": [{"id": "cf_budget", "fieldValue": "5k"}]}
+  ],
+  "meta": {"total": 10, "currentPage": 1}
+}

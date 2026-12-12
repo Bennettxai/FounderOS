@@ -1,0 +1,16 @@
+{
+  "records.preset--env-value-arg.json": { "rule": "K10 [sec]: env values are never present", "path": "/args/0" },
+  "records.preset--env-field.json": { "rule": "K10 [sec]: records are closed, so no env block rides along", "path": "" },
+  "records.project--email-name.json": { "rule": "K10 [sec]: emails are never present", "path": "/name" },
+  "records.project--account-field.json": { "rule": "K10 [sec]: no account data", "path": "" },
+  "records.project--ssh-remote.json": { "rule": "K10 [sec]: no SSH targets", "path": "/remote_url" },
+  "records.project--remote-credentials.json": { "rule": "K10 [sec]: no tokens or credentials", "path": "/remote_url" },
+  "records.preset--proxy-url.json": { "rule": "K10 [sec]: no proxy URLs", "path": "/args/1" },
+  "records.preset--token-arg.json": { "rule": "K10 [sec]: no tokens", "path": "/args/1" },
+  "records.workspace--relative-path.json": { "rule": "K10: paths are absolute on the importing machine", "path": "/path" },
+  "records.workspace--bad-kind.json": { "rule": "K10: kind is worktree, session or local", "path": "/kind" },
+  "records.project--source.json": { "rule": "K10: source is paradev-v2, paradev-v1, orca, detector or disk", "path": "/source" },
+  "records.preview--skip-reason.json": { "rule": "K10 (CR73): the skip reasons are a closed list", "path": "/sources/0/skipped/0/reason" },
+  "records.preview--skip-carries-path.json": { "rule": "K10 [sec]: a skipped entry carries its reason only", "path": "/sources/0/skipped/0" },
+  "records--cookie-record.json": { "rule": "K10 [sec]: a record that matches no K10 shape is refused", "path": "" }
+}

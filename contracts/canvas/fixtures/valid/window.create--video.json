@@ -1,0 +1,7 @@
+{
+  "id": "0193a1b2-c3d4-7e5f-8a6b-000000000602",
+  "kind": "video",
+  "ref": { "type": "media_edit", "id": "5f0c6d2e-8b1a-4c3d-9e7f-000000000306" },
+  "rect": { "x": 0, "y": 0, "w": 420, "h": 900 },
+  "props": { "version": null, "view": "player" }
+}

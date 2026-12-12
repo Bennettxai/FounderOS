@@ -1,0 +1,26 @@
+{
+  "id": "connections",
+  "name": "Connections",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "plug",
+  "group": "System",
+  "order": 120,
+  "routes": [
+    {
+      "path": "/connections",
+      "title": "Connections"
+    }
+  ],
+  "windows": [],
+  "permissions": [
+    "write:connections"
+  ],
+  "data": [],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "connections",
+    "setup": [],
+    "private": false
+  }
+}

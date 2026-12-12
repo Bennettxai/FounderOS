@@ -1,0 +1,265 @@
+{
+ "screen": "skills",
+ "glados_sha": "35231b1b27a69103f6932a7d69dbbe8191375390",
+ "measured": "2026-11-25",
+ "tool": "scripts/fos/parity/capture-gladOS.mjs",
+ "selectors": "scripts/fos/parity/gladOS-regions.json",
+ "captures": {
+  "skills": {
+   "state": "ready",
+   "at": 1440,
+   "url": "/skills",
+   "regions": [
+    "skills.header",
+    "skills.search",
+    "skills.tree",
+    "skills.tabs",
+    "skills.grid"
+   ],
+   "measurement": {
+    "url": "/skills",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 3180.31
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 3272.31
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 3324,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "skills.header": {
+      "id": "skills.header",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 80,
+       "w": 1144,
+       "h": 93.38
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "skills.search": {
+      "id": "skills.search",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 197.38,
+       "w": 520,
+       "h": 46
+      },
+      "clipped": true,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "skills.tree": {
+      "id": "skills.tree",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 267.38,
+       "w": 1144,
+       "h": 540
+      },
+      "clipped": true,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "skills.tabs": {
+      "id": "skills.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 831.38,
+       "w": 785.42,
+       "h": 27.19
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 15
+     },
+     "skills.grid": {
+      "id": "skills.grid",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 907.81,
+       "w": 1144,
+       "h": 192.25
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 5
+     }
+    }
+   }
+  },
+  "skills--empty": {
+   "state": "empty",
+   "at": 1440,
+   "url": "/skills",
+   "regions": [
+    "skills.header",
+    "skills.search",
+    "skills.tree",
+    "skills.tabs",
+    "skills.grid-empty"
+   ],
+   "measurement": {
+    "url": "/skills",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 892.81
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 984.81
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 1037,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "skills.header": {
+      "id": "skills.header",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 80,
+       "w": 1144,
+       "h": 73.13
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "skills.search": {
+      "id": "skills.search",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 177.13,
+       "w": 520,
+       "h": 46
+      },
+      "clipped": true,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "skills.tree": {
+      "id": "skills.tree",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 247.13,
+       "w": 1144,
+       "h": 540
+      },
+      "clipped": true,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "skills.tabs": {
+      "id": "skills.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 811.13,
+       "w": 46.25,
+       "h": 27.19
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "skills.grid-empty": {
+      "id": "skills.grid-empty",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 862.31,
+       "w": 1144,
+       "h": 54.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 7
+     }
+    }
+   }
+  }
+ }
+}

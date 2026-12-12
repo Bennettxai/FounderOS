@@ -1,0 +1,2298 @@
+# Brain routes and the shared graph service (spec/modules/M07-brain.md §5, SPEC §7.4). Owner: M07. Generated from a script, then kept by hand.
+tags:
+  - name: Brain
+    description: 'M07: the knowledge graph view, OE state, search, read, Ask with cited answers, brain files and ingest'
+paths:
+  /api/v1/fos/graph:
+    get:
+      tags:
+        - Brain
+      operationId: graphGet
+      summary: 'A graph view: nodes, edges and meta'
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      description: >-
+        The shared graph service (SPEC §7.4). view=knowledge (M07) is built; skills (M08), team (M01) and blueprint
+        (M09) register later. Cached per workspace and view; the org part is rebuilt when an agents, skills, compute,
+        brain or settings event lands, the OE part after 60 s. W06 adds view=brain (the rest set: departments, at most
+        6 agents each, at most 4 skills per agent, at most 24 canopy files per mapped department, and the core
+        constellation of folders plus core files, at most 96 dots) and view=brain_core (the core dive: every folder and
+        at most 1,000 pages, most-linked first, with their related and cites links). knowledge, brain and brain_core
+        share one OptimalEngine read per workspace per 60 s.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - knowledge
+              - skills
+              - team
+              - blueprint
+              - brain
+              - brain_core
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GraphPayload'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/brain/state:
+    get:
+      tags:
+        - Brain
+      operationId: brainState
+      summary: The workspace's OptimalEngine state
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainState'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/brain/stats:
+    get:
+      tags:
+        - Brain
+      operationId: brainStats
+      summary: What's indexed
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      description: Live counts; the snapshot's while the brain is unreachable; null for a read that failed.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainStats'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/brain/nodes:
+    get:
+      tags:
+        - Brain
+      operationId: brainNodes
+      summary: The OE node forest (flat, with parent_id)
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainNodeList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/BrainOEFailed'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/brain/nodes/{slug}/files:
+    get:
+      tags:
+        - Brain
+      operationId: brainNodeFiles
+      summary: One node's files
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainFileList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/BrainOEFailed'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/brain/search:
+    get:
+      tags:
+        - Brain
+      operationId: brainSearch
+      summary: Search the brain (type-ahead and Cmd K)
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      description: >-
+        Empty q answers nothing without calling OE. Lexical only while the embedder is down. Inherited (org section)
+        hits are dropped and counted. OE 503 busy is retried once.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 500
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 25
+            default: 8
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainSearchResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/BrainOEFailed'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/brain/read:
+    get:
+      tags:
+        - Brain
+      operationId: brainRead
+      summary: Read one brain item at a tier
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: uri
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: tier
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - l0
+              - l1
+              - full
+            default: full
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainRead'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/BrainOEFailed'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/brain/asks:
+    post:
+      tags:
+        - Brain
+      operationId: brainAskCreate
+      summary: Ask the brain
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      description: >-
+        Stores the ask (streaming) and runs it on a worker: OE retrieval, then a model call that cites [n] sources. 412
+        and 409 come from the spend gate; 503 when the brain or a model provider is not set up.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrainAskInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainAskCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/BrainConfirmRequired'
+        '502':
+          $ref: '#/components/responses/BrainOEFailed'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+    get:
+      tags:
+        - Brain
+      operationId: brainAskList
+      summary: The caller's asks, newest first (asks are private)
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainAskList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/brain/asks/{id}:
+    get:
+      tags:
+        - Brain
+      operationId: brainAskGet
+      summary: One ask
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainAsk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/brain/asks/{id}/stream:
+    get:
+      tags:
+        - Brain
+      operationId: brainAskStream
+      summary: An ask's stream
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      description: >-
+        SSE: retrieval (each OE stage), sources, token, citations, then done; or empty; or error. Heartbeat every 15 s.
+        Last-Event-ID resumes; a finished ask replays from its stored state.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeaderOptional'
+        - $ref: '#/components/parameters/WorkspaceQuery'
+        - $ref: '#/components/parameters/LastEventIDHeader'
+        - $ref: '#/components/parameters/LastEventIDQuery'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      x-sse-events:
+        - event: retrieval
+          schema:
+            $ref: '#/components/schemas/BrainAskRetrieval'
+        - event: sources
+          schema:
+            $ref: '#/components/schemas/BrainAskSources'
+        - event: token
+          schema:
+            $ref: '#/components/schemas/BrainAskToken'
+        - event: citations
+          schema:
+            $ref: '#/components/schemas/BrainUsed'
+        - event: empty
+          schema:
+            $ref: '#/components/schemas/BrainAskEmpty'
+        - event: done
+          schema:
+            $ref: '#/components/schemas/BrainAskDone'
+        - event: error
+          schema:
+            $ref: '#/components/schemas/BrainAskError'
+        - event: heartbeat
+          schema:
+            $ref: '#/components/schemas/BrainHeartbeat'
+      responses:
+        '200':
+          description: The ask stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/brain/asks/{id}/cancel:
+    post:
+      tags:
+        - Brain
+      operationId: brainAskCancel
+      summary: Cancel a running ask
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainAsk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/brain/ingest/text:
+    post:
+      tags:
+        - Brain
+      operationId: brainIngestText
+      summary: Add text to the brain
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      description: >-
+        Sent to OE /api/ingest; indexed when OE returns a signal_id. An OE failure is a 502 oe_failed with OE's message,
+        and the row stays failed (with that error) for Retry.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrainIngestTextInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainIngest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/BrainTooLarge'
+        '502':
+          $ref: '#/components/responses/BrainOEFailed'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/brain/ingest/file:
+    post:
+      tags:
+        - Brain
+      operationId: brainIngestFile
+      summary: Upload files to the brain
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      description: >-
+        multipart/form-data, field files: at most 10 files of 20 MB (FOS_BRAIN_UPLOAD_MAX_MB). Text (.md .txt .csv .json
+        .html, up to 1 MB) goes to /api/ingest as text; PDF, audio (.mp3 .m4a .wav) and images (.png .jpg .webp) go to
+        /api/assets as base64. The originals are stored; rows start sending and their outcome goes out on the brain
+        topic.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BrainIngestFileInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainIngestItems'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/BrainTooLarge'
+        '415':
+          $ref: '#/components/responses/BrainUnsupported'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/brain/ingest/url:
+    post:
+      tags:
+        - Brain
+      operationId: brainIngestURL
+      summary: Add a website page to the brain
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      description: >-
+        Go fetches one page (http or https; every resolved IP checked at dial time: loopback, private, link-local,
+        CGNAT, unique-local, unspecified and multicast are refused; 5 redirects; 10 s; 5 MB), cleans it with
+        readability, and ingests the text with the final URL as source_id.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrainIngestURLInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainIngest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/BrainTooLarge'
+        '415':
+          $ref: '#/components/responses/BrainUnsupported'
+        '422':
+          $ref: '#/components/responses/BrainNoReadableText'
+        '502':
+          $ref: '#/components/responses/BrainOEFailed'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/brain/ingests:
+    get:
+      tags:
+        - Brain
+      operationId: brainIngestList
+      summary: The ingest log
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - sending
+              - indexed
+              - failed
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainIngestList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/brain/ingests/{id}/retry:
+    post:
+      tags:
+        - Brain
+      operationId: brainIngestRetry
+      summary: Retry a failed ingest
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      description: >-
+        Anyone may retry their own; someone else's needs manager (403 role_required). 409 unless it failed. Answers 202
+        with the row back at sending.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainIngest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/brain/focus/{department_id}:
+    get:
+      tags:
+        - Brain
+      operationId: brainFocus
+      summary: A focused department beyond the rest caps
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      description: >-
+        W06-19. Up to 12 agents (the lead first, then tier, name and id: the first 6 are the ones view=brain draws),
+        every skill those agents use, and up to 60 files of the mapped subtree, most-linked first (degree, then
+        modified_at, then id). files_total is the true count; null when the department is unmapped or there is no
+        OptimalEngine read. Built from the cached OE read and Postgres, never an extra OE call.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: department_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainFocus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/brain/learned:
+    get:
+      tags:
+        - Brain
+      operationId: brainLearned
+      summary: Recently learned
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      description: >-
+        W06-20. FounderOS ingests (sending, indexed and failed, with the real error) merged with the engine's contexts,
+        newest first by learned_at (an ingest's finish time, else its start; a context's modified_at). An indexed
+        ingest and the context it made are one item (id kp:<context id>). Contexts come from the cached OE read; with no
+        read, only FounderOS's ingests are listed.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: department_id
+          in: query
+          required: false
+          description: Only items in this department's mapped subtree.
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainLearnedList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/brain/coverage:
+    get:
+      tags:
+        - Brain
+      operationId: brainCoverage
+      summary: What the brain holds per department
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      description: >-
+        W06-21. Per department: its mapped node and how it was matched, files in the subtree and how many changed in 7
+        days, agents, skills, and the top 5 OE folders its skills read over 30 days (observed reads plus frontmatter
+        reads). A count that couldn't be read (no OE read, an unmapped department, a snapshot without it) is null, never
+        0.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainCoverage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/brain/mapping:
+    get:
+      tags:
+        - Brain
+      operationId: brainMappingList
+      summary: Department to OptimalEngine node mapping
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      description: >-
+        W06-17 (D17). Each department's setting (auto, node or none) and what it resolves to. Automatic matching tries
+        a case-insensitive exact name match against a top-level OE node (a root or a root's child), then the department
+        slug equal to the node slug. A node maps to at most one department, and an owner's choice wins. nodes lists the
+        OE nodes the owner can pick from (empty with no OE read).
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainMapping'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/brain/mapping/{department_id}:
+    put:
+      tags:
+        - Brain
+      operationId: brainMappingSet
+      summary: Map a department to an OE node, or never map it
+      x-action-class: write
+      x-min-role: owner
+      security:
+        - sessionCookie: []
+      description: >-
+        Owner only. mode node needs oe_node, a node OptimalEngine holds (400 unknown_node otherwise; 502 when the engine
+        can't be read to check it). A node another department already holds by an owner's choice is 409 node_taken,
+        and error.detail names that department (department_id, name). mode none means never map this department.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: department_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrainMappingInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainMappingItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '502':
+          $ref: '#/components/responses/BrainOEFailed'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+    delete:
+      tags:
+        - Brain
+      operationId: brainMappingClear
+      summary: Back to automatic matching
+      x-action-class: write
+      x-min-role: owner
+      security:
+        - sessionCookie: []
+      description: Owner only. Drops the owner's choice; the department is matched by name, then slug, again.
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: department_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Done
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  schemas:
+    GraphNodeKind:
+      type: string
+      enum:
+        - core
+        - department
+        - agent
+        - person
+        - task
+        - skill
+        - tool
+        - knowledge_folder
+        - knowledge_page
+        - computer
+        - connector
+        - model
+        - store
+        - daemon
+    GraphEdgeKind:
+      type: string
+      enum:
+        - pillar
+        - member_of
+        - reports_to
+        - does
+        - uses_skill
+        - uses_tool
+        - reads
+        - cites
+        - runs_on
+        - uses
+        - delivers_to
+        - writes
+        - depends_on
+        - related
+    GraphNode:
+      type: object
+      required:
+        - id
+        - kind
+        - label
+        - status
+        - data
+      properties:
+        id:
+          type: string
+        kind:
+          $ref: '#/components/schemas/GraphNodeKind'
+        label:
+          type: string
+        parent_id:
+          type: string
+          description: Present when the node has a parent (a department, a folder).
+        ring:
+          type: integer
+          description: >-
+            Knowledge view: 0 core and the support ring, 1 departments, 2 workers, 3 skills, 4 tools; absent inside the
+            core.
+        status:
+          type: string
+          description: running, needs_setup, error, idle or paused for agents; the OE state for the core; idle otherwise.
+        data:
+          type: object
+          additionalProperties: true
+          description: Card fields per kind (M07 §6.3).
+    GraphEdge:
+      type: object
+      required:
+        - source
+        - target
+        - kind
+      properties:
+        source:
+          type: string
+        target:
+          type: string
+        kind:
+          $ref: '#/components/schemas/GraphEdgeKind'
+        data:
+          type: object
+          additionalProperties: true
+          description: A related edge carries its shared entity.
+    GraphOEMeta:
+      type: object
+      required:
+        - state
+        - age_s
+        - captured_at
+        - keyword_only
+        - degraded
+        - warnings
+        - error
+      properties:
+        state:
+          type: string
+          enum:
+            - live
+            - snapshot
+            - down
+            - none
+        age_s:
+          type:
+            - integer
+            - 'null'
+          description: Seconds since the read this payload uses; null for down and none.
+        captured_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        keyword_only:
+          type: boolean
+          description: 'The embedder is down: search is lexical.'
+        degraded:
+          type: array
+          items:
+            type: string
+        warnings:
+          type: array
+          items:
+            type: string
+        error:
+          type:
+            - string
+            - 'null'
+          description: The real error when the brain is down or showing a snapshot.
+    GraphCapsHit:
+      type: object
+      required:
+        - contexts
+        - edges
+        - entities
+      properties:
+        contexts:
+          type: boolean
+        edges:
+          type: boolean
+        entities:
+          type: boolean
+    GraphContainer:
+      type: object
+      required:
+        - id
+        - kind
+        - label
+        - members
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+        label:
+          type: string
+        members:
+          type: array
+          items:
+            type: string
+    GraphRef:
+      type: object
+      required:
+        - id
+        - label
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+    GraphMeta:
+      type: object
+      required:
+        - view
+        - built_at
+        - content_key
+        - counts
+        - caps_hit
+        - stats
+        - containers
+      properties:
+        view:
+          type: string
+        built_at:
+          type: string
+          format: date-time
+        content_key:
+          type: string
+          description: Changes only when the drawn structure does; the client re-lays out only then.
+        oe:
+          $ref: '#/components/schemas/GraphOEMeta'
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+        caps_hit:
+          $ref: '#/components/schemas/GraphCapsHit'
+        stats:
+          type: object
+          additionalProperties:
+            type:
+              - integer
+              - 'null'
+          description: Each count is null when its read failed, never 0.
+        containers:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphContainer'
+        empty_departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphRef'
+          description: 'Knowledge view: departments with no workers (listed, not drawn).'
+        departments:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphBrainDepartment'
+          description: 'view=brain: every department (each has a seat, with or without agents), its OE mapping and files.'
+        caps:
+          $ref: '#/components/schemas/GraphBrainCaps'
+        core:
+          $ref: '#/components/schemas/GraphBrainCore'
+        pages_total:
+          type:
+            - integer
+            - 'null'
+          description: 'view=brain_core: contexts in the OE read (after the 5,000 cap); null with no OE read.'
+        pages_drawn:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          description: 'view=brain_core: pages in this payload, at most 1,000.'
+        domains:
+          type: array
+          description: 'view=skills (W07): drawn (non-archived) skills per domain, each skill counted once; domains by count descending, then name, and groups likewise.'
+          items:
+            $ref: '#/components/schemas/SkillsDomainCount'
+    GraphBrainDepartment:
+      type: object
+      required:
+        - id
+        - oe_node
+        - mapping
+        - files_total
+        - files_shown
+      properties:
+        id:
+          type: string
+          format: uuid
+        oe_node:
+          type:
+            - string
+            - 'null'
+          description: The OE node slug the department resolves to; null when unmapped or with no OE read.
+        mapping:
+          type: string
+          enum:
+            - owner
+            - name
+            - slug
+            - none
+          description: 'How it resolved: the owner''s choice, a name match, a slug match, or not mapped.'
+        files_total:
+          type:
+            - integer
+            - 'null'
+          description: Files in the mapped node's whole subtree; null when unmapped or with no OE read.
+        files_shown:
+          type: integer
+          minimum: 0
+          maximum: 24
+          description: Files placed in the canopy band (placement canopy).
+    GraphBrainCaps:
+      type: object
+      required:
+        - agents_per_department
+        - skills_per_agent
+        - files_per_department
+      description: 'view=brain: the caps applied server-side (6, 4 and 24).'
+      properties:
+        agents_per_department:
+          type: integer
+        skills_per_agent:
+          type: integer
+        files_per_department:
+          type: integer
+    GraphBrainCore:
+      type: object
+      required:
+        - pages_total
+        - pages_in_core
+      description: 'view=brain: what the core holds. Both are null with no OE read.'
+      properties:
+        pages_total:
+          type:
+            - integer
+            - 'null'
+        pages_in_core:
+          type:
+            - integer
+            - 'null'
+          description: Every page not placed in the canopy (core files and unmapped folders' files), drawn or not.
+    BrainDepartmentData:
+      type: object
+      description: 'Node.data of a department on view=brain. agents is the true count; agents_shown are drawn, so "+N" is agents - agents_shown.'
+      required:
+        - department_id
+        - slug
+        - tagline
+        - colour_token
+        - position
+        - lead_agent_id
+        - agents
+        - agents_shown
+      properties:
+        department_id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        tagline:
+          type:
+            - string
+            - 'null'
+        colour_token:
+          type:
+            - string
+            - 'null'
+        position:
+          type: integer
+        lead_agent_id:
+          type:
+            - string
+            - 'null'
+          description: The lead agent's node id (agent:<uuid>).
+        agents:
+          type: integer
+        agents_shown:
+          type: integer
+          maximum: 6
+    BrainFolderData:
+      type: object
+      description: Node.data of a knowledge_folder on view=brain and view=brain_core.
+      required:
+        - slug
+        - oe_kind
+        - signal_count
+        - context_count
+        - department_id
+      properties:
+        slug:
+          type: string
+        oe_kind:
+          type: string
+        signal_count:
+          type: integer
+        context_count:
+          type: integer
+          description: Contexts whose node is this folder (not its subtree).
+        department_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+          description: The department whose mapped subtree holds this folder.
+    BrainPageData:
+      type: object
+      description: >-
+        Node.data of a knowledge_page on view=brain and view=brain_core: the knowledge view's fields plus degree,
+        department_id and placement. A page belongs to the department whose mapped node is its nearest ancestor.
+      required:
+        - title
+        - uri
+        - genre
+        - abstract
+        - modified_at
+        - node
+        - links
+        - words
+        - degree
+        - department_id
+        - placement
+      properties:
+        title:
+          type: string
+        uri:
+          type: string
+        genre:
+          type: string
+        abstract:
+          type: string
+        modified_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        node:
+          type: string
+        links:
+          type: integer
+        words:
+          type: integer
+        degree:
+          type: integer
+          description: Links to other pages in the OE read.
+        department_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        placement:
+          type: string
+          enum:
+            - canopy
+            - core
+          description: canopy for a mapped department's 24 most-linked files (D18); core for the rest and every unmapped file.
+    GraphPayload:
+      type: object
+      required:
+        - nodes
+        - edges
+        - meta
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphNode'
+        edges:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphEdge'
+        meta:
+          $ref: '#/components/schemas/GraphMeta'
+    BrainState:
+      type: object
+      required:
+        - state
+        - age_s
+        - captured_at
+        - keyword_only
+        - degraded
+        - warnings
+        - release
+        - error
+        - engine
+        - probe
+      properties:
+        state:
+          type: string
+          enum:
+            - live
+            - snapshot
+            - down
+            - none
+        age_s:
+          type:
+            - integer
+            - 'null'
+        captured_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        keyword_only:
+          type: boolean
+        degraded:
+          type: array
+          items:
+            type: string
+        warnings:
+          type: array
+          items:
+            type: string
+        release:
+          type:
+            - object
+            - 'null'
+          additionalProperties: true
+          description: OptimalEngine's release (version, git_sha, capabilities); null when unknown.
+        error:
+          type:
+            - string
+            - 'null'
+        engine:
+          type:
+            - object
+            - 'null'
+          description: >-
+            W06-22, additive (GET /brain/state always sends it). Which engine this server talks to; null when none is
+            set up. kind is fake (FOS_FAKES names oe), bundled
+            (the packaged app's local server, FOUNDEROS_ENABLE_LOCAL_BACKEND=1, on a loopback engine), dev (any other
+            loopback engine) or external. version is the engine's own, from its last answer; null when unknown.
+          required:
+            - kind
+            - version
+          properties:
+            kind:
+              type: string
+              enum:
+                - fake
+                - dev
+                - bundled
+                - external
+            version:
+              type:
+                - string
+                - 'null'
+        probe:
+          type: object
+          description: >-
+            W06-22, additive (GET /brain/state always sends it). The median health-check time over the last 20 probes
+            of this workspace, and when the last one ran.
+          required:
+            - latency_ms_p50
+            - last_at
+          properties:
+            latency_ms_p50:
+              type:
+                - integer
+                - 'null'
+            last_at:
+              type:
+                - string
+                - 'null'
+              format: date-time
+    BrainStats:
+      type: object
+      required:
+        - signals
+        - contexts
+        - entities
+        - edges
+        - memories
+        - claims_pending
+      properties:
+        signals:
+          type:
+            - integer
+            - 'null'
+        contexts:
+          type:
+            - integer
+            - 'null'
+        entities:
+          type:
+            - integer
+            - 'null'
+        edges:
+          type:
+            - integer
+            - 'null'
+        memories:
+          type:
+            - integer
+            - 'null'
+        claims_pending:
+          type:
+            - integer
+            - 'null'
+      description: Every count is null when its read failed, never 0.
+    BrainNode:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - kind
+        - parent_id
+        - signal_count
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+        parent_id:
+          type:
+            - string
+            - 'null'
+        signal_count:
+          type: integer
+    BrainNodeList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrainNode'
+    BrainFile:
+      type: object
+      required:
+        - name
+        - path
+        - is_dir
+        - size
+      properties:
+        name:
+          type: string
+        path:
+          type: string
+        is_dir:
+          type: boolean
+        size:
+          type: integer
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrainFile'
+    BrainFileList:
+      type: object
+      required:
+        - files
+      properties:
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrainFile'
+    BrainCitation:
+      type: object
+      required:
+        - uri
+        - title
+        - l0_abstract
+        - score
+        - workspace_id
+        - inherited
+      properties:
+        uri:
+          type: string
+        title:
+          type: string
+        l0_abstract:
+          type: string
+        score:
+          type:
+            - number
+            - 'null'
+        workspace_id:
+          type: string
+        inherited:
+          type: boolean
+    BrainSearchResult:
+      type: object
+      required:
+        - query
+        - results
+        - total
+        - keyword_only
+        - inherited_hidden
+      properties:
+        query:
+          type: string
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrainCitation'
+        total:
+          type: integer
+        keyword_only:
+          type: boolean
+        inherited_hidden:
+          type: integer
+    BrainRead:
+      type: object
+      required:
+        - uri
+        - title
+        - content
+        - served_tier
+        - requested_tier
+        - genre
+        - node
+        - modified_at
+      properties:
+        uri:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        served_tier:
+          type: string
+          description: The tier OE served; a fuller one when the requested tier is empty.
+        requested_tier:
+          type: string
+          enum:
+            - l0
+            - l1
+            - full
+        genre:
+          type:
+            - string
+            - 'null'
+        node:
+          type:
+            - string
+            - 'null'
+        modified_at:
+          type:
+            - string
+            - 'null'
+    BrainAskInput:
+      type: object
+      required:
+        - question
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        confirmed:
+          type: boolean
+          description: The spend confirm (412) was accepted.
+    BrainAskCreated:
+      type: object
+      required:
+        - ask_id
+        - stream
+      properties:
+        ask_id:
+          type: string
+          format: uuid
+        stream:
+          type: string
+    BrainSource:
+      type: object
+      required:
+        - 'n'
+        - uri
+        - title
+        - l0_abstract
+      properties:
+        'n':
+          type: integer
+        uri:
+          type: string
+        title:
+          type: string
+        l0_abstract:
+          type: string
+    BrainUsed:
+      type: object
+      required:
+        - used
+        - dropped
+      properties:
+        used:
+          type: array
+          items:
+            type: integer
+        dropped:
+          type: array
+          items:
+            type: integer
+    BrainAsk:
+      type: object
+      required:
+        - id
+        - question
+        - answer
+        - rag_source
+        - sources
+        - used
+        - model
+        - status
+        - error_code
+        - error_message
+        - usage_event_id
+        - elapsed_ms
+        - created_at
+        - stream
+      properties:
+        id:
+          type: string
+          format: uuid
+        question:
+          type: string
+        answer:
+          type: string
+        rag_source:
+          type:
+            - string
+            - 'null'
+          enum:
+            - wiki
+            - chunks
+            - memory
+            - empty
+            - context_package
+            - null
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrainSource'
+        used:
+          $ref: '#/components/schemas/BrainUsed'
+        model:
+          type:
+            - string
+            - 'null'
+        status:
+          type: string
+          enum:
+            - streaming
+            - done
+            - empty
+            - failed
+            - cancelled
+        error_code:
+          type:
+            - string
+            - 'null'
+        error_message:
+          type:
+            - string
+            - 'null'
+        usage_event_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        elapsed_ms:
+          type:
+            - integer
+            - 'null'
+        created_at:
+          type: string
+          format: date-time
+        stream:
+          type: string
+    BrainAskList:
+      type: object
+      required:
+        - items
+        - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrainAsk'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+    BrainIngest:
+      type: object
+      required:
+        - id
+        - kind
+        - title
+        - source_url
+        - filename
+        - mime
+        - bytes
+        - oe_node
+        - oe_signal_id
+        - status
+        - error_code
+        - error_message
+        - created_by
+        - created_at
+        - finished_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - text
+            - file
+            - url
+        title:
+          type: string
+        source_url:
+          type:
+            - string
+            - 'null'
+        filename:
+          type:
+            - string
+            - 'null'
+        mime:
+          type:
+            - string
+            - 'null'
+        bytes:
+          type:
+            - integer
+            - 'null'
+        oe_node:
+          type:
+            - string
+            - 'null'
+        oe_signal_id:
+          type:
+            - string
+            - 'null'
+        status:
+          type: string
+          enum:
+            - sending
+            - indexed
+            - failed
+        error_code:
+          type:
+            - string
+            - 'null'
+        error_message:
+          type:
+            - string
+            - 'null'
+          description: OE's real error when it failed.
+        created_by:
+          type:
+            - string
+            - 'null'
+        created_at:
+          type: string
+          format: date-time
+        finished_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    BrainIngestList:
+      type: object
+      required:
+        - items
+        - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrainIngest'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+    BrainIngestItems:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrainIngest'
+    BrainIngestTextInput:
+      type: object
+      required:
+        - title
+        - text
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 300
+        text:
+          type: string
+          minLength: 1
+          description: At most 1 MB.
+        node:
+          type:
+            - string
+            - 'null'
+    BrainIngestURLInput:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          maxLength: 2048
+          description: One public http or https page; no crawl, no JavaScript.
+        node:
+          type:
+            - string
+            - 'null'
+    BrainIngestFileInput:
+      type: object
+      required:
+        - files
+      properties:
+        files:
+          type: array
+          items:
+            type: string
+            contentMediaType: application/octet-stream
+        node:
+          type: string
+    BrainAskRetrieval:
+      type: object
+      required:
+        - stage
+        - data
+      properties:
+        stage:
+          type: string
+          enum:
+            - intent
+            - wiki_hit
+            - chunks
+            - composing
+        data:
+          description: OptimalEngine's stage payload, forwarded.
+    BrainAskSources:
+      type: object
+      required:
+        - sources
+      properties:
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrainSource'
+    BrainAskToken:
+      type: object
+      required:
+        - text
+      properties:
+        text:
+          type: string
+    BrainAskEmpty:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+    BrainAskUsage:
+      type: object
+      required:
+        - tokens_in
+        - tokens_out
+        - cost_cents
+      properties:
+        tokens_in:
+          type:
+            - integer
+            - 'null'
+        tokens_out:
+          type:
+            - integer
+            - 'null'
+        cost_cents:
+          type:
+            - number
+            - 'null'
+    BrainAskDone:
+      type: object
+      required:
+        - ask_id
+        - elapsed_ms
+        - rag_source
+        - usage
+      properties:
+        ask_id:
+          type: string
+          format: uuid
+        elapsed_ms:
+          type: integer
+        rag_source:
+          type:
+            - string
+            - 'null'
+        usage:
+          $ref: '#/components/schemas/BrainAskUsage'
+    BrainAskError:
+      type: object
+      required:
+        - code
+        - message
+        - ref
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        ref:
+          type: string
+    BrainHeartbeat:
+      type: object
+      required:
+        - at
+      properties:
+        at:
+          type: string
+          format: date-time
+    BrainFocus:
+      type: object
+      required:
+        - department_id
+        - agents
+        - skills
+        - files
+        - files_total
+        - edges
+      properties:
+        department_id:
+          type: string
+          format: uuid
+        agents:
+          type: array
+          maxItems: 12
+          items:
+            $ref: '#/components/schemas/GraphNode'
+        skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphNode'
+          description: 'Every live skill the listed agents use, one node per department (skill:<slug>@<department id>), ring 3.'
+        files:
+          type: array
+          maxItems: 60
+          items:
+            $ref: '#/components/schemas/GraphNode'
+          description: knowledge_page nodes with BrainPageData; parent_id is the page's folder as view=brain draws it.
+        files_total:
+          type:
+            - integer
+            - 'null'
+        edges:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphEdge'
+          description: member_of (agent to department) and uses_skill (agent to skill).
+    BrainLearnedItem:
+      type: object
+      required:
+        - id
+        - title
+        - uri
+        - department_id
+        - source
+        - ingest_id
+        - status
+        - error
+        - learned_at
+      properties:
+        id:
+          type: string
+          description: kp:<context id> once the engine holds it (the node id the graph draws); ingest:<uuid> before.
+        title:
+          type: string
+        uri:
+          type:
+            - string
+            - 'null'
+        department_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+          description: null is Unmapped.
+        source:
+          type: string
+          enum:
+            - founderos
+            - engine
+        ingest_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        status:
+          type: string
+          enum:
+            - sending
+            - indexed
+            - failed
+        error:
+          type:
+            - string
+            - 'null'
+          description: The real error of a failed ingest.
+        learned_at:
+          type: string
+          format: date-time
+    BrainLearnedList:
+      type: object
+      required:
+        - items
+        - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrainLearnedItem'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+    BrainLearnedEvent:
+      type: object
+      description: >-
+        The brain.learned event on the brain topic (W06-20): when a FounderOS ingest is indexed, and when the 60 s OE
+        refresh finds contexts it hasn't seen (after a restart, the first refresh only sets the baseline). At most 20
+        items, newest first; total_new counts them all.
+      required:
+        - items
+        - total_new
+      properties:
+        items:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required:
+              - id
+              - department_id
+              - title
+            properties:
+              id:
+                type: string
+                description: kp:<context id>
+              department_id:
+                type:
+                  - string
+                  - 'null'
+                format: uuid
+              title:
+                type: string
+        total_new:
+          type: integer
+    BrainCoverageRead:
+      type: object
+      required:
+        - oe_node
+        - runs_30d
+      properties:
+        oe_node:
+          type: string
+        runs_30d:
+          type: integer
+          description: Skill runs in 30 days that read this folder (0 for a folder only the frontmatter declares).
+    BrainCoverageItem:
+      type: object
+      required:
+        - department_id
+        - name
+        - oe_node
+        - mapping
+        - files_total
+        - files_recent_7d
+        - agents
+        - skills
+        - reads
+      properties:
+        department_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        oe_node:
+          type:
+            - string
+            - 'null'
+        mapping:
+          type: string
+          enum:
+            - owner
+            - name
+            - slug
+            - none
+        files_total:
+          type:
+            - integer
+            - 'null'
+        files_recent_7d:
+          type:
+            - integer
+            - 'null'
+          description: Files modified in the last 7 days; null when unmapped, with no OE read, or on a snapshot.
+        agents:
+          type: integer
+        skills:
+          type: integer
+        reads:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/BrainCoverageRead'
+    BrainCoverage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrainCoverageItem'
+    BrainMappingItem:
+      type: object
+      required:
+        - department_id
+        - mode
+        - oe_node
+        - resolved
+        - source
+      properties:
+        department_id:
+          type: string
+          format: uuid
+        mode:
+          type: string
+          enum:
+            - auto
+            - node
+            - none
+          description: 'The setting: auto (no owner choice), node (the owner picked oe_node) or none (never map).'
+        oe_node:
+          type:
+            - string
+            - 'null'
+          description: The owner's node when mode is node.
+        resolved:
+          type:
+            - string
+            - 'null'
+          description: The node it maps to now; null when nothing matches or there is no OE read.
+        source:
+          type: string
+          enum:
+            - owner
+            - name
+            - slug
+            - none
+    BrainMappingNode:
+      type: object
+      required:
+        - slug
+        - name
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+    BrainMapping:
+      type: object
+      required:
+        - items
+        - nodes
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrainMappingItem'
+        nodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrainMappingNode'
+    BrainMappingInput:
+      type: object
+      required:
+        - mode
+      properties:
+        mode:
+          type: string
+          enum:
+            - node
+            - none
+        oe_node:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Required with mode node.
+  responses:
+    BrainOEFailed:
+      description: OptimalEngine failed (oe_failed, with its real message), or the brain is down or showing a snapshot
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BrainConfirmRequired:
+      description: 'confirm_required: the spend gate wants a confirm (send confirmed: true)'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BrainTooLarge:
+      description: 'too_large: over the size cap'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BrainUnsupported:
+      description: 'unsupported_media_type: a type the brain does not take'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BrainNoReadableText:
+      description: 'no_readable_text: the page has under 200 characters of text'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

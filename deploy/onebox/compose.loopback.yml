@@ -1,0 +1,16 @@
+# FounderOS one box, loopback override (W15-21): the same stack, reachable
+# only from the machine it runs on, with Caddy's own local CA instead of
+# Let's Encrypt. deploy/onebox/smoke.sh runs it:
+#
+#   docker compose -f compose.yml -f compose.loopback.yml up
+#
+# !override replaces the proxy's published ports instead of adding to them,
+# so nothing listens on 80 or 443 of the machine's network.
+
+services:
+  proxy:
+    ports: !override
+      - "127.0.0.1:${FOS_SMOKE_HTTPS_PORT:-9443}:443"
+    environment:
+      FOS_DOMAIN: 127.0.0.1
+      FOS_TLS: internal

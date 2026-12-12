@@ -1,0 +1,377 @@
+{
+ "screen": "studio-queue",
+ "glados_sha": "35231b1b27a69103f6932a7d69dbbe8191375390",
+ "measured": "2026-11-24",
+ "tool": "scripts/fos/parity/capture-gladOS.mjs",
+ "selectors": "scripts/fos/parity/gladOS-regions.json",
+ "captures": {
+  "studio-queue": {
+   "state": "ready",
+   "at": 1440,
+   "url": "/studio/queue",
+   "regions": [
+    "studio-queue.tabs",
+    "studio-queue.summary",
+    "studio-queue.spend",
+    "studio-queue.machines",
+    "studio-queue.tile",
+    "studio-queue.running",
+    "studio-queue.filmstrip",
+    "studio-queue.next",
+    "studio-queue.review"
+   ],
+   "measurement": {
+    "url": "/studio/queue",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 856.06
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 948.06
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 1000,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "studio-queue.tabs": {
+      "id": "studio-queue.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 345.39,
+       "y": 80,
+       "w": 493.61,
+       "h": 39.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 8
+     },
+     "studio-queue.summary": {
+      "id": "studio-queue.summary",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 129.5,
+       "w": 754.66,
+       "h": 144.27
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-queue.spend": {
+      "id": "studio-queue.spend",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 1030.66,
+       "y": 129.5,
+       "w": 377.34,
+       "h": 144.27
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-queue.machines": {
+      "id": "studio-queue.machines",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 323.56,
+       "w": 1144,
+       "h": 60
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 5
+     },
+     "studio-queue.tile": {
+      "id": "studio-queue.tile",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 323.56,
+       "w": 220.8,
+       "h": 60
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 3
+     },
+     "studio-queue.running": {
+      "id": "studio-queue.running",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 457.06,
+       "w": 1144,
+       "h": 237
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-queue.filmstrip": {
+      "id": "studio-queue.filmstrip",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 280,
+       "y": 630.06,
+       "w": 1112,
+       "h": 48
+      },
+      "clipped": true,
+      "sticky": false,
+      "loading": false,
+      "cols": 7
+     },
+     "studio-queue.next": {
+      "id": "studio-queue.next",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 733.56,
+       "w": 1144,
+       "h": 55
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-queue.review": {
+      "id": "studio-queue.review",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 828.06,
+       "w": 1144,
+       "h": 52
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  },
+  "studio-queue--editor": {
+   "state": "editor",
+   "at": 1440,
+   "url": "/studio/queue",
+   "regions": [
+    "studio-queue.tabs",
+    "studio-queue.summary",
+    "studio-queue.spend",
+    "studio-queue.machines",
+    "studio-queue.tile",
+    "studio-queue.running",
+    "studio-queue.review",
+    "studio-queue.modal"
+   ],
+   "measurement": {
+    "url": "/studio/queue",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 856.06
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 948.06
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 1000,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "studio-queue.tabs": {
+      "id": "studio-queue.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 345.39,
+       "y": 80,
+       "w": 493.61,
+       "h": 39.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 8
+     },
+     "studio-queue.summary": {
+      "id": "studio-queue.summary",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 129.5,
+       "w": 754.66,
+       "h": 144.27
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-queue.spend": {
+      "id": "studio-queue.spend",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 1030.66,
+       "y": 129.5,
+       "w": 377.34,
+       "h": 144.27
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-queue.machines": {
+      "id": "studio-queue.machines",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 323.56,
+       "w": 1144,
+       "h": 60
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 5
+     },
+     "studio-queue.tile": {
+      "id": "studio-queue.tile",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 323.56,
+       "w": 220.8,
+       "h": 60
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 3
+     },
+     "studio-queue.running": {
+      "id": "studio-queue.running",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 457.06,
+       "w": 1144,
+       "h": 237
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-queue.review": {
+      "id": "studio-queue.review",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 828.06,
+       "w": 1144,
+       "h": 52
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-queue.modal": {
+      "id": "studio-queue.modal",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 480,
+       "y": 108,
+       "w": 480,
+       "h": 196
+      },
+      "clipped": false,
+      "sticky": true,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  }
+ }
+}

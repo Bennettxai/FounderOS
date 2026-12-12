@@ -1,0 +1,1569 @@
+# Skills routes (spec/modules/M08-skills.md §5). Owner: M08. Generated from a script, then kept by hand. The skills graph is GET /graph?view=skills (brain.yaml).
+tags:
+  - name: Skills
+    description: >-
+      M08: the skills registry (SKILL.md plus files, versioned by content hash), agent links, dependencies, runs,
+      propose-then-create and folder import
+paths:
+  /api/v1/fos/skills:
+    get:
+      tags:
+        - Skills
+      operationId: skillsList
+      summary: List skills
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: q
+          in: query
+          required: false
+          description: Words in the slug, name or description
+          schema:
+            type: string
+        - name: group
+          in: query
+          required: false
+          description: Only this Domain/Group
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          description: 'draft, live, archived or all (default: not archived)'
+          schema:
+            type: string
+            enum:
+              - draft
+              - live
+              - archived
+              - all
+        - name: agent_id
+          in: query
+          required: false
+          description: Only skills linked to this agent
+          schema:
+            type: string
+            format: uuid
+        - name: unused
+          in: query
+          required: false
+          description: 'true: only skills no agent links'
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Skills
+      operationId: skillsCreate
+      summary: Create a draft skill (the one write of propose-then-create)
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkillCreateInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Skill'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/skills/groups:
+    get:
+      tags:
+        - Skills
+      operationId: skillsGroups
+      summary: Every Domain/Group with its skill count
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillGroups'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/skills/timeline:
+    get:
+      tags:
+        - Skills
+      operationId: skillsTimeline
+      summary: When each skill appeared and was archived, for the "Watch it grow" replay (W07-12)
+      description: >-
+        A skill appears at coalesce(origin_created_at, created_at) and leaves at archived_at. At most 5,000 items,
+        ordered by appeared_at, then slug; truncated says more existed. approx is true when appeared_at came from an
+        import's file times (a modification time, not a creation time).
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: from
+          in: query
+          required: false
+          description: Only skills that appeared at or after this time
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: false
+          description: Only skills that appeared at or before this time
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillTimeline'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/skills/view-prefs:
+    get:
+      tags:
+        - Skills
+      operationId: skillsViewPrefsGet
+      summary: The caller's own tree layout and grouping (defaults when unset) (W07-14)
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillViewPrefs'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Skills
+      operationId: skillsViewPrefsPut
+      summary: Save the caller's own tree layout and grouping; touches only the caller's row (W07-14)
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkillViewPrefsInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillViewPrefs'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/skills/{slug}:
+    get:
+      tags:
+        - Skills
+      operationId: skillsGet
+      summary: One skill with its body, files, links, dependencies and index state
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 60
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Skill'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags:
+        - Skills
+      operationId: skillsPatch
+      summary: >-
+        Change the description, placement or status; a description or placement change is a new version. Archiving and
+        restoring need admin.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 60
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkillPatchInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Skill'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/skills/{slug}/files:
+    get:
+      tags:
+        - Skills
+      operationId: skillsFiles
+      summary: The files of a version (default the current one)
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 60
+        - name: sha
+          in: query
+          required: false
+          description: A version sha (64 hex chars, or the first 12)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillFiles'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/skills/{slug}/files/content:
+    get:
+      tags:
+        - Skills
+      operationId: skillsFileContent
+      summary: 'One file: text up to 1 MB inline, anything else as a 15 min signed URL'
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 60
+        - name: path
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: sha
+          in: query
+          required: false
+          description: A version sha
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillFileContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/skills/{slug}/versions:
+    get:
+      tags:
+        - Skills
+      operationId: skillsVersions
+      summary: Every version, newest first
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 60
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillVersions'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/skills/{slug}/versions/{sha}:
+    get:
+      tags:
+        - Skills
+      operationId: skillsVersion
+      summary: One version with its body
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 60
+        - name: sha
+          in: path
+          required: true
+          description: A version sha (64 hex chars, or the first 12)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillVersionBody'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/skills/{slug}/runs:
+    get:
+      tags:
+        - Skills
+      operationId: skillsRuns
+      summary: Runs that loaded the skill (private runs of others are left out) with 7 d, 30 d and all-time counts
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 60
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillRuns'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/skills/propose:
+    post:
+      tags:
+        - Skills
+      operationId: skillsPropose
+      summary: Propose a Domain/Group and a name for a description. Writes nothing.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkillProposeInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillProposal'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/skills/{slug}/body:
+    put:
+      tags:
+        - Skills
+      operationId: skillsPutBody
+      summary: Save a new SKILL.md (and optionally replace the other files); a new version when the sha differs
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 60
+        - name: If-Match
+          in: header
+          required: true
+          description: The current_sha the edit started from; anything else is 409 stale_version
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkillBodyInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Skill'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/SkillTooLarge'
+  /api/v1/fos/skills/{slug}/agents:
+    post:
+      tags:
+        - Skills
+      operationId: skillsLinkAgent
+      summary: Link the skill to an agent, pinned to a version or following the current one
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 60
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkillLinkInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillLink'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/skills/{slug}/agents/{agent_id}:
+    delete:
+      tags:
+        - Skills
+      operationId: skillsUnlinkAgent
+      summary: Unlink an agent
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 60
+        - name: agent_id
+          in: path
+          required: true
+          description: The agent
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: No Content
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/skills/{slug}/deps:
+    post:
+      tags:
+        - Skills
+      operationId: skillsAddDep
+      summary: Say the skill builds on another; a cycle is refused with its path
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 60
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkillDepInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillDep'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/skills/{slug}/deps/{builds_on}:
+    delete:
+      tags:
+        - Skills
+      operationId: skillsRemoveDep
+      summary: Remove a dependency
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 60
+        - name: builds_on
+          in: path
+          required: true
+          description: The slug it builds on
+          schema:
+            type: string
+      responses:
+        '204':
+          description: No Content
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/skills/{slug}/reindex:
+    post:
+      tags:
+        - Skills
+      operationId: skillsReindex
+      summary: Send the current SKILL.md to the brain again
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 60
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillReindexAccepted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/skills/import:
+    post:
+      tags:
+        - Skills
+      operationId: skillsImport
+      summary: 'Dry run of a folder import: parse every SKILL.md, compare with the registry and keep the upload for 1 h'
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      description: >-
+        multipart/form-data: repeated files with a repeated paths field in the same order (each file's path relative to
+        the chosen folder, since multipart file names drop directories). A skill is a directory holding SKILL.md; .git/,
+        node_modules/ and .DS_Store are ignored; absolute paths, .., NUL and paths over 255 chars are refused. Limits:
+        500 skills, 100 files per skill, 1 MB per file, 25 MB in all.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SkillImportUpload'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillImportCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/SkillTooLarge'
+  /api/v1/fos/skills/import/{id}/commit:
+    post:
+      tags:
+        - Skills
+      operationId: skillsImportCommit
+      summary: >-
+        Commit a dry run: create new skills, update changed ones only when asked; a second commit returns the stored
+        result
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The import
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkillImportCommitInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SkillImportResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/SkillImportExpired'
+components:
+  schemas:
+    SkillsDomainCount:
+      type: object
+      description: One domain in view=skills meta.domains (W07).
+      required:
+        - name
+        - count
+        - groups
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+          minimum: 0
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillsGroupCount'
+    SkillsGroupCount:
+      type: object
+      description: One group inside a domain; name is the bare group name (for example "Calls"), not "Domain/Group".
+      required:
+        - name
+        - count
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+          minimum: 0
+    SkillStatus:
+      type: string
+      enum:
+        - draft
+        - live
+        - archived
+    SkillOEState:
+      type: string
+      enum:
+        - pending
+        - indexed
+        - failed
+        - not_configured
+    SkillSummary:
+      type: object
+      required: [slug, name, description, domain, group, status, version, agents_count, runs_30d, last_run_at, oe_state]
+      properties:
+        slug:
+          type: string
+          description: Kebab case, at most 60 chars; it never changes (a rename is a new skill).
+        name:
+          type: string
+          description: The frontmatter name, at most 64 chars.
+        description:
+          type: string
+          description: The frontmatter description, at most 1,024 chars.
+        domain:
+          type: string
+        group:
+          type: string
+        status:
+          $ref: '#/components/schemas/SkillStatus'
+        version:
+          type: string
+          description: The current version sha's first 12 hex chars.
+        agents_count:
+          type: integer
+        runs_30d:
+          type: integer
+        last_run_at:
+          type: [string, 'null']
+          format: date-time
+        oe_state:
+          $ref: '#/components/schemas/SkillOEState'
+    SkillFile:
+      type: object
+      required: [path, size, sha256]
+      properties:
+        path:
+          type: string
+        size:
+          type: integer
+        sha256:
+          type: string
+    SkillUsedBy:
+      type: object
+      required: [agent_id, name, slug, pinned_sha]
+      properties:
+        agent_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        pinned_sha:
+          type: [string, 'null']
+          description: The pinned version's full sha; null follows the current version.
+    SkillOE:
+      type: object
+      required: [state, indexed_sha, signal_id, error, attempts, retry_at]
+      properties:
+        state:
+          $ref: '#/components/schemas/SkillOEState'
+        indexed_sha:
+          type: [string, 'null']
+        signal_id:
+          type: [string, 'null']
+        error:
+          type: [string, 'null']
+          description: OptimalEngine's real error when indexing failed.
+        attempts:
+          type: integer
+        retry_at:
+          type: [string, 'null']
+          format: date-time
+          description: The next retry (1, 5 and 30 min after a failure, then none).
+    SkillReadRef:
+      type: object
+      required: [slug, known]
+      properties:
+        slug:
+          type: string
+        known:
+          type: [boolean, 'null']
+          description: Whether the brain has a folder with this slug; null when the brain couldn't be asked.
+    Skill:
+      type: object
+      description: A SkillSummary plus the body, files, links, dependencies and index state.
+      required: [slug, name, description, domain, group, status, version, agents_count, runs_30d, last_run_at, oe_state,
+        id, current_sha, body, frontmatter, files, used_by, builds_on, used_in, reads, warnings, oe, source, created_by, created_at, updated_at]
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        domain:
+          type: string
+        group:
+          type: string
+        status:
+          $ref: '#/components/schemas/SkillStatus'
+        version:
+          type: string
+        agents_count:
+          type: integer
+        runs_30d:
+          type: integer
+        last_run_at:
+          type: [string, 'null']
+          format: date-time
+        oe_state:
+          $ref: '#/components/schemas/SkillOEState'
+        id:
+          type: string
+          format: uuid
+        current_sha:
+          type: string
+        body:
+          type: string
+          description: The full SKILL.md of the current version.
+        frontmatter:
+          type: object
+          additionalProperties: {}
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillFile'
+        used_by:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillUsedBy'
+        builds_on:
+          type: array
+          items:
+            type: string
+        used_in:
+          type: array
+          items:
+            type: string
+        reads:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillReadRef'
+        warnings:
+          type: array
+          items:
+            type: string
+        oe:
+          $ref: '#/components/schemas/SkillOE'
+        source:
+          type: string
+          enum: [builder, import, api]
+        created_by:
+          type: [string, 'null']
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    SkillList:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillSummary'
+        next_cursor:
+          type: [string, 'null']
+    SkillGroups:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [domain, group, count]
+            properties:
+              domain:
+                type: string
+              group:
+                type: string
+              count:
+                type: integer
+    SkillFiles:
+      type: object
+      required: [files]
+      properties:
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillFile'
+    SkillFileContent:
+      type: object
+      required: [path]
+      properties:
+        path:
+          type: string
+        content:
+          type: string
+          description: Text files up to 1 MB.
+        signed_url:
+          type: string
+          description: Anything else, signed for 15 min.
+        expires_at:
+          type: string
+          format: date-time
+    SkillVersion:
+      type: object
+      required: [sha, created_at, created_by, files]
+      properties:
+        sha:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        created_by:
+          type: [string, 'null']
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillFile'
+    SkillVersions:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillVersion'
+    SkillVersionBody:
+      type: object
+      required: [sha, body, frontmatter, files, created_at, created_by]
+      properties:
+        sha:
+          type: string
+        body:
+          type: string
+        frontmatter:
+          type: object
+          additionalProperties: {}
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillFile'
+        created_at:
+          type: string
+          format: date-time
+        created_by:
+          type: [string, 'null']
+    SkillRunItem:
+      type: object
+      required: [run_id, agent, at, ok, version, href]
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        agent:
+          type: object
+          required: [id, name]
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+        at:
+          type: string
+          format: date-time
+        ok:
+          type: [boolean, 'null']
+        version:
+          type: string
+        href:
+          type: string
+          description: The run in the M05 run feed.
+    SkillRunStats:
+      type: object
+      required: [d7, d30, total, last_at, daily]
+      properties:
+        d7:
+          type: integer
+        d30:
+          type: integer
+        total:
+          type: integer
+        last_at:
+          type: [string, 'null']
+          format: date-time
+        daily:
+          type: array
+          description: Runs per day for the last 30 days, oldest first.
+          items:
+            type: integer
+    SkillRuns:
+      type: object
+      required: [items, next_cursor, stats]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillRunItem'
+        next_cursor:
+          type: [string, 'null']
+        stats:
+          $ref: '#/components/schemas/SkillRunStats'
+    SkillProposeInput:
+      type: object
+      required: [description]
+      properties:
+        description:
+          type: string
+          maxLength: 1024
+    SkillPlacement:
+      type: object
+      required: [domain, group, path]
+      properties:
+        domain:
+          type: string
+        group:
+          type: string
+        path:
+          type: string
+          description: Domain/Group/name
+    SkillProposal:
+      type: object
+      required: [proposed, alternates, name, collision]
+      properties:
+        proposed:
+          $ref: '#/components/schemas/SkillPlacement'
+        alternates:
+          type: array
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/SkillPlacement'
+        name:
+          type: string
+        collision:
+          type: boolean
+          description: A skill with this name exists.
+        suggestion:
+          type: string
+          description: The first free name with a -2, -3 ... suffix (only on a collision).
+    SkillCreateInput:
+      type: object
+      required: [name, description, domain, group]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          maxLength: 1024
+        domain:
+          type: string
+          maxLength: 60
+        group:
+          type: string
+          maxLength: 60
+    SkillPatchInput:
+      type: object
+      properties:
+        description:
+          type: string
+          maxLength: 1024
+        domain:
+          type: string
+          maxLength: 60
+        group:
+          type: string
+          maxLength: 60
+        status:
+          $ref: '#/components/schemas/SkillStatus'
+    SkillBodyInput:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          description: The full SKILL.md, at most 200 KB; its frontmatter name must stay the slug.
+        files:
+          type: array
+          description: When sent, replaces every file but SKILL.md (GROUP carries over unless listed). At most 100, 1 MB each.
+          items:
+            type: object
+            required: [path, content_base64]
+            properties:
+              path:
+                type: string
+              content_base64:
+                type: string
+    SkillLinkInput:
+      type: object
+      required: [agent_id]
+      properties:
+        agent_id:
+          type: string
+          description: The agent's id (a slug or exact name also resolves).
+        pinned_sha:
+          type: [string, 'null']
+          description: A version sha (or its first 12 chars); null or latest follows the current version.
+    SkillLink:
+      type: object
+      required: [agent_id, skill, pinned_sha]
+      properties:
+        agent_id:
+          type: string
+          format: uuid
+        skill:
+          type: string
+        pinned_sha:
+          type: [string, 'null']
+    SkillDepInput:
+      type: object
+      required: [builds_on]
+      properties:
+        builds_on:
+          type: string
+    SkillDep:
+      type: object
+      required: [skill, builds_on, source]
+      properties:
+        skill:
+          type: string
+        builds_on:
+          type: string
+        source:
+          type: string
+          enum: [frontmatter, manual]
+    SkillReindexAccepted:
+      type: object
+      required: [state]
+      properties:
+        state:
+          $ref: '#/components/schemas/SkillOEState'
+    SkillImportUpload:
+      type: object
+      required: [files, paths]
+      properties:
+        files:
+          type: array
+          items:
+            type: string
+            format: binary
+        paths:
+          type: array
+          description: One per file, in the same order, relative to the chosen folder.
+          items:
+            type: string
+        last_modified:
+          type: array
+          description: >-
+            Optional, one per file in the same order: the browser's File.lastModified in ms since the epoch. A new
+            skill's origin_created_at becomes its earliest file time, with origin_approx true (W07-13).
+          items:
+            type: integer
+            format: int64
+    SkillLayoutPref:
+      type: string
+      enum: [auto, radial, columns]
+    SkillGroupByPref:
+      type: string
+      enum: [domain, department, agent]
+    SkillViewPrefs:
+      type: object
+      required: [layout, group_by]
+      properties:
+        layout:
+          $ref: '#/components/schemas/SkillLayoutPref'
+        group_by:
+          $ref: '#/components/schemas/SkillGroupByPref'
+    SkillViewPrefsInput:
+      type: object
+      properties:
+        layout:
+          $ref: '#/components/schemas/SkillLayoutPref'
+        group_by:
+          $ref: '#/components/schemas/SkillGroupByPref'
+    SkillTimelineItem:
+      type: object
+      required: [slug, name, domain, group, appeared_at, approx, archived_at]
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        domain:
+          type: string
+        group:
+          type: string
+        appeared_at:
+          type: string
+          format: date-time
+        approx:
+          type: boolean
+          description: appeared_at came from an import's file times
+        archived_at:
+          type: string
+          format: date-time
+          nullable: true
+    SkillTimeline:
+      type: object
+      required: [items, first_at, now, truncated]
+      properties:
+        items:
+          type: array
+          maxItems: 5000
+          items:
+            $ref: '#/components/schemas/SkillTimelineItem'
+        first_at:
+          type: string
+          format: date-time
+          nullable: true
+        now:
+          type: string
+          format: date-time
+        truncated:
+          type: boolean
+    SkillPlacementRef:
+      type: object
+      required: [domain, group]
+      properties:
+        domain:
+          type: string
+        group:
+          type: string
+    SkillsMovedEvent:
+      type: object
+      description: >-
+        Data of the skills.moved event on topic skills, sent when a PATCH changes a skill's domain or group.
+        skills.created, skills.archived and skills.restored carry slug, domain and group.
+      required: [slug, from, to]
+      properties:
+        slug:
+          type: string
+        from:
+          $ref: '#/components/schemas/SkillPlacementRef'
+        to:
+          $ref: '#/components/schemas/SkillPlacementRef'
+    SkillImportRow:
+      type: object
+      required: [slug, name, group, dir, result, reason, files, size, sha, builds_on, warnings]
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        group:
+          type: string
+        dir:
+          type: string
+        result:
+          type: string
+          enum: [new, update, unchanged, invalid, skipped]
+        reason:
+          type: [string, 'null']
+        files:
+          type: integer
+        size:
+          type: integer
+        sha:
+          type: string
+        builds_on:
+          type: array
+          items:
+            type: string
+        warnings:
+          type: array
+          items:
+            type: string
+    SkillImportReport:
+      type: object
+      required: [skills, counts, total_files, total_size, ignored_files, limits]
+      properties:
+        skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillImportRow'
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+        total_files:
+          type: integer
+        total_size:
+          type: integer
+        ignored_files:
+          type: integer
+        limits:
+          type: object
+          additionalProperties: {}
+    SkillImportCreated:
+      type: object
+      required: [import_id, report, expires_at]
+      properties:
+        import_id:
+          type: string
+          format: uuid
+        report:
+          $ref: '#/components/schemas/SkillImportReport'
+        expires_at:
+          type: string
+          format: date-time
+    SkillImportCommitInput:
+      type: object
+      properties:
+        update_changed:
+          type: boolean
+        skip:
+          type: array
+          items:
+            type: string
+    SkillImportResult:
+      type: object
+      required: [created, updated, unchanged, skipped, failed]
+      properties:
+        created:
+          type: integer
+        updated:
+          type: integer
+        unchanged:
+          type: integer
+        skipped:
+          type: integer
+        failed:
+          type: array
+          items:
+            type: object
+            required: [slug, reason]
+            properties:
+              slug:
+                type: string
+              reason:
+                type: string
+  responses:
+    SkillTooLarge:
+      description: 'too_large: over a size cap'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    SkillImportExpired:
+      description: 'import_expired: the dry run is over 1 h old'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

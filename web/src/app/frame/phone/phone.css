@@ -1,0 +1,125 @@
+/*
+ * The phone rules (W14-02, W14-03; spec/v2/workstreams/W14-mobile.md §4.2).
+ * They apply while the phone shell is mounted (html[data-fos-phone]), so the
+ * desktop and Electron never see them. Tokens only: no raw colours.
+ *
+ * - Targets: every interactive element is at least 44 x 44 px (an inline link
+ *   in running text is the exception).
+ * - Inputs: 16 px or more, so iOS doesn't zoom on focus.
+ * - No hover-only control: controls a hover would reveal are always shown.
+ * - View-only routes: write controls (data-fos-write) aren't drawn.
+ *
+ * The bottom bar is the kit DockTabBar (L-W14-1): its items, active state,
+ * raised Capture and safe-area padding are the kit's, so nothing here styles it.
+ */
+
+:root[data-fos-phone] body {
+  /* The phone lays out at the viewport's width; nothing scrolls sideways. */
+  overscroll-behavior-x: none;
+}
+
+/*
+ * In the base layer, so a screen's own larger size (min-h-12 on a decide
+ * button) still wins, while every smaller control is lifted to 44 px.
+ */
+@layer base {
+  :root[data-fos-phone]
+    :is(
+      button,
+      [role='button'],
+      [role='tab'],
+      [role='menuitem'],
+      [role='menuitemradio'],
+      [role='menuitemcheckbox'],
+      [role='option'],
+      [role='combobox'],
+      [role='link'],
+      select,
+      summary,
+      a[href]:not(:is(p, li > span, figcaption, td) a)
+    ):not([data-slot='drawer-handle'], [aria-hidden='true'], [hidden]) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* A kit button rendered as a link is a target even inside running text. */
+  :root[data-fos-phone] a[href][data-slot='button'] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Tabs and pill rows keep one line and scroll inside themselves instead of the page. */
+:root[data-fos-phone] [data-slot='pill-nav'] {
+  min-width: 0;
+  max-width: 100%;
+}
+:root[data-fos-phone] [role='tablist'] {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+:root[data-fos-phone] :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden']), textarea, select, [contenteditable='true']) {
+  font-size: max(16px, 1em);
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* An inline element can't take a min size: a span or icon acting as a button lays out as a box. */
+:root[data-fos-phone] :is(span, i, svg)[role='button'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Small toggles get a 44 px row: the label (or the control's own box) is the target. */
+:root[data-fos-phone] :is([role='switch'], [role='checkbox'], [role='radio'], input[type='checkbox'], input[type='radio']) {
+  position: relative;
+}
+:root[data-fos-phone] :is([role='switch'], [role='checkbox'], [role='radio'], input[type='checkbox'], input[type='radio'])::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2));
+}
+
+/* No hover-only controls: what a hover reveals on a desktop is simply shown. */
+:root[data-fos-phone] :is([class*='group-hover:opacity'], [class*='hover:opacity-100'], [class*='group-focus-within:opacity']) {
+  opacity: 1 !important;
+}
+
+/* View-only routes: write controls aren't drawn (the write guard is the second line). */
+:root[data-fos-phone][data-fos-view-only] [data-fos-write] {
+  display: none !important;
+}
+
+/* Wide content fits the width: tables scroll inside their card, never the page. */
+:root[data-fos-phone] main :is(table) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+:root[data-fos-phone] main :is(pre, [data-slot='code-block']) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+:root[data-fos-phone] main [data-slot='page'] {
+  padding-inline: 16px;
+  padding-block: 16px;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Grid columns never grow past the phone: a wide child (a tab row, a date) scrolls inside itself. */
+:root[data-fos-phone] main [data-slot='page-body'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-fos-phone] main :is([data-slot='page-body'], [data-slot='page']) > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Content Lab's Ideas panes bleed 20 px past their card on a desktop; on a phone the card's own inset is smaller. */
+:root[data-fos-phone] .lab-ideas-panes {
+  margin-inline: 0;
+}

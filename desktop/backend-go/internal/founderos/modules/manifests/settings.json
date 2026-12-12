@@ -1,0 +1,57 @@
+{
+  "id": "settings",
+  "name": "Settings",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "settings",
+  "group": "System",
+  "order": 150,
+  "routes": [
+    {
+      "path": "/settings",
+      "title": "Settings"
+    },
+    {
+      "path": "/settings/appearance",
+      "title": "Appearance"
+    },
+    {
+      "path": "/settings/danger",
+      "title": "Danger zone"
+    },
+    {
+      "path": "/settings/models",
+      "title": "Models"
+    },
+    {
+      "path": "/settings/notifications",
+      "title": "Notifications"
+    },
+    {
+      "path": "/settings/people",
+      "title": "People"
+    },
+    {
+      "path": "/settings/security",
+      "title": "Security"
+    },
+    {
+      "path": "/settings/setup",
+      "title": "Setup"
+    }
+  ],
+  "windows": [],
+  "permissions": [
+    "read:connections",
+    "write:settings"
+  ],
+  "data": [
+    "connections"
+  ],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "settings",
+    "setup": [],
+    "private": false
+  }
+}

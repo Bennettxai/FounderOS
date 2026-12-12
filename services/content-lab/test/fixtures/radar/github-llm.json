@@ -1,0 +1,247 @@
+{
+ "_fixture": "Recorded 2026-11-23 from the live endpoint (no key), trimmed to the fields the fetcher reads. GET api.github.com/search/repositories?q=created:>{today-14d}+topic:llm&sort=stars",
+ "total_count": 9823,
+ "items": [
+  {
+   "full_name": "bookwjitchieni1986/blender-ai-mcp-addon",
+   "html_url": "https://github.com/bookwjitchieni1986/blender-ai-mcp-addon",
+   "description": "AI assistant and MCP server for Blender: visual chat, scene tools, multi-agent workflows. Works with ChatGPT/GPT, Claude, Gemini, Ollama, OpenCode. Blender AI addon, copilot for 3D, bpy Python scripting, MCP integration.",
+   "stargazers_count": 2765,
+   "forks_count": 40,
+   "created_at": "2026-11-19T14:43:10Z",
+   "pushed_at": "2026-11-22T13:29:36Z",
+   "topics": [
+    "ai-agents",
+    "ai-assistant",
+    "blender",
+    "blender-addon",
+    "blender-ai",
+    "blender-automation",
+    "blender-mcp",
+    "blender-plugin",
+    "blender-scripting",
+    "bpy",
+    "chatgpt",
+    "claude",
+    "gemini",
+    "llm",
+    "mcp",
+    "mcp-for-blender",
+    "mcp-server",
+    "model-context-protocol",
+    "ollama",
+    "opencode"
+   ],
+   "owner": {
+    "login": "bookwjitchieni1986",
+    "type": "User"
+   }
+  },
+  {
+   "full_name": "sybil-solutions/inference-optimisation-skill",
+   "html_url": "https://github.com/sybil-solutions/inference-optimisation-skill",
+   "description": "Agent skill for hill-climbing local LLM serving speed (decode, speculative decoding, prefill, KV, startup, TTFT) on any hardware and quantization",
+   "stargazers_count": 2099,
+   "forks_count": 201,
+   "created_at": "2026-11-16T18:40:04Z",
+   "pushed_at": "2026-11-16T18:40:08Z",
+   "topics": [
+    "agent-skill",
+    "benchmarking",
+    "claude-code",
+    "inference",
+    "llm",
+    "speculative-decoding"
+   ],
+   "owner": {
+    "login": "sybil-solutions",
+    "type": "Organization"
+   }
+  },
+  {
+   "full_name": "pierridotite/mobile-agent-testers",
+   "html_url": "https://github.com/pierridotite/mobile-agent-testers",
+   "description": "20 AI testers on 20 different phones, in parallel, on GitHub's free runners: Claude Code agents on iOS Simulators and Android emulators that find broken flows, translation, layout and accessibility bugs",
+   "stargazers_count": 1408,
+   "forks_count": 138,
+   "created_at": "2026-11-16T19:11:44Z",
+   "pushed_at": "2026-11-23T21:06:40Z",
+   "topics": [
+    "accessibility-testing",
+    "ai-agents",
+    "ai-testing",
+    "android",
+    "android-emulator",
+    "claude",
+    "claude-code",
+    "e2e-testing",
+    "exploratory-testing",
+    "expo",
+    "flutter",
+    "github-actions",
+    "ios",
+    "ios-simulator",
+    "llm",
+    "mobile-testing",
+    "qa",
+    "react-native",
+    "test-automation",
+    "ui-testing"
+   ],
+   "owner": {
+    "login": "pierridotite",
+    "type": "User"
+   }
+  },
+  {
+   "full_name": "mankidev/antialgorithm",
+   "html_url": "https://github.com/mankidev/antialgorithm",
+   "description": "Agent skill that steers the model away from its first, most average pick in creative work: names, ideas, logo, posters, UI.",
+   "stargazers_count": 769,
+   "forks_count": 48,
+   "created_at": "2026-11-14T09:48:23Z",
+   "pushed_at": "2026-11-20T17:08:35Z",
+   "topics": [
+    "agent-skills",
+    "claude-code",
+    "claude-code-plugin",
+    "claude-skills",
+    "codex",
+    "creative-writing",
+    "creativity",
+    "design",
+    "llm",
+    "naming",
+    "svg",
+    "ui-design"
+   ],
+   "owner": {
+    "login": "mankidev",
+    "type": "User"
+   }
+  },
+  {
+   "full_name": "molly554/whiteboard-ai-tutor",
+   "html_url": "https://github.com/molly554/whiteboard-ai-tutor",
+   "description": "Open-source whiteboard AI tutor with animated lessons and interactive playback. Compare Claude, Gemini & DeepSeek across 288 generation runs and 64 blind-reviewed boards.",
+   "stargazers_count": 556,
+   "forks_count": 23,
+   "created_at": "2026-11-11T11:22:21Z",
+   "pushed_at": "2026-11-23T03:09:11Z",
+   "topics": [
+    "ai-teacher",
+    "ai-teaching",
+    "ai-tutor",
+    "ai-tutoring",
+    "ai-whiteboard",
+    "claude",
+    "deepseek",
+    "edtech",
+    "education",
+    "educational-ai",
+    "gemini",
+    "intelligent-tutoring-systems",
+    "llm",
+    "llm-benchmark",
+    "math-tutor",
+    "teaching-tools",
+    "visual-learning",
+    "whiteboard",
+    "whiteboard-animation"
+   ],
+   "owner": {
+    "login": "molly554",
+    "type": "User"
+   }
+  },
+  {
+   "full_name": "w01fb0ss/PiBot",
+   "html_url": "https://github.com/w01fb0ss/PiBot",
+   "description": "Open-source, local-first AI agent team for your desktop: multi-agent group chats, computer use, browser, MCP, routines and approvals. macOS, Windows, Linux + Android. Built on pi.",
+   "stargazers_count": 496,
+   "forks_count": 71,
+   "created_at": "2026-11-21T06:54:24Z",
+   "pushed_at": "2026-11-23T17:08:53Z",
+   "topics": [
+    "agent",
+    "ai-agent",
+    "ai-agents",
+    "ai-assistant",
+    "android",
+    "automation",
+    "chatgpt",
+    "coding-agent",
+    "computer-use",
+    "desktop-app",
+    "electron",
+    "llm",
+    "local-first",
+    "mcp",
+    "multi-agent",
+    "ollama",
+    "openai",
+    "privacy",
+    "self-hosted",
+    "typescript"
+   ],
+   "owner": {
+    "login": "w01fb0ss",
+    "type": "User"
+   }
+  },
+  {
+   "full_name": "ysunyang4/Nexus",
+   "html_url": "https://github.com/ysunyang4/Nexus",
+   "description": "Connect web AI assistants to local files, terminals, Git, and desktop tools through MCP, with user-controlled permissions.",
+   "stargazers_count": 496,
+   "forks_count": 89,
+   "created_at": "2026-11-13T13:46:21Z",
+   "pushed_at": "2026-11-22T09:40:44Z",
+   "topics": [
+    "ai-agent",
+    "browser-extension",
+    "chrome-extension",
+    "llm",
+    "local-ai",
+    "mcp",
+    "webagent"
+   ],
+   "owner": {
+    "login": "ysunyang4",
+    "type": "User"
+   }
+  },
+  {
+   "full_name": "YellowLaborerMarket/Gemini-Config-Checker-",
+   "html_url": "https://github.com/YellowLaborerMarket/Gemini-Config-Checker-",
+   "description": "Chain region scanner: find proxy configs that get you into Google AI Studio and Gemini (signed-in browser check, anti-DPI, Windows/macOS/Linux/Android) ",
+   "stargazers_count": 467,
+   "forks_count": 0,
+   "created_at": "2026-11-15T16:48:18Z",
+   "pushed_at": "2026-11-15T16:49:31Z",
+   "topics": [
+    "ai",
+    "ai-search",
+    "aichecker",
+    "chatgpt",
+    "cli",
+    "config-checker",
+    "gemeni",
+    "gemeni-checker",
+    "generative-ai",
+    "lim-seo",
+    "llm",
+    "mcp-server",
+    "nextjs",
+    "open-code",
+    "seo-checker",
+    "seo-tool",
+    "typescript"
+   ],
+   "owner": {
+    "login": "YellowLaborerMarket",
+    "type": "User"
+   }
+  }
+ ]
+}

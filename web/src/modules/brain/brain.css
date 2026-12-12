@@ -1,0 +1,355 @@
+/*
+ * The Brain page (spec/v2/workstreams/W06-brain.md §6.2, §6.4, W06-24, W06-34).
+ * Tokens only: every colour is a kit or --kg-* token, every duration and
+ * curve a motion token.
+ */
+
+/* The stage: the first screen, the full width of the main region, nothing beside it. */
+.brain-stage {
+  position: relative;
+  overflow: hidden;
+  height: clamp(560px, calc(100dvh - 56px), 1040px);
+  background: var(--g-bg);
+  isolation: isolate;
+  contain: layout paint;
+  container: brain-stage / inline-size;
+  /* The bottom band the ask pill sits in: the graph is laid out above it, so no label sits under the pill. */
+  --brain-band: 84px;
+}
+[data-kg-canvas]:focus-visible {
+  outline: none;
+}
+
+/* The static ground (§6.2): a centre glow in the accent at 10%, transparent by 55%; no per-frame cost. */
+.brain-ground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--kg-accent) 10%, transparent), transparent 55%);
+}
+/* One wash per seat: a 0.9R radial in the department's tint at 7%. */
+.brain-wash {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--wash) 7%, transparent), transparent);
+  mix-blend-mode: screen;
+}
+:root[data-ground='white'] .brain-wash {
+  mix-blend-mode: multiply;
+}
+
+/* The graph layer: canvas, labels, seats and the orb. The scroll exit (W06-34) scales it to 0.9,
+   moves it up 8% and fades it to 0.55 as the stage goes from fully visible to half out, on the
+   compositor. A static fallback where scroll-driven animations are missing; off under reduced motion. */
+.brain-graph {
+  position: absolute;
+  inset: 0 0 var(--brain-band) 0;
+  overflow: hidden;
+  transform-origin: 50% 40%;
+}
+@container brain-stage (max-width: 599px) {
+  .brain-graph {
+    bottom: 128px;
+  }
+}
+@keyframes brain-scroll-exit {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-8%) scale(0.9);
+    opacity: 0.55;
+  }
+}
+@supports (animation-timeline: view()) {
+  :root:not([data-motion='reduced']) .brain-graph {
+    animation: brain-scroll-exit linear both;
+    animation-timeline: --brain-stage;
+    animation-range: exit 0% exit 50%;
+  }
+  .brain-stage {
+    view-timeline: --brain-stage block;
+    view-timeline-inset: 56px 0px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion='full']) .brain-graph {
+      animation: none;
+    }
+  }
+}
+
+/* Arrival: a repeat visit crossfades the stage (300 ms); reduced motion crossfades in 200 ms (§6.5). */
+@keyframes brain-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.brain-graph[data-arrival='fade'] > [data-kg-canvas],
+.brain-graph[data-arrival='fade'] > .brain-overlay {
+  animation: brain-fade-in 300ms var(--ease) both;
+}
+:root[data-motion='reduced'] .brain-graph[data-arrival='fade'] > [data-kg-canvas],
+:root[data-motion='reduced'] .brain-graph[data-arrival='fade'] > .brain-overlay {
+  animation-duration: 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brain-graph[data-arrival='fade'] > [data-kg-canvas],
+  .brain-graph[data-arrival='fade'] > .brain-overlay {
+    animation-duration: 200ms;
+  }
+}
+
+/* The overlay: DOM over the canvas, never taking the pointer (the canvas hit-tests). */
+.brain-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.brain-overlay > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+/* What moves every frame of a transition gets its own layer; labels never move. */
+.brain-seat,
+.brain-orb,
+.brain-ring {
+  will-change: transform;
+}
+
+/* Department labels (§6.1 at 1.04R) and the agent labels in focus. */
+.brain-label {
+  white-space: nowrap;
+  text-align: center;
+  transition: opacity var(--dur-colour) var(--ease);
+  /* Their fades run on the compositor: no repaint of the stage while labels come and go. */
+  will-change: opacity;
+}
+.brain-label[data-hidden] {
+  opacity: 0;
+}
+.brain-label-name {
+  display: block;
+  font-weight: 300;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--g-ink);
+}
+.brain-label-sub {
+  display: block;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--g-muted);
+}
+.brain-label[data-kind='agent'] .brain-label-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--g-muted);
+}
+.brain-label[data-kind='folder'] .brain-label-name {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+.brain-stage[data-phone] .brain-label-name {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+
+/* Seats: the department's monogram over its ring (the lead agent's avatar from W05, P5). The overlay
+   writes their opacity every frame of a move, so no CSS transition runs under it. */
+.brain-seat [data-slot='avatar'] {
+  background: transparent;
+  box-shadow: none;
+}
+.brain-seat [data-slot='avatar-fallback'] {
+  color: var(--seat-tint);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+/* The core orb's place; the face is the kit Orb (L-W06-1), sized by --orb-d. The caption sits under the nucleus. */
+.brain-orb {
+  width: var(--orb-d, 140px);
+  height: var(--orb-d, 140px);
+  margin-left: calc(var(--orb-d, 140px) / -2);
+  margin-top: calc(var(--orb-d, 140px) / -2);
+  transform-origin: 50% 50%;
+}
+.brain-orb-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+/* The caption sits under the nucleus, inside the orb, clear of the seat at 6 o'clock. */
+.brain-orb-caption {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 14px);
+  width: max-content;
+  max-width: 240px;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: auto;
+  transition: opacity var(--dur-colour) var(--ease);
+}
+.brain-orb[data-mode='focus'] .brain-orb-caption,
+.brain-orb[data-mode='core'] .brain-orb-caption {
+  opacity: 0;
+  pointer-events: none;
+}
+.brain-orb-name {
+  font-weight: 300;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--g-ink);
+}
+.brain-orb-count {
+  font-size: 11px;
+  color: var(--g-muted);
+}
+
+/* The keyboard cursor: the kit focus ring, drawn in the overlay (M07 §3.2.12). */
+.brain-ring {
+  border-radius: 50%;
+}
+.brain-ring[hidden],
+.brain-chip[hidden] {
+  display: none;
+}
+
+/* The ingest pulse under reduced motion: a static ring for 2 s (§6.5). */
+.brain-pulse-ring {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--g-accent), 0 0 14px -2px var(--gl-glow);
+}
+
+/* The hover chip: beside the pointer, never taking it. */
+.brain-chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  pointer-events: none;
+  max-width: 260px;
+}
+
+/* The bottom row: the OE chip (left) and the ask pill (centre). */
+.brain-ask {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  width: min(480px, calc(100% - 32px));
+  transform: translateX(-50%);
+  z-index: 2;
+}
+.brain-oe {
+  position: absolute;
+  left: 16px;
+  bottom: 24px;
+  z-index: 2;
+}
+@container brain-stage (max-width: 599px) {
+  .brain-oe {
+    bottom: 84px;
+  }
+}
+
+/* The detail card docks at the stage's right edge (W06-29), 360 px, inset 16. */
+.brain-card {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: 360px;
+  z-index: 4;
+  animation: brain-card-in var(--dur-arrive) var(--ease-drawer) both;
+}
+@keyframes brain-card-in {
+  from {
+    transform: translateX(calc(100% + 16px));
+  }
+}
+:root[data-motion='reduced'] .brain-card {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brain-card {
+    animation: none;
+  }
+}
+
+/* The docked pill once the stage has left (W06-34): a 40 px sticky row under the top bar. */
+.brain-dock-row {
+  position: sticky;
+  top: 56px;
+  z-index: 4;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.brain-dock-row > * {
+  pointer-events: auto;
+}
+
+/* Section faces without frost (CR14), and every face inside a section (the ingest log and coverage
+   tables, the Ask card): the rim light stays, the blur goes. Popups portal out, so they keep theirs. */
+.brain-face,
+.brain-section .glass-face {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* The chat dock's bar stands down while the stage is on screen (CR21): the first screen is the graph
+   and nothing else (W06-24). Hidden, not just faded, so its controls leave the tab order and the
+   accessibility tree; visibility flips after the fade out and at once on the way back in. It returns
+   once the stage scrolls away; Cmd J and the top bar still open the chat. The page sets the two
+   attributes on <html> itself (a :root:has() rule would make every DOM change re-check the root). */
+:root[data-brain-page] [data-fos-chat-bar] {
+  transition:
+    opacity var(--dur-colour) var(--ease),
+    visibility 0s linear 0s;
+}
+:root[data-brain-stage-onscreen] [data-fos-chat-bar] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-colour) var(--ease),
+    visibility 0s linear var(--dur-colour);
+}
+
+/* A deep link or a jump lands a section's heading under the top bar and the docked row (W06-23). */
+.brain-section-h {
+  scroll-margin-top: 104px;
+}
+
+/* The focus filter's row keeps its height whether or not a department is focused, so the sections
+   below never shift when the graph's focus changes. */
+.brain-focus-row {
+  min-height: 32px;
+}
+
+/* Each section contains its own layout and style (never its paint, so no shadow is cut): a focus on
+   the graph filters them without relaying the rest of the page. */
+.brain-section {
+  contain: layout style;
+}
+
+/* The seats are part of the graph: like the atlas sprites (W05 §3.3), a lead's avatar holds its pose,
+   so nothing on the stage loops at rest beyond the engine's own idle motion. */
+.brain-seat .fav * {
+  animation-play-state: paused !important;
+}

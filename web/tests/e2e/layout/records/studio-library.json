@@ -1,0 +1,88 @@
+{
+  "$schema": "./records.schema.json",
+  "screen": "studio-library",
+  "owner": "W09",
+  "route": "/studio/library",
+  "phase": "P4",
+  "status": "enforced",
+  "source": {
+    "glados_sha": "35231b1b2",
+    "measured": "2026-11-24",
+    "captures": [
+      "studio-library.png",
+      "studio-library--assets.png",
+      "studio-library--rules.png",
+      "studio-library-styles-talking-head-reel.png"
+    ],
+    "measures": "research/v2/layout-measures/gladOS/studio-library.json"
+  },
+  "viewport": {"w": 1440, "h": 900},
+  "content": {"w": 1144},
+  "states": {
+    "styles": {"mock": "studioMock:library_styles", "capture": "studio-library.png"},
+    "assets": {"mock": "studioMock:library_assets", "capture": "studio-library--assets.png"},
+    "rules": {"mock": "studioMock:library_rules", "capture": "studio-library--rules.png"},
+    "style": {"mock": "studioMock:library_style", "capture": "studio-library-styles-talking-head-reel.png"}
+  },
+  "regions": [
+    {"id": "studio-library.tabs", "gladOS": [81, 0, 470, 40]},
+    {"id": "studio-library.queue-bar", "gladOS": [0, 50, 1144, 30]},
+    {
+      "id": "studio-library.subtabs",
+      "fixed": "w",
+      "states": ["styles", "assets", "rules"],
+      "w": 284,
+      "gladOS": [0, 97, 284, 40]
+    },
+    {"id": "studio-library.grid", "cols": 5, "states": ["styles"], "gladOS": [0, 153, 1144, 349]},
+    {
+      "id": "studio-library.card",
+      "parent": "studio-library.grid",
+      "fixed": true,
+      "states": ["styles"],
+      "w": 216,
+      "h": 349,
+      "gladOS": [0, 153, 216, 349]
+    },
+    {"id": "studio-library.assets", "states": ["assets"], "gladOS": [0, 153, 1144, 450]},
+    {"id": "studio-library.rules", "states": ["rules"], "gladOS": [0, 153, 1144, 190]},
+    {
+      "id": "studio-library.player",
+      "fixed": "w",
+      "row": "style",
+      "states": ["style"],
+      "w": 360,
+      "gladOS": [0, 177, 360, 640]
+    },
+    {"id": "studio-library.notes", "row": "style", "states": ["style"], "gladOS": [380, 177, 764, 45]}
+  ],
+  "order": [
+    ["studio-library.tabs"],
+    ["studio-library.queue-bar"],
+    ["studio-library.subtabs"],
+    ["studio-library.grid"],
+    ["studio-library.assets"],
+    ["studio-library.rules"],
+    ["studio-library.player", "studio-library.notes"]
+  ],
+  "children_order": {},
+  "gaps": {"style": 20},
+  "scroll": {"page": true, "inner": []},
+  "tolerance": {"w_pts": 2.5, "h_pct": 6, "gap_px": 8, "align_px": 12, "fixed_px": 8, "keep_h_pct": 50},
+  "overrides": [
+    {
+      "region": "studio-library.subtabs",
+      "check": "width",
+      "tolerance": 28,
+      "reason": "The kit pill-nav pads each pill wider than GladOS's (308 against 284); kit-owned, the four tabs and their order match"
+    },
+    {
+      "region": "studio-library.card",
+      "check": "height",
+      "skip": true,
+      "reason": "Kit v1.2.0 portrait card (L-W09-5) is 216 wide with a 9:16 thumb, so the thumb alone is 384 and the card 453; GladOS's 349 can't hold a 9:16 thumb at 216. CR32 (2026-11-26) takes 453: the width is enforced here and layout/studio-library-styles.spec.ts asserts 216 x 453 (± 4)"
+    }
+  ],
+  "at390": null,
+  "note": "The hub tabs and queue bar, then the sub-tab pill group; Styles in 216 px columns, 5 across; the style page's 360 px player on the left of its notes (research 01 §4). Each state's route (a tab, a style) comes from W09's layoutStates."
+}

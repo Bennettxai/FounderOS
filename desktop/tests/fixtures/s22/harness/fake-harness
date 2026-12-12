@@ -1,0 +1,14 @@
+#!/bin/sh
+# S's fake harness for the Electron suites (S-H-02, S-H-06, S-H-13). The
+# specs copy it into a temporary bin folder under each harness's command
+# name. It records its argv (each argument followed by a NUL, so bytes are
+# exact) and its environment in .s22-out/ under its working folder, prints
+# a marker and exits. It reads nothing and writes nowhere else.
+out="$PWD/.s22-out"
+mkdir -p "$out"
+n="$(basename "$0")-$$"
+: > "$out/$n.argv.tmp"
+for a in "$@"; do printf '%s\0' "$a" >> "$out/$n.argv.tmp"; done
+/usr/bin/env > "$out/$n.env"
+mv "$out/$n.argv.tmp" "$out/$n.argv"
+printf 'fake-harness-done\r\n'

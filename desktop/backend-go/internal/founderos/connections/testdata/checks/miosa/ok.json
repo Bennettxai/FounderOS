@@ -1,0 +1,12 @@
+{
+  "_fixture": {
+    "source": "research/05-services.md \u00a73 (@miosa/sdk credits.balance(): {balance, expires_at})",
+    "verified_live": false,
+    "recorded": "2026-11-22"
+  },
+  "status": 200,
+  "body": {
+    "balance": 99310,
+    "expires_at": null
+  }
+}

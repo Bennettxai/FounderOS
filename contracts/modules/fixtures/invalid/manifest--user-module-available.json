@@ -1,0 +1,12 @@
+{
+  "id": "invoices",
+  "name": "Desktop",
+  "version": "2.2.0",
+  "publisher": "acme",
+  "icon": "monitor",
+  "routes": [],
+  "windows": [],
+  "permissions": [],
+  "data": [],
+  "available": "yes"
+}

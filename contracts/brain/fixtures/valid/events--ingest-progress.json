@@ -1,0 +1,10 @@
+{
+  "type": "ingest.progress",
+  "at": 1765447200000,
+  "agent_id": null,
+  "run_id": null,
+  "ingest_id": "0193a1b2-c3d4-7e5f-8a6b-000000000b02",
+  "source": "upload:pricing.md",
+  "done": 3,
+  "total": 8
+}

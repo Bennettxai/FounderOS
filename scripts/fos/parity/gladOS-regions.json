@@ -1,0 +1,271 @@
+{
+  "about": "GladOS selectors for every record region (W16 §3.7 step 7), measured by capture-gladOS.mjs with web/tests/e2e/layout/harness/measure.ts. A selector is a string, a list (boxes united: a GladOS region with no single element) or {sel, index} (the index-th match). Each screen lists the captures its record is measured from, the state each shows, and (optionally) which regions that capture measures.",
+  "home": {
+    "captures": {
+      "home": {
+        "state": "ready",
+        "regions": [
+          "home.header",
+          "home.left",
+          "home.main",
+          "home.right",
+          "home.heroes",
+          "home.kpis",
+          "home.command",
+          "home.needs-done",
+          "home.inbound",
+          "home.by-category"
+        ]
+      },
+      "home--usage-heatmap": {
+        "state": "ready",
+        "regions": [
+          "home.main",
+          "home.usage"
+        ]
+      }
+    },
+    "regions": {
+      "home.header": ".hg-head",
+      "home.left": ".h6-col-left",
+      "home.main": ".h6-col-main",
+      "home.right": ".h6-col-right",
+      "home.heroes": ".h6-col-main > .hg-heroes",
+      "home.kpis": ".h6-col-main > .hg-stats",
+      "home.command": ".h6-col-main > .hg-interject",
+      "home.needs-done": ".h6-col-main > .hg-today",
+      "home.inbound": ".h6-col-main > .hg-chart",
+      "home.by-category": ".h6-col-main > .hg-chart + .g-card",
+      "home.usage": "[data-home-usage]"
+    }
+  },
+  "usage": {
+    "captures": {
+      "usage--sample": {
+        "state": "ready"
+      }
+    },
+    "regions": {
+      "usage.header": ".g-page-body > .g-section-head",
+      "usage.activity": ".us-heat-card",
+      "usage.hero": ".us-top > .g-hero",
+      "usage.burn": ".us-burn",
+      "usage.volume": {
+        "sel": ".us-mid > .g-card",
+        "index": 0
+      },
+      "usage.models": {
+        "sel": ".us-mid > .g-card",
+        "index": 1
+      },
+      "usage.limits": {
+        "sel": ".us-mid > .g-card",
+        "index": 2
+      },
+      "usage.plans": ".us-plans"
+    }
+  },
+  "brain": {
+    "captures": {
+      "brain": {
+        "state": "ready"
+      }
+    },
+    "regions": {
+      "brain.graph": ".kg-radial",
+      "brain.sections": ".kg-section"
+    }
+  },
+  "skills": {
+    "captures": {
+      "skills": {
+        "state": "ready"
+      },
+      "skills--empty": {
+        "state": "empty"
+      }
+    },
+    "regions": {
+      "skills.header": ".g-page-body > .g-section-head",
+      "skills.search": ".wg-sk-search",
+      "skills.tree": ".wg-sk-tree",
+      "skills.tabs": ".wg-fit",
+      "skills.grid": {
+        "sel": ".wg-sk-grid",
+        "index": 0
+      },
+      "skills.grid-empty": ".wg-fit ~ [data-g=\"GEmpty\"]"
+    }
+  },
+  "blueprint": {
+    "captures": {
+      "blueprint": {
+        "state": "ready"
+      }
+    },
+    "regions": {
+      "blueprint.canvas": ".bh-page",
+      "blueprint.stage": ".bh-canvas",
+      "blueprint.title": ".bh-title",
+      "blueprint.views": ".bh-levels",
+      "blueprint.search": ".bh-search",
+      "blueprint.actions": ".bh-actions",
+      "blueprint.legend": ".bh-kinds",
+      "blueprint.zoom": ".bh-hud-zoom",
+      "blueprint.ask": ".bh-ask"
+    }
+  },
+  "studio-chat": {
+    "captures": {
+      "studio": {
+        "state": "empty"
+      },
+      "studio--chats-open": {
+        "state": "history_open"
+      },
+      "studio--thread": {
+        "state": "thread"
+      },
+      "studio@390": {
+        "state": "empty",
+        "at": 390
+      },
+      "studio--thread@390": {
+        "state": "thread",
+        "at": 390
+      }
+    },
+    "regions": {
+      "studio-chat.tabs": ".hub-tabs",
+      "studio-chat.history": ".sc-side",
+      "studio-chat.main": ".sc-main",
+      "studio-chat.prompt": [
+        ".sc-hello",
+        ".sc-composer-wrap"
+      ],
+      "studio-chat.messages": ".sc-messages",
+      "studio-chat.composer": ".sc-composer-wrap"
+    }
+  },
+  "studio-library": {
+    "captures": {
+      "studio-library": {
+        "state": "styles"
+      },
+      "studio-library--assets": {
+        "state": "assets"
+      },
+      "studio-library--rules": {
+        "state": "rules"
+      },
+      "studio-library-styles-talking-head-reel": {
+        "state": "style"
+      }
+    },
+    "regions": {
+      "studio-library.tabs": ".hub-tabs",
+      "studio-library.queue-bar": ".hub-strip.is-bar",
+      "studio-library.subtabs": ".hub-tabs2",
+      "studio-library.grid": ".gjs-grid",
+      "studio-library.card": {
+        "sel": ".gjs-grid > .gjs-card",
+        "index": 0
+      },
+      "studio-library.assets": ".gja",
+      "studio-library.rules": ".gjr",
+      "studio-library.player": ".gjsp-player",
+      "studio-library.notes": ".gjsp-side"
+    }
+  },
+  "studio-queue": {
+    "captures": {
+      "studio-queue": {
+        "state": "ready"
+      },
+      "studio-queue--editor": {
+        "state": "editor"
+      }
+    },
+    "regions": {
+      "studio-queue.tabs": ".hub-tabs",
+      "studio-queue.summary": ".hub-strip.is-queue",
+      "studio-queue.spend": ".gjq-spend",
+      "studio-queue.machines": ".gjq-tiles",
+      "studio-queue.tile": {
+        "sel": ".gjq-tile",
+        "index": 0
+      },
+      "studio-queue.running": ".gjq-now",
+      "studio-queue.filmstrip": ".hub-film",
+      "studio-queue.next": "ol.gjq-list",
+      "studio-queue.review": "ul.gjq-list.is-compact",
+      "studio-queue.modal": ".hub-dialog"
+    }
+  },
+  "studio-watch": {
+    "captures": {
+      "studio-edit-DEMO-H2B1": {
+        "state": "ready"
+      },
+      "studio-edit-DEMO-H2B1@390": {
+        "state": "ready",
+        "at": 390
+      }
+    },
+    "regions": {
+      "studio-watch.header": ".gj-head",
+      "studio-watch.player": ".gj-watch-main",
+      "studio-watch.notes": ".gj-notes"
+    }
+  },
+  "lab-top": {
+    "captures": {
+      "lab": {
+        "state": "ready"
+      }
+    },
+    "regions": {
+      "lab-top.band": ".lab2-today-top",
+      "lab-top.heroes": ".lab2-today-heroes",
+      "lab-top.widgets": ".lab2-today-cards",
+      "lab-top.network": {
+        "sel": ".lab2-today-cards .lab2-narr",
+        "index": 0
+      },
+      "lab-top.breakouts": {
+        "sel": ".lab2-today-cards .lab2-narr",
+        "index": 1
+      }
+    }
+  },
+  "funnel": {
+    "captures": {
+      "funnel": {
+        "state": "ready"
+      },
+      "funnel--not-set-up": {
+        "state": "not_set_up"
+      }
+    },
+    "regions": {
+      "funnel.tabs": ".fn-g-top",
+      "funnel.title": ".fn-g-title",
+      "funnel.touches": ".fn-g-touches",
+      "funnel.leads": ".fn-g-c4",
+      "funnel.new-leads": {
+        "sel": ".fn-g-c4 .fn-g-sub",
+        "index": 0
+      },
+      "funnel.converted": {
+        "sel": ".fn-g-c4 .fn-g-sub",
+        "index": 1
+      },
+      "funnel.revenue": ".fn-g-revenue",
+      "funnel.pipeline": ".fn-g-pipeline",
+      "funnel.insight": ".fn-g-insights",
+      "funnel.links": ".fn-g-links",
+      "funnel.channels": ".fn-g-channels",
+      "funnel.sources": ".fn-g-sources"
+    }
+  }
+}

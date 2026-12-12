@@ -1,0 +1,105 @@
+{
+  "screen": "usage",
+  "owner": "W04",
+  "route": "/usage",
+  "phase": "P5",
+  "status": "enforced",
+  "note": "Overview: Activity 1144 x 345 at full width; 468 | 656; 3 x 368; plans 3-up (research 01 §14). The empty state keeps this layout: usage--empty.png is not the target (master §3.3), so both states pair with usage--sample.png.",
+  "captures": [
+    "usage--sample.png",
+    "usage--empty.png"
+  ],
+  "states": {
+    "ready": {
+      "mock": "usageMock:ready",
+      "capture": "usage--sample.png"
+    },
+    "empty": {
+      "mock": "usageMock:empty",
+      "keeps": "ready",
+      "capture": "usage--sample.png"
+    }
+  },
+  "regions": [
+    {
+      "id": "usage.header"
+    },
+    {
+      "id": "usage.activity",
+      "measure": [
+        "w",
+        "h"
+      ]
+    },
+    {
+      "id": "usage.hero",
+      "row": "top",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "usage.burn",
+      "row": "top",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "usage.volume",
+      "row": "mid",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "usage.models",
+      "row": "mid",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "usage.limits",
+      "row": "mid",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "usage.plans",
+      "cols": 3
+    }
+  ],
+  "order": [
+    [
+      "usage.header"
+    ],
+    [
+      "usage.activity"
+    ],
+    [
+      "usage.hero",
+      "usage.burn"
+    ],
+    [
+      "usage.volume",
+      "usage.models",
+      "usage.limits"
+    ],
+    [
+      "usage.plans"
+    ]
+  ],
+  "children_order": {},
+  "gaps": {
+    "top": "measure",
+    "mid": "measure"
+  },
+  "scroll": {
+    "page": true,
+    "inner": []
+  },
+  "overrides": [],
+  "at390": null
+}

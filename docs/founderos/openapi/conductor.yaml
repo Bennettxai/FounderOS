@@ -1,0 +1,396 @@
+# The Conductor, runners and Needs you (spec/v3/workstreams/A-agents.md §6.1). Owner: A.
+# The runner and tray reads (A-20 to A-28) are below; the /conductor routes (A-01 to A-19) join this file.
+# Runner names: native (FounderOS's own runtime), harness (a local harness on the owner's Mac, operator only),
+# miosa (a MIOSA cloud run; named cloud on K7). A harness run has no cost ("On your own subscription"), so its
+# cost_cents is always null, never 0.
+tags:
+  - name: Conductor
+    description: 'The Conductor, the runners (FounderOS, This Mac, Cloud) and Needs you (2.2 A)'
+paths:
+  /api/v1/fos/agents/runners/health:
+    get:
+      tags:
+        - Conductor
+      operationId: agentsRunnersHealth
+      summary: The three runners and the cloud uptime
+      description: >-
+        native: whether a model is set up. harness: T's bridge (operator_only without Electron on the owner's Mac).
+        miosa: the ok rate over 24 hours, 7 days and 90 days from fos_runner_attempts, each rate null under 10 attempts,
+        and the circuit (open for 5 minutes after 3 of the last 5 attempts failed within 10 minutes).
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunnersHealth'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/agents/runs:
+    get:
+      tags:
+        - Conductor
+      operationId: agentsRunsList
+      summary: Every run, with where it ran
+      description: >-
+        The Agents page's Runs tab: newest first, each with its runner, attempt, cloud attempts, fallback, cost and
+        duration. A harness run's cost is null (own subscription); so is a run with no price.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: runner
+          in: query
+          schema:
+            $ref: '#/components/schemas/AgentRunner'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentRunList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/agents/costs:
+    get:
+      tags:
+        - Conductor
+      operationId: agentsCosts
+      summary: Spend per agent, split by runner
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: window
+          in: query
+          schema:
+            type: string
+            enum:
+              - 7d
+              - 30d
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentCosts'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/agents/needs-you:
+    get:
+      tags:
+        - Conductor
+      operationId: agentsNeedsYou
+      summary: The Needs you tray's rows
+      description: >-
+        Approvals agents asked for (can_decide false below the needed role: "Waiting for a manager"), the viewer's
+        Build plans waiting for Run plan, harness sessions that may be waiting for input, and one row with the count of
+        deliverables waiting for review. Newest first within each group. Guests never read it (D48).
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NeedsYou'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  schemas:
+    OkRate:
+      type: object
+      required:
+        - ok
+        - total
+        - rate
+      properties:
+        ok:
+          type: integer
+        total:
+          type: integer
+        rate:
+          type:
+            - number
+            - 'null'
+          description: Null under 10 attempts.
+    RunnersHealth:
+      type: object
+      required:
+        - native
+        - harness
+        - miosa
+      properties:
+        native:
+          type: object
+          required:
+            - model_state
+          properties:
+            model_state:
+              type: string
+              enum:
+                - configured
+                - not_configured
+        harness:
+          type: object
+          required:
+            - available
+          properties:
+            available:
+              type: boolean
+            reason:
+              type: string
+              enum:
+                - operator_only
+                - not_configured
+                - runner_unavailable
+        miosa:
+          type: object
+          required:
+            - configured
+            - ok_24h
+            - ok_7d
+            - ok_90d
+            - circuit
+          properties:
+            configured:
+              type: boolean
+            ok_24h:
+              $ref: '#/components/schemas/OkRate'
+            ok_7d:
+              $ref: '#/components/schemas/OkRate'
+            ok_90d:
+              $ref: '#/components/schemas/OkRate'
+            circuit:
+              type: string
+              enum:
+                - closed
+                - open
+            open_until:
+              type: string
+              format: date-time
+    AgentRunRow:
+      type: object
+      required:
+        - id
+        - agent_id
+        - trigger
+        - status
+        - runner
+        - attempt
+        - attempts
+        - fallback_from
+        - cost_cents
+        - summary
+        - error_message
+        - created_at
+        - started_at
+        - finished_at
+        - duration_ms
+      properties:
+        id:
+          type: string
+          format: uuid
+        agent_id:
+          type: string
+          format: uuid
+        trigger:
+          type: string
+        status:
+          type: string
+          enum:
+            - queued
+            - running
+            - waiting_approval
+            - done
+            - failed
+            - cancelled
+        runner:
+          $ref: '#/components/schemas/AgentRunner'
+        attempt:
+          type: integer
+        attempts:
+          type: integer
+          description: Cloud attempt rows (fos_runner_attempts).
+        fallback_from:
+          type:
+            - string
+            - 'null'
+          enum:
+            - miosa
+            - native
+            - harness
+            - null
+        cost_cents:
+          type:
+            - number
+            - 'null'
+        summary:
+          type: string
+        error_message:
+          type:
+            - string
+            - 'null'
+        created_at:
+          type: string
+          format: date-time
+        started_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        finished_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        duration_ms:
+          type:
+            - integer
+            - 'null'
+    AgentRunList:
+      type: object
+      required:
+        - items
+        - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentRunRow'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+    AgentCostRow:
+      type: object
+      required:
+        - agent_id
+        - runner
+        - cost_cents
+        - runs
+        - unpriced
+      properties:
+        agent_id:
+          type: string
+          format: uuid
+        runner:
+          $ref: '#/components/schemas/AgentRunner'
+        cost_cents:
+          type:
+            - number
+            - 'null'
+          description: Null for harness rows (own subscription) and when no run in the group has a price.
+        runs:
+          type: integer
+        unpriced:
+          type: integer
+          description: Runs with no price; a total over them reads "at least".
+    AgentCosts:
+      type: object
+      required:
+        - window
+        - items
+      properties:
+        window:
+          type: string
+          enum:
+            - 7d
+            - 30d
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentCostRow'
+    NeedsYouItem:
+      type: object
+      required:
+        - kind
+        - id
+        - agent_id
+        - summary
+        - created_at
+        - can_decide
+      properties:
+        kind:
+          type: string
+          enum:
+            - approval
+            - plan
+            - harness_wait
+            - review
+        id:
+          type: string
+        agent_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        summary:
+          type: string
+        space_id:
+          type: string
+          format: uuid
+        window_id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        can_decide:
+          type: boolean
+        action_class:
+          $ref: '#/components/schemas/ActionClass'
+        reason_required:
+          type: boolean
+        min_role:
+          type: string
+        statement:
+          type:
+            - string
+            - 'null'
+        estimate_cents:
+          type:
+            - number
+            - 'null'
+        count:
+          type: integer
+    NeedsYou:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NeedsYouItem'

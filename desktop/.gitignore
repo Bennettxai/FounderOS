@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+.vite/
+out/
+dist/
+
+# Packaged resources, built by npm run build:backend / build:engine (X32)
+resources/bin/
+resources/engine/
+# Canopy's staged release (scripts/stage-canopy.sh, W13-33)
+resources/canopy/
+# The PTY daemon and its pinned Node runtime (scripts/stage-pty-daemon.sh, T, 2.2)
+resources/pty-daemon/
+
+# Environment
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test
+coverage/
+
+# Temporary
+*.tmp
+temp/
+.claude/
+.handoffs/
+.playwright/
+.playwright-mcp/
+.taskmaster/
+# Playwright (Electron smoke test)
+test-results/
+playwright-report/

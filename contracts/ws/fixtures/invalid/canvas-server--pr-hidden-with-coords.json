@@ -1,0 +1,14 @@
+{
+  "t": "pr",
+  "peers": [
+    {
+      "cid": "c-88",
+      "actor": { "kind": "member", "id": "usr_brody_01" },
+      "name": "Brody",
+      "color": "peer-3",
+      "hidden": true,
+      "x": 1200,
+      "y": 300
+    }
+  ]
+}

@@ -1,0 +1,717 @@
+# Blueprint routes (spec/modules/M09-blueprint.md §5). Owner: M09. Kept by hand. The compiled graph is GET /graph?view=blueprint
+# (brain.yaml); its blueprint meta (compiled_at, groups, problems, sources, container node_id and order) is BlueprintGraph below.
+tags:
+  - name: Blueprint
+    description: >-
+      M09: the system drawn from itself. The graph is compiled on request from the live registries; these routes serve
+      the header summary, the inspector's node detail, a grounded Ask, Ask history and per-user prefs
+paths:
+  /api/v1/fos/blueprint/summary:
+    get:
+      tags:
+        - Blueprint
+      operationId: blueprintSummary
+      summary: The header counts of the compiled blueprint
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlueprintSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/blueprint/nodes/{id}:
+    get:
+      tags:
+        - Blueprint
+      operationId: blueprintNode
+      summary: 'The inspector: a node, group or container with its path, relations by edge kind, scope text and problems'
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: A node id (<kind>:<registry id>), group id or container id, URL-encoded.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlueprintNodeDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/blueprint/recompile:
+    post:
+      tags:
+        - Blueprint
+      operationId: blueprintRecompile
+      summary: Drop the cached compile; the next read compiles fresh
+      x-action-class: read
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlueprintRecompile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/blueprint/ask:
+    post:
+      tags:
+        - Blueprint
+      operationId: blueprintAsk
+      summary: Ask about the selected scope (one model call grounded only in its compiled context)
+      description: >-
+        A spend action under the auto-approve budget: the spend gate answers first (409 budget_exceeded, 412
+        confirm_required), then one llm call with role agent, no tools and at most 300 output tokens. The answer is plain
+        text, 90 words at most unless a list was asked for.
+      x-action-class: spend
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlueprintAskInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlueprintAskResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/Conflict'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/blueprint/asks:
+    get:
+      tags:
+        - Blueprint
+      operationId: blueprintAsks
+      summary: The caller's own asks, newest first
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlueprintAskList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/blueprint/prefs:
+    get:
+      tags:
+        - Blueprint
+      operationId: blueprintPrefsGet
+      summary: The caller's level, hidden kinds and inspector state
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlueprintPrefs'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Blueprint
+      operationId: blueprintPrefsPut
+      summary: Change the caller's prefs (absent fields are kept)
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlueprintPrefsInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlueprintPrefs'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  schemas:
+    BlueprintStatus:
+      type: string
+      enum:
+        - live
+        - configured
+        - error
+        - not_set_up
+        - 'off'
+      description: >-
+        Labels Live, Configured (present, not yet proven), Error, Not set up, Off. A connector's configured is shown as
+        Key saved, a skill's as Draft.
+    BlueprintSummary:
+      type: object
+      required:
+        - components
+        - agents
+        - daemons
+        - machines
+        - problems
+        - failing
+        - compiled_at
+      properties:
+        components:
+          type: integer
+        agents:
+          type: integer
+        daemons:
+          type: integer
+        machines:
+          type: integer
+        problems:
+          type: integer
+        failing:
+          type: integer
+          description: Registries that could not be read in this compile.
+        compiled_at:
+          type: string
+          format: date-time
+    BlueprintRecompile:
+      type: object
+      required:
+        - recompiling
+      properties:
+        recompiling:
+          type: boolean
+    BlueprintPathStep:
+      type: object
+      required:
+        - id
+        - label
+        - kind
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        kind:
+          type: string
+          description: A node kind, group or container.
+    BlueprintRelation:
+      type: object
+      required:
+        - dir
+        - other_id
+        - label
+        - kind
+        - status
+      properties:
+        dir:
+          type: string
+          enum:
+            - out
+            - in
+        other_id:
+          type: string
+        label:
+          type: string
+        kind:
+          type: string
+        status:
+          type: string
+    BlueprintScopeItem:
+      type: object
+      required:
+        - id
+        - name
+        - kind
+        - status
+        - status_reason
+        - what
+        - facts
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+        status:
+          type:
+            - string
+            - 'null'
+        status_reason:
+          type:
+            - string
+            - 'null'
+        what:
+          type: string
+        facts:
+          type: object
+          additionalProperties:
+            type: string
+          description: Never a secret, key value or last4.
+    BlueprintScopeThing:
+      type: object
+      required:
+        - id
+        - name
+        - kind
+        - status
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+        status:
+          type: string
+    BlueprintProblem:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - duplicate_id
+            - dangling_edge
+            - self_edge
+            - edge_kind_not_allowed
+            - unknown_kind
+            - source_unavailable
+        message:
+          type: string
+        node_id:
+          type: string
+        edge:
+          $ref: '#/components/schemas/GraphEdge'
+    BlueprintNodeDetail:
+      type: object
+      required:
+        - node
+        - path
+        - relations
+        - scope_text
+        - href
+        - problems
+        - inside
+        - source
+      properties:
+        node:
+          $ref: '#/components/schemas/BlueprintScopeItem'
+        path:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlueprintPathStep'
+        relations:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/BlueprintRelation'
+          description: Keyed by edge kind.
+        scope_text:
+          type: string
+          description: The describeScope context Ask and the chat dock read.
+        href:
+          type:
+            - string
+            - 'null'
+          description: The owning page.
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlueprintProblem'
+        inside:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlueprintScopeThing'
+        source:
+          type:
+            - string
+            - 'null'
+          description: The registry the node came from.
+    BlueprintAskInput:
+      type: object
+      required:
+        - question
+      properties:
+        question:
+          type: string
+          minLength: 3
+          maxLength: 600
+        selected:
+          type:
+            - string
+            - 'null'
+          description: A node, group or container id; absent is the whole system.
+        confirmed:
+          type: boolean
+          description: The spend confirm (412) was accepted.
+    BlueprintAskResult:
+      type: object
+      required:
+        - text
+        - scope
+        - model
+        - ask_id
+      properties:
+        text:
+          type: string
+        scope:
+          type: string
+        model:
+          type: string
+        ask_id:
+          type: string
+          format: uuid
+    BlueprintAsk:
+      type: object
+      required:
+        - id
+        - question
+        - scope_id
+        - scope_label
+        - answer
+        - model
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        question:
+          type: string
+        scope_id:
+          type:
+            - string
+            - 'null'
+        scope_label:
+          type: string
+        answer:
+          type: string
+        model:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    BlueprintAskList:
+      type: object
+      required:
+        - items
+        - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlueprintAsk'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+    BlueprintPrefs:
+      type: object
+      required:
+        - level
+        - hidden_kinds
+        - inspector_open
+        - updated_at
+      properties:
+        level:
+          type: integer
+          minimum: 1
+          maximum: 3
+        hidden_kinds:
+          type: array
+          items:
+            type: string
+        inspector_open:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
+    BlueprintPrefsInput:
+      type: object
+      properties:
+        level:
+          type: integer
+          minimum: 1
+          maximum: 3
+        hidden_kinds:
+          type: array
+          items:
+            type: string
+        inspector_open:
+          type: boolean
+    BlueprintContainer:
+      type: object
+      required:
+        - id
+        - kind
+        - label
+        - members
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum:
+            - workspace
+            - machine
+            - cloud
+        label:
+          type: string
+        members:
+          type: array
+          items:
+            type: string
+          description: Its top groups' ids.
+        node_id:
+          type: string
+          description: The node that stands for it (the core node, a computer node).
+        order:
+          type: integer
+    BlueprintGroup:
+      type: object
+      required:
+        - id
+        - label
+        - container_id
+        - parent_id
+        - level
+        - kind_filter
+        - node_id
+        - members
+        - unavailable
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        container_id:
+          type: string
+        parent_id:
+          type:
+            - string
+            - 'null'
+        level:
+          type: integer
+          description: The disclosure level at which it opens.
+        kind_filter:
+          type: array
+          items:
+            type: string
+        node_id:
+          type:
+            - string
+            - 'null'
+          description: The node that heads the group (a department).
+        members:
+          type: array
+          items:
+            type: string
+        unavailable:
+          type:
+            - string
+            - 'null'
+          description: The real error when its registry failed ("Source unavailable").
+    BlueprintSource:
+      type: object
+      required:
+        - registry
+        - state
+        - rows
+        - groups
+      properties:
+        registry:
+          type: string
+        state:
+          type: string
+          enum:
+            - ok
+            - unavailable
+        rows:
+          type: integer
+        error:
+          type: string
+        groups:
+          type: array
+          items:
+            type: string
+    BlueprintMeta:
+      type: object
+      required:
+        - view
+        - built_at
+        - content_key
+        - counts
+        - caps_hit
+        - stats
+        - containers
+        - compiled_at
+      properties:
+        view:
+          type: string
+        built_at:
+          type: string
+          format: date-time
+        content_key:
+          type: string
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+        caps_hit:
+          $ref: '#/components/schemas/GraphCapsHit'
+        stats:
+          type: object
+          additionalProperties:
+            type:
+              - integer
+              - 'null'
+        compiled_at:
+          type: string
+          format: date-time
+        containers:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlueprintContainer'
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlueprintGroup'
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlueprintProblem'
+          description: Absent when there are none.
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlueprintSource'
+        operator_id:
+          type:
+            - string
+            - 'null'
+          description: The workspace owner's person node id, drawn as the operator above the workspace (W08-07). Null when the owner has no person node.
+        spine:
+          type: array
+          description: The chain of command, top to bottom, that "Trace the chain" walks (W08-07). Empty on a fresh install.
+          items:
+            $ref: '#/components/schemas/BlueprintSpineStep'
+    BlueprintSpineStep:
+      type: object
+      description: One step of the spine, e.g. { from "person:<owner>", to ["core:<ws>"] }, then the core to Conductor, then Conductor to each department.
+      required:
+        - from
+        - to
+      properties:
+        from:
+          type: string
+        to:
+          type: array
+          items:
+            type: string
+    BlueprintGraph:
+      type: object
+      description: GET /graph?view=blueprint (the GraphPayload of brain.yaml with the blueprint meta).
+      required:
+        - nodes
+        - edges
+        - meta
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphNode'
+        edges:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphEdge'
+        meta:
+          $ref: '#/components/schemas/BlueprintMeta'

@@ -1,0 +1,57 @@
+{
+ "as_of": "2026-11-20T12:00:00Z",
+ "beats": null,
+ "context": {
+  "ids": [],
+  "route": "/lab/playbook",
+  "summary": "Content Lab is not configured, so this page has no data."
+ },
+ "dna": null,
+ "families": [],
+ "family": null,
+ "frame": {
+  "active_run": null,
+  "checklist_done": false,
+  "dry": false,
+  "graded_month": null,
+  "mode": {
+   "banner": "Content Lab is not set up",
+   "body": "The Content Lab service is not running or its key is not set.",
+   "provider": "contentlab",
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "open_ideas": null,
+  "open_windows": 0,
+  "synced_at": null,
+  "synced_text": "Not synced yet"
+ },
+ "gate": null,
+ "hidden_line": null,
+ "lifts": [],
+ "page": "playbook",
+ "rules": [],
+ "sample": false,
+ "sections": {
+  "beats": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "dna": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "families": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "lifts": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "rules": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  }
+ }
+}

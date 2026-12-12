@@ -1,0 +1,15 @@
+rules:
+  - id: fos-go-public-route
+    languages: [go]
+    severity: WARNING
+    message: >-
+      A FounderOS route that takes no session (HandlePublic with session
+      false) or authenticates by a signed token in the URL (HandleSigned).
+      Each one is reviewed: it is listed in security-scan's SEMGREP_IGNORE
+      with what protects it instead, so a new one fails the gate until
+      someone writes that down (SEC-15c, missing auth on new routes).
+    metadata:
+      spec: W01-SEC-15c
+    pattern-either:
+      - pattern: $RS.HandlePublic($M, $P, false, ...)
+      - pattern: $RS.HandleSigned(...)

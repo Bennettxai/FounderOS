@@ -1,0 +1,293 @@
+{
+  "v": 1,
+  "rev": 3,
+  "kit": { "id": "blueprint_3d", "version": "2026.11" },
+  "fps": 24,
+  "duration_frames": 288,
+  "words": [
+    { "id": 0, "w": "Every", "t0": 0.5, "t1": 0.79 },
+    { "id": 1, "w": "agent", "t0": 0.85, "t1": 1.14 },
+    { "id": 2, "w": "in", "t0": 1.2, "t1": 1.4 },
+    { "id": 3, "w": "this", "t0": 1.46, "t1": 1.72 },
+    { "id": 4, "w": "world", "t0": 1.78, "t1": 2.07 },
+    { "id": 5, "w": "reads", "t0": 2.13, "t1": 2.42 },
+    { "id": 6, "w": "one", "t0": 2.48, "t1": 2.71 },
+    { "id": 7, "w": "file", "t0": 2.77, "t1": 3.03 },
+    { "id": 8, "w": "and", "t0": 3.09, "t1": 3.32 },
+    { "id": 9, "w": "writes", "t0": 3.38, "t1": 3.7 },
+    { "id": 10, "w": "the", "t0": 3.76, "t1": 3.99 },
+    { "id": 11, "w": "next", "t0": 4.05, "t1": 4.31 },
+    { "id": 12, "w": "one", "t0": 4.37, "t1": 4.6 },
+    { "id": 13, "w": "So", "t0": 4.6, "t1": 4.8 },
+    { "id": 14, "w": "the", "t0": 4.86, "t1": 5.09 },
+    { "id": 15, "w": "work", "t0": 5.15, "t1": 5.41 },
+    { "id": 16, "w": "never", "t0": 5.47, "t1": 5.76 },
+    { "id": 17, "w": "waits", "t0": 5.82, "t1": 6.11 },
+    { "id": 18, "w": "on", "t0": 6.17, "t1": 6.37 },
+    { "id": 19, "w": "you", "t0": 6.43, "t1": 6.66 },
+    { "id": 20, "w": "and", "t0": 6.72, "t1": 6.95 },
+    { "id": 21, "w": "the", "t0": 7.01, "t1": 7.24 },
+    { "id": 22, "w": "render", "t0": 7.3, "t1": 7.62 },
+    { "id": 23, "w": "runs", "t0": 7.68, "t1": 7.94 },
+    { "id": 24, "w": "all", "t0": 8, "t1": 8.23 },
+    { "id": 25, "w": "night", "t0": 8.29, "t1": 8.58 },
+    { "id": 26, "w": "By", "t0": 8.4, "t1": 8.6 },
+    { "id": 27, "w": "morning", "t0": 8.66, "t1": 9.01 },
+    { "id": 28, "w": "the", "t0": 9.07, "t1": 9.3 },
+    { "id": 29, "w": "film", "t0": 9.36, "t1": 9.62 },
+    { "id": 30, "w": "is", "t0": 9.68, "t1": 9.88 },
+    { "id": 31, "w": "cut", "t0": 9.94, "t1": 10.17 },
+    { "id": 32, "w": "and", "t0": 10.23, "t1": 10.46 },
+    { "id": 33, "w": "ready", "t0": 10.52, "t1": 10.81 },
+    { "id": 34, "w": "to", "t0": 10.87, "t1": 11.07 },
+    { "id": 35, "w": "ship", "t0": 11.13, "t1": 11.39 }
+  ],
+  "tracks": [
+    {
+      "id": "camera",
+      "kind": "camera",
+      "name": "Camera",
+      "items": [
+        {
+          "id": "cam-01",
+          "start": 0,
+          "end": 105,
+          "label": "Wide on the rack",
+          "source": { "file": "build_world.py", "line": 41 },
+          "anchor": { "type": "words", "i0": 0, "i1": 0 },
+          "edit": { "trim": false, "move": false, "delete": true }
+        },
+        {
+          "id": "cam-02",
+          "start": 105,
+          "end": 202,
+          "label": "Dolly to the desk",
+          "source": { "file": "build_world.py", "line": 58 },
+          "anchor": { "type": "words", "i0": 12, "i1": 12 },
+          "edit": { "trim": false, "move": false, "delete": true }
+        },
+        {
+          "id": "cam-03",
+          "start": 202,
+          "end": 288,
+          "label": "Top down on the mat",
+          "source": { "file": "build_world.py", "line": 77 },
+          "anchor": { "type": "words", "i0": 26, "i1": 26 },
+          "edit": { "trim": false, "move": false, "delete": true }
+        }
+      ]
+    },
+    {
+      "id": "objects",
+      "kind": "object",
+      "name": "Objects",
+      "items": [
+        {
+          "id": "s1-g01",
+          "start": 20,
+          "end": 50,
+          "label": "Agent panel",
+          "source": { "file": "build_world.py", "line": 112 },
+          "anchor": { "type": "words", "i0": 1, "i1": 4 },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "s1-g02",
+          "start": 66,
+          "end": 103,
+          "label": "File packet",
+          "source": { "file": "build_world.py", "line": 130 },
+          "anchor": { "type": "words", "i0": 7, "i1": 8 },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "s2-g01",
+          "start": 117,
+          "end": 167,
+          "label": "Terminal",
+          "source": { "file": "build_world.py", "line": 151 },
+          "anchor": { "type": "words", "i0": 14, "i1": 16 },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "s2-p01",
+          "start": 175,
+          "end": 206,
+          "label": "Render rack glow",
+          "source": { "file": "build_world.py", "line": 168 },
+          "anchor": { "type": "item", "item_id": "s2-g01" },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "s3-g01",
+          "start": 218,
+          "end": 288,
+          "label": "Film strip",
+          "source": { "file": "build_world.py", "line": 190 },
+          "anchor": { "type": "words", "i0": 28, "i1": 30 },
+          "edit": { "trim": false, "move": false, "delete": false }
+        }
+      ]
+    },
+    {
+      "id": "labels",
+      "kind": "label",
+      "name": "Labels",
+      "items": [
+        {
+          "id": "s1-l01",
+          "start": 74,
+          "end": 103,
+          "label": "one file",
+          "source": { "file": "build_world.py", "line": 133 },
+          "anchor": { "type": "words", "i0": 8, "i1": 9 },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "s3-l01",
+          "start": 246,
+          "end": 288,
+          "label": "ready to ship",
+          "source": { "file": "build_world.py", "line": 196 },
+          "anchor": { "type": "words", "i0": 32, "i1": 35 },
+          "edit": { "trim": false, "move": false, "delete": false }
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "kind": "voice",
+      "name": "Voice",
+      "items": [
+        {
+          "id": "vo-s1",
+          "start": 0,
+          "end": 108,
+          "label": "Section 1",
+          "source": { "file": "sections.json", "pointer": "/0" },
+          "anchor": { "type": "words", "i0": 0, "i1": 12 },
+          "edit": { "trim": false, "move": false, "delete": true }
+        },
+        {
+          "id": "vo-s2",
+          "start": 108,
+          "end": 199,
+          "label": "Section 2",
+          "source": { "file": "sections.json", "pointer": "/1" },
+          "anchor": { "type": "words", "i0": 13, "i1": 26 },
+          "edit": { "trim": false, "move": false, "delete": true }
+        },
+        {
+          "id": "vo-s3",
+          "start": 199,
+          "end": 288,
+          "label": "Section 3",
+          "source": { "file": "sections.json", "pointer": "/2" },
+          "anchor": { "type": "words", "i0": 27, "i1": 35 },
+          "edit": { "trim": false, "move": false, "delete": true }
+        }
+      ]
+    },
+    {
+      "id": "sfx",
+      "kind": "sfx",
+      "name": "SFX",
+      "items": [
+        {
+          "id": "sfx-01",
+          "start": 66,
+          "end": 78,
+          "label": "whoosh",
+          "source": { "file": "out/finish-events.json", "pointer": "/sfx/0" },
+          "anchor": { "type": "words", "i0": 7, "i1": 7 },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "sfx-02",
+          "start": 175,
+          "end": 193,
+          "label": "hum",
+          "source": { "file": "out/finish-events.json", "pointer": "/sfx/1" },
+          "anchor": { "type": "words", "i0": 22, "i1": 22 },
+          "edit": { "trim": false, "move": false, "delete": false }
+        }
+      ]
+    },
+    {
+      "id": "captions",
+      "kind": "caption",
+      "name": "Captions",
+      "items": [
+        {
+          "id": "cap-1",
+          "start": 12,
+          "end": 58,
+          "label": "Every agent in this world reads",
+          "source": { "file": "finish.py", "line": 88 },
+          "anchor": { "type": "words", "i0": 0, "i1": 5 },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "cap-2",
+          "start": 60,
+          "end": 110,
+          "label": "one file and writes the next one",
+          "source": { "file": "finish.py", "line": 88 },
+          "anchor": { "type": "words", "i0": 6, "i1": 12 },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "cap-3",
+          "start": 110,
+          "end": 153,
+          "label": "So the work never waits on",
+          "source": { "file": "finish.py", "line": 88 },
+          "anchor": { "type": "words", "i0": 13, "i1": 18 },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "cap-4",
+          "start": 154,
+          "end": 206,
+          "label": "you and the render runs all night By",
+          "source": { "file": "finish.py", "line": 88 },
+          "anchor": { "type": "words", "i0": 19, "i1": 26 },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "cap-5",
+          "start": 208,
+          "end": 244,
+          "label": "morning the film is cut",
+          "source": { "file": "finish.py", "line": 88 },
+          "anchor": { "type": "words", "i0": 27, "i1": 31 },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "cap-6",
+          "start": 246,
+          "end": 273,
+          "label": "and ready to ship",
+          "source": { "file": "finish.py", "line": 88 },
+          "anchor": { "type": "words", "i0": 32, "i1": 35 },
+          "edit": { "trim": false, "move": false, "delete": false }
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "kind": "music",
+      "name": "Music",
+      "items": [
+        {
+          "id": "bed",
+          "start": 0,
+          "end": 288,
+          "label": "Bed",
+          "anchor": { "type": "frame" },
+          "edit": { "trim": false, "move": false, "delete": false }
+        }
+      ]
+    }
+  ]
+}

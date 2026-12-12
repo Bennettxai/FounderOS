@@ -1,0 +1,62 @@
+{
+  "v": 1.1,
+  "modules": [
+    {
+      "id": "funnel",
+      "name": "Funnel",
+      "version": "2.2.0",
+      "publisher": "founderos",
+      "icon": "funnel",
+      "group": "Grow",
+      "order": 30,
+      "routes": [
+        { "path": "/funnel", "title": "Overview" },
+        { "path": "/funnel/journeys", "title": "Journeys" }
+      ],
+      "windows": [
+        {
+          "kind": "module",
+          "page": "overview",
+          "title": "Funnel overview",
+          "default": { "w": 960, "h": 640 },
+          "min": { "w": 720, "h": 480 },
+          "live_cost": "none",
+          "shareable": true,
+          "guest_edit": []
+        },
+        {
+          "kind": "module",
+          "page": "journeys",
+          "title": "Journeys",
+          "default": { "w": 900, "h": 640 },
+          "min": { "w": 640, "h": 480 },
+          "shareable": false,
+          "guest_edit": []
+        }
+      ],
+      "widgets": [
+        {
+          "id": "home.funnel",
+          "title": "Funnel",
+          "default": { "w": 360, "h": 240 }
+        }
+      ],
+      "permissions": ["read:funnel", "write:funnel"],
+      "data": ["funnel"],
+      "available": "yes"
+    },
+    {
+      "id": "desktop",
+      "name": "Desktop",
+      "version": "2.2.0",
+      "publisher": "founderos",
+      "icon": "monitor",
+      "launch": "desktop",
+      "routes": [],
+      "windows": [],
+      "permissions": [],
+      "data": [],
+      "available": "yes"
+    }
+  ]
+}

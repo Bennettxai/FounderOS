@@ -1,0 +1,89 @@
+{
+  "$schema": "./records.schema.json",
+  "screen": "studio-chat",
+  "owner": "W09",
+  "route": "/studio",
+  "phase": "P4",
+  "status": "enforced",
+  "source": {
+    "glados_sha": "35231b1b2",
+    "measured": "2026-11-24",
+    "captures": [
+      "studio.png",
+      "studio--chats-open.png",
+      "studio--thread.png",
+      "studio--thread-full.png",
+      "studio@390.png",
+      "studio--thread@390.png"
+    ],
+    "measures": "research/v2/layout-measures/gladOS/studio-chat.json"
+  },
+  "viewport": {"w": 1440, "h": 900},
+  "content": {"w": 1144},
+  "states": {
+    "empty": {"mock": "studioMock:chat_empty", "capture": "studio.png"},
+    "history_open": {"mock": "studioMock:chat_history_open", "capture": "studio--chats-open.png"},
+    "thread": {"mock": "studioMock:chat_thread", "capture": "studio--thread.png"}
+  },
+  "regions": [
+    {"id": "studio-chat.tabs", "gladOS": [81, 0, 470, 40]},
+    {
+      "id": "studio-chat.history",
+      "fixed": "w",
+      "row": "app",
+      "states": ["history_open"],
+      "w": 248,
+      "gladOS": [0, 58, 248, 957]
+    },
+    {"id": "studio-chat.main", "row": "app", "gladOS": [0, 58, 1144, 710]},
+    {
+      "id": "studio-chat.prompt",
+      "parent": "studio-chat.main",
+      "fixed": "w",
+      "align": "center",
+      "valign": "above-center",
+      "states": ["empty"],
+      "w": 760,
+      "gladOS": [192, 259, 760, 232]
+    },
+    {
+      "id": "studio-chat.messages",
+      "parent": "studio-chat.main",
+      "fixed": "w",
+      "align": "center",
+      "states": ["thread", "history_open"],
+      "w": 760,
+      "gladOS": [316, 90, 760, 697]
+    },
+    {
+      "id": "studio-chat.composer",
+      "parent": "studio-chat.main",
+      "fixed": "w",
+      "align": "center",
+      "sticky": true,
+      "floats": true,
+      "states": ["thread", "history_open"],
+      "w": 760,
+      "gladOS": [316, 600, 760, 206]
+    }
+  ],
+  "order": [["studio-chat.tabs"], ["studio-chat.history", "studio-chat.main"]],
+  "children_order": {"studio-chat.main": ["studio-chat.messages", "studio-chat.composer"]},
+  "gaps": {"app": 0},
+  "scroll": {"page": true, "inner": ["studio-chat.history"]},
+  "tolerance": {"w_pts": 2.5, "h_pct": 6, "gap_px": 8, "align_px": 12, "fixed_px": 8, "keep_h_pct": 50},
+  "overrides": [
+    {
+      "check": "column@390",
+      "at": 390,
+      "skip": true,
+      "reason": "Phone gutters come from the app Page at 390 (W14 owns phone-first layouts); the order at 390 is checked"
+    }
+  ],
+  "at390": {
+    "states": ["empty", "thread"],
+    "order": ["studio-chat.tabs", "studio-chat.prompt", "studio-chat.messages", "studio-chat.composer"],
+    "captures": {"empty": "studio@390.png", "thread": "studio--thread@390.png"}
+  },
+  "note": "One 760 column, centred; the history closed (0), opening to 248; the empty block above vertical centre; the composer sticky in the column (research 01 §3). Videos play inline under their card: that is behaviour, checked by W09's own specs."
+}

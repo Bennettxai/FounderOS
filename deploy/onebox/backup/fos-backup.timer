@@ -1,0 +1,12 @@
+# FounderOS one box: run fos-backup.service every night at 03:30 UTC, and on
+# the next boot when the box was off at that time.
+[Unit]
+Description=FounderOS nightly backup
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 UTC
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

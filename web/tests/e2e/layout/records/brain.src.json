@@ -1,0 +1,49 @@
+{
+  "screen": "brain",
+  "owner": "W06",
+  "route": "/brain",
+  "phase": "P2",
+  "note": "D5 is a redesign, so the record asserts only what Brody named: the graph first, the full content width with nothing beside it, at least 720 tall, sections below it, the page scrolls (research 01 \u00a713). W06-24 is the authority for this screen (W16 \u00a73.6): the stage is the first region of the page, so GladOS's page header (brain.header) is not a FounderOS region; the h1 is visually hidden. The graph never pans or zooms (W06 \u00a76.3); `pans` here checks only that the stage clips its content. Card chrome is a look, not a box, and isn't checked here. The sections below may scroll inside (Recently learned's list does).",
+  "captures": [
+    "brain.png",
+    "brain--full.png"
+  ],
+  "states": {
+    "ready": {
+      "mock": "brainMock:ready",
+      "capture": "brain.png"
+    }
+  },
+  "regions": [
+    {
+      "id": "brain.graph",
+      "measure": [
+        "w"
+      ],
+      "h_min": 720,
+      "pans": true
+    },
+    {
+      "id": "brain.sections"
+    }
+  ],
+  "order": [
+    [
+      "brain.graph"
+    ],
+    [
+      "brain.sections"
+    ]
+  ],
+  "children_order": {},
+  "gaps": {},
+  "scroll": {
+    "page": true,
+    "inner": [
+      "brain.sections"
+    ]
+  },
+  "overrides": [],
+  "at390": null,
+  "status": "enforced"
+}

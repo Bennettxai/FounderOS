@@ -1,0 +1,9 @@
+// P-05 fixture: a module that writes to Funnel without declaring write:funnel.
+import { api } from '@/api/client';
+
+export function save() {
+  return api.POST('/api/v1/fos/funnel/x', {} as never);
+}
+export function read() {
+  return api.GET('/api/v1/fos/funnel/overview', {} as never);
+}

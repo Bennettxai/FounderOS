@@ -1,0 +1,5 @@
+services:
+  api:
+    image: api
+    environment:
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD:-changeme}@db:5432/app

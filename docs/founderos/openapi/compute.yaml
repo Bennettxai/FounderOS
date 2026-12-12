@@ -1,0 +1,2557 @@
+# Compute routes (spec/modules/M06-compute.md §5). Owner: M06. Generated from a script, then kept by hand.
+tags:
+  - name: Compute
+    description: >-
+      M06: the machine registry (cloud computers, cloud sandboxes, Macs), lifecycle actions behind confirm-with-cost,
+      the desktop viewer, machine tokens, the computer picker
+  - name: Compute worker
+    description: M06 machine-token routes (no session)
+paths:
+  /api/v1/fos/compute/computers:
+    get:
+      tags:
+        - Compute
+      operationId: computeListComputers
+      summary: The machine registry
+      description: >-
+        Every machine: cloud computers, cloud sandboxes and Macs, in FounderOS status words. source says whether
+        FounderOS Compute is live, fake, not set up or failing; Macs list even when it is not set up.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: kind
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - miosa_computer
+              - miosa_sandbox
+              - own_machine
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: role
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - general
+              - studio_worker
+        - name: assigned_kind
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - none
+              - agent
+              - studio
+              - person
+        - name: assigned_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: tag
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Compute
+      operationId: computeCreateComputer
+      summary: Make a cloud computer or cloud sandbox
+      description: >-
+        Idempotency-Key is required. Without a valid confirm_token the call answers 412 with the statement ("<template>,
+        <size>, live for <TTL> unless extended.", the account's rate for that size or "No <size> machine on this
+        account has reported a rate yet.") and a token bound to the kind, template, size, TTL and rate. The resource is
+        tagged with fos_workspace_id and fos_computer_id and is never public; a sandbox that refuses metadata carries
+        the workspace in its fos-<ws>- name. 409 budget_exceeded, live_spend_off; 422 provider_refused ("Not enough
+        compute credits"); 503 not_configured.
+      x-action-class: spend
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComputeCreateBody'
+      responses:
+        '201':
+          description: Made (status making)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeComputer'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/ComputeConfirmRequired'
+        '422':
+          description: FounderOS Compute refused (provider_refused), in its own words
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: FounderOS Compute failed (miosa_error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/compute/computers/{id}:
+    get:
+      tags:
+        - Compute
+      operationId: computeGetComputer
+      summary: One machine with its worker panel
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeComputerDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags:
+        - Compute
+      operationId: computeUpdateComputer
+      summary: Rename, retag, or change the idle rules
+      description: always_on needs admin. Tags are lowercase letters, digits and dashes (at most 20).
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComputePatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeComputer'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags:
+        - Compute
+      operationId: computeDeleteComputer
+      summary: Delete a machine (its disk too)
+      description: >-
+        Idempotency-Key is required. Without a valid confirm_token: 412 with the loss ("It's deleted with its disk.
+        This can't be undone.", danger). The row stays, read only, with status gone and deleted_at. A Mac is removed
+        from FounderOS and its token revoked. No agent tool deletes.
+      x-action-class: destroy
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComputeDeleteBody'
+      responses:
+        '202':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeDeleteResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/ComputeConfirmRequired'
+        '502':
+          description: FounderOS Compute failed (miosa_error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/compute/computers/{id}/actions/{action}:
+    post:
+      tags:
+        - Compute
+      operationId: computeAction
+      summary: Start, stop, restart, pause, resume, extend or resize
+      description: >-
+        Idempotency-Key is required (400 idempotency_key_required). Without a valid confirm_token the call answers 412
+        confirm_required with the cost or loss statement and a new token (valid 10 min, bound to the rate, estimate and
+        params); send the confirmed call with a new Idempotency-Key. 409 budget_exceeded at a hard-stop budget,
+        state_conflict, not_live, wrong_kind, live_spend_off. Members act only on machines assigned to them; extend
+        and resize need admin. resize takes {size, allow_recreate}: a sandbox that can't change size live answers 409
+        state_conflict unless allow_recreate, which lets FounderOS Compute make a new copy with a new id (the row
+        follows it; the old copy stays asleep, billing storage, until deleted; computer.id_changed).
+      x-action-class: spend
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: action
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - start
+              - stop
+              - restart
+              - pause
+              - resume
+              - extend
+              - resize
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComputeActionBody'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeActionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/ComputeConfirmRequired'
+        '422':
+          description: FounderOS Compute refused (provider_refused), in its own words
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: >-
+            FounderOS Compute failed (miosa_error, detail {provider_status, provider_code, request_id}) or the viewer
+            host was refused (viewer_host_refused)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/compute/computers/{id}/viewer:
+    get:
+      tags:
+        - Compute
+      operationId: computeViewer
+      summary: A fresh desktop link for a running cloud computer
+      description: >-
+        Never cached, never logged: the URL carries a credential. renew_at = max(expires_at - 5 min, now + 30 s); fetch
+        a new link then and swap it in. 409 not_live or wrong_kind; 502 viewer_host_refused when the host is outside
+        FOS_COMPUTE_EMBED_HOSTS. Members open only machines assigned to them.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeViewer'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '502':
+          description: >-
+            FounderOS Compute failed (miosa_error, detail {provider_status, provider_code, request_id}) or the viewer
+            host was refused (viewer_host_refused)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/compute/computers/{id}/token:
+    post:
+      tags:
+        - Compute
+      operationId: computeRotateToken
+      summary: Rotate a machine token (shown once)
+      description: The Mac's own person, or admin and up. The old token stops working at once.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeTokenResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags:
+        - Compute
+      operationId: computeRevokeToken
+      summary: Revoke a machine token
+      description: A Mac becomes gone; its watcher gets 401 token_revoked on its next beat and exits. The row stays for history.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Revoked
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/compute/machines:
+    post:
+      tags:
+        - Compute
+      operationId: computeAddMachine
+      summary: Add a Mac
+      description: >-
+        Makes an own_machine row assigned to the caller (status waiting) and a machine token, returned once and stored
+        only as SHA-256 (so this route keeps no idempotent replay). Studio registers with role studio_worker (SPEC 8.1
+        R1). 409 machine_limit at 20 Macs.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComputeMachineBody'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeMachineResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/compute/picker:
+    get:
+      tags:
+        - Compute
+      operationId: computePicker
+      summary: Computer picker options
+      description: '"Any free machine" first, then each machine with whether it takes work, or why not.'
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: for
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - studio
+              - agent
+        - name: agent_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: needs
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - edit
+              - render
+              - grade
+              - train
+              - post
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputePicker'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/compute/summary:
+    get:
+      tags:
+        - Compute
+      operationId: computeSummary
+      summary: Counts and burn for the header and Home
+      description: >-
+        burn_cents_per_hour is null when no running machine has a known rate; unknown_rate_count counts the ones
+        without.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos-worker/heartbeat:
+    post:
+      tags:
+        - Compute worker
+      operationId: computeWorkerHeartbeat
+      summary: A machine heartbeat
+      description: >-
+        Authorization: Bearer fosw_<workspace>_<secret>. The token names its workspace, so the lookup runs under RLS in
+        that workspace. 401 token_invalid or token_revoked; 429 above one beat a second.
+      x-action-class: write
+      security:
+        - machineToken: []
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComputeHeartbeat'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeHeartbeatReply'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/fos-worker/install.sh:
+    get:
+      tags:
+        - Compute worker
+      operationId: computeWorkerInstallScript
+      summary: The Mac watcher install script
+      description: >-
+        Needs no token (security {} first): a static script with no secret. It asks for the machine token with echo off,
+        writes ~/Library/Application Support/FounderOS/worker.json (0600) and the LaunchAgent, then bootstraps it.
+      x-action-class: read
+      security:
+        - {}
+        - machineToken: []
+      parameters: []
+      responses:
+        '200':
+          description: The script
+          content:
+            text/x-shellscript:
+              schema:
+                type: string
+  /api/v1/fos/compute/catalog:
+    get:
+      tags:
+        - Compute
+      operationId: computeCatalog
+      summary: What a new machine can be made from
+      description: >-
+        Sizes (a sandbox's resources from the SDK contract; a computer's only when FounderOS Compute reports them),
+        templates per kind, TTL choices, the Studio worker presets, and a rate per kind and size. A rate comes from a
+        machine on the account or from pricing that parses; otherwise it is null ("Rate not given"), never a guess.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeCatalog'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/compute/computers/{id}/assignment:
+    put:
+      tags:
+        - Compute
+      operationId: computeAssign
+      summary: Assign a machine to an agent, Studio, a person or nobody
+      description: >-
+        An agent assignment also sets the agent's computer_id (M05) in the same transaction; unassigning clears it when
+        it pointed here. 400 invalid_assign for a target outside the workspace. Macs can't go to an agent.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComputeAssignBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeComputer'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/compute/computers/{id}/history:
+    get:
+      tags:
+        - Compute
+      operationId: computeHistory
+      summary: Status changes and actions, newest first
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeHistory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/compute/computers/{id}/exec:
+    post:
+      tags:
+        - Compute
+      operationId: computeExec
+      summary: Run one command on a running cloud machine
+      description: >-
+        Output is capped at 1 MB with truncated. A machine that isn't running answers 409 not_live (waking it is a
+        spend); a Mac answers 409 wrong_kind.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComputeExecBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeExecResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '502':
+          description: FounderOS Compute failed, in its own words
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/compute/computers/{id}/exec/stream:
+    get:
+      tags:
+        - Compute
+      operationId: computeExecStream
+      summary: The interactive shell (WebSocket)
+      description: >-
+        A WebSocket relay (browser to Go to FounderOS Compute; the key never reaches the browser). Browsers send
+        ?workspace_id= instead of the header. Client frames {type: stdin|resize|close, data?, rows?, cols?}; server
+        frames stdout, stderr, exit {code}, error, close (ComputeExecFrame). Every check runs before the upgrade.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeaderOptional'
+        - $ref: '#/components/parameters/IdPath'
+        - name: workspace_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '101':
+          description: Switching Protocols; frames are ComputeExecFrame JSON
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/compute/computers/{id}/files:
+    get:
+      tags:
+        - Compute
+      operationId: computeListFiles
+      summary: One directory under /workspace
+      x-action-class: read
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - name: path
+          in: query
+          required: false
+          description: Absolute, under /workspace (default /workspace). Traversal is 400 path_refused.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeFileList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/compute/computers/{id}/files/content:
+    get:
+      tags:
+        - Compute
+      operationId: computeDownloadFile
+      summary: Download one file
+      x-action-class: read
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - name: path
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The file's bytes (Content-Disposition attachment)
+          headers:
+            ETag:
+              description: >-
+                W13-17. A strong tag for this version of the file (a hash of its size and bytes; MIOSA's file read has
+                no modified time). Send it back as If-Match on PUT to refuse a save over someone else's change.
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    put:
+      tags:
+        - Compute
+      operationId: computeUploadFile
+      summary: Upload one file (raw body, at most 2 GB)
+      description: >-
+        Written in 6 MB pieces (FounderOS Compute takes at most 8 MB of base64 per write), then joined. With If-Match
+        (the Editor's save, W13-17), the file is read first and a different tag answers 409 file_changed with the
+        current tag in error.detail.current_etag, and nothing is written. Without If-Match nothing changes (M02's
+        uploads). A save with If-Match records computer.file_saved with the path and size, never the content.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - name: path
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: If-Match
+          in: header
+          required: false
+          description: The ETag the editor opened. A file that doesn't exist yet has the tag "new".
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '201':
+          description: Written
+          headers:
+            ETag:
+              description: The new version's tag
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeUploadResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/compute/import:
+    get:
+      tags:
+        - Compute
+      operationId: computeImportList
+      summary: Cloud resources on the account that no workspace has tagged
+      description: For the install operator only (the account that set this install up), as an owner of this workspace. Anyone else, a workspace owner included, gets 403 operator_required (W01-SEC-12c), because the list is every untagged machine on the install's one MIOSA account.
+      x-action-class: read
+      x-min-role: owner
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeImportList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '502':
+          description: FounderOS Compute failed, in its own words
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+    post:
+      tags:
+        - Compute
+      operationId: computeImport
+      summary: Tag resources for this workspace and register them
+      description: For the install operator only, as an owner of this workspace; anyone else gets 403 operator_required (W01-SEC-12c).
+      x-action-class: write
+      x-min-role: owner
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComputeImportBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComputeImportResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '502':
+          description: FounderOS Compute failed, in its own words
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos-hooks/miosa:
+    post:
+      tags:
+        - Compute worker
+      operationId: computeMiosaHook
+      summary: FounderOS Compute webhook deliveries (off by default)
+      description: >-
+        Polling is the baseline. The receiver is on only when FOS_MIOSA_WEBHOOK_SECRET and FOS_MIOSA_WEBHOOK_SCHEME
+        (hmac-sha256) are set. UNVERIFIED (research/05 §3.6): the event names, the payload and the signature scheme.
+        The stub verifies X-Miosa-Signature sha256=<hex HMAC-SHA256 of the raw body>. An unsigned delivery is 401
+        first; a signed one is 404 while the receiver is off. The workspace comes from data.metadata.fos_workspace_id,
+        else the resource's own metadata, else its fos-<ws>- name prefix; a delivery with no workspace is dropped.
+        Deliveries are deduplicated on their id.
+      x-action-class: write
+      parameters:
+        - name: X-Miosa-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComputeHookDelivery'
+      responses:
+        '204':
+          description: Filed (or a repeat, acknowledged)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: The receiver is off
+components:
+  responses:
+    ComputeConfirmRequired:
+      description: 'confirm_required: the cost or loss statement and a confirm token'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ComputeConfirmError'
+  schemas:
+    ComputeKind:
+      type: string
+      enum:
+        - miosa_computer
+        - miosa_sandbox
+        - own_machine
+    ComputeStatus:
+      type: string
+      enum:
+        - making
+        - starting
+        - running
+        - stopping
+        - asleep
+        - stopped
+        - waiting
+        - offline
+        - error
+        - gone
+        - unknown
+    ComputeResources:
+      type: object
+      required:
+        - cpu_count
+        - memory_mb
+        - disk_gb
+      properties:
+        cpu_count:
+          type: integer
+        memory_mb:
+          type: integer
+        disk_gb:
+          type: integer
+    ComputeAssigned:
+      type: object
+      required:
+        - kind
+        - id
+        - label
+      properties:
+        kind:
+          type: string
+          enum:
+            - agent
+            - studio
+            - person
+        id:
+          type:
+            - string
+            - 'null'
+        label:
+          type: string
+    ComputeRate:
+      type: object
+      description: Unknown rates are null and text reads "Rate not given"; a Mac reads "Your Mac, no FounderOS charge".
+      required:
+        - cents_per_hour
+        - paused_cents_per_hour
+        - text
+        - source
+        - at
+      properties:
+        cents_per_hour:
+          type:
+            - number
+            - 'null'
+        paused_cents_per_hour:
+          type:
+            - number
+            - 'null'
+        text:
+          type: string
+        source:
+          type:
+            - string
+            - 'null'
+          enum:
+            - sandbox_usage
+            - sessions
+            - pricing
+            - null
+        at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    ComputeSelfCheck:
+      type: object
+      required:
+        - ok
+        - failing
+      properties:
+        ok:
+          type: boolean
+        failing:
+          type: array
+          items:
+            type: string
+    ComputeActionAllowed:
+      type: object
+      required:
+        - action
+        - allowed
+        - reason
+      properties:
+        action:
+          type: string
+          enum:
+            - open
+            - start
+            - stop
+            - restart
+            - pause
+            - resume
+            - extend
+            - resize
+            - delete
+        allowed:
+          type: boolean
+        reason:
+          type:
+            - string
+            - 'null'
+    ComputeActorRef:
+      type: object
+      required:
+        - kind
+        - id
+      properties:
+        kind:
+          type: string
+        id:
+          type:
+            - string
+            - 'null'
+    ComputeComputer:
+      type: object
+      required:
+        - id
+        - kind
+        - role
+        - name
+        - status
+        - status_text
+        - provider_status
+        - status_reason
+        - status_at
+        - size
+        - resources
+        - template
+        - region
+        - provider_id
+        - assigned
+        - rate
+        - ttl_expires_at
+        - always_on
+        - idle_stop_min
+        - auto_off
+        - last_seen_at
+        - worker_online
+        - caps
+        - bundle_version
+        - self_check
+        - platform
+        - hostname
+        - running_job_id
+        - tags
+        - superseded_by
+        - created_by
+        - created_at
+        - deleted_at
+        - actions_allowed
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/ComputeKind'
+        role:
+          type: string
+          enum:
+            - general
+            - studio_worker
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/ComputeStatus'
+        status_text:
+          type: string
+        provider_status:
+          type:
+            - string
+            - 'null'
+        status_reason:
+          type:
+            - string
+            - 'null'
+        status_at:
+          type: string
+          format: date-time
+        size:
+          type:
+            - string
+            - 'null'
+          enum:
+            - xs
+            - small
+            - medium
+            - large
+            - xl
+            - null
+        resources:
+          oneOf:
+            - $ref: '#/components/schemas/ComputeResources'
+            - type: 'null'
+        template:
+          type:
+            - string
+            - 'null'
+        region:
+          type:
+            - string
+            - 'null'
+        provider_id:
+          type:
+            - string
+            - 'null'
+        assigned:
+          oneOf:
+            - $ref: '#/components/schemas/ComputeAssigned'
+            - type: 'null'
+        rate:
+          $ref: '#/components/schemas/ComputeRate'
+        ttl_expires_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        always_on:
+          type: boolean
+        idle_stop_min:
+          type: integer
+        auto_off:
+          type: boolean
+        last_seen_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        worker_online:
+          type:
+            - boolean
+            - 'null'
+        caps:
+          type: array
+          items:
+            type: string
+            enum:
+              - edit
+              - train
+              - render
+              - grade
+              - post
+        bundle_version:
+          type:
+            - string
+            - 'null'
+        self_check:
+          oneOf:
+            - $ref: '#/components/schemas/ComputeSelfCheck'
+            - type: 'null'
+        platform:
+          type:
+            - string
+            - 'null'
+        hostname:
+          type:
+            - string
+            - 'null'
+        running_job_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        tags:
+          type: array
+          items:
+            type: string
+        superseded_by:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        created_by:
+          $ref: '#/components/schemas/ComputeActorRef'
+        created_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        actions_allowed:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComputeActionAllowed'
+    ComputeBeat:
+      type: object
+      required:
+        - at
+        - ok
+        - failing
+      properties:
+        at:
+          type: string
+          format: date-time
+        ok:
+          type: boolean
+        failing:
+          type: array
+          items:
+            type: string
+    ComputeTokenInfo:
+      type: object
+      required:
+        - hint
+        - created_at
+        - last_used_at
+      properties:
+        hint:
+          type: string
+          description: The last 4 characters
+        created_at:
+          type: string
+          format: date-time
+        last_used_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    ComputeWorker:
+      type: object
+      required:
+        - token
+        - online
+        - beats
+        - caps
+        - failing
+        - bundle_version
+      properties:
+        token:
+          oneOf:
+            - $ref: '#/components/schemas/ComputeTokenInfo'
+            - type: 'null'
+        online:
+          type: boolean
+        beats:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComputeBeat'
+          description: The last 40 heartbeats this server has seen
+        caps:
+          type: array
+          items:
+            type: string
+        failing:
+          type: array
+          items:
+            type: string
+        bundle_version:
+          type:
+            - string
+            - 'null'
+    ComputeComputerDetail:
+      type: object
+      required:
+        - id
+        - kind
+        - role
+        - name
+        - status
+        - status_text
+        - provider_status
+        - status_reason
+        - status_at
+        - size
+        - resources
+        - template
+        - region
+        - provider_id
+        - assigned
+        - rate
+        - ttl_expires_at
+        - always_on
+        - idle_stop_min
+        - auto_off
+        - last_seen_at
+        - worker_online
+        - caps
+        - bundle_version
+        - self_check
+        - platform
+        - hostname
+        - running_job_id
+        - tags
+        - superseded_by
+        - created_by
+        - created_at
+        - deleted_at
+        - actions_allowed
+        - worker
+        - preview_urls
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/ComputeKind'
+        role:
+          type: string
+          enum:
+            - general
+            - studio_worker
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/ComputeStatus'
+        status_text:
+          type: string
+        provider_status:
+          type:
+            - string
+            - 'null'
+        status_reason:
+          type:
+            - string
+            - 'null'
+        status_at:
+          type: string
+          format: date-time
+        size:
+          type:
+            - string
+            - 'null'
+          enum:
+            - xs
+            - small
+            - medium
+            - large
+            - xl
+            - null
+        resources:
+          oneOf:
+            - $ref: '#/components/schemas/ComputeResources'
+            - type: 'null'
+        template:
+          type:
+            - string
+            - 'null'
+        region:
+          type:
+            - string
+            - 'null'
+        provider_id:
+          type:
+            - string
+            - 'null'
+        assigned:
+          oneOf:
+            - $ref: '#/components/schemas/ComputeAssigned'
+            - type: 'null'
+        rate:
+          $ref: '#/components/schemas/ComputeRate'
+        ttl_expires_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        always_on:
+          type: boolean
+        idle_stop_min:
+          type: integer
+        auto_off:
+          type: boolean
+        last_seen_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        worker_online:
+          type:
+            - boolean
+            - 'null'
+        caps:
+          type: array
+          items:
+            type: string
+            enum:
+              - edit
+              - train
+              - render
+              - grade
+              - post
+        bundle_version:
+          type:
+            - string
+            - 'null'
+        self_check:
+          oneOf:
+            - $ref: '#/components/schemas/ComputeSelfCheck'
+            - type: 'null'
+        platform:
+          type:
+            - string
+            - 'null'
+        hostname:
+          type:
+            - string
+            - 'null'
+        running_job_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        tags:
+          type: array
+          items:
+            type: string
+        superseded_by:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        created_by:
+          $ref: '#/components/schemas/ComputeActorRef'
+        created_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        actions_allowed:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComputeActionAllowed'
+        worker:
+          oneOf:
+            - $ref: '#/components/schemas/ComputeWorker'
+            - type: 'null'
+        preview_urls:
+          type: array
+          items:
+            type: string
+        superseded_by_name:
+          type:
+            - string
+            - 'null'
+          description: The copy that replaced this one in a resize
+    ComputeSourceError:
+      type: object
+      required:
+        - message
+        - request_id
+      properties:
+        message:
+          type: string
+        request_id:
+          type:
+            - string
+            - 'null'
+    ComputeSource:
+      type: object
+      required:
+        - state
+        - read_at
+        - setup
+      properties:
+        state:
+          type: string
+          enum:
+            - live
+            - fake
+            - not_set_up
+            - error
+        error:
+          $ref: '#/components/schemas/ComputeSourceError'
+        sandbox_error:
+          $ref: '#/components/schemas/ComputeSourceError'
+        read_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        setup:
+          type:
+            - string
+            - 'null'
+          description: The Set up href while not set up
+    ComputeList:
+      type: object
+      required:
+        - items
+        - next_cursor
+        - source
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComputeComputer'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+        source:
+          $ref: '#/components/schemas/ComputeSource'
+    ComputeSummary:
+      type: object
+      required:
+        - running
+        - asleep
+        - stopped
+        - macs_online
+        - macs_total
+        - burn_cents_per_hour
+        - unknown_rate_count
+        - source
+      properties:
+        running:
+          type: integer
+        asleep:
+          type: integer
+        stopped:
+          type: integer
+        macs_online:
+          type: integer
+        macs_total:
+          type: integer
+        burn_cents_per_hour:
+          type:
+            - number
+            - 'null'
+        unknown_rate_count:
+          type: integer
+        source:
+          $ref: '#/components/schemas/ComputeSource'
+    ComputePickerOption:
+      type: object
+      required:
+        - id
+        - name
+        - kind
+        - status
+        - status_text
+        - rate_text
+        - takes_work
+        - reason
+        - caps
+      properties:
+        id:
+          type: string
+          description: A computer id, or "any"
+        name:
+          type: string
+        kind:
+          oneOf:
+            - $ref: '#/components/schemas/ComputeKind'
+            - type: 'null'
+        status:
+          oneOf:
+            - $ref: '#/components/schemas/ComputeStatus'
+            - type: 'null'
+        status_text:
+          type: string
+        rate_text:
+          type: string
+        takes_work:
+          type: boolean
+        reason:
+          type:
+            - string
+            - 'null'
+        caps:
+          type: array
+          items:
+            type: string
+    ComputePicker:
+      type: object
+      required:
+        - options
+        - source
+      properties:
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComputePickerOption'
+        source:
+          $ref: '#/components/schemas/ComputeSource'
+    ComputeViewer:
+      type: object
+      required:
+        - url
+        - host
+        - expires_at
+        - renew_at
+      properties:
+        url:
+          type: string
+        host:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        renew_at:
+          type: string
+          format: date-time
+    ComputeInstall:
+      type: object
+      required:
+        - api_url
+        - reachable
+        - command
+      properties:
+        api_url:
+          type: string
+        reachable:
+          type: boolean
+          description: False while the API listens on loopback only
+        command:
+          type: string
+    ComputeMachineResult:
+      type: object
+      required:
+        - computer
+        - token
+        - install
+      properties:
+        computer:
+          $ref: '#/components/schemas/ComputeComputer'
+        token:
+          type: string
+          description: Shown once; FounderOS keeps only its SHA-256
+        install:
+          $ref: '#/components/schemas/ComputeInstall'
+    ComputeMachineBody:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        platform:
+          type: string
+          enum:
+            - macos
+        role:
+          type: string
+          enum:
+            - general
+            - studio_worker
+    ComputeTokenResult:
+      type: object
+      required:
+        - token
+        - hint
+      properties:
+        token:
+          type: string
+        hint:
+          type: string
+    ComputeActionBody:
+      type: object
+      properties:
+        ttl_sec:
+          type: integer
+          minimum: 60
+          maximum: 86400
+          description: 'extend: 3600, 14400 or 86400'
+        size:
+          type: string
+          description: 'resize: xs, small, medium, large or xl'
+        allow_recreate:
+          type: boolean
+          description: 'resize: allow a new copy with a new id when the size can''t change live'
+        confirm_token:
+          type: string
+    ComputeActionResult:
+      type: object
+      required:
+        - action_id
+        - computer
+      properties:
+        action_id:
+          type: string
+          format: uuid
+        computer:
+          $ref: '#/components/schemas/ComputeComputer'
+    ComputePatch:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        tags:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+        idle_stop_min:
+          type: integer
+          minimum: 5
+          maximum: 1440
+        always_on:
+          type: boolean
+    ComputeConfirmDetail:
+      type: object
+      required:
+        - title
+        - lines
+        - confirm_label
+        - danger
+        - estimate_cents
+        - rate_cents_per_hour
+        - rate_text
+        - budget_line
+        - confirm_token
+        - expires_at
+      properties:
+        title:
+          type: string
+        lines:
+          type: array
+          items:
+            type: string
+        confirm_label:
+          type: string
+        danger:
+          type: boolean
+        estimate_cents:
+          type:
+            - number
+            - 'null'
+        rate_cents_per_hour:
+          type:
+            - number
+            - 'null'
+        rate_text:
+          type: string
+        budget_line:
+          type:
+            - string
+            - 'null'
+        confirm_token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+    ComputeConfirmError:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+            - detail
+            - ref
+          properties:
+            code:
+              type: string
+              const: confirm_required
+            message:
+              type: string
+            detail:
+              $ref: '#/components/schemas/ComputeConfirmDetail'
+            ref:
+              type: string
+    ComputeHeartbeat:
+      type: object
+      properties:
+        hostname:
+          type: string
+        platform:
+          type: string
+        arch:
+          type: string
+        watcher_version:
+          type: string
+        bundle_version:
+          type: string
+        self_check:
+          $ref: '#/components/schemas/ComputeSelfCheck'
+        caps:
+          type: array
+          items:
+            type: string
+        running_job_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        resources:
+          type: object
+          properties:
+            cpu_count:
+              type: integer
+            memory_mb:
+              type: integer
+            disk_free_gb:
+              type: number
+    ComputeHeartbeatReply:
+      type: object
+      required:
+        - computer_id
+        - status
+        - next_beat_ms
+        - server_time
+      properties:
+        computer_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/ComputeStatus'
+        next_beat_ms:
+          type: integer
+        server_time:
+          type: string
+          format: date-time
+    ComputeEvents:
+      description: >-
+        Event data on the workspace stream, topic compute (M06 §5.5): computer.created {computer}, computer.updated {id,
+        fields[]}, computer.status {id, from, to, provider_status, reason}, action.finished {action_id, computer_id,
+        action, state, error?}, worker.online and worker.offline {id, last_seen_at} (on change only, never per beat).
+        computer.id_changed {id, old_provider_id, new_provider_id, left_behind_id} comes with a resize that made a new
+        copy; computer.deleted {id} with a delete.
+      oneOf:
+        - title: computer.status
+          type: object
+          required:
+            - id
+            - from
+            - to
+          properties:
+            id:
+              type: string
+              format: uuid
+            from:
+              $ref: '#/components/schemas/ComputeStatus'
+            to:
+              $ref: '#/components/schemas/ComputeStatus'
+            provider_status:
+              type:
+                - string
+                - 'null'
+            reason:
+              type:
+                - string
+                - 'null'
+            source:
+              type: string
+        - title: action.finished
+          type: object
+          required:
+            - action_id
+            - computer_id
+            - action
+            - state
+          properties:
+            action_id:
+              type: string
+              format: uuid
+            computer_id:
+              type: string
+              format: uuid
+            action:
+              type: string
+            state:
+              type: string
+              enum:
+                - done
+                - failed
+            error:
+              type: object
+        - title: worker.online / worker.offline
+          type: object
+          required:
+            - id
+            - last_seen_at
+          properties:
+            id:
+              type: string
+              format: uuid
+            last_seen_at:
+              type:
+                - string
+                - 'null'
+              format: date-time
+        - title: computer.updated
+          type: object
+          required:
+            - id
+            - fields
+          properties:
+            id:
+              type: string
+              format: uuid
+            fields:
+              type: array
+              items:
+                type: string
+        - title: computer.created
+          type: object
+          required:
+            - computer
+          properties:
+            computer:
+              $ref: '#/components/schemas/ComputeComputer'
+        - title: computer.id_changed
+          type: object
+          required:
+            - id
+            - old_provider_id
+            - new_provider_id
+            - left_behind_id
+          properties:
+            id:
+              type: string
+              format: uuid
+            old_provider_id:
+              type: string
+            new_provider_id:
+              type: string
+            left_behind_id:
+              type: string
+              format: uuid
+        - title: computer.deleted
+          type: object
+          required:
+            - id
+          properties:
+            id:
+              type: string
+              format: uuid
+    ComputeAssignBody:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - none
+            - agent
+            - studio
+            - person
+        id:
+          type:
+            - string
+            - 'null'
+          description: The agent's id or the person's user id
+    ComputeCreateBody:
+      type: object
+      required:
+        - kind
+        - name
+      properties:
+        kind:
+          type: string
+          enum:
+            - miosa_computer
+            - miosa_sandbox
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        size:
+          type: string
+          enum:
+            - xs
+            - small
+            - medium
+            - large
+            - xl
+        template:
+          type: string
+        ttl_sec:
+          type: integer
+          minimum: 60
+          maximum: 86400
+          description: Sandboxes only; default 4 hours
+        idle_stop_min:
+          type: integer
+          minimum: 5
+          maximum: 1440
+        always_on:
+          type: boolean
+        role:
+          type: string
+          enum:
+            - general
+            - studio_worker
+        preset:
+          type: string
+          enum:
+            - light
+            - standard
+            - heavy
+          description: A Studio worker preset; sets the size and role studio_worker
+        assign:
+          $ref: '#/components/schemas/ComputeAssignBody'
+        tags:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            pattern: ^[a-z0-9][a-z0-9-]{0,31}$
+        confirm_token:
+          type: string
+    ComputeDeleteBody:
+      type: object
+      properties:
+        confirm_token:
+          type: string
+    ComputeDeleteResult:
+      type: object
+      required:
+        - action_id
+      properties:
+        action_id:
+          type: string
+          format: uuid
+    ComputeSizeInfo:
+      type: object
+      required:
+        - id
+        - sandbox
+        - computer
+      properties:
+        id:
+          type: string
+        sandbox:
+          $ref: '#/components/schemas/ComputeResources'
+        computer:
+          oneOf:
+            - $ref: '#/components/schemas/ComputeResources'
+            - type: 'null'
+    ComputeRateBySize:
+      type: object
+      additionalProperties:
+        type:
+          - number
+          - 'null'
+    ComputeRateTextBySize:
+      type: object
+      additionalProperties:
+        type: string
+    ComputeCatalog:
+      type: object
+      required:
+        - sizes
+        - templates
+        - ttl_choices
+        - presets
+        - rates
+        - rate_texts
+        - source
+      properties:
+        sizes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComputeSizeInfo'
+        templates:
+          type: object
+          required:
+            - computer
+            - sandbox
+          properties:
+            computer:
+              type: array
+              items:
+                type: string
+            sandbox:
+              type: array
+              items:
+                type: string
+        ttl_choices:
+          type: array
+          items:
+            type: integer
+        presets:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - label
+              - size
+            properties:
+              id:
+                type: string
+              label:
+                type: string
+              size:
+                type: string
+        rates:
+          type: object
+          description: Cents per hour by kind and size; null when no source gives it
+          required:
+            - miosa_computer
+            - miosa_sandbox
+          properties:
+            miosa_computer:
+              $ref: '#/components/schemas/ComputeRateBySize'
+            miosa_sandbox:
+              $ref: '#/components/schemas/ComputeRateBySize'
+        rate_texts:
+          type: object
+          required:
+            - miosa_computer
+            - miosa_sandbox
+          properties:
+            miosa_computer:
+              $ref: '#/components/schemas/ComputeRateTextBySize'
+            miosa_sandbox:
+              $ref: '#/components/schemas/ComputeRateTextBySize'
+        source:
+          $ref: '#/components/schemas/ComputeSource'
+    ComputeHistoryItem:
+      type: object
+      description: A StatusChange (type status) or an Action (type action)
+      required:
+        - type
+        - id
+        - at
+      properties:
+        type:
+          type: string
+          enum:
+            - status
+            - action
+        id:
+          type: string
+        at:
+          type: string
+          format: date-time
+        from:
+          $ref: '#/components/schemas/ComputeStatus'
+        to:
+          $ref: '#/components/schemas/ComputeStatus'
+        to_text:
+          type: string
+        provider_status:
+          type: string
+        reason:
+          type: string
+        source:
+          type: string
+        action:
+          type: string
+        actor:
+          type: object
+          required:
+            - kind
+            - id
+            - label
+          properties:
+            kind:
+              type: string
+            id:
+              type:
+                - string
+                - 'null'
+            label:
+              type: string
+        state:
+          type: string
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type:
+                - string
+                - 'null'
+            message:
+              type: string
+        statement:
+          type: string
+    ComputeHistory:
+      type: object
+      required:
+        - items
+        - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComputeHistoryItem'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+    ComputeExecBody:
+      type: object
+      required:
+        - command
+      properties:
+        command:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        timeout_sec:
+          type: integer
+          minimum: 1
+          maximum: 600
+    ComputeExecResult:
+      type: object
+      required:
+        - exit_code
+        - stdout
+        - stderr
+        - truncated
+        - duration_ms
+      properties:
+        exit_code:
+          type: integer
+        stdout:
+          type: string
+        stderr:
+          type: string
+        truncated:
+          type: boolean
+        duration_ms:
+          type: integer
+    ComputeExecFrame:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum:
+            - stdin
+            - resize
+            - close
+            - stdout
+            - stderr
+            - exit
+            - error
+        data:
+          type: string
+        rows:
+          type: integer
+        cols:
+          type: integer
+        code:
+          type: integer
+    ComputeFileEntry:
+      type: object
+      required:
+        - name
+        - path
+        - size
+        - is_dir
+        - modified_at
+      properties:
+        name:
+          type: string
+        path:
+          type: string
+        size:
+          type: integer
+        is_dir:
+          type: boolean
+        modified_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    ComputeFileList:
+      type: object
+      required:
+        - path
+        - items
+      properties:
+        path:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComputeFileEntry'
+    ComputeUploadResult:
+      type: object
+      required:
+        - path
+        - size
+      properties:
+        path:
+          type: string
+        size:
+          type: integer
+        etag:
+          type: string
+          description: The written file's tag (W13-17), the same as the ETag header
+    ComputeImportItem:
+      type: object
+      required:
+        - provider_id
+        - kind
+        - name
+        - status
+        - status_text
+        - size
+      properties:
+        provider_id:
+          type: string
+        kind:
+          $ref: '#/components/schemas/ComputeKind'
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/ComputeStatus'
+        status_text:
+          type: string
+        size:
+          type: string
+    ComputeImportList:
+      type: object
+      required:
+        - items
+        - source
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComputeImportItem'
+        source:
+          $ref: '#/components/schemas/ComputeSource'
+    ComputeImportBody:
+      type: object
+      required:
+        - provider_ids
+      properties:
+        provider_ids:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: string
+    ComputeImportResult:
+      type: object
+      required:
+        - imported
+      properties:
+        imported:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComputeComputer'
+    ComputeHookDelivery:
+      type: object
+      description: The assumed delivery shape (UNVERIFIED)
+      properties:
+        id:
+          type: string
+        delivery_id:
+          type: string
+        event:
+          type: string
+        type:
+          type: string
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+            object:
+              type: string
+            status:
+              type: string
+            name:
+              type: string
+            metadata:
+              type: object
+              additionalProperties:
+                type: string

@@ -1,0 +1,300 @@
+{
+  "$comment": "FounderOS 2.2 T-30: the 19 built-in harness presets. Ids, commands and non-loosening args from ParadevAI/Paradev 0d1dedac packages/shared/src/builtin-terminal-agents.ts (MIT, Copyright (c) 2025-2026 Superset Inc.). Every flag that loosens a harness's own permission checks is left out (S H3); codex gets its guarded default. No env field anywhere. Seed args are copied, not verified (T \u00a710.2). Go seeds the same list (T \u00a75).",
+  "source": "https://github.com/ParadevAI/Paradev@0d1dedac",
+  "presets": [
+    {
+      "id": "claude",
+      "label": "Claude Code",
+      "command": "claude",
+      "args": [],
+      "prompt_transport": "argument",
+      "prompt_args": [],
+      "session_id_args": [
+        "--session-id",
+        "{sessionId}"
+      ],
+      "resume_args": [
+        "--resume",
+        "{sessionId}"
+      ],
+      "fork_args": [
+        "--resume",
+        "{sessionId}",
+        "--fork-session"
+      ],
+      "resume_latest_args": [
+        "--continue"
+      ]
+    },
+    {
+      "id": "amp",
+      "label": "Amp",
+      "command": "amp",
+      "args": [],
+      "prompt_transport": "stdin",
+      "prompt_args": [],
+      "resume_args": [
+        "threads",
+        "continue",
+        "{sessionId}"
+      ]
+    },
+    {
+      "id": "codex",
+      "label": "Codex",
+      "command": "codex",
+      "args": [
+        "--sandbox",
+        "workspace-write",
+        "--ask-for-approval",
+        "on-request"
+      ],
+      "prompt_transport": "argument",
+      "prompt_args": [
+        "--"
+      ],
+      "resume_args": [
+        "resume",
+        "{sessionId}"
+      ],
+      "fork_args": [
+        "fork",
+        "{sessionId}"
+      ],
+      "resume_latest_args": [
+        "resume",
+        "--last"
+      ]
+    },
+    {
+      "id": "gemini",
+      "label": "Gemini CLI",
+      "command": "gemini",
+      "args": [],
+      "prompt_transport": "argument",
+      "prompt_args": [],
+      "resume_args": [
+        "--resume",
+        "{sessionId}"
+      ]
+    },
+    {
+      "id": "mastracode",
+      "label": "Mastra Code",
+      "command": "mastracode",
+      "args": [],
+      "prompt_transport": "argument",
+      "prompt_args": [
+        "--prompt"
+      ],
+      "resume_args": [
+        "--thread",
+        "{sessionId}"
+      ]
+    },
+    {
+      "id": "opencode",
+      "label": "OpenCode",
+      "command": "opencode",
+      "args": [],
+      "prompt_transport": "argument",
+      "prompt_args": [
+        "--prompt"
+      ],
+      "resume_args": [
+        "--session",
+        "{sessionId}"
+      ],
+      "fork_args": [
+        "--session",
+        "{sessionId}",
+        "--fork"
+      ],
+      "resume_latest_args": [
+        "--continue"
+      ]
+    },
+    {
+      "id": "omp",
+      "label": "Oh My Pi",
+      "command": "omp",
+      "args": [],
+      "prompt_transport": "argument",
+      "prompt_args": []
+    },
+    {
+      "id": "pi",
+      "label": "Pi",
+      "command": "pi",
+      "args": [],
+      "prompt_transport": "argument",
+      "prompt_args": [],
+      "resume_args": [
+        "--session",
+        "{sessionId}"
+      ],
+      "fork_args": [
+        "--fork",
+        "{sessionId}"
+      ]
+    },
+    {
+      "id": "copilot",
+      "label": "Copilot CLI",
+      "command": "copilot",
+      "args": [],
+      "prompt_transport": "argument",
+      "prompt_args": [
+        "-i"
+      ],
+      "resume_args": [
+        "--resume",
+        "{sessionId}"
+      ]
+    },
+    {
+      "id": "vibe",
+      "label": "Mistral Vibe",
+      "command": "vibe",
+      "args": [],
+      "prompt_transport": "argument",
+      "prompt_args": [],
+      "resume_args": [
+        "--resume",
+        "{sessionId}"
+      ]
+    },
+    {
+      "id": "kimi",
+      "label": "Kimi Code",
+      "command": "kimi",
+      "args": [],
+      "prompt_transport": "argument",
+      "prompt_args": [
+        "-p"
+      ],
+      "resume_args": [
+        "--session",
+        "{sessionId}"
+      ]
+    },
+    {
+      "id": "grok",
+      "label": "Grok",
+      "command": "grok",
+      "args": [],
+      "prompt_transport": "argument",
+      "prompt_args": [],
+      "resume_args": [
+        "--resume",
+        "{sessionId}"
+      ],
+      "fork_args": [
+        "--resume",
+        "{sessionId}",
+        "--fork-session"
+      ]
+    },
+    {
+      "id": "cursor-agent",
+      "label": "Cursor Agent",
+      "command": "cursor-agent",
+      "args": [],
+      "prompt_transport": "argument",
+      "prompt_args": [],
+      "resume_args": [
+        "--resume",
+        "{sessionId}"
+      ]
+    },
+    {
+      "id": "droid",
+      "label": "Droid",
+      "command": "droid",
+      "args": [],
+      "prompt_transport": "argument",
+      "prompt_args": [],
+      "resume_args": [
+        "--resume",
+        "{sessionId}"
+      ],
+      "fork_args": [
+        "--fork",
+        "{sessionId}"
+      ]
+    },
+    {
+      "id": "polygraph",
+      "label": "Polygraph",
+      "command": "polygraph",
+      "args": [
+        "session",
+        "start"
+      ],
+      "prompt_transport": "argument",
+      "prompt_args": [
+        "--"
+      ]
+    },
+    {
+      "id": "kiro",
+      "label": "Kiro",
+      "command": "kiro-cli",
+      "args": [
+        "chat"
+      ],
+      "prompt_transport": "argument",
+      "prompt_args": [],
+      "resume_args": [
+        "chat",
+        "--resume-id",
+        "{sessionId}"
+      ]
+    },
+    {
+      "id": "agy",
+      "label": "Antigravity",
+      "command": "agy",
+      "args": [],
+      "prompt_transport": "argument",
+      "prompt_args": [
+        "-i"
+      ],
+      "resume_args": [
+        "--conversation",
+        "{sessionId}"
+      ]
+    },
+    {
+      "id": "fx",
+      "label": "fx",
+      "command": "fx",
+      "args": [],
+      "prompt_transport": "argument",
+      "prompt_args": [
+        "ask"
+      ],
+      "resume_args": [
+        "resume",
+        "{sessionId}"
+      ]
+    },
+    {
+      "id": "hermes",
+      "label": "Hermes",
+      "command": "hermes",
+      "args": [
+        "chat"
+      ],
+      "prompt_transport": "argument",
+      "prompt_args": [
+        "-q"
+      ],
+      "resume_args": [
+        "chat",
+        "-r",
+        "{sessionId}"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/video/edit-op.json",
+  "title": "K9 edit op",
+  "$comment": "K9 v1. range is milliseconds of output time in the op's version; version_id is a media version id (CP-V-2). An op that falls inside a word or a shot snaps to the nearest boundary, and the server returns $defs/snap before Apply (CP-V-4, CR70). A stale op on an overlapping anchor answers 409 with $defs/conflict.",
+  "type": "object",
+  "required": ["id", "version_id", "base_timeline_rev", "kind", "range", "anchor", "args", "status", "author"],
+  "properties": {
+    "id": { "$ref": "../common.json#/$defs/uuid7" },
+    "version_id": { "$ref": "../common.json#/$defs/uuid7" },
+    "base_timeline_rev": { "$ref": "../common.json#/$defs/int64" },
+    "kind": {
+      "enum": ["cut", "trim", "move", "retime", "swap_clip"]
+    },
+    "range": { "$ref": "#/$defs/range" },
+    "anchor": { "$ref": "timeline.json#/$defs/anchor" },
+    "args": { "type": "object", "x-fos-maxBytes": 2048 },
+    "status": {
+      "enum": ["open", "sent", "applied", "cant_do"]
+    },
+    "job_id": {
+      "anyOf": [
+        { "$ref": "../common.json#/$defs/uuid" },
+        { "type": "null" }
+      ]
+    },
+    "author": { "$ref": "../common.json#/$defs/actor_ref" }
+  },
+  "$defs": {
+    "range": {
+      "type": "object",
+      "required": ["from_ms", "to_ms"],
+      "properties": {
+        "from_ms": { "type": "integer", "minimum": 0, "maximum": 86400000 },
+        "to_ms": { "type": "integer", "minimum": 0, "maximum": 86400000 }
+      },
+      "x-fos-lt": [
+        ["from_ms", "to_ms"]
+      ]
+    },
+    "snap": {
+      "$comment": "K9 Snapping (CR70). V adds asked, anchor, far and each affected item's track and label.",
+      "type": "object",
+      "required": ["snapped", "affects"],
+      "properties": {
+        "asked": { "$ref": "#/$defs/range" },
+        "snapped": { "$ref": "#/$defs/range" },
+        "anchor": { "$ref": "timeline.json#/$defs/anchor" },
+        "far": { "type": "boolean" },
+        "affects": {
+          "type": "array",
+          "maxItems": 5000,
+          "items": {
+            "type": "object",
+            "required": ["item_id", "effect"],
+            "properties": {
+              "item_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+              "track": { "type": "string", "minLength": 1, "maxLength": 128 },
+              "label": { "type": "string", "maxLength": 500 },
+              "effect": {
+                "enum": ["removed", "shortened", "anchor_lost"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "conflict": {
+      "$comment": "The 409 body for a stale op on an overlapping anchor.",
+      "type": "object",
+      "required": ["error", "current_rev", "clashing_op_ids"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "const": "conflict" },
+            "message": { "type": "string", "maxLength": 2000 },
+            "reason": { "$ref": "../common.json#/$defs/reason" }
+          }
+        },
+        "current_rev": { "$ref": "../common.json#/$defs/int64" },
+        "clashing_op_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": { "$ref": "../common.json#/$defs/uuid7" }
+        }
+      }
+    }
+  }
+}

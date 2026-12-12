@@ -1,0 +1,258 @@
+/*
+ * The Instrument stage (spec/v3/workstreams/B-brain.md §4, §8). Engine code
+ * (run rule 5's exception): tokens only, no raw colour, no backdrop-filter on
+ * the stage, no gradients. The plates are L-B-2's stand-in: a 1 px ink-56
+ * outline on the ground, mono, radius 0, no frost.
+ */
+.in-stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--in-ground);
+  color: var(--in-ink-100);
+  font-family: var(--in-font-mono);
+  outline: none;
+  contain: strict;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+.in-stage[data-mode='page'] {
+  min-height: 560px;
+}
+.in-stage:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--in-ink-56);
+}
+.in-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.in-host > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.in-stage[data-level='documents'] {
+  touch-action: none;
+}
+
+/* Plates: L-B-2 stands in. */
+.in-plate {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--in-ink-56);
+  border-radius: 0;
+  background: var(--in-ground);
+  color: var(--in-ink-100);
+  font: 400 10px/1.2 var(--in-font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--in-dur-ui) var(--ease-instrument);
+}
+.in-plate[data-case='sentence'] {
+  text-transform: none;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+}
+.in-plate:hover,
+.in-plate:focus-visible {
+  border-color: var(--in-ink-100);
+  outline: none;
+}
+.in-plate[aria-pressed='true'] {
+  border-color: var(--in-ink-100);
+}
+.in-plate[data-static] {
+  cursor: default;
+  color: var(--in-ink-56);
+}
+.in-plate[data-static]:hover {
+  border-color: var(--in-ink-56);
+}
+
+.in-back {
+  left: 48px;
+  top: 56px;
+}
+.in-tools {
+  position: absolute;
+  z-index: 2;
+  right: 48px;
+  top: 24px;
+  display: flex;
+  gap: 8px;
+}
+.in-tools > .in-plate {
+  position: static;
+}
+.in-cap {
+  left: 48px;
+  bottom: 40px;
+}
+.in-zoom {
+  position: absolute;
+  z-index: 2;
+  right: 48px;
+  bottom: 40px;
+  display: flex;
+  gap: 4px;
+}
+.in-zoom > .in-plate {
+  position: static;
+  min-width: 28px;
+  justify-content: center;
+}
+.in-note {
+  left: 48px;
+  top: 24px;
+}
+.in-chevron {
+  top: 50%;
+  width: 28px;
+  height: 44px;
+  margin-top: -22px;
+  padding: 0;
+  justify-content: center;
+  border-color: transparent;
+  background: transparent;
+}
+.in-chevron[data-side='prev'] {
+  left: 16px;
+}
+.in-chevron[data-side='next'] {
+  right: 16px;
+}
+
+/* The skill card (§7.7): the kit card, slid in from the left on the one curve. */
+.in-card,
+[data-testid='instrument-card'] {
+  font-family: var(--g-font-sans);
+}
+.in-card {
+  position: absolute;
+  z-index: 3;
+  left: 16px;
+  top: 104px;
+  width: 360px;
+  max-height: calc(100% - 120px);
+  overflow: auto;
+  background: var(--gl-layer);
+  border-radius: var(--g-r-card);
+  animation: in-card-in 180ms var(--ease-instrument) both;
+}
+@keyframes in-card-in {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.in-stage[data-calm] .in-card {
+  animation: none;
+}
+.in-card-crumb {
+  font: 400 10px/1.4 var(--in-font-mono);
+  letter-spacing: var(--in-track);
+  text-transform: uppercase;
+  color: var(--g-muted);
+}
+.in-card-runs {
+  font: 400 11px/1.5 var(--in-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--g-muted);
+}
+.in-card-run {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.in-card-run > span:last-child {
+  margin-left: auto;
+  font-family: var(--in-font-mono);
+  color: var(--g-muted);
+}
+.in-run-mark {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--g-ink);
+  border-radius: 50%;
+  flex: none;
+}
+.in-run-mark[data-ok='true'] {
+  background: var(--g-ink);
+}
+.in-run-mark[data-ok='false'] {
+  border-color: var(--in-alert);
+}
+
+/* Replay (§7.10): the date top left, the scrubber bottom centre. */
+.in-replay-date {
+  left: 48px;
+  top: 56px;
+  cursor: default;
+}
+.in-replay-bar {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 40px;
+  width: min(420px, calc(100% - 96px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.in-replay-bar > .in-plate {
+  position: static;
+}
+
+.in-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The fallback's frozen frame (one live Brain per canvas, B-67). */
+.in-frozen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The /brain page (B-64): the stage over W06-24's box, the ask pill and OE chip in the band under it. */
+.in-page-stage {
+  background: var(--in-ground);
+}
+.in-page-stage > .in-stage {
+  position: absolute;
+  inset: 0 0 var(--brain-band, 84px) 0;
+}
+.in-page-state {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(var(--brain-band, 84px) + 16px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 400 11px/1.4 var(--in-font-mono);
+  color: var(--in-ink-100);
+}

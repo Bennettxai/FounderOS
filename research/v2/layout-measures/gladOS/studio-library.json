@@ -1,0 +1,473 @@
+{
+ "screen": "studio-library",
+ "glados_sha": "35231b1b27a69103f6932a7d69dbbe8191375390",
+ "measured": "2026-11-24",
+ "tool": "scripts/fos/parity/capture-gladOS.mjs",
+ "selectors": "scripts/fos/parity/gladOS-regions.json",
+ "captures": {
+  "studio-library": {
+   "state": "styles",
+   "at": 1440,
+   "url": "/studio/library",
+   "regions": [
+    "studio-library.tabs",
+    "studio-library.queue-bar",
+    "studio-library.subtabs",
+    "studio-library.grid",
+    "studio-library.card"
+   ],
+   "measurement": {
+    "url": "/studio/library",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 756
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 848
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 900,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": false,
+     "scrollsBy": null
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "studio-library.tabs": {
+      "id": "studio-library.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 345.39,
+       "y": 80,
+       "w": 469.61,
+       "h": 39.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 8
+     },
+     "studio-library.queue-bar": {
+      "id": "studio-library.queue-bar",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 129.5,
+       "w": 1144,
+       "h": 29.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-library.subtabs": {
+      "id": "studio-library.subtabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 177,
+       "w": 284,
+       "h": 39.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 4
+     },
+     "studio-library.grid": {
+      "id": "studio-library.grid",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 232.5,
+       "w": 1144,
+       "h": 348.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 5
+     },
+     "studio-library.card": {
+      "id": "studio-library.card",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 232.5,
+       "w": 216,
+       "h": 348.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  },
+  "studio-library--assets": {
+   "state": "assets",
+   "at": 1440,
+   "url": "/studio/library?tab=assets",
+   "regions": [
+    "studio-library.tabs",
+    "studio-library.queue-bar",
+    "studio-library.subtabs",
+    "studio-library.assets"
+   ],
+   "measurement": {
+    "url": "/studio/library?tab=assets",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 756
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 848
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 900,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": false,
+     "scrollsBy": null
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "studio-library.tabs": {
+      "id": "studio-library.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 345.39,
+       "y": 80,
+       "w": 469.61,
+       "h": 39.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 8
+     },
+     "studio-library.queue-bar": {
+      "id": "studio-library.queue-bar",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 129.5,
+       "w": 1144,
+       "h": 29.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-library.subtabs": {
+      "id": "studio-library.subtabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 177,
+       "w": 284,
+       "h": 39.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 4
+     },
+     "studio-library.assets": {
+      "id": "studio-library.assets",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 232.5,
+       "w": 1144,
+       "h": 450
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  },
+  "studio-library--rules": {
+   "state": "rules",
+   "at": 1440,
+   "url": "/studio/library?tab=rules",
+   "regions": [
+    "studio-library.tabs",
+    "studio-library.queue-bar",
+    "studio-library.subtabs",
+    "studio-library.rules"
+   ],
+   "measurement": {
+    "url": "/studio/library?tab=rules",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 756
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 848
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 900,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": false,
+     "scrollsBy": null
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "studio-library.tabs": {
+      "id": "studio-library.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 345.39,
+       "y": 80,
+       "w": 469.61,
+       "h": 39.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 8
+     },
+     "studio-library.queue-bar": {
+      "id": "studio-library.queue-bar",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 129.5,
+       "w": 1144,
+       "h": 29.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-library.subtabs": {
+      "id": "studio-library.subtabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 177,
+       "w": 284,
+       "h": 39.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 4
+     },
+     "studio-library.rules": {
+      "id": "studio-library.rules",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 232.5,
+       "w": 1144,
+       "h": 189.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  },
+  "studio-library-styles-talking-head-reel": {
+   "state": "style",
+   "at": 1440,
+   "url": "/studio/library/styles/talking-head-reel",
+   "regions": [
+    "studio-library.tabs",
+    "studio-library.queue-bar",
+    "studio-library.player",
+    "studio-library.notes"
+   ],
+   "measurement": {
+    "url": "/studio/library/styles/talking-head-reel",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 1158.5
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 1250.5
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 1303,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "studio-library.tabs": {
+      "id": "studio-library.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 345.39,
+       "y": 80,
+       "w": 469.61,
+       "h": 39.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 8
+     },
+     "studio-library.queue-bar": {
+      "id": "studio-library.queue-bar",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 129.5,
+       "w": 1144,
+       "h": 29.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-library.player": {
+      "id": "studio-library.player",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 257,
+       "w": 360,
+       "h": 640
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "studio-library.notes": {
+      "id": "studio-library.notes",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 644,
+       "y": 257,
+       "w": 764,
+       "h": 45
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,89 @@
+# ─── Elixir / Phoenix ──────────────────────────────────────────────────────────
+backend/_build/
+backend/deps/
+backend/.elixir_ls/
+backend/priv/plts/
+backend/*.ez
+backend/erl_crash.dump
+backend/.fetch
+erl_crash.dump
+
+# ─── Node / pnpm ──────────────────────────────────────────────────────────────
+node_modules/
+desktop/node_modules/
+packages/*/node_modules/
+.pnpm-store/
+.pnpm-debug.log
+
+# ─── SvelteKit / Vite ─────────────────────────────────────────────────────────
+desktop/.svelte-kit/
+desktop/build/
+desktop/dist/
+.vite/
+
+# ─── Rust / Cargo ─────────────────────────────────────────────────────────────
+src-tauri/target/
+
+# ─── Tauri build artifacts ────────────────────────────────────────────────────
+src-tauri/gen/
+*.app
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+*.msi
+*.exe
+desktop/src-tauri/target/
+
+# ─── OS artifacts ─────────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ─── Editors ──────────────────────────────────────────────────────────────────
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# ─── Environment & secrets ────────────────────────────────────────────────────
+*.env
+*.env.*
+!*.env.example
+.envrc
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ─── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ─── Test & coverage output ───────────────────────────────────────────────────
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+backend/cover/
+
+# ─── Generated ────────────────────────────────────────────────────────────────
+# Both files are produced by `make gen-types` / `pnpm generate`.
+# Regenerate after schema changes: mix canopy.gen.openapi → openapi-typescript
+packages/types/openapi.json
+packages/types/src/api.ts
+
+# Python authority-validator test artifacts
+__pycache__/
+*.pyc

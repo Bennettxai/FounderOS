@@ -1,0 +1,2 @@
+{"timestamp":"2026-11-20T11:00:00.000Z","type":"session_meta","payload":{"id":"exec1","cwd":"/srv/jobs","originator":"codex_exec","source":"exec"}}
+{"timestamp":"2026-11-20T11:05:00.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":200,"cached_input_tokens":0,"output_tokens":20}}}}

@@ -1,0 +1,6 @@
+services:
+  api:
+    image: api
+    ports:
+      - target: 8001
+        published: 8001

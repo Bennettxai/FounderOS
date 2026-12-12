@@ -1,0 +1,12 @@
+{
+  "id": "invoices",
+  "name": "Invoices",
+  "version": "2.2.0",
+  "publisher": "acme",
+  "icon": "receipt",
+  "routes": [],
+  "windows": [],
+  "permissions": ["net:https://api.acme.example"],
+  "data": [],
+  "available": "reserved"
+}

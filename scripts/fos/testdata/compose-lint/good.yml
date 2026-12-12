@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-15432}:5432"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      OPTIONAL_API_KEY: ${OPTIONAL_API_KEY:-}
+  api:
+    image: api
+    ports:
+      - target: 8001
+        published: 8001
+        host_ip: 127.0.0.1
+    environment:
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/app
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY}

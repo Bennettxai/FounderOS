@@ -1,0 +1,44 @@
+{
+  "$schema": "./records.schema.json",
+  "screen": "usage",
+  "owner": "W04",
+  "route": "/usage",
+  "phase": "P5",
+  "status": "enforced",
+  "source": {
+    "glados_sha": "35231b1b2",
+    "measured": "2026-11-24",
+    "captures": ["usage--sample.png", "usage--empty.png"],
+    "measures": "research/v2/layout-measures/gladOS/usage.json"
+  },
+  "viewport": {"w": 1440, "h": 900},
+  "content": {"w": 1144},
+  "states": {
+    "ready": {"mock": "usageMock:ready", "capture": "usage--sample.png"},
+    "empty": {"mock": "usageMock:empty", "keeps": "ready", "capture": "usage--sample.png"}
+  },
+  "regions": [
+    {"id": "usage.header", "gladOS": [0, 0, 1144, 73]},
+    {"id": "usage.activity", "w": 1144, "h": 345, "gladOS": [0, 97, 1144, 345]},
+    {"id": "usage.hero", "row": "top", "w": 468, "gladOS": [0, 467, 468, 250]},
+    {"id": "usage.burn", "row": "top", "w": 656, "gladOS": [488, 467, 656, 268]},
+    {"id": "usage.volume", "row": "mid", "w": 368, "gladOS": [0, 758, 368, 279]},
+    {"id": "usage.models", "row": "mid", "w": 368, "gladOS": [388, 758, 368, 279]},
+    {"id": "usage.limits", "row": "mid", "w": 368, "gladOS": [776, 758, 368, 279]},
+    {"id": "usage.plans", "cols": 3, "gladOS": [0, 1125, 1144, 197]}
+  ],
+  "order": [
+    ["usage.header"],
+    ["usage.activity"],
+    ["usage.hero", "usage.burn"],
+    ["usage.volume", "usage.models", "usage.limits"],
+    ["usage.plans"]
+  ],
+  "children_order": {},
+  "gaps": {"top": 20, "mid": 20},
+  "scroll": {"page": true, "inner": []},
+  "tolerance": {"w_pts": 2.5, "h_pct": 6, "gap_px": 8, "align_px": 12, "fixed_px": 8, "keep_h_pct": 50},
+  "overrides": [],
+  "at390": null,
+  "note": "Overview: Activity 1144 x 345 at full width; 468 | 656; 3 x 368; plans 3-up (research 01 §14). The empty state keeps this layout: usage--empty.png is not the target (master §3.3), so both states pair with usage--sample.png."
+}

@@ -1,0 +1,136 @@
+# 2.2 B creatures (spec/v3/workstreams/B-brain.md §13, B-52, B-53; SPEC CR44, CR73). Owner: B.
+# Kept in its own fragment beside instrument.yaml so the creature builder and the Instrument
+# builder never edit one file; the bundle is the same either way.
+paths:
+  /api/v1/fos/agents/{id}/creature:
+    get:
+      tags:
+        - Agents
+      operationId: agentsGetCreature
+      summary: An agent's creature
+      description: >-
+        What the agent draws with: its seed, its swatch (0 to 5, or null for the seed's own variant), its hue family
+        (dept-1 to dept-8, builtin or conductor) and where that came from (default, chosen, or migrated from its 2.1
+        avatar). The default rule is shared with the web (web/src/creatures/vectors.json). Member read.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The agent id.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentCreature'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Agents
+      operationId: agentsSetCreature
+      summary: Pick an agent's creature swatch
+      description: >-
+        Manager and up (2.1 D34, SPEC CR73). swatch 0 to 5 picks one of the family's six; null goes back to the
+        default. 400 swatch_out_of_range, or conductor_is_pearl for the Conductor (always pearl). Writes an
+        agents.creature_changed activity row and publishes on the agents topic.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: id
+          in: path
+          required: true
+          description: The agent id.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentCreatureInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentCreature'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  schemas:
+    AgentCreature:
+      type: object
+      additionalProperties: false
+      required:
+        - seed
+        - swatch
+        - hue_family
+        - source
+      properties:
+        seed:
+          type: integer
+          minimum: 0
+          maximum: 4294967295
+        swatch:
+          type:
+            - integer
+            - 'null'
+          minimum: 0
+          maximum: 5
+        hue_family:
+          type: string
+          enum:
+            - dept-1
+            - dept-2
+            - dept-3
+            - dept-4
+            - dept-5
+            - dept-6
+            - dept-7
+            - dept-8
+            - builtin
+            - conductor
+        source:
+          type: string
+          enum:
+            - default
+            - chosen
+            - migrated
+    AgentCreatureInput:
+      type: object
+      additionalProperties: false
+      required:
+        - swatch
+      properties:
+        swatch:
+          type:
+            - integer
+            - 'null'
+          minimum: 0
+          maximum: 5

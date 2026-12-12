@@ -1,0 +1,23 @@
+{
+  "link--role-control.json": { "rule": "K5.1: control is reserved; minting it is rejected with invalid", "path": "/role" },
+  "link.create--role-control.json": { "rule": "K5.1: control is reserved; minting it is rejected with invalid", "path": "/role" },
+  "link--window-scope-no-window.json": { "rule": "K5.1: a window link names its window", "path": "/window_id" },
+  "link--space-scope-with-window.json": { "rule": "K5.1: a space link names no window", "path": "/window_id" },
+  "link--prompting-without-cap.json": { "rule": "K5.1 and K5.5: prompting runs under a spend cap", "path": "/spend_cap_usd" },
+  "link--carries-token.json": {
+    "rule": "K5.2 [sec]: the server stores only the token's hash; a link record never carries it",
+    "path": ""
+  },
+  "link--too-many-guests.json": { "rule": "K3 Rates: at most 25 participants per space", "path": "/max_guests" },
+  "link.created--token-shape.json": { "rule": "K5.2: fos_sh_ then 32 bytes in base64url", "path": "/token" },
+  "link.created--token-in-path.json": { "rule": "K5.2 [sec]: the token sits after the #, never in the path", "path": "/url" },
+  "session--name-too-long.json": { "rule": "K5.3: display_name is at most 40 chars", "path": "/display_name" },
+  "session.resume--role-control.json": { "rule": "K5.1: control is reserved", "path": "/role" },
+  "redeem--token-shape.json": { "rule": "K5.2: fos_sh_ then 32 bytes in base64url", "path": "/token" },
+  "redeem.verify--five-digits.json": { "rule": "K5.3: email codes are 6 digits", "path": "/code" },
+  "redeem.identity--not-email.json": { "rule": "K5.3: identity takes an email", "path": "/email" },
+  "redeem.name--empty.json": { "rule": "K5.3: display_name is 1 to 40 chars", "path": "/display_name" },
+  "audit--prompted-without-spend.json": { "rule": "K5.8: guest.prompted carries its spend", "path": "/detail" },
+  "audit--unknown-event.json": { "rule": "K5.8: the link and guest events only", "path": "/event" },
+  "audit--raw-ip.json": { "rule": "K5.8: the row holds an ip hash, never the address", "path": "/ip_hash" }
+}

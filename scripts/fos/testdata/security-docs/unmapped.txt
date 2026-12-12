@@ -1,0 +1,2 @@
+web/src/modules/studio/page.tsx
+desktop/backend-go/internal/founderos/studio/service.go

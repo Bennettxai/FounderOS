@@ -1,0 +1,18 @@
+{
+  "_fixture": {
+    "source": "research/05-services.md \u00a73 (@miosa/sdk 2.0.6 types and GladOS GP/lib/compute, read 2026-11-22)",
+    "verified": false,
+    "note": "openComputers (BYOC) host, as upstream miosa-go v0.5.1 HostData; host_key appears only on create."
+  },
+  "id": "host_1",
+  "name": "brody-mac",
+  "region": null,
+  "status": "online",
+  "tenant_id": "tnt_1",
+  "labels": {
+    "fos_workspace_id": "00000000-0000-0000-0000-000000000000"
+  },
+  "host_key": "hk_shown_once",
+  "created_at": "2026-11-22T10:00:00Z",
+  "updated_at": "2026-11-22T10:00:00Z"
+}

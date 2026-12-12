@@ -1,0 +1,10 @@
+{
+  "_fixture": {"source": "Trakyo API v1 openapi.json as GladOS read it 2026-10-12: GET /v1/sources?period=30d&sort=revenue&limit=50", "verified": false},
+  "data": [
+    {"id": "src_yt", "type": "youtube", "name": "YouTube", "content_count": 6, "unique_leads": 25, "clicks": 500, "visits": 395, "form_submissions": 27, "bookings": 2,
+     "rates": {"booking": {"value": 0.074, "low_sample": false}}, "revenue": {"first_touch": "3500.00", "last_touch": "1000.00"}},
+    {"id": "src_ig", "type": "instagram", "name": "Instagram", "content_count": 2, "unique_leads": 9, "clicks": 200, "visits": 150, "form_submissions": 10, "bookings": 1,
+     "rates": {"booking": {"value": null, "low_sample": true}}, "revenue": {"first_touch": "1000.00", "last_touch": "3500.00"}},
+    {"id": "src_pod", "type": "custom", "name": "Podcasts", "content_count": 1, "unique_leads": 1, "clicks": 3, "visits": 3, "form_submissions": 1, "bookings": 1, "revenue": {"first_touch": "200.00", "last_touch": "0"}}
+  ]
+}

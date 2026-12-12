@@ -1,0 +1,113 @@
+{
+  "screen": "home",
+  "owner": "W04",
+  "route": "/",
+  "phase": "P5",
+  "status": "enforced",
+  "note": "Three columns 300 | 508 | 296 with gap 20, the main column's order, the usage card 508 x ~294 (research 01 §1). No 390 record: below 600 px Home is W14's glance screen (CR7); home@390.png is reference only.",
+  "captures": [
+    "home.png",
+    "home--full.png",
+    "home@390.png",
+    "home--usage-heatmap.png"
+  ],
+  "states": {
+    "ready": {
+      "mock": "homeMock:ready",
+      "capture": "home.png"
+    },
+    "not_set_up": {
+      "mock": "homeMock:not_set_up",
+      "keeps": "ready",
+      "capture": "home.png"
+    }
+  },
+  "regions": [
+    {
+      "id": "home.header"
+    },
+    {
+      "id": "home.left",
+      "row": "cols",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "home.main",
+      "row": "cols",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "home.right",
+      "row": "cols",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "home.heroes",
+      "parent": "home.main"
+    },
+    {
+      "id": "home.kpis",
+      "parent": "home.main"
+    },
+    {
+      "id": "home.command",
+      "parent": "home.main"
+    },
+    {
+      "id": "home.needs-done",
+      "parent": "home.main"
+    },
+    {
+      "id": "home.inbound",
+      "parent": "home.main"
+    },
+    {
+      "id": "home.by-category",
+      "parent": "home.main"
+    },
+    {
+      "id": "home.usage",
+      "parent": "home.main",
+      "measure": [
+        "w",
+        "h"
+      ]
+    }
+  ],
+  "order": [
+    [
+      "home.header"
+    ],
+    [
+      "home.left",
+      "home.main",
+      "home.right"
+    ]
+  ],
+  "children_order": {
+    "home.main": [
+      "home.heroes",
+      "home.kpis",
+      "home.command",
+      "home.needs-done",
+      "home.inbound",
+      "home.by-category",
+      "home.usage"
+    ]
+  },
+  "gaps": {
+    "cols": "measure"
+  },
+  "scroll": {
+    "page": true,
+    "inner": []
+  },
+  "overrides": [],
+  "at390": null
+}

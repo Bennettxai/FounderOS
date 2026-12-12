@@ -1,0 +1,489 @@
+{
+ "screen": "funnel",
+ "glados_sha": "35231b1b27a69103f6932a7d69dbbe8191375390",
+ "measured": "2026-11-24",
+ "tool": "scripts/fos/parity/capture-gladOS.mjs",
+ "selectors": "scripts/fos/parity/gladOS-regions.json",
+ "captures": {
+  "funnel": {
+   "state": "ready",
+   "at": 1440,
+   "url": "/funnel",
+   "regions": [
+    "funnel.tabs",
+    "funnel.title",
+    "funnel.touches",
+    "funnel.leads",
+    "funnel.new-leads",
+    "funnel.converted",
+    "funnel.revenue",
+    "funnel.pipeline",
+    "funnel.insight",
+    "funnel.links",
+    "funnel.channels",
+    "funnel.sources"
+   ],
+   "measurement": {
+    "url": "/funnel",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 1559.67
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 1651.67
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 1704,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "funnel.tabs": {
+      "id": "funnel.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 80,
+       "w": 1144,
+       "h": 34
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 2
+     },
+     "funnel.title": {
+      "id": "funnel.title",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 134,
+       "w": 1144,
+       "h": 44.88
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 7
+     },
+     "funnel.touches": {
+      "id": "funnel.touches",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 198.88,
+       "w": 271,
+       "h": 392.38
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.leads": {
+      "id": "funnel.leads",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 555,
+       "y": 198.88,
+       "w": 562,
+       "h": 392.38
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.new-leads": {
+      "id": "funnel.new-leads",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 555,
+       "y": 198.88,
+       "w": 562,
+       "h": 186.19
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.converted": {
+      "id": "funnel.converted",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 555,
+       "y": 405.06,
+       "w": 562,
+       "h": 186.19
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.revenue": {
+      "id": "funnel.revenue",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 1137,
+       "y": 198.88,
+       "w": 271,
+       "h": 392.38
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.pipeline": {
+      "id": "funnel.pipeline",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 611.25,
+       "w": 853,
+       "h": 458.69
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.insight": {
+      "id": "funnel.insight",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 1137,
+       "y": 611.25,
+       "w": 271,
+       "h": 458.69
+      },
+      "clipped": true,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.links": {
+      "id": "funnel.links",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 1089.94,
+       "w": 562,
+       "h": 449.94
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.channels": {
+      "id": "funnel.channels",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 846,
+       "y": 1089.94,
+       "w": 562,
+       "h": 449.94
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.sources": {
+      "id": "funnel.sources",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 1559.88,
+       "w": 1144,
+       "h": 23.8
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 6
+     }
+    }
+   }
+  },
+  "funnel--not-set-up": {
+   "state": "not_set_up",
+   "at": 1440,
+   "url": "/funnel",
+   "regions": [
+    "funnel.tabs",
+    "funnel.title",
+    "funnel.touches",
+    "funnel.leads",
+    "funnel.new-leads",
+    "funnel.converted",
+    "funnel.revenue",
+    "funnel.pipeline",
+    "funnel.insight",
+    "funnel.links",
+    "funnel.channels",
+    "funnel.sources"
+   ],
+   "measurement": {
+    "url": "/funnel",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 1349.42
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 1441.42
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 1493,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "funnel.tabs": {
+      "id": "funnel.tabs",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 80,
+       "w": 1144,
+       "h": 34
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 2
+     },
+     "funnel.title": {
+      "id": "funnel.title",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 134,
+       "w": 1144,
+       "h": 44.88
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 7
+     },
+     "funnel.touches": {
+      "id": "funnel.touches",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 198.88,
+       "w": 271,
+       "h": 437.38
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.leads": {
+      "id": "funnel.leads",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 555,
+       "y": 198.88,
+       "w": 562,
+       "h": 437.38
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.new-leads": {
+      "id": "funnel.new-leads",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 555,
+       "y": 198.88,
+       "w": 562,
+       "h": 208.69
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.converted": {
+      "id": "funnel.converted",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 555,
+       "y": 427.56,
+       "w": 562,
+       "h": 208.69
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.revenue": {
+      "id": "funnel.revenue",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 1137,
+       "y": 198.88,
+       "w": 271,
+       "h": 437.38
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.pipeline": {
+      "id": "funnel.pipeline",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 656.25,
+       "w": 853,
+       "h": 361.69
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.insight": {
+      "id": "funnel.insight",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 1137,
+       "y": 656.25,
+       "w": 271,
+       "h": 361.69
+      },
+      "clipped": true,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.links": {
+      "id": "funnel.links",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 1037.94,
+       "w": 562,
+       "h": 291.69
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.channels": {
+      "id": "funnel.channels",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 846,
+       "y": 1037.94,
+       "w": 562,
+       "h": 291.69
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "funnel.sources": {
+      "id": "funnel.sources",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 1349.63,
+       "w": 1144,
+       "h": 23.8
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 6
+     }
+    }
+   }
+  }
+ }
+}

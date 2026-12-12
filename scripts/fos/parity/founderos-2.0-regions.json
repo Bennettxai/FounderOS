@@ -1,0 +1,24 @@
+{
+  "about": "W09-09 and W16 §3.6: screens 2.1 keeps exactly as 2.0 built them (the Calendar), measured on the 2.0 build at its tag by capture-founderos-2.0.mjs and checked on 2.1 with the same selectors. The 2.0 build has no data-layout tags, and the Calendar component (web/src/components/content-calendar.tsx) is the same file in both, so one selector per region measures both builds.",
+  "studio-calendar": {
+    "tag": "fos-p10",
+    "route": "/studio/calendar?month=2026-11",
+    "clock": "2026-11-20T10:00:00",
+    "mock": {
+      "module": "studio-helpers",
+      "export": "studioLibrary"
+    },
+    "ready": "[data-slot=\"content-calendar\"] [role=\"table\"][aria-label=\"Month\"]",
+    "captures": {
+      "studio-calendar": {
+        "state": "ready"
+      }
+    },
+    "regions": {
+      "studio-calendar.calendar": "[data-slot=\"content-calendar\"]",
+      "studio-calendar.toolbar": "[data-slot=\"content-calendar\"] > div:has([aria-label=\"Previous month\"])",
+      "studio-calendar.month": "[data-slot=\"content-calendar\"] [role=\"table\"][aria-label=\"Month\"]",
+      "studio-calendar.list": "[data-slot=\"content-calendar\"] [data-slot=\"calendar-unplaced\"]"
+    }
+  }
+}

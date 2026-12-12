@@ -1,0 +1,17 @@
+{
+  "id": "0193a1b2-c3d4-7e5f-8a6b-00000000050e",
+  "space_id": "0193a1b2-c3d4-7e5f-8a6b-000000000100",
+  "kind": "brain",
+  "ref": { "type": "brain", "id": "5f0c6d2e-8b1a-4c3d-9e7f-000000000001" },
+  "rect": { "x": 120.5, "y": -340, "w": 800, "h": 800 },
+  "z": "a0",
+  "state": "normal",
+  "group_id": null,
+  "title": "Brain",
+  "locked": false,
+  "props": { "level": "dial" },
+  "version": 41,
+  "created_by": { "kind": "member", "id": "usr_brody_01" },
+  "updated_by": { "kind": "member", "id": "usr_brody_01" },
+  "updated_at": "2026-12-11T10:00:00Z"
+}

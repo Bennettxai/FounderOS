@@ -1,0 +1,220 @@
+{
+ "meta": {
+  "state": "ready",
+  "setup": null,
+  "error": null
+ },
+ "items": [
+  {
+   "id": "attio:d20",
+   "source": "attio",
+   "name": "Meridian Ventures",
+   "stage": "opted_in",
+   "external_stage": "Proposal Sent",
+   "state": "decayed",
+   "days_quiet": 98,
+   "decay": 1,
+   "likelihood": 90,
+   "relationship": "hot",
+   "value": {
+    "amount": 40000,
+    "currency": "USD"
+   },
+   "person": "Iris Meridian",
+   "company": "Meridian Co",
+   "role": "Principal",
+   "email": "iris@meridian.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/iris-meridian",
+   "crm_url": "https://app.attio.com/sample/deals/d20",
+   "created_at": "2026-05-07",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-08-17",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio",
+     "source": "attio",
+     "at": "2026-05-07"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "attio",
+     "at": "2026-05-07"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Progressed to Nurtured",
+     "source": "attio",
+     "at": "2026-05-07"
+    },
+    {
+     "seq": 4,
+     "stage": "opted_in",
+     "channel": "crm",
+     "label": "Attio stage: Proposal Sent",
+     "source": "attio",
+     "at": "2026-08-17"
+    }
+   ]
+  },
+  {
+   "id": "gohighlevel:o10",
+   "source": "gohighlevel",
+   "name": "Avery Cole",
+   "stage": "first_touch",
+   "external_stage": "New Lead",
+   "state": "decayed",
+   "days_quiet": 100,
+   "decay": 1,
+   "likelihood": null,
+   "relationship": null,
+   "value": null,
+   "person": "Avery Cole",
+   "company": null,
+   "role": null,
+   "email": "avery@cole.example",
+   "phone": "+1 555 0110",
+   "linkedin": null,
+   "crm_url": "https://app.gohighlevel.com/v2/location/sample-location/contacts/detail/ct_o10",
+   "created_at": "2026-08-15",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-08-15",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Opportunity created in GoHighLevel; GoHighLevel stage: New Lead",
+     "source": "gohighlevel",
+     "at": "2026-08-15"
+    }
+   ]
+  },
+  {
+   "id": "attio:d19",
+   "source": "attio",
+   "name": "Glacier Labs",
+   "stage": "engaged",
+   "external_stage": "Contacted",
+   "state": "decayed",
+   "days_quiet": 120,
+   "decay": 1,
+   "likelihood": 20,
+   "relationship": "cold",
+   "value": null,
+   "person": "Ben Frost",
+   "company": "Glacier Group",
+   "role": "CEO",
+   "email": "ben@glacier.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/ben-frost",
+   "crm_url": "https://app.attio.com/sample/deals/d19",
+   "created_at": "2026-06-16",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-07-26",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio",
+     "source": "attio",
+     "at": "2026-06-16"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Attio stage: Contacted",
+     "source": "attio",
+     "at": "2026-07-26"
+    }
+   ]
+  },
+  {
+   "id": "attio:d21",
+   "source": "attio",
+   "name": "Ash and Oak Studio",
+   "stage": "first_touch",
+   "external_stage": "New Lead",
+   "state": "decayed",
+   "days_quiet": 140,
+   "decay": 1,
+   "likelihood": 20,
+   "relationship": "cold",
+   "value": null,
+   "person": "Kai Oak",
+   "company": "Ash Group",
+   "role": "Owner",
+   "email": "kai@ashoak.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/kai-oak",
+   "crm_url": "https://app.attio.com/sample/deals/d21",
+   "created_at": "2026-07-06",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-07-06",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio; Attio stage: New Lead",
+     "source": "attio",
+     "at": "2026-07-06"
+    }
+   ]
+  }
+ ],
+ "next_cursor": null,
+ "closed_lost": 5,
+ "sample": true,
+ "sources": [
+  {
+   "slug": "attio",
+   "name": "Attio",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#attio",
+   "usable": false,
+   "truncated": false
+  },
+  {
+   "slug": "gohighlevel",
+   "name": "GoHighLevel",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#gohighlevel",
+   "usable": false,
+   "truncated": false
+  },
+  {
+   "slug": "trakyo",
+   "name": "Trakyo",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#trakyo",
+   "usable": false,
+   "truncated": false
+  }
+ ],
+ "partial": []
+}

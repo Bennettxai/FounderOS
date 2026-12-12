@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/canvas/props/agents.json",
+  "title": "Window props: agents",
+  "$comment": "K2: {} on the K1 base.",
+  "allOf": [
+    { "$ref": "base.json" }
+  ],
+  "type": "object"
+}

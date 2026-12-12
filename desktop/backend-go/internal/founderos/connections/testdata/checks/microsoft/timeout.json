@@ -1,0 +1,14 @@
+{
+  "_fixture": {
+    "source": "synthetic: the service answers after the check's time limit",
+    "verified_live": false,
+    "recorded": "2026-11-22"
+  },
+  "status": 200,
+  "body": {
+    "id": "fixture",
+    "displayName": "Fixture",
+    "mail": "founder@example.com"
+  },
+  "delay_ms": 1500
+}

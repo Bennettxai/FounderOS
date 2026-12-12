@@ -1,0 +1,405 @@
+{
+  "kind": "gmail",
+  "note": "Recorded shapes of the Gmail API: token refresh, a two-page message list, full-format message fetch (headers plus base64url text/plain and text/html parts), profile historyId, and an incremental history poll that also adds a promotions message and a spam message. Invented data only.",
+  "routes": [
+    {
+      "name": "token_refresh",
+      "match": {
+        "method": "POST",
+        "contains": "oauth2.googleapis.com/token"
+      },
+      "status": 200,
+      "body": {
+        "access_token": "example-gmail-access-token",
+        "expires_in": 3599,
+        "token_type": "Bearer"
+      }
+    },
+    {
+      "name": "messages_list_page_1",
+      "match": {
+        "method": "GET",
+        "contains": "/messages?maxResults=100"
+      },
+      "status": 200,
+      "times": 1,
+      "body": {
+        "messages": [
+          {
+            "id": "msg-0001",
+            "threadId": "thread-0001"
+          },
+          {
+            "id": "msg-0002",
+            "threadId": "thread-0002"
+          }
+        ],
+        "nextPageToken": "PAGE2",
+        "resultSizeEstimate": 3
+      }
+    },
+    {
+      "name": "messages_list_page_2",
+      "match": {
+        "method": "GET",
+        "contains": "pageToken=PAGE2"
+      },
+      "status": 200,
+      "times": 1,
+      "body": {
+        "messages": [
+          {
+            "id": "msg-0003",
+            "threadId": "thread-0003"
+          }
+        ],
+        "resultSizeEstimate": 3
+      }
+    },
+    {
+      "name": "profile",
+      "match": {
+        "method": "GET",
+        "contains": "/profile"
+      },
+      "status": 200,
+      "body": {
+        "emailAddress": "jane@example.com",
+        "messagesTotal": 3,
+        "threadsTotal": 3,
+        "historyId": "900001"
+      }
+    },
+    {
+      "name": "history_poll",
+      "match": {
+        "method": "GET",
+        "contains": "/history?startHistoryId="
+      },
+      "status": 200,
+      "body": {
+        "history": [
+          {
+            "id": "900002",
+            "messagesAdded": [
+              {
+                "message": {
+                  "id": "msg-0004",
+                  "threadId": "thread-0004"
+                }
+              },
+              {
+                "message": {
+                  "id": "msg-0005",
+                  "threadId": "thread-0005"
+                }
+              },
+              {
+                "message": {
+                  "id": "msg-0006",
+                  "threadId": "thread-0006"
+                }
+              }
+            ]
+          }
+        ],
+        "historyId": "900002"
+      }
+    },
+    {
+      "name": "message_msg_0001",
+      "match": {
+        "method": "GET",
+        "contains": "/messages/msg-0001?format=full"
+      },
+      "status": 200,
+      "body": {
+        "id": "msg-0001",
+        "threadId": "thread-0001",
+        "labelIds": [
+          "INBOX"
+        ],
+        "internalDate": "1793016000000",
+        "snippet": "Please send the signed order form by Friday.",
+        "payload": {
+          "mimeType": "multipart/alternative",
+          "headers": [
+            {
+              "name": "Subject",
+              "value": "Order form for Example Co"
+            },
+            {
+              "name": "From",
+              "value": "Jane Example <jane@example.com>"
+            },
+            {
+              "name": "To",
+              "value": "Ops <ops@example.com>"
+            },
+            {
+              "name": "Date",
+              "value": "Sun, 26 Oct 2026 09:00:00 +0000"
+            }
+          ],
+          "body": {
+            "size": 0
+          },
+          "parts": [
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "body": {
+                "size": 105,
+                "data": "SGkgdGVhbSwKClBsZWFzZSBzZW5kIHRoZSBzaWduZWQgb3JkZXIgZm9ybSBieSBGcmlkYXkuIFRoZSBzZWNvbmQgcGFnZSBuZWVkcyBib3RoIGluaXRpYWxzLgoKVGhhbmtzLApKYW5l"
+              }
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/html",
+              "body": {
+                "size": 66,
+                "data": "PHA-SGkgdGVhbSw8L3A-PHA-UGxlYXNlIHNlbmQgdGhlIHNpZ25lZCBvcmRlciBmb3JtIGJ5IEZyaWRheS48L3A-"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "message_msg_0002",
+      "match": {
+        "method": "GET",
+        "contains": "/messages/msg-0002?format=full"
+      },
+      "status": 200,
+      "body": {
+        "id": "msg-0002",
+        "threadId": "thread-0002",
+        "labelIds": [
+          "INBOX"
+        ],
+        "internalDate": "1793019600000",
+        "snippet": "Invoice INV-0007 payment is due 2026-11-01.",
+        "payload": {
+          "mimeType": "multipart/alternative",
+          "headers": [
+            {
+              "name": "Subject",
+              "value": "Invoice INV-0007 overdue"
+            },
+            {
+              "name": "From",
+              "value": "Accounts <accounts@example.com>"
+            },
+            {
+              "name": "Date",
+              "value": "Sun, 26 Oct 2026 10:00:00 +0000"
+            }
+          ],
+          "body": {
+            "size": 0
+          },
+          "parts": [
+            {
+              "partId": "0",
+              "mimeType": "text/html",
+              "body": {
+                "size": 101,
+                "data": "PGh0bWw-PGJvZHk-PGgxPkludm9pY2UgSU5WLTAwMDc8L2gxPjxwPlBheW1lbnQgb2YgPGI-JDEsMjAwPC9iPiBpcyBkdWUgMjAyNi0xMS0wMS48L3A-PC9ib2R5PjwvaHRtbD4"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "message_msg_0003",
+      "match": {
+        "method": "GET",
+        "contains": "/messages/msg-0003?format=full"
+      },
+      "status": 200,
+      "body": {
+        "id": "msg-0003",
+        "threadId": "thread-0003",
+        "labelIds": [
+          "INBOX"
+        ],
+        "internalDate": "1793023200000",
+        "snippet": "Thanks, noted.",
+        "payload": {
+          "mimeType": "multipart/alternative",
+          "headers": [
+            {
+              "name": "Subject",
+              "value": "Re: kickoff"
+            },
+            {
+              "name": "From",
+              "value": "Sam Sample <sam@example.com>"
+            },
+            {
+              "name": "Date",
+              "value": "Sun, 26 Oct 2026 11:00:00 +0000"
+            }
+          ],
+          "body": {
+            "size": 0
+          },
+          "parts": [
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "body": {
+                "size": 30,
+                "data": "VGhhbmtzLCBub3RlZC4gU2VlIHlvdSBNb25kYXku"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "message_msg_0004",
+      "match": {
+        "method": "GET",
+        "contains": "/messages/msg-0004?format=full"
+      },
+      "status": 200,
+      "body": {
+        "id": "msg-0004",
+        "threadId": "thread-0004",
+        "labelIds": [
+          "INBOX"
+        ],
+        "internalDate": "1793026800000",
+        "snippet": "Can you confirm the delivery address please?",
+        "payload": {
+          "mimeType": "multipart/alternative",
+          "headers": [
+            {
+              "name": "subject",
+              "value": "Delivery address"
+            },
+            {
+              "name": "from",
+              "value": "Jane Example <jane@example.com>"
+            },
+            {
+              "name": "date",
+              "value": "Sun, 26 Oct 2026 12:00:00 +0000"
+            }
+          ],
+          "body": {
+            "size": 0
+          },
+          "parts": [
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "body": {
+                "size": 65,
+                "data": "Q2FuIHlvdSBjb25maXJtIHRoZSBkZWxpdmVyeSBhZGRyZXNzIHBsZWFzZT8gV2Ugc2hpcCBvbiBUaHVyc2RheS4"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "message_msg_0005",
+      "match": {
+        "method": "GET",
+        "contains": "/messages/msg-0005?format=full"
+      },
+      "status": 200,
+      "body": {
+        "id": "msg-0005",
+        "threadId": "thread-0005",
+        "labelIds": [
+          "INBOX",
+          "CATEGORY_PROMOTIONS"
+        ],
+        "internalDate": "1793027000000",
+        "snippet": "Everything is half off.",
+        "payload": {
+          "mimeType": "multipart/alternative",
+          "headers": [
+            {
+              "name": "Subject",
+              "value": "48 hour sale"
+            },
+            {
+              "name": "From",
+              "value": "Shop <deals@example.com>"
+            },
+            {
+              "name": "Date",
+              "value": "Sun, 26 Oct 2026 12:10:00 +0000"
+            }
+          ],
+          "body": {
+            "size": 0
+          },
+          "parts": [
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "body": {
+                "size": 23,
+                "data": "RXZlcnl0aGluZyBpcyBoYWxmIG9mZi4"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "message_msg_0006",
+      "match": {
+        "method": "GET",
+        "contains": "/messages/msg-0006?format=full"
+      },
+      "status": 200,
+      "body": {
+        "id": "msg-0006",
+        "threadId": "thread-0006",
+        "labelIds": [
+          "SPAM"
+        ],
+        "internalDate": "1793027100000",
+        "snippet": "Claim now.",
+        "payload": {
+          "mimeType": "multipart/alternative",
+          "headers": [
+            {
+              "name": "Subject",
+              "value": "You won"
+            },
+            {
+              "name": "From",
+              "value": "Spam <spam@example.com>"
+            },
+            {
+              "name": "Date",
+              "value": "Sun, 26 Oct 2026 12:11:00 +0000"
+            }
+          ],
+          "body": {
+            "size": 0
+          },
+          "parts": [
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "body": {
+                "size": 10,
+                "data": "Q2xhaW0gbm93Lg"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

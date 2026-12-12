@@ -1,0 +1,431 @@
+{
+ "state": "empty",
+ "cards": {
+  "touches": {
+   "meta": {
+    "state": "empty",
+    "setup": null,
+    "error": null
+   },
+   "series": "touches",
+   "grain": "weekly",
+   "recorded": false,
+   "points": [
+    {
+     "at": "2026-05-18",
+     "count": 0
+    },
+    {
+     "at": "2026-05-25",
+     "count": 0
+    },
+    {
+     "at": "2026-06-01",
+     "count": 0
+    },
+    {
+     "at": "2026-06-08",
+     "count": 0
+    },
+    {
+     "at": "2026-06-15",
+     "count": 0
+    },
+    {
+     "at": "2026-06-22",
+     "count": 0
+    },
+    {
+     "at": "2026-06-29",
+     "count": 0
+    },
+    {
+     "at": "2026-07-06",
+     "count": 0
+    },
+    {
+     "at": "2026-07-13",
+     "count": 0
+    },
+    {
+     "at": "2026-07-20",
+     "count": 0
+    },
+    {
+     "at": "2026-07-27",
+     "count": 0
+    },
+    {
+     "at": "2026-08-03",
+     "count": 0
+    },
+    {
+     "at": "2026-08-10",
+     "count": 0
+    },
+    {
+     "at": "2026-08-17",
+     "count": 0
+    },
+    {
+     "at": "2026-08-24",
+     "count": 0
+    },
+    {
+     "at": "2026-08-31",
+     "count": 0
+    },
+    {
+     "at": "2026-09-07",
+     "count": 0
+    },
+    {
+     "at": "2026-09-14",
+     "count": 0
+    },
+    {
+     "at": "2026-09-21",
+     "count": 0
+    },
+    {
+     "at": "2026-09-28",
+     "count": 0
+    },
+    {
+     "at": "2026-10-05",
+     "count": 0
+    },
+    {
+     "at": "2026-10-12",
+     "count": 0
+    },
+    {
+     "at": "2026-10-19",
+     "count": 0
+    },
+    {
+     "at": "2026-10-26",
+     "count": 0
+    },
+    {
+     "at": "2026-11-02",
+     "count": 0
+    },
+    {
+     "at": "2026-11-09",
+     "count": 0
+    },
+    {
+     "at": "2026-11-16",
+     "count": 0
+    },
+    {
+     "at": "2026-11-23",
+     "count": 0
+    }
+   ],
+   "stage_points": []
+  },
+  "new_leads": {
+   "meta": {
+    "state": "empty",
+    "setup": null,
+    "error": null
+   },
+   "count": 0,
+   "by_weekday": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "peak": null,
+   "vs_previous": {
+    "value": 0,
+    "recorded": true
+   }
+  },
+  "converted": {
+   "meta": {
+    "state": "empty",
+    "setup": null,
+    "error": null
+   },
+   "count": 0,
+   "by_weekday": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "peak": null,
+   "vs_previous": {
+    "value": null,
+    "recorded": false
+   },
+   "median_days_to_convert": null
+  },
+  "revenue": {
+   "meta": {
+    "state": "empty",
+    "setup": null,
+    "error": null
+   },
+   "total": {
+    "amount_cents": 0,
+    "currency": "USD"
+   },
+   "other_currencies": [],
+   "delta": null,
+   "lanes": {
+    "organic": 0,
+    "ads": 0,
+    "crm_inbound": 0
+   },
+   "closed_count": 0
+  },
+  "pipeline": {
+   "meta": {
+    "state": "empty",
+    "setup": null,
+    "error": null
+   },
+   "lane": "all",
+   "active": 0,
+   "stalled": 0,
+   "stages": [
+    {
+     "stage": "first_touch",
+     "label": "First touch",
+     "count": 0,
+     "conv_from_prev": null
+    },
+    {
+     "stage": "engaged",
+     "label": "Engaged",
+     "count": 0,
+     "conv_from_prev": null
+    },
+    {
+     "stage": "nurtured",
+     "label": "Nurtured",
+     "count": 0,
+     "conv_from_prev": null
+    },
+    {
+     "stage": "opted_in",
+     "label": "Opted in",
+     "count": 0,
+     "conv_from_prev": null
+    },
+    {
+     "stage": "converted",
+     "label": "Converted",
+     "count": 0,
+     "conv_from_prev": null
+    }
+   ],
+   "leak_stage": null,
+   "closed_lost": 0
+  },
+  "insight": {
+   "meta": {
+    "state": "empty",
+    "setup": null,
+    "error": null
+   },
+   "converted_pct": null,
+   "leak_text": null,
+   "push_total": 0,
+   "save_total": 0
+  },
+  "links": {
+   "meta": {
+    "state": "empty",
+    "setup": null,
+    "error": null
+   },
+   "period": "90d",
+   "items": []
+  },
+  "channels": {
+   "meta": {
+    "state": "empty",
+    "setup": null,
+    "error": null
+   },
+   "source": "trakyo",
+   "period": "90d",
+   "items": []
+  }
+ },
+ "sample": false,
+ "empty": true,
+ "period": "90d",
+ "grain": "weekly",
+ "compare": "previous",
+ "lane": "all",
+ "stages": [
+  {
+   "stage": "first_touch",
+   "label": "First touch",
+   "count": 0,
+   "organic": 0,
+   "ads": 0,
+   "crm": 0,
+   "conv_from_prev": null
+  },
+  {
+   "stage": "engaged",
+   "label": "Engaged",
+   "count": 0,
+   "organic": 0,
+   "ads": 0,
+   "crm": 0,
+   "conv_from_prev": null
+  },
+  {
+   "stage": "nurtured",
+   "label": "Nurtured",
+   "count": 0,
+   "organic": 0,
+   "ads": 0,
+   "crm": 0,
+   "conv_from_prev": null
+  },
+  {
+   "stage": "opted_in",
+   "label": "Opted in",
+   "count": 0,
+   "organic": 0,
+   "ads": 0,
+   "crm": 0,
+   "conv_from_prev": null
+  },
+  {
+   "stage": "converted",
+   "label": "Converted",
+   "count": 0,
+   "organic": 0,
+   "ads": 0,
+   "crm": 0,
+   "conv_from_prev": null
+  }
+ ],
+ "stats": {
+  "active": 0,
+  "converted": 0,
+  "stalled": 0,
+  "median_days_to_convert": null,
+  "deltas": {
+   "active": {
+    "value": null,
+    "recorded": false
+   },
+   "converted": {
+    "value": null,
+    "recorded": false
+   }
+  }
+ },
+ "trend": {
+  "grain": "weekly",
+  "recorded": false,
+  "points": []
+ },
+ "attention": {
+  "push_now": [],
+  "save_now": []
+ },
+ "decay_map": {
+  "buckets": [
+   "0 to 7 days",
+   "8 to 21 days",
+   "22 to 45 days",
+   "46 to 90 days"
+  ],
+  "rows": [
+   {
+    "stage": "first_touch",
+    "label": "First touch",
+    "cells": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "stage": "engaged",
+    "label": "Engaged",
+    "cells": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "stage": "nurtured",
+    "label": "Nurtured",
+    "cells": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "stage": "opted_in",
+    "label": "Opted in",
+    "cells": [
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "closed_lost": 0,
+ "sources": [
+  {
+   "slug": "attio",
+   "name": "Attio",
+   "state": "key_saved",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#attio",
+   "usable": true,
+   "truncated": false
+  },
+  {
+   "slug": "gohighlevel",
+   "name": "GoHighLevel",
+   "state": "key_saved",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#gohighlevel",
+   "usable": true,
+   "truncated": false
+  },
+  {
+   "slug": "trakyo",
+   "name": "Trakyo",
+   "state": "key_saved",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#trakyo",
+   "usable": true,
+   "truncated": false
+  }
+ ],
+ "partial": [],
+ "trakyo_merged": false
+}

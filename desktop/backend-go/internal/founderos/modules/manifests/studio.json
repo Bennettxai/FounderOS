@@ -1,0 +1,118 @@
+{
+  "id": "studio",
+  "name": "Studio",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "clapperboard",
+  "group": "Make",
+  "order": 30,
+  "routes": [
+    {
+      "path": "/studio",
+      "title": "Studio"
+    },
+    {
+      "path": "/studio/t/$threadId",
+      "title": "Chat"
+    },
+    {
+      "path": "/studio/queue",
+      "title": "Queue"
+    },
+    {
+      "path": "/studio/calendar",
+      "title": "Calendar"
+    },
+    {
+      "path": "/studio/footage",
+      "title": "Footage"
+    },
+    {
+      "path": "/studio/library",
+      "title": "Library"
+    },
+    {
+      "path": "/studio/library/styles/$id",
+      "title": "Style"
+    },
+    {
+      "path": "/studio/videos/$id",
+      "title": "Video"
+    }
+  ],
+  "windows": [
+    {
+      "kind": "module",
+      "page": "chat",
+      "title": "Studio chat",
+      "default": {
+        "w": 720,
+        "h": 760
+      },
+      "min": {
+        "w": 480,
+        "h": 520
+      },
+      "live_cost": "none",
+      "shareable": false,
+      "guest_edit": []
+    },
+    {
+      "kind": "module",
+      "page": "queue",
+      "title": "Studio queue",
+      "default": {
+        "w": 640,
+        "h": 560
+      },
+      "min": {
+        "w": 480,
+        "h": 400
+      },
+      "live_cost": "none",
+      "shareable": false,
+      "guest_edit": []
+    },
+    {
+      "kind": "module",
+      "page": "calendar",
+      "title": "Studio calendar",
+      "default": {
+        "w": 960,
+        "h": 680
+      },
+      "min": {
+        "w": 720,
+        "h": 520
+      },
+      "live_cost": "none",
+      "shareable": false,
+      "guest_edit": []
+    }
+  ],
+  "permissions": [
+    "read:chat",
+    "read:studio",
+    "write:chat",
+    "write:platform",
+    "write:studio"
+  ],
+  "data": [
+    "chat",
+    "studio"
+  ],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "studio",
+    "setup": [
+      "llm"
+    ],
+    "private": true,
+    "private_paths": [
+      "web/src/modules/studio/**",
+      "web/src/app/routes/studio/**",
+      "desktop/backend-go/internal/founderos/studio/**",
+      "workers/studio/**"
+    ]
+  }
+}

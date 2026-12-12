@@ -1,0 +1,20 @@
+{
+  "id": "0193a1b2-c3d4-7e5f-8a6b-00000000050b",
+  "space_id": "0193a1b2-c3d4-7e5f-8a6b-000000000100",
+  "kind": "table",
+  "ref": { "type": "table_view", "id": "contentlab.ideas" },
+  "rect": { "x": 120.5, "y": -340, "w": 900, "h": 520 },
+  "z": "a0",
+  "state": "normal",
+  "group_id": null,
+  "title": "Table",
+  "locked": false,
+  "props": {
+    "source": "contentlab.ideas",
+    "columns": ["title", "status"]
+  },
+  "version": 41,
+  "created_by": { "kind": "member", "id": "usr_brody_01" },
+  "updated_by": { "kind": "member", "id": "usr_brody_01" },
+  "updated_at": "2026-12-11T10:00:00Z"
+}

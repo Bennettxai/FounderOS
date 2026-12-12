@@ -1,0 +1,6693 @@
+{
+ "nodes": [
+  {
+   "id": "core",
+   "kind": "core",
+   "label": "Brain",
+   "ring": 0,
+   "status": "live",
+   "data": {}
+  },
+  {
+   "id": "department:00000000-0000-4000-8000-000000000001",
+   "kind": "department",
+   "label": "Sales",
+   "ring": 1,
+   "status": "idle",
+   "data": {
+    "slug": "sales",
+    "tagline": "Pipeline and closing",
+    "colour_token": "chart-1",
+    "position": 0,
+    "lead_agent_id": "agent:00000000-0000-4000-8000-000000000002"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000002",
+   "kind": "agent",
+   "label": "Sales Researcher",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 2,
+   "status": "needs_setup",
+   "data": {
+    "slug": "sales-researcher",
+    "role": "Researcher",
+    "tier": "lead",
+    "lead": true,
+    "department_id": "00000000-0000-4000-8000-000000000001",
+    "reports_to": null,
+    "model": "claude-opus-5-5",
+    "charter": "Sales Researcher keeps the sales work moving.",
+    "instructions": "1. Read the brief.\n2. Do the sales researcher work.\n3. Report back.",
+    "tools": [
+     "brain_search",
+     "connections_list",
+     "usage_summary"
+    ],
+    "skills": [
+     "sales-skill-1"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000003",
+   "kind": "agent",
+   "label": "Sales Writer",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 2,
+   "status": "running",
+   "data": {
+    "slug": "sales-writer",
+    "role": "Writer",
+    "tier": "specialist",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000001",
+    "reports_to": "agent:00000000-0000-4000-8000-000000000002",
+    "model": "claude-sonnet-5-5",
+    "charter": "Sales Writer keeps the sales work moving.",
+    "instructions": "1. Read the brief.\n2. Do the sales writer work.\n3. Report back.",
+    "tools": [],
+    "skills": [
+     "sales-skill-2"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000004",
+   "kind": "agent",
+   "label": "Sales Analyst",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 2,
+   "status": "error",
+   "data": {
+    "slug": "sales-analyst",
+    "role": "Analyst",
+    "tier": "worker",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000001",
+    "reports_to": "agent:00000000-0000-4000-8000-000000000002",
+    "model": "claude-sonnet-5-5",
+    "charter": "Sales Analyst keeps the sales work moving.",
+    "instructions": "1. Read the brief.\n2. Do the sales analyst work.\n3. Report back.",
+    "tools": [
+     "brain_read",
+     "compute_exec",
+     "settings_get_profile"
+    ],
+    "skills": [
+     "sales-skill-2",
+     "sales-skill-3"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000005",
+   "kind": "agent",
+   "label": "Sales Scheduler",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "slug": "sales-scheduler",
+    "role": "Scheduler",
+    "tier": "worker",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000001",
+    "reports_to": "agent:00000000-0000-4000-8000-000000000002",
+    "model": "claude-sonnet-5-5",
+    "charter": "Sales Scheduler keeps the sales work moving.",
+    "instructions": "1. Read the brief.\n2. Do the sales scheduler work.\n3. Report back.",
+    "tools": [
+     "settings_get_profile"
+    ],
+    "skills": [
+     "sales-skill-3",
+     "sales-skill-4"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000006",
+   "kind": "agent",
+   "label": "Sales Reviewer",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 2,
+   "status": "error",
+   "data": {
+    "slug": "sales-reviewer",
+    "role": "Reviewer",
+    "tier": "specialist",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000001",
+    "reports_to": "agent:00000000-0000-4000-8000-000000000002",
+    "model": "claude-sonnet-5-5",
+    "charter": "Sales Reviewer keeps the sales work moving.",
+    "instructions": "1. Read the brief.\n2. Do the sales reviewer work.\n3. Report back.",
+    "tools": [
+     "brain_ingest_text",
+     "studio_note"
+    ],
+    "skills": [
+     "sales-skill-5"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000007",
+   "kind": "agent",
+   "label": "Sales Operator",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 2,
+   "status": "running",
+   "data": {
+    "slug": "sales-operator",
+    "role": "Operator",
+    "tier": "worker",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000001",
+    "reports_to": "agent:00000000-0000-4000-8000-000000000002",
+    "model": "claude-sonnet-5-5",
+    "charter": "Sales Operator keeps the sales work moving.",
+    "instructions": "1. Read the brief.\n2. Do the sales operator work.\n3. Report back.",
+    "tools": [
+     "studio_note"
+    ],
+    "skills": [],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "person:user-ada-founder@00000000-0000-4000-8000-000000000001",
+   "kind": "person",
+   "label": "Ada Founder",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "user_id": "user-ada-founder",
+    "department_id": "00000000-0000-4000-8000-000000000001",
+    "title": "Owner",
+    "name": "Ada Founder"
+   }
+  },
+  {
+   "id": "skill:sales-skill-1@00000000-0000-4000-8000-000000000001",
+   "kind": "skill",
+   "label": "Sales skill 1",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "sales-skill-1",
+    "group": "Sales/Outreach",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000002"
+    ]
+   }
+  },
+  {
+   "id": "skill:sales-skill-2@00000000-0000-4000-8000-000000000001",
+   "kind": "skill",
+   "label": "Sales skill 2",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "sales-skill-2",
+    "group": "Sales/Outreach",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000003",
+     "agent:00000000-0000-4000-8000-000000000004"
+    ]
+   }
+  },
+  {
+   "id": "skill:sales-skill-3@00000000-0000-4000-8000-000000000001",
+   "kind": "skill",
+   "label": "Sales skill 3",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "sales-skill-3",
+    "group": "Sales/Outreach",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000004",
+     "agent:00000000-0000-4000-8000-000000000005"
+    ]
+   }
+  },
+  {
+   "id": "skill:sales-skill-4@00000000-0000-4000-8000-000000000001",
+   "kind": "skill",
+   "label": "Sales skill 4",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "sales-skill-4",
+    "group": "Sales/Outreach",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000005"
+    ]
+   }
+  },
+  {
+   "id": "skill:sales-skill-5@00000000-0000-4000-8000-000000000001",
+   "kind": "skill",
+   "label": "Sales skill 5",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "sales-skill-5",
+    "group": "Sales/Outreach",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000006"
+    ]
+   }
+  },
+  {
+   "id": "tool:brain_search@00000000-0000-4000-8000-000000000001",
+   "kind": "tool",
+   "label": "brain_search",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "brain_search",
+    "module": "brain",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000002"
+    ]
+   }
+  },
+  {
+   "id": "tool:brain_read@00000000-0000-4000-8000-000000000001",
+   "kind": "tool",
+   "label": "brain_read",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "brain_read",
+    "module": "brain",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000004"
+    ]
+   }
+  },
+  {
+   "id": "tool:brain_ingest_text@00000000-0000-4000-8000-000000000001",
+   "kind": "tool",
+   "label": "brain_ingest_text",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "brain_ingest_text",
+    "module": "brain",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000006"
+    ]
+   }
+  },
+  {
+   "id": "tool:connections_list@00000000-0000-4000-8000-000000000001",
+   "kind": "tool",
+   "label": "connections_list",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "connections_list",
+    "module": "connections",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000002"
+    ]
+   }
+  },
+  {
+   "id": "tool:compute_exec@00000000-0000-4000-8000-000000000001",
+   "kind": "tool",
+   "label": "compute_exec",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "compute_exec",
+    "module": "compute",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000004"
+    ]
+   }
+  },
+  {
+   "id": "tool:studio_note@00000000-0000-4000-8000-000000000001",
+   "kind": "tool",
+   "label": "studio_note",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "studio_note",
+    "module": "studio",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000006",
+     "agent:00000000-0000-4000-8000-000000000007"
+    ]
+   }
+  },
+  {
+   "id": "tool:usage_summary@00000000-0000-4000-8000-000000000001",
+   "kind": "tool",
+   "label": "usage_summary",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "usage_summary",
+    "module": "usage",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000002"
+    ]
+   }
+  },
+  {
+   "id": "tool:settings_get_profile@00000000-0000-4000-8000-000000000001",
+   "kind": "tool",
+   "label": "settings_get_profile",
+   "parent_id": "department:00000000-0000-4000-8000-000000000001",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "settings_get_profile",
+    "module": "settings",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000004",
+     "agent:00000000-0000-4000-8000-000000000005"
+    ]
+   }
+  },
+  {
+   "id": "department:00000000-0000-4000-8000-000000000008",
+   "kind": "department",
+   "label": "Finance",
+   "ring": 1,
+   "status": "idle",
+   "data": {
+    "slug": "finance",
+    "tagline": "Books, billing and cash",
+    "colour_token": "chart-2",
+    "position": 1,
+    "lead_agent_id": "agent:00000000-0000-4000-8000-000000000009"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000009",
+   "kind": "agent",
+   "label": "Finance Scheduler",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 2,
+   "status": "needs_setup",
+   "data": {
+    "slug": "finance-scheduler",
+    "role": "Scheduler",
+    "tier": "lead",
+    "lead": true,
+    "department_id": "00000000-0000-4000-8000-000000000008",
+    "reports_to": null,
+    "model": "claude-opus-5-5",
+    "charter": "Finance Scheduler keeps the finance work moving.",
+    "instructions": "1. Read the brief.\n2. Do the finance scheduler work.\n3. Report back.",
+    "tools": [
+     "studio_note",
+     "settings_get_profile",
+     "funnel_leads"
+    ],
+    "skills": [
+     "finance-skill-1"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-00000000000a",
+   "kind": "agent",
+   "label": "Finance Reviewer",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "slug": "finance-reviewer",
+    "role": "Reviewer",
+    "tier": "specialist",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000008",
+    "reports_to": "agent:00000000-0000-4000-8000-000000000009",
+    "model": "claude-sonnet-5-5",
+    "charter": "Finance Reviewer keeps the finance work moving.",
+    "instructions": "1. Read the brief.\n2. Do the finance reviewer work.\n3. Report back.",
+    "tools": [
+     "settings_get_profile",
+     "funnel_leads"
+    ],
+    "skills": [
+     "finance-skill-1",
+     "finance-skill-2"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-00000000000b",
+   "kind": "agent",
+   "label": "Finance Operator",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "slug": "finance-operator",
+    "role": "Operator",
+    "tier": "worker",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000008",
+    "reports_to": "agent:00000000-0000-4000-8000-000000000009",
+    "model": "claude-sonnet-5-5",
+    "charter": "Finance Operator keeps the finance work moving.",
+    "instructions": "1. Read the brief.\n2. Do the finance operator work.\n3. Report back.",
+    "tools": [
+     "usage_summary",
+     "agents_delegate",
+     "lab_breakouts"
+    ],
+    "skills": [
+     "finance-skill-2",
+     "finance-skill-3"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-00000000000c",
+   "kind": "agent",
+   "label": "Finance Planner",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "slug": "finance-planner",
+    "role": "Planner",
+    "tier": "worker",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000008",
+    "reports_to": "agent:00000000-0000-4000-8000-000000000009",
+    "model": "claude-sonnet-5-5",
+    "charter": "Finance Planner keeps the finance work moving.",
+    "instructions": "1. Read the brief.\n2. Do the finance planner work.\n3. Report back.",
+    "tools": [
+     "usage_summary",
+     "agents_delegate",
+     "lab_breakouts"
+    ],
+    "skills": [],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "person:user-grace-hopper@00000000-0000-4000-8000-000000000008",
+   "kind": "person",
+   "label": "Grace Hopper",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "user_id": "user-grace-hopper",
+    "department_id": "00000000-0000-4000-8000-000000000008",
+    "title": "Owner",
+    "name": "Grace Hopper"
+   }
+  },
+  {
+   "id": "person:user-linus-ops@00000000-0000-4000-8000-000000000008",
+   "kind": "person",
+   "label": "Linus Ops",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "user_id": "user-linus-ops",
+    "department_id": "00000000-0000-4000-8000-000000000008",
+    "title": "Operator",
+    "name": "Linus Ops"
+   }
+  },
+  {
+   "id": "skill:finance-skill-1@00000000-0000-4000-8000-000000000008",
+   "kind": "skill",
+   "label": "Finance skill 1",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "finance-skill-1",
+    "group": "Finance/Books",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000009",
+     "agent:00000000-0000-4000-8000-00000000000a"
+    ]
+   }
+  },
+  {
+   "id": "skill:finance-skill-2@00000000-0000-4000-8000-000000000008",
+   "kind": "skill",
+   "label": "Finance skill 2",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "finance-skill-2",
+    "group": "Finance/Books",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000000a",
+     "agent:00000000-0000-4000-8000-00000000000b"
+    ]
+   }
+  },
+  {
+   "id": "skill:finance-skill-3@00000000-0000-4000-8000-000000000008",
+   "kind": "skill",
+   "label": "Finance skill 3",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "finance-skill-3",
+    "group": "Finance/Books",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000000b"
+    ]
+   }
+  },
+  {
+   "id": "tool:studio_note@00000000-0000-4000-8000-000000000008",
+   "kind": "tool",
+   "label": "studio_note",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "studio_note",
+    "module": "studio",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000009"
+    ]
+   }
+  },
+  {
+   "id": "tool:usage_summary@00000000-0000-4000-8000-000000000008",
+   "kind": "tool",
+   "label": "usage_summary",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "usage_summary",
+    "module": "usage",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000000b",
+     "agent:00000000-0000-4000-8000-00000000000c"
+    ]
+   }
+  },
+  {
+   "id": "tool:settings_get_profile@00000000-0000-4000-8000-000000000008",
+   "kind": "tool",
+   "label": "settings_get_profile",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "settings_get_profile",
+    "module": "settings",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000009",
+     "agent:00000000-0000-4000-8000-00000000000a"
+    ]
+   }
+  },
+  {
+   "id": "tool:agents_delegate@00000000-0000-4000-8000-000000000008",
+   "kind": "tool",
+   "label": "agents_delegate",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "agents_delegate",
+    "module": "agents",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000000b",
+     "agent:00000000-0000-4000-8000-00000000000c"
+    ]
+   }
+  },
+  {
+   "id": "tool:funnel_leads@00000000-0000-4000-8000-000000000008",
+   "kind": "tool",
+   "label": "funnel_leads",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "funnel_leads",
+    "module": "funnel",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000009",
+     "agent:00000000-0000-4000-8000-00000000000a"
+    ]
+   }
+  },
+  {
+   "id": "tool:lab_breakouts@00000000-0000-4000-8000-000000000008",
+   "kind": "tool",
+   "label": "lab_breakouts",
+   "parent_id": "department:00000000-0000-4000-8000-000000000008",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "lab_breakouts",
+    "module": "contentlab",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000000b",
+     "agent:00000000-0000-4000-8000-00000000000c"
+    ]
+   }
+  },
+  {
+   "id": "department:00000000-0000-4000-8000-00000000000d",
+   "kind": "department",
+   "label": "Clients",
+   "ring": 1,
+   "status": "idle",
+   "data": {
+    "slug": "clients",
+    "tagline": "Delivery and retention",
+    "colour_token": "chart-3",
+    "position": 2,
+    "lead_agent_id": null
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-00000000000e",
+   "kind": "agent",
+   "label": "Clients Planner",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 2,
+   "status": "error",
+   "data": {
+    "slug": "clients-planner",
+    "role": "Planner",
+    "tier": "worker",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-00000000000d",
+    "reports_to": null,
+    "model": "claude-sonnet-5-5",
+    "charter": "Clients Planner keeps the clients work moving.",
+    "instructions": "1. Read the brief.\n2. Do the clients planner work.\n3. Report back.",
+    "tools": [
+     "lab_breakouts",
+     "brain_search",
+     "connections_list"
+    ],
+    "skills": [
+     "clients-skill-1"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-00000000000f",
+   "kind": "agent",
+   "label": "Clients Editor",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "slug": "clients-editor",
+    "role": "Editor",
+    "tier": "specialist",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-00000000000d",
+    "reports_to": null,
+    "model": "claude-sonnet-5-5",
+    "charter": "Clients Editor keeps the clients work moving.",
+    "instructions": "1. Read the brief.\n2. Do the clients editor work.\n3. Report back.",
+    "tools": [
+     "brain_read"
+    ],
+    "skills": [
+     "clients-skill-1",
+     "clients-skill-2"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000010",
+   "kind": "agent",
+   "label": "Clients Researcher",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "slug": "clients-researcher",
+    "role": "Researcher",
+    "tier": "worker",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-00000000000d",
+    "reports_to": null,
+    "model": "claude-sonnet-5-5",
+    "charter": "Clients Researcher keeps the clients work moving.",
+    "instructions": "1. Read the brief.\n2. Do the clients researcher work.\n3. Report back.",
+    "tools": [
+     "gmail_send",
+     "brain_search",
+     "compute_exec"
+    ],
+    "skills": [
+     "clients-skill-3"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000011",
+   "kind": "agent",
+   "label": "Clients Writer",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "slug": "clients-writer",
+    "role": "Writer",
+    "tier": "worker",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-00000000000d",
+    "reports_to": null,
+    "model": "claude-sonnet-5-5",
+    "charter": "Clients Writer keeps the clients work moving.",
+    "instructions": "1. Read the brief.\n2. Do the clients writer work.\n3. Report back.",
+    "tools": [
+     "brain_ingest_text",
+     "connections_list",
+     "compute_exec"
+    ],
+    "skills": [
+     "clients-skill-4"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000012",
+   "kind": "agent",
+   "label": "Clients Analyst",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 2,
+   "status": "error",
+   "data": {
+    "slug": "clients-analyst",
+    "role": "Analyst",
+    "tier": "specialist",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-00000000000d",
+    "reports_to": null,
+    "model": "claude-sonnet-5-5",
+    "charter": "Clients Analyst keeps the clients work moving.",
+    "instructions": "1. Read the brief.\n2. Do the clients analyst work.\n3. Report back.",
+    "tools": [
+     "brain_search",
+     "brain_ingest_text"
+    ],
+    "skills": [
+     "clients-skill-4"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "person:user-mia-clark@00000000-0000-4000-8000-00000000000d",
+   "kind": "person",
+   "label": "Mia Clark",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "user_id": "user-mia-clark",
+    "department_id": "00000000-0000-4000-8000-00000000000d",
+    "title": "Owner",
+    "name": "Mia Clark"
+   }
+  },
+  {
+   "id": "skill:clients-skill-1@00000000-0000-4000-8000-00000000000d",
+   "kind": "skill",
+   "label": "Clients skill 1",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "clients-skill-1",
+    "group": "Clients/Delivery",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000000e",
+     "agent:00000000-0000-4000-8000-00000000000f"
+    ]
+   }
+  },
+  {
+   "id": "skill:clients-skill-2@00000000-0000-4000-8000-00000000000d",
+   "kind": "skill",
+   "label": "Clients skill 2",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "clients-skill-2",
+    "group": "Clients/Delivery",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000000f"
+    ]
+   }
+  },
+  {
+   "id": "skill:clients-skill-3@00000000-0000-4000-8000-00000000000d",
+   "kind": "skill",
+   "label": "Clients skill 3",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "clients-skill-3",
+    "group": "Clients/Delivery",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000010"
+    ]
+   }
+  },
+  {
+   "id": "skill:clients-skill-4@00000000-0000-4000-8000-00000000000d",
+   "kind": "skill",
+   "label": "Clients skill 4",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "clients-skill-4",
+    "group": "Clients/Delivery",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000011",
+     "agent:00000000-0000-4000-8000-000000000012"
+    ]
+   }
+  },
+  {
+   "id": "tool:lab_breakouts@00000000-0000-4000-8000-00000000000d",
+   "kind": "tool",
+   "label": "lab_breakouts",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "lab_breakouts",
+    "module": "contentlab",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000000e"
+    ]
+   }
+  },
+  {
+   "id": "tool:gmail_send@00000000-0000-4000-8000-00000000000d",
+   "kind": "tool",
+   "label": "gmail_send",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 4,
+   "status": "needs_setup",
+   "data": {
+    "name": "gmail_send",
+    "module": "connections",
+    "class": "send",
+    "configured": false,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000010"
+    ]
+   }
+  },
+  {
+   "id": "tool:brain_search@00000000-0000-4000-8000-00000000000d",
+   "kind": "tool",
+   "label": "brain_search",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "brain_search",
+    "module": "brain",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000012",
+     "agent:00000000-0000-4000-8000-00000000000e",
+     "agent:00000000-0000-4000-8000-000000000010"
+    ]
+   }
+  },
+  {
+   "id": "tool:brain_read@00000000-0000-4000-8000-00000000000d",
+   "kind": "tool",
+   "label": "brain_read",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "brain_read",
+    "module": "brain",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000000f"
+    ]
+   }
+  },
+  {
+   "id": "tool:brain_ingest_text@00000000-0000-4000-8000-00000000000d",
+   "kind": "tool",
+   "label": "brain_ingest_text",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "brain_ingest_text",
+    "module": "brain",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000011",
+     "agent:00000000-0000-4000-8000-000000000012"
+    ]
+   }
+  },
+  {
+   "id": "tool:connections_list@00000000-0000-4000-8000-00000000000d",
+   "kind": "tool",
+   "label": "connections_list",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "connections_list",
+    "module": "connections",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000000e",
+     "agent:00000000-0000-4000-8000-000000000011"
+    ]
+   }
+  },
+  {
+   "id": "tool:compute_exec@00000000-0000-4000-8000-00000000000d",
+   "kind": "tool",
+   "label": "compute_exec",
+   "parent_id": "department:00000000-0000-4000-8000-00000000000d",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "compute_exec",
+    "module": "compute",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000010",
+     "agent:00000000-0000-4000-8000-000000000011"
+    ]
+   }
+  },
+  {
+   "id": "department:00000000-0000-4000-8000-000000000013",
+   "kind": "department",
+   "label": "Marketing",
+   "ring": 1,
+   "status": "idle",
+   "data": {
+    "slug": "marketing",
+    "tagline": "Audience and demand",
+    "colour_token": "chart-4",
+    "position": 3,
+    "lead_agent_id": "agent:00000000-0000-4000-8000-000000000014"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000014",
+   "kind": "agent",
+   "label": "Marketing Writer",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 2,
+   "status": "needs_setup",
+   "data": {
+    "slug": "marketing-writer",
+    "role": "Writer",
+    "tier": "lead",
+    "lead": true,
+    "department_id": "00000000-0000-4000-8000-000000000013",
+    "reports_to": null,
+    "model": "claude-opus-5-5",
+    "charter": "Marketing Writer keeps the marketing work moving.",
+    "instructions": "1. Read the brief.\n2. Do the marketing writer work.\n3. Report back.",
+    "tools": [
+     "connections_list",
+     "agents_delegate"
+    ],
+    "skills": [
+     "marketing-skill-1"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000015",
+   "kind": "agent",
+   "label": "Marketing Analyst",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 2,
+   "status": "needs_setup",
+   "data": {
+    "slug": "marketing-analyst",
+    "role": "Analyst",
+    "tier": "specialist",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000013",
+    "reports_to": "agent:00000000-0000-4000-8000-000000000014",
+    "model": "claude-sonnet-5-5",
+    "charter": "Marketing Analyst keeps the marketing work moving.",
+    "instructions": "1. Read the brief.\n2. Do the marketing analyst work.\n3. Report back.",
+    "tools": [
+     "usage_summary",
+     "settings_get_profile"
+    ],
+    "skills": [
+     "marketing-skill-2"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000016",
+   "kind": "agent",
+   "label": "Marketing Scheduler",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "slug": "marketing-scheduler",
+    "role": "Scheduler",
+    "tier": "worker",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000013",
+    "reports_to": "agent:00000000-0000-4000-8000-000000000014",
+    "model": "claude-sonnet-5-5",
+    "charter": "Marketing Scheduler keeps the marketing work moving.",
+    "instructions": "1. Read the brief.\n2. Do the marketing scheduler work.\n3. Report back.",
+    "tools": [
+     "compute_exec",
+     "usage_summary"
+    ],
+    "skills": [
+     "marketing-skill-3"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000017",
+   "kind": "agent",
+   "label": "Marketing Reviewer",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 2,
+   "status": "error",
+   "data": {
+    "slug": "marketing-reviewer",
+    "role": "Reviewer",
+    "tier": "worker",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000013",
+    "reports_to": "agent:00000000-0000-4000-8000-000000000014",
+    "model": "claude-sonnet-5-5",
+    "charter": "Marketing Reviewer keeps the marketing work moving.",
+    "instructions": "1. Read the brief.\n2. Do the marketing reviewer work.\n3. Report back.",
+    "tools": [
+     "connections_list",
+     "compute_exec",
+     "settings_get_profile"
+    ],
+    "skills": [
+     "marketing-skill-4"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000018",
+   "kind": "agent",
+   "label": "Marketing Operator",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 2,
+   "status": "error",
+   "data": {
+    "slug": "marketing-operator",
+    "role": "Operator",
+    "tier": "specialist",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000013",
+    "reports_to": "agent:00000000-0000-4000-8000-000000000014",
+    "model": "claude-sonnet-5-5",
+    "charter": "Marketing Operator keeps the marketing work moving.",
+    "instructions": "1. Read the brief.\n2. Do the marketing operator work.\n3. Report back.",
+    "tools": [
+     "studio_note"
+    ],
+    "skills": [],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "person:user-dana-ruiz@00000000-0000-4000-8000-000000000013",
+   "kind": "person",
+   "label": "Dana Ruiz",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "user_id": "user-dana-ruiz",
+    "department_id": "00000000-0000-4000-8000-000000000013",
+    "title": "Owner",
+    "name": "Dana Ruiz"
+   }
+  },
+  {
+   "id": "skill:marketing-skill-1@00000000-0000-4000-8000-000000000013",
+   "kind": "skill",
+   "label": "Marketing skill 1",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "marketing-skill-1",
+    "group": "Marketing/Content",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000014"
+    ]
+   }
+  },
+  {
+   "id": "skill:marketing-skill-2@00000000-0000-4000-8000-000000000013",
+   "kind": "skill",
+   "label": "Marketing skill 2",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "marketing-skill-2",
+    "group": "Marketing/Content",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000015"
+    ]
+   }
+  },
+  {
+   "id": "skill:marketing-skill-3@00000000-0000-4000-8000-000000000013",
+   "kind": "skill",
+   "label": "Marketing skill 3",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "marketing-skill-3",
+    "group": "Marketing/Content",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000016"
+    ]
+   }
+  },
+  {
+   "id": "skill:marketing-skill-4@00000000-0000-4000-8000-000000000013",
+   "kind": "skill",
+   "label": "Marketing skill 4",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "marketing-skill-4",
+    "group": "Marketing/Content",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000017"
+    ]
+   }
+  },
+  {
+   "id": "tool:connections_list@00000000-0000-4000-8000-000000000013",
+   "kind": "tool",
+   "label": "connections_list",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "connections_list",
+    "module": "connections",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000014",
+     "agent:00000000-0000-4000-8000-000000000017"
+    ]
+   }
+  },
+  {
+   "id": "tool:compute_exec@00000000-0000-4000-8000-000000000013",
+   "kind": "tool",
+   "label": "compute_exec",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "compute_exec",
+    "module": "compute",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000016",
+     "agent:00000000-0000-4000-8000-000000000017"
+    ]
+   }
+  },
+  {
+   "id": "tool:studio_note@00000000-0000-4000-8000-000000000013",
+   "kind": "tool",
+   "label": "studio_note",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "studio_note",
+    "module": "studio",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000018"
+    ]
+   }
+  },
+  {
+   "id": "tool:usage_summary@00000000-0000-4000-8000-000000000013",
+   "kind": "tool",
+   "label": "usage_summary",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "usage_summary",
+    "module": "usage",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000015",
+     "agent:00000000-0000-4000-8000-000000000016"
+    ]
+   }
+  },
+  {
+   "id": "tool:settings_get_profile@00000000-0000-4000-8000-000000000013",
+   "kind": "tool",
+   "label": "settings_get_profile",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "settings_get_profile",
+    "module": "settings",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000017",
+     "agent:00000000-0000-4000-8000-000000000015"
+    ]
+   }
+  },
+  {
+   "id": "tool:agents_delegate@00000000-0000-4000-8000-000000000013",
+   "kind": "tool",
+   "label": "agents_delegate",
+   "parent_id": "department:00000000-0000-4000-8000-000000000013",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "agents_delegate",
+    "module": "agents",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000014"
+    ]
+   }
+  },
+  {
+   "id": "department:00000000-0000-4000-8000-000000000019",
+   "kind": "department",
+   "label": "Tech",
+   "ring": 1,
+   "status": "idle",
+   "data": {
+    "slug": "tech",
+    "tagline": "Product and systems",
+    "colour_token": "chart-5",
+    "position": 4,
+    "lead_agent_id": "agent:00000000-0000-4000-8000-00000000001a"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-00000000001a",
+   "kind": "agent",
+   "label": "Tech Reviewer",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "slug": "tech-reviewer",
+    "role": "Reviewer",
+    "tier": "lead",
+    "lead": true,
+    "department_id": "00000000-0000-4000-8000-000000000019",
+    "reports_to": null,
+    "model": "claude-opus-5-5",
+    "charter": "Tech Reviewer keeps the tech work moving.",
+    "instructions": "1. Read the brief.\n2. Do the tech reviewer work.\n3. Report back.",
+    "tools": [
+     "agents_delegate",
+     "lab_breakouts",
+     "brain_read",
+     "connections_list"
+    ],
+    "skills": [
+     "tech-skill-1",
+     "tech-skill-5"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-00000000001b",
+   "kind": "agent",
+   "label": "Tech Operator",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "slug": "tech-operator",
+    "role": "Operator",
+    "tier": "specialist",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000019",
+    "reports_to": "agent:00000000-0000-4000-8000-00000000001a",
+    "model": "claude-sonnet-5-5",
+    "charter": "Tech Operator keeps the tech work moving.",
+    "instructions": "1. Read the brief.\n2. Do the tech operator work.\n3. Report back.",
+    "tools": [
+     "agents_delegate",
+     "gmail_send",
+     "brain_search",
+     "brain_read",
+     "compute_exec"
+    ],
+    "skills": [
+     "tech-skill-2"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-00000000001c",
+   "kind": "agent",
+   "label": "Tech Planner",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "slug": "tech-planner",
+    "role": "Planner",
+    "tier": "worker",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000019",
+    "reports_to": "agent:00000000-0000-4000-8000-00000000001a",
+    "model": "claude-sonnet-5-5",
+    "charter": "Tech Planner keeps the tech work moving.",
+    "instructions": "1. Read the brief.\n2. Do the tech planner work.\n3. Report back.",
+    "tools": [
+     "funnel_leads",
+     "gmail_send",
+     "brain_ingest_text"
+    ],
+    "skills": [
+     "tech-skill-3"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-00000000001d",
+   "kind": "agent",
+   "label": "Tech Editor",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 2,
+   "status": "needs_setup",
+   "data": {
+    "slug": "tech-editor",
+    "role": "Editor",
+    "tier": "worker",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000019",
+    "reports_to": "agent:00000000-0000-4000-8000-00000000001a",
+    "model": "claude-sonnet-5-5",
+    "charter": "Tech Editor keeps the tech work moving.",
+    "instructions": "1. Read the brief.\n2. Do the tech editor work.\n3. Report back.",
+    "tools": [
+     "funnel_leads",
+     "brain_search",
+     "brain_ingest_text"
+    ],
+    "skills": [
+     "tech-skill-4"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-00000000001e",
+   "kind": "agent",
+   "label": "Tech Researcher",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "slug": "tech-researcher",
+    "role": "Researcher",
+    "tier": "specialist",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-000000000019",
+    "reports_to": "agent:00000000-0000-4000-8000-00000000001a",
+    "model": "claude-sonnet-5-5",
+    "charter": "Tech Researcher keeps the tech work moving.",
+    "instructions": "1. Read the brief.\n2. Do the tech researcher work.\n3. Report back.",
+    "tools": [
+     "lab_breakouts",
+     "brain_search",
+     "connections_list",
+     "compute_exec"
+    ],
+    "skills": [
+     "tech-skill-4",
+     "tech-skill-5"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "person:user-theo-park@00000000-0000-4000-8000-000000000019",
+   "kind": "person",
+   "label": "Theo Park",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "user_id": "user-theo-park",
+    "department_id": "00000000-0000-4000-8000-000000000019",
+    "title": "Owner",
+    "name": "Theo Park"
+   }
+  },
+  {
+   "id": "person:user-ivy-chen@00000000-0000-4000-8000-000000000019",
+   "kind": "person",
+   "label": "Ivy Chen",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "user_id": "user-ivy-chen",
+    "department_id": "00000000-0000-4000-8000-000000000019",
+    "title": "Operator",
+    "name": "Ivy Chen"
+   }
+  },
+  {
+   "id": "skill:tech-skill-1@00000000-0000-4000-8000-000000000019",
+   "kind": "skill",
+   "label": "Tech skill 1",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "tech-skill-1",
+    "group": "Tech/Systems",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000001a"
+    ]
+   }
+  },
+  {
+   "id": "skill:tech-skill-2@00000000-0000-4000-8000-000000000019",
+   "kind": "skill",
+   "label": "Tech skill 2",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "tech-skill-2",
+    "group": "Tech/Systems",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000001b"
+    ]
+   }
+  },
+  {
+   "id": "skill:tech-skill-3@00000000-0000-4000-8000-000000000019",
+   "kind": "skill",
+   "label": "Tech skill 3",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "tech-skill-3",
+    "group": "Tech/Systems",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000001c"
+    ]
+   }
+  },
+  {
+   "id": "skill:tech-skill-4@00000000-0000-4000-8000-000000000019",
+   "kind": "skill",
+   "label": "Tech skill 4",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "tech-skill-4",
+    "group": "Tech/Systems",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000001d",
+     "agent:00000000-0000-4000-8000-00000000001e"
+    ]
+   }
+  },
+  {
+   "id": "skill:tech-skill-5@00000000-0000-4000-8000-000000000019",
+   "kind": "skill",
+   "label": "Tech skill 5",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "tech-skill-5",
+    "group": "Tech/Systems",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000001e",
+     "agent:00000000-0000-4000-8000-00000000001a"
+    ]
+   }
+  },
+  {
+   "id": "tool:agents_delegate@00000000-0000-4000-8000-000000000019",
+   "kind": "tool",
+   "label": "agents_delegate",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "agents_delegate",
+    "module": "agents",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000001a",
+     "agent:00000000-0000-4000-8000-00000000001b"
+    ]
+   }
+  },
+  {
+   "id": "tool:funnel_leads@00000000-0000-4000-8000-000000000019",
+   "kind": "tool",
+   "label": "funnel_leads",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "funnel_leads",
+    "module": "funnel",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000001c",
+     "agent:00000000-0000-4000-8000-00000000001d"
+    ]
+   }
+  },
+  {
+   "id": "tool:lab_breakouts@00000000-0000-4000-8000-000000000019",
+   "kind": "tool",
+   "label": "lab_breakouts",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "lab_breakouts",
+    "module": "contentlab",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000001e",
+     "agent:00000000-0000-4000-8000-00000000001a"
+    ]
+   }
+  },
+  {
+   "id": "tool:gmail_send@00000000-0000-4000-8000-000000000019",
+   "kind": "tool",
+   "label": "gmail_send",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 4,
+   "status": "needs_setup",
+   "data": {
+    "name": "gmail_send",
+    "module": "connections",
+    "class": "send",
+    "configured": false,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000001b",
+     "agent:00000000-0000-4000-8000-00000000001c"
+    ]
+   }
+  },
+  {
+   "id": "tool:brain_search@00000000-0000-4000-8000-000000000019",
+   "kind": "tool",
+   "label": "brain_search",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "brain_search",
+    "module": "brain",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000001d",
+     "agent:00000000-0000-4000-8000-00000000001e",
+     "agent:00000000-0000-4000-8000-00000000001b"
+    ]
+   }
+  },
+  {
+   "id": "tool:brain_read@00000000-0000-4000-8000-000000000019",
+   "kind": "tool",
+   "label": "brain_read",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "brain_read",
+    "module": "brain",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000001a",
+     "agent:00000000-0000-4000-8000-00000000001b"
+    ]
+   }
+  },
+  {
+   "id": "tool:brain_ingest_text@00000000-0000-4000-8000-000000000019",
+   "kind": "tool",
+   "label": "brain_ingest_text",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "brain_ingest_text",
+    "module": "brain",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000001c",
+     "agent:00000000-0000-4000-8000-00000000001d"
+    ]
+   }
+  },
+  {
+   "id": "tool:connections_list@00000000-0000-4000-8000-000000000019",
+   "kind": "tool",
+   "label": "connections_list",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "connections_list",
+    "module": "connections",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000001e",
+     "agent:00000000-0000-4000-8000-00000000001a"
+    ]
+   }
+  },
+  {
+   "id": "tool:compute_exec@00000000-0000-4000-8000-000000000019",
+   "kind": "tool",
+   "label": "compute_exec",
+   "parent_id": "department:00000000-0000-4000-8000-000000000019",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "compute_exec",
+    "module": "compute",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-00000000001b",
+     "agent:00000000-0000-4000-8000-00000000001e"
+    ]
+   }
+  },
+  {
+   "id": "department:00000000-0000-4000-8000-00000000001f",
+   "kind": "department",
+   "label": "Communications",
+   "ring": 1,
+   "status": "idle",
+   "data": {
+    "slug": "communications",
+    "tagline": "Inbox, calls and posts",
+    "colour_token": "chart-1",
+    "position": 5,
+    "lead_agent_id": "agent:00000000-0000-4000-8000-000000000020"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000020",
+   "kind": "agent",
+   "label": "Communications Editor",
+   "parent_id": "department:00000000-0000-4000-8000-00000000001f",
+   "ring": 2,
+   "status": "needs_setup",
+   "data": {
+    "slug": "communications-editor",
+    "role": "Editor",
+    "tier": "lead",
+    "lead": true,
+    "department_id": "00000000-0000-4000-8000-00000000001f",
+    "reports_to": null,
+    "model": "claude-opus-5-5",
+    "charter": "Communications Editor keeps the communications work moving.",
+    "instructions": "1. Read the brief.\n2. Do the communications editor work.\n3. Report back.",
+    "tools": [
+     "brain_read",
+     "brain_ingest_text",
+     "compute_exec",
+     "studio_note"
+    ],
+    "skills": [
+     "communications-skill-1",
+     "communications-skill-3"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000021",
+   "kind": "agent",
+   "label": "Communications Researcher",
+   "parent_id": "department:00000000-0000-4000-8000-00000000001f",
+   "ring": 2,
+   "status": "running",
+   "data": {
+    "slug": "communications-researcher",
+    "role": "Researcher",
+    "tier": "specialist",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-00000000001f",
+    "reports_to": "agent:00000000-0000-4000-8000-000000000020",
+    "model": "claude-sonnet-5-5",
+    "charter": "Communications Researcher keeps the communications work moving.",
+    "instructions": "1. Read the brief.\n2. Do the communications researcher work.\n3. Report back.",
+    "tools": [
+     "connections_list"
+    ],
+    "skills": [
+     "communications-skill-2"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000022",
+   "kind": "agent",
+   "label": "Communications Writer",
+   "parent_id": "department:00000000-0000-4000-8000-00000000001f",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "slug": "communications-writer",
+    "role": "Writer",
+    "tier": "worker",
+    "lead": false,
+    "department_id": "00000000-0000-4000-8000-00000000001f",
+    "reports_to": "agent:00000000-0000-4000-8000-000000000020",
+    "model": "claude-sonnet-5-5",
+    "charter": "Communications Writer keeps the communications work moving.",
+    "instructions": "1. Read the brief.\n2. Do the communications writer work.\n3. Report back.",
+    "tools": [
+     "brain_ingest_text",
+     "studio_note"
+    ],
+    "skills": [
+     "communications-skill-3"
+    ],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "person:user-omar-haddad@00000000-0000-4000-8000-00000000001f",
+   "kind": "person",
+   "label": "Omar Haddad",
+   "parent_id": "department:00000000-0000-4000-8000-00000000001f",
+   "ring": 2,
+   "status": "idle",
+   "data": {
+    "user_id": "user-omar-haddad",
+    "department_id": "00000000-0000-4000-8000-00000000001f",
+    "title": "Owner",
+    "name": "Omar Haddad"
+   }
+  },
+  {
+   "id": "skill:communications-skill-1@00000000-0000-4000-8000-00000000001f",
+   "kind": "skill",
+   "label": "Communications skill 1",
+   "parent_id": "department:00000000-0000-4000-8000-00000000001f",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "communications-skill-1",
+    "group": "Comms/Inbox",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000020"
+    ]
+   }
+  },
+  {
+   "id": "skill:communications-skill-2@00000000-0000-4000-8000-00000000001f",
+   "kind": "skill",
+   "label": "Communications skill 2",
+   "parent_id": "department:00000000-0000-4000-8000-00000000001f",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "communications-skill-2",
+    "group": "Comms/Inbox",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000021"
+    ]
+   }
+  },
+  {
+   "id": "skill:communications-skill-3@00000000-0000-4000-8000-00000000001f",
+   "kind": "skill",
+   "label": "Communications skill 3",
+   "parent_id": "department:00000000-0000-4000-8000-00000000001f",
+   "ring": 3,
+   "status": "idle",
+   "data": {
+    "slug": "communications-skill-3",
+    "group": "Comms/Inbox",
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000022",
+     "agent:00000000-0000-4000-8000-000000000020"
+    ]
+   }
+  },
+  {
+   "id": "tool:brain_read@00000000-0000-4000-8000-00000000001f",
+   "kind": "tool",
+   "label": "brain_read",
+   "parent_id": "department:00000000-0000-4000-8000-00000000001f",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "brain_read",
+    "module": "brain",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000020"
+    ]
+   }
+  },
+  {
+   "id": "tool:brain_ingest_text@00000000-0000-4000-8000-00000000001f",
+   "kind": "tool",
+   "label": "brain_ingest_text",
+   "parent_id": "department:00000000-0000-4000-8000-00000000001f",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "brain_ingest_text",
+    "module": "brain",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000022",
+     "agent:00000000-0000-4000-8000-000000000020"
+    ]
+   }
+  },
+  {
+   "id": "tool:connections_list@00000000-0000-4000-8000-00000000001f",
+   "kind": "tool",
+   "label": "connections_list",
+   "parent_id": "department:00000000-0000-4000-8000-00000000001f",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "connections_list",
+    "module": "connections",
+    "class": "read",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000021"
+    ]
+   }
+  },
+  {
+   "id": "tool:compute_exec@00000000-0000-4000-8000-00000000001f",
+   "kind": "tool",
+   "label": "compute_exec",
+   "parent_id": "department:00000000-0000-4000-8000-00000000001f",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "compute_exec",
+    "module": "compute",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000020"
+    ]
+   }
+  },
+  {
+   "id": "tool:studio_note@00000000-0000-4000-8000-00000000001f",
+   "kind": "tool",
+   "label": "studio_note",
+   "parent_id": "department:00000000-0000-4000-8000-00000000001f",
+   "ring": 4,
+   "status": "idle",
+   "data": {
+    "name": "studio_note",
+    "module": "studio",
+    "class": "write",
+    "configured": true,
+    "used_by": [
+     "agent:00000000-0000-4000-8000-000000000022",
+     "agent:00000000-0000-4000-8000-000000000020"
+    ]
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000023",
+   "kind": "agent",
+   "label": "Conductor",
+   "parent_id": null,
+   "ring": 0,
+   "status": "idle",
+   "data": {
+    "slug": "conductor",
+    "role": "Built in",
+    "tier": "lead",
+    "lead": false,
+    "support": true,
+    "department_id": null,
+    "reports_to": null,
+    "model": "claude-sonnet-5-5",
+    "charter": "Conductor routes the work.",
+    "instructions": "",
+    "tools": [],
+    "skills": [],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "agent:00000000-0000-4000-8000-000000000024",
+   "kind": "agent",
+   "label": "Studio agent",
+   "parent_id": null,
+   "ring": 0,
+   "status": "idle",
+   "data": {
+    "slug": "studio",
+    "role": "Built in",
+    "tier": "lead",
+    "lead": false,
+    "support": true,
+    "department_id": null,
+    "reports_to": null,
+    "model": "claude-sonnet-5-5",
+    "charter": "Studio agent routes the work.",
+    "instructions": "",
+    "tools": [],
+    "skills": [],
+    "last_run_at": null,
+    "last_run_ok": null,
+    "state": "active"
+   }
+  },
+  {
+   "id": "kf:company",
+   "kind": "knowledge_folder",
+   "label": "Company",
+   "parent_id": null,
+   "ring": null,
+   "status": "live",
+   "data": {
+    "slug": "company",
+    "signal_count": 0
+   }
+  },
+  {
+   "id": "kf:sales",
+   "kind": "knowledge_folder",
+   "label": "Sales",
+   "parent_id": "kf:company",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "slug": "sales",
+    "signal_count": 30
+   }
+  },
+  {
+   "id": "kp:sales-001",
+   "kind": "knowledge_page",
+   "label": "Sales note 1",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 1",
+    "uri": "optimal://sales/signals/2026-11-01-sales-note-1.md",
+    "genre": "decision",
+    "abstract": "NOTE | sales | Sales note 1",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 6,
+    "words": 220
+   }
+  },
+  {
+   "id": "kp:sales-002",
+   "kind": "knowledge_page",
+   "label": "Sales note 2",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 2",
+    "uri": "optimal://sales/signals/2026-11-08-sales-note-2.md",
+    "genre": "transcript",
+    "abstract": "NOTE | sales | Sales note 2",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 4,
+    "words": 586
+   }
+  },
+  {
+   "id": "kp:sales-003",
+   "kind": "knowledge_page",
+   "label": "Sales note 3",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 3",
+    "uri": "optimal://sales/signals/2026-11-15-sales-note-3.md",
+    "genre": "doc",
+    "abstract": "NOTE | sales | Sales note 3",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 3,
+    "words": 366
+   }
+  },
+  {
+   "id": "kp:sales-004",
+   "kind": "knowledge_page",
+   "label": "Sales note 4",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 4",
+    "uri": "optimal://sales/signals/2026-11-22-sales-note-4.md",
+    "genre": "doc",
+    "abstract": "NOTE | sales | Sales note 4",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 4,
+    "words": 890
+   }
+  },
+  {
+   "id": "kp:sales-005",
+   "kind": "knowledge_page",
+   "label": "Sales note 5",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 5",
+    "uri": "optimal://sales/signals/2026-11-01-sales-note-5.md",
+    "genre": "note",
+    "abstract": "NOTE | sales | Sales note 5",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 0,
+    "words": 353
+   }
+  },
+  {
+   "id": "kp:sales-006",
+   "kind": "knowledge_page",
+   "label": "Sales note 6",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 6",
+    "uri": "optimal://sales/signals/2026-11-08-sales-note-6.md",
+    "genre": "transcript",
+    "abstract": "NOTE | sales | Sales note 6",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 2,
+    "words": 553
+   }
+  },
+  {
+   "id": "kp:sales-007",
+   "kind": "knowledge_page",
+   "label": "Sales note 7",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 7",
+    "uri": "optimal://sales/signals/2026-11-15-sales-note-7.md",
+    "genre": "doc",
+    "abstract": "NOTE | sales | Sales note 7",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 3,
+    "words": 333
+   }
+  },
+  {
+   "id": "kp:sales-008",
+   "kind": "knowledge_page",
+   "label": "Sales note 8",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 8",
+    "uri": "optimal://sales/signals/2026-11-22-sales-note-8.md",
+    "genre": "decision",
+    "abstract": "NOTE | sales | Sales note 8",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 4,
+    "words": 382
+   }
+  },
+  {
+   "id": "kp:sales-009",
+   "kind": "knowledge_page",
+   "label": "Sales note 9",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 9",
+    "uri": "optimal://sales/signals/2026-11-01-sales-note-9.md",
+    "genre": "note",
+    "abstract": "NOTE | sales | Sales note 9",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 3,
+    "words": 885
+   }
+  },
+  {
+   "id": "kp:sales-010",
+   "kind": "knowledge_page",
+   "label": "Sales note 10",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 10",
+    "uri": "optimal://sales/signals/2026-11-08-sales-note-10.md",
+    "genre": "decision",
+    "abstract": "NOTE | sales | Sales note 10",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 3,
+    "words": 618
+   }
+  },
+  {
+   "id": "kp:sales-011",
+   "kind": "knowledge_page",
+   "label": "Sales note 11",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 11",
+    "uri": "optimal://sales/signals/2026-11-15-sales-note-11.md",
+    "genre": "doc",
+    "abstract": "NOTE | sales | Sales note 11",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 3,
+    "words": 62
+   }
+  },
+  {
+   "id": "kp:sales-012",
+   "kind": "knowledge_page",
+   "label": "Sales note 12",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 12",
+    "uri": "optimal://sales/signals/2026-11-22-sales-note-12.md",
+    "genre": "decision",
+    "abstract": "NOTE | sales | Sales note 12",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 2,
+    "words": 420
+   }
+  },
+  {
+   "id": "kp:sales-013",
+   "kind": "knowledge_page",
+   "label": "Sales note 13",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 13",
+    "uri": "optimal://sales/signals/2026-11-01-sales-note-13.md",
+    "genre": "decision",
+    "abstract": "NOTE | sales | Sales note 13",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 3,
+    "words": 343
+   }
+  },
+  {
+   "id": "kp:sales-014",
+   "kind": "knowledge_page",
+   "label": "Sales note 14",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 14",
+    "uri": "optimal://sales/signals/2026-11-08-sales-note-14.md",
+    "genre": "decision",
+    "abstract": "NOTE | sales | Sales note 14",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 0,
+    "words": 607
+   }
+  },
+  {
+   "id": "kp:sales-015",
+   "kind": "knowledge_page",
+   "label": "Sales note 15",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 15",
+    "uri": "optimal://sales/signals/2026-11-15-sales-note-15.md",
+    "genre": "doc",
+    "abstract": "NOTE | sales | Sales note 15",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 4,
+    "words": 591
+   }
+  },
+  {
+   "id": "kp:sales-016",
+   "kind": "knowledge_page",
+   "label": "Sales note 16",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 16",
+    "uri": "optimal://sales/signals/2026-11-22-sales-note-16.md",
+    "genre": "note",
+    "abstract": "NOTE | sales | Sales note 16",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 4,
+    "words": 313
+   }
+  },
+  {
+   "id": "kp:sales-017",
+   "kind": "knowledge_page",
+   "label": "Sales note 17",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 17",
+    "uri": "optimal://sales/signals/2026-11-01-sales-note-17.md",
+    "genre": "note",
+    "abstract": "NOTE | sales | Sales note 17",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 3,
+    "words": 538
+   }
+  },
+  {
+   "id": "kp:sales-018",
+   "kind": "knowledge_page",
+   "label": "Sales note 18",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 18",
+    "uri": "optimal://sales/signals/2026-11-08-sales-note-18.md",
+    "genre": "note",
+    "abstract": "NOTE | sales | Sales note 18",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 5,
+    "words": 627
+   }
+  },
+  {
+   "id": "kp:sales-019",
+   "kind": "knowledge_page",
+   "label": "Sales note 19",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 19",
+    "uri": "optimal://sales/signals/2026-11-15-sales-note-19.md",
+    "genre": "note",
+    "abstract": "NOTE | sales | Sales note 19",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 5,
+    "words": 88
+   }
+  },
+  {
+   "id": "kp:sales-020",
+   "kind": "knowledge_page",
+   "label": "Sales note 20",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 20",
+    "uri": "optimal://sales/signals/2026-11-22-sales-note-20.md",
+    "genre": "doc",
+    "abstract": "NOTE | sales | Sales note 20",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 4,
+    "words": 837
+   }
+  },
+  {
+   "id": "kp:sales-021",
+   "kind": "knowledge_page",
+   "label": "Sales note 21",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 21",
+    "uri": "optimal://sales/signals/2026-11-01-sales-note-21.md",
+    "genre": "doc",
+    "abstract": "NOTE | sales | Sales note 21",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 4,
+    "words": 202
+   }
+  },
+  {
+   "id": "kp:sales-022",
+   "kind": "knowledge_page",
+   "label": "Sales note 22",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 22",
+    "uri": "optimal://sales/signals/2026-11-08-sales-note-22.md",
+    "genre": "decision",
+    "abstract": "NOTE | sales | Sales note 22",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 4,
+    "words": 727
+   }
+  },
+  {
+   "id": "kp:sales-023",
+   "kind": "knowledge_page",
+   "label": "Sales note 23",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 23",
+    "uri": "optimal://sales/signals/2026-11-15-sales-note-23.md",
+    "genre": "note",
+    "abstract": "NOTE | sales | Sales note 23",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 0,
+    "words": 123
+   }
+  },
+  {
+   "id": "kp:sales-024",
+   "kind": "knowledge_page",
+   "label": "Sales note 24",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 24",
+    "uri": "optimal://sales/signals/2026-11-22-sales-note-24.md",
+    "genre": "decision",
+    "abstract": "NOTE | sales | Sales note 24",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 4,
+    "words": 446
+   }
+  },
+  {
+   "id": "kp:sales-025",
+   "kind": "knowledge_page",
+   "label": "Sales note 25",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 25",
+    "uri": "optimal://sales/signals/2026-11-01-sales-note-25.md",
+    "genre": "transcript",
+    "abstract": "NOTE | sales | Sales note 25",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 3,
+    "words": 641
+   }
+  },
+  {
+   "id": "kp:sales-026",
+   "kind": "knowledge_page",
+   "label": "Sales note 26",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 26",
+    "uri": "optimal://sales/signals/2026-11-08-sales-note-26.md",
+    "genre": "doc",
+    "abstract": "NOTE | sales | Sales note 26",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 4,
+    "words": 328
+   }
+  },
+  {
+   "id": "kp:sales-027",
+   "kind": "knowledge_page",
+   "label": "Sales note 27",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 27",
+    "uri": "optimal://sales/signals/2026-11-15-sales-note-27.md",
+    "genre": "transcript",
+    "abstract": "NOTE | sales | Sales note 27",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 3,
+    "words": 166
+   }
+  },
+  {
+   "id": "kp:sales-028",
+   "kind": "knowledge_page",
+   "label": "Sales note 28",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 28",
+    "uri": "optimal://sales/signals/2026-11-22-sales-note-28.md",
+    "genre": "note",
+    "abstract": "NOTE | sales | Sales note 28",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 3,
+    "words": 259
+   }
+  },
+  {
+   "id": "kp:sales-029",
+   "kind": "knowledge_page",
+   "label": "Sales note 29",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 29",
+    "uri": "optimal://sales/signals/2026-11-01-sales-note-29.md",
+    "genre": "doc",
+    "abstract": "NOTE | sales | Sales note 29",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 4,
+    "words": 599
+   }
+  },
+  {
+   "id": "kp:sales-030",
+   "kind": "knowledge_page",
+   "label": "Sales note 30",
+   "parent_id": "kf:sales",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Sales note 30",
+    "uri": "optimal://sales/signals/2026-11-08-sales-note-30.md",
+    "genre": "doc",
+    "abstract": "NOTE | sales | Sales note 30",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 3,
+    "words": 691
+   }
+  },
+  {
+   "id": "kf:finance",
+   "kind": "knowledge_folder",
+   "label": "Finance",
+   "parent_id": "kf:company",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "slug": "finance",
+    "signal_count": 10
+   }
+  },
+  {
+   "id": "kp:finance-001",
+   "kind": "knowledge_page",
+   "label": "Finance note 1",
+   "parent_id": "kf:finance",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Finance note 1",
+    "uri": "optimal://finance/signals/2026-11-01-finance-note-1.md",
+    "genre": "doc",
+    "abstract": "NOTE | finance | Finance note 1",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 8,
+    "words": 501
+   }
+  },
+  {
+   "id": "kp:finance-002",
+   "kind": "knowledge_page",
+   "label": "Finance note 2",
+   "parent_id": "kf:finance",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Finance note 2",
+    "uri": "optimal://finance/signals/2026-11-08-finance-note-2.md",
+    "genre": "doc",
+    "abstract": "NOTE | finance | Finance note 2",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 0,
+    "words": 891
+   }
+  },
+  {
+   "id": "kp:finance-003",
+   "kind": "knowledge_page",
+   "label": "Finance note 3",
+   "parent_id": "kf:finance",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Finance note 3",
+    "uri": "optimal://finance/signals/2026-11-15-finance-note-3.md",
+    "genre": "transcript",
+    "abstract": "NOTE | finance | Finance note 3",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 4,
+    "words": 603
+   }
+  },
+  {
+   "id": "kp:finance-004",
+   "kind": "knowledge_page",
+   "label": "Finance note 4",
+   "parent_id": "kf:finance",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Finance note 4",
+    "uri": "optimal://finance/signals/2026-11-22-finance-note-4.md",
+    "genre": "transcript",
+    "abstract": "NOTE | finance | Finance note 4",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 4,
+    "words": 667
+   }
+  },
+  {
+   "id": "kp:finance-005",
+   "kind": "knowledge_page",
+   "label": "Finance note 5",
+   "parent_id": "kf:finance",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Finance note 5",
+    "uri": "optimal://finance/signals/2026-11-01-finance-note-5.md",
+    "genre": "note",
+    "abstract": "NOTE | finance | Finance note 5",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 5,
+    "words": 573
+   }
+  },
+  {
+   "id": "kp:finance-006",
+   "kind": "knowledge_page",
+   "label": "Finance note 6",
+   "parent_id": "kf:finance",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Finance note 6",
+    "uri": "optimal://finance/signals/2026-11-08-finance-note-6.md",
+    "genre": "decision",
+    "abstract": "NOTE | finance | Finance note 6",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 2,
+    "words": 101
+   }
+  },
+  {
+   "id": "kp:finance-007",
+   "kind": "knowledge_page",
+   "label": "Finance note 7",
+   "parent_id": "kf:finance",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Finance note 7",
+    "uri": "optimal://finance/signals/2026-11-15-finance-note-7.md",
+    "genre": "decision",
+    "abstract": "NOTE | finance | Finance note 7",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 3,
+    "words": 260
+   }
+  },
+  {
+   "id": "kp:finance-008",
+   "kind": "knowledge_page",
+   "label": "Finance note 8",
+   "parent_id": "kf:finance",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Finance note 8",
+    "uri": "optimal://finance/signals/2026-11-22-finance-note-8.md",
+    "genre": "note",
+    "abstract": "NOTE | finance | Finance note 8",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 2,
+    "words": 424
+   }
+  },
+  {
+   "id": "kp:finance-009",
+   "kind": "knowledge_page",
+   "label": "Finance note 9",
+   "parent_id": "kf:finance",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Finance note 9",
+    "uri": "optimal://finance/signals/2026-11-01-finance-note-9.md",
+    "genre": "transcript",
+    "abstract": "NOTE | finance | Finance note 9",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 2,
+    "words": 292
+   }
+  },
+  {
+   "id": "kp:finance-010",
+   "kind": "knowledge_page",
+   "label": "Finance note 10",
+   "parent_id": "kf:finance",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Finance note 10",
+    "uri": "optimal://finance/signals/2026-11-08-finance-note-10.md",
+    "genre": "note",
+    "abstract": "NOTE | finance | Finance note 10",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 2,
+    "words": 478
+   }
+  },
+  {
+   "id": "kf:clients",
+   "kind": "knowledge_folder",
+   "label": "Clients",
+   "parent_id": "kf:company",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "slug": "clients",
+    "signal_count": 12
+   }
+  },
+  {
+   "id": "kp:clients-001",
+   "kind": "knowledge_page",
+   "label": "Clients note 1",
+   "parent_id": "kf:clients",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Clients note 1",
+    "uri": "optimal://clients/signals/2026-11-01-clients-note-1.md",
+    "genre": "transcript",
+    "abstract": "NOTE | clients | Clients note 1",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 0,
+    "words": 868
+   }
+  },
+  {
+   "id": "kp:clients-002",
+   "kind": "knowledge_page",
+   "label": "Clients note 2",
+   "parent_id": "kf:clients",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Clients note 2",
+    "uri": "optimal://clients/signals/2026-11-08-clients-note-2.md",
+    "genre": "transcript",
+    "abstract": "NOTE | clients | Clients note 2",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 8,
+    "words": 636
+   }
+  },
+  {
+   "id": "kp:clients-003",
+   "kind": "knowledge_page",
+   "label": "Clients note 3",
+   "parent_id": "kf:clients",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Clients note 3",
+    "uri": "optimal://clients/signals/2026-11-15-clients-note-3.md",
+    "genre": "transcript",
+    "abstract": "NOTE | clients | Clients note 3",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 2,
+    "words": 576
+   }
+  },
+  {
+   "id": "kp:clients-004",
+   "kind": "knowledge_page",
+   "label": "Clients note 4",
+   "parent_id": "kf:clients",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Clients note 4",
+    "uri": "optimal://clients/signals/2026-11-22-clients-note-4.md",
+    "genre": "doc",
+    "abstract": "NOTE | clients | Clients note 4",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 6,
+    "words": 871
+   }
+  },
+  {
+   "id": "kp:clients-005",
+   "kind": "knowledge_page",
+   "label": "Clients note 5",
+   "parent_id": "kf:clients",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Clients note 5",
+    "uri": "optimal://clients/signals/2026-11-01-clients-note-5.md",
+    "genre": "doc",
+    "abstract": "NOTE | clients | Clients note 5",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 2,
+    "words": 395
+   }
+  },
+  {
+   "id": "kp:clients-006",
+   "kind": "knowledge_page",
+   "label": "Clients note 6",
+   "parent_id": "kf:clients",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Clients note 6",
+    "uri": "optimal://clients/signals/2026-11-08-clients-note-6.md",
+    "genre": "doc",
+    "abstract": "NOTE | clients | Clients note 6",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 3,
+    "words": 851
+   }
+  },
+  {
+   "id": "kp:clients-007",
+   "kind": "knowledge_page",
+   "label": "Clients note 7",
+   "parent_id": "kf:clients",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Clients note 7",
+    "uri": "optimal://clients/signals/2026-11-15-clients-note-7.md",
+    "genre": "transcript",
+    "abstract": "NOTE | clients | Clients note 7",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 4,
+    "words": 686
+   }
+  },
+  {
+   "id": "kp:clients-008",
+   "kind": "knowledge_page",
+   "label": "Clients note 8",
+   "parent_id": "kf:clients",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Clients note 8",
+    "uri": "optimal://clients/signals/2026-11-22-clients-note-8.md",
+    "genre": "doc",
+    "abstract": "NOTE | clients | Clients note 8",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 2,
+    "words": 326
+   }
+  },
+  {
+   "id": "kp:clients-009",
+   "kind": "knowledge_page",
+   "label": "Clients note 9",
+   "parent_id": "kf:clients",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Clients note 9",
+    "uri": "optimal://clients/signals/2026-11-01-clients-note-9.md",
+    "genre": "note",
+    "abstract": "NOTE | clients | Clients note 9",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 3,
+    "words": 399
+   }
+  },
+  {
+   "id": "kp:clients-010",
+   "kind": "knowledge_page",
+   "label": "Clients note 10",
+   "parent_id": "kf:clients",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Clients note 10",
+    "uri": "optimal://clients/signals/2026-11-08-clients-note-10.md",
+    "genre": "doc",
+    "abstract": "NOTE | clients | Clients note 10",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 0,
+    "words": 918
+   }
+  },
+  {
+   "id": "kp:clients-011",
+   "kind": "knowledge_page",
+   "label": "Clients note 11",
+   "parent_id": "kf:clients",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Clients note 11",
+    "uri": "optimal://clients/signals/2026-11-15-clients-note-11.md",
+    "genre": "note",
+    "abstract": "NOTE | clients | Clients note 11",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 5,
+    "words": 917
+   }
+  },
+  {
+   "id": "kp:clients-012",
+   "kind": "knowledge_page",
+   "label": "Clients note 12",
+   "parent_id": "kf:clients",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Clients note 12",
+    "uri": "optimal://clients/signals/2026-11-22-clients-note-12.md",
+    "genre": "transcript",
+    "abstract": "NOTE | clients | Clients note 12",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 4,
+    "words": 565
+   }
+  },
+  {
+   "id": "kf:marketing",
+   "kind": "knowledge_folder",
+   "label": "Marketing",
+   "parent_id": "kf:company",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "slug": "marketing",
+    "signal_count": 18
+   }
+  },
+  {
+   "id": "kp:marketing-001",
+   "kind": "knowledge_page",
+   "label": "Marketing note 1",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 1",
+    "uri": "optimal://marketing/signals/2026-11-01-marketing-note-1.md",
+    "genre": "note",
+    "abstract": "NOTE | marketing | Marketing note 1",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 7,
+    "words": 598
+   }
+  },
+  {
+   "id": "kp:marketing-002",
+   "kind": "knowledge_page",
+   "label": "Marketing note 2",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 2",
+    "uri": "optimal://marketing/signals/2026-11-08-marketing-note-2.md",
+    "genre": "doc",
+    "abstract": "NOTE | marketing | Marketing note 2",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 2,
+    "words": 122
+   }
+  },
+  {
+   "id": "kp:marketing-003",
+   "kind": "knowledge_page",
+   "label": "Marketing note 3",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 3",
+    "uri": "optimal://marketing/signals/2026-11-15-marketing-note-3.md",
+    "genre": "doc",
+    "abstract": "NOTE | marketing | Marketing note 3",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 5,
+    "words": 274
+   }
+  },
+  {
+   "id": "kp:marketing-004",
+   "kind": "knowledge_page",
+   "label": "Marketing note 4",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 4",
+    "uri": "optimal://marketing/signals/2026-11-22-marketing-note-4.md",
+    "genre": "decision",
+    "abstract": "NOTE | marketing | Marketing note 4",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 3,
+    "words": 660
+   }
+  },
+  {
+   "id": "kp:marketing-005",
+   "kind": "knowledge_page",
+   "label": "Marketing note 5",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 5",
+    "uri": "optimal://marketing/signals/2026-11-01-marketing-note-5.md",
+    "genre": "note",
+    "abstract": "NOTE | marketing | Marketing note 5",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 5,
+    "words": 548
+   }
+  },
+  {
+   "id": "kp:marketing-006",
+   "kind": "knowledge_page",
+   "label": "Marketing note 6",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 6",
+    "uri": "optimal://marketing/signals/2026-11-08-marketing-note-6.md",
+    "genre": "doc",
+    "abstract": "NOTE | marketing | Marketing note 6",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 4,
+    "words": 299
+   }
+  },
+  {
+   "id": "kp:marketing-007",
+   "kind": "knowledge_page",
+   "label": "Marketing note 7",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 7",
+    "uri": "optimal://marketing/signals/2026-11-15-marketing-note-7.md",
+    "genre": "doc",
+    "abstract": "NOTE | marketing | Marketing note 7",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 0,
+    "words": 510
+   }
+  },
+  {
+   "id": "kp:marketing-008",
+   "kind": "knowledge_page",
+   "label": "Marketing note 8",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 8",
+    "uri": "optimal://marketing/signals/2026-11-22-marketing-note-8.md",
+    "genre": "doc",
+    "abstract": "NOTE | marketing | Marketing note 8",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 5,
+    "words": 663
+   }
+  },
+  {
+   "id": "kp:marketing-009",
+   "kind": "knowledge_page",
+   "label": "Marketing note 9",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 9",
+    "uri": "optimal://marketing/signals/2026-11-01-marketing-note-9.md",
+    "genre": "doc",
+    "abstract": "NOTE | marketing | Marketing note 9",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 4,
+    "words": 127
+   }
+  },
+  {
+   "id": "kp:marketing-010",
+   "kind": "knowledge_page",
+   "label": "Marketing note 10",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 10",
+    "uri": "optimal://marketing/signals/2026-11-08-marketing-note-10.md",
+    "genre": "doc",
+    "abstract": "NOTE | marketing | Marketing note 10",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 4,
+    "words": 724
+   }
+  },
+  {
+   "id": "kp:marketing-011",
+   "kind": "knowledge_page",
+   "label": "Marketing note 11",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 11",
+    "uri": "optimal://marketing/signals/2026-11-15-marketing-note-11.md",
+    "genre": "decision",
+    "abstract": "NOTE | marketing | Marketing note 11",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 4,
+    "words": 724
+   }
+  },
+  {
+   "id": "kp:marketing-012",
+   "kind": "knowledge_page",
+   "label": "Marketing note 12",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 12",
+    "uri": "optimal://marketing/signals/2026-11-22-marketing-note-12.md",
+    "genre": "note",
+    "abstract": "NOTE | marketing | Marketing note 12",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 2,
+    "words": 341
+   }
+  },
+  {
+   "id": "kp:marketing-013",
+   "kind": "knowledge_page",
+   "label": "Marketing note 13",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 13",
+    "uri": "optimal://marketing/signals/2026-11-01-marketing-note-13.md",
+    "genre": "doc",
+    "abstract": "NOTE | marketing | Marketing note 13",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 6,
+    "words": 872
+   }
+  },
+  {
+   "id": "kp:marketing-014",
+   "kind": "knowledge_page",
+   "label": "Marketing note 14",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 14",
+    "uri": "optimal://marketing/signals/2026-11-08-marketing-note-14.md",
+    "genre": "doc",
+    "abstract": "NOTE | marketing | Marketing note 14",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 5,
+    "words": 56
+   }
+  },
+  {
+   "id": "kp:marketing-015",
+   "kind": "knowledge_page",
+   "label": "Marketing note 15",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 15",
+    "uri": "optimal://marketing/signals/2026-11-15-marketing-note-15.md",
+    "genre": "transcript",
+    "abstract": "NOTE | marketing | Marketing note 15",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 3,
+    "words": 193
+   }
+  },
+  {
+   "id": "kp:marketing-016",
+   "kind": "knowledge_page",
+   "label": "Marketing note 16",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 16",
+    "uri": "optimal://marketing/signals/2026-11-22-marketing-note-16.md",
+    "genre": "doc",
+    "abstract": "NOTE | marketing | Marketing note 16",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 0,
+    "words": 766
+   }
+  },
+  {
+   "id": "kp:marketing-017",
+   "kind": "knowledge_page",
+   "label": "Marketing note 17",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 17",
+    "uri": "optimal://marketing/signals/2026-11-01-marketing-note-17.md",
+    "genre": "doc",
+    "abstract": "NOTE | marketing | Marketing note 17",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 5,
+    "words": 231
+   }
+  },
+  {
+   "id": "kp:marketing-018",
+   "kind": "knowledge_page",
+   "label": "Marketing note 18",
+   "parent_id": "kf:marketing",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Marketing note 18",
+    "uri": "optimal://marketing/signals/2026-11-08-marketing-note-18.md",
+    "genre": "doc",
+    "abstract": "NOTE | marketing | Marketing note 18",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 6,
+    "words": 877
+   }
+  },
+  {
+   "id": "kf:tech",
+   "kind": "knowledge_folder",
+   "label": "Tech",
+   "parent_id": "kf:company",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "slug": "tech",
+    "signal_count": 22
+   }
+  },
+  {
+   "id": "kp:tech-001",
+   "kind": "knowledge_page",
+   "label": "Tech note 1",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 1",
+    "uri": "optimal://tech/signals/2026-11-01-tech-note-1.md",
+    "genre": "decision",
+    "abstract": "NOTE | tech | Tech note 1",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 7,
+    "words": 256
+   }
+  },
+  {
+   "id": "kp:tech-002",
+   "kind": "knowledge_page",
+   "label": "Tech note 2",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 2",
+    "uri": "optimal://tech/signals/2026-11-08-tech-note-2.md",
+    "genre": "transcript",
+    "abstract": "NOTE | tech | Tech note 2",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 3,
+    "words": 273
+   }
+  },
+  {
+   "id": "kp:tech-003",
+   "kind": "knowledge_page",
+   "label": "Tech note 3",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 3",
+    "uri": "optimal://tech/signals/2026-11-15-tech-note-3.md",
+    "genre": "transcript",
+    "abstract": "NOTE | tech | Tech note 3",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 2,
+    "words": 874
+   }
+  },
+  {
+   "id": "kp:tech-004",
+   "kind": "knowledge_page",
+   "label": "Tech note 4",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 4",
+    "uri": "optimal://tech/signals/2026-11-22-tech-note-4.md",
+    "genre": "doc",
+    "abstract": "NOTE | tech | Tech note 4",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 4,
+    "words": 894
+   }
+  },
+  {
+   "id": "kp:tech-005",
+   "kind": "knowledge_page",
+   "label": "Tech note 5",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 5",
+    "uri": "optimal://tech/signals/2026-11-01-tech-note-5.md",
+    "genre": "note",
+    "abstract": "NOTE | tech | Tech note 5",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 2,
+    "words": 519
+   }
+  },
+  {
+   "id": "kp:tech-006",
+   "kind": "knowledge_page",
+   "label": "Tech note 6",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 6",
+    "uri": "optimal://tech/signals/2026-11-08-tech-note-6.md",
+    "genre": "transcript",
+    "abstract": "NOTE | tech | Tech note 6",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 6,
+    "words": 884
+   }
+  },
+  {
+   "id": "kp:tech-007",
+   "kind": "knowledge_page",
+   "label": "Tech note 7",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 7",
+    "uri": "optimal://tech/signals/2026-11-15-tech-note-7.md",
+    "genre": "doc",
+    "abstract": "NOTE | tech | Tech note 7",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 0,
+    "words": 934
+   }
+  },
+  {
+   "id": "kp:tech-008",
+   "kind": "knowledge_page",
+   "label": "Tech note 8",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 8",
+    "uri": "optimal://tech/signals/2026-11-22-tech-note-8.md",
+    "genre": "note",
+    "abstract": "NOTE | tech | Tech note 8",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 3,
+    "words": 505
+   }
+  },
+  {
+   "id": "kp:tech-009",
+   "kind": "knowledge_page",
+   "label": "Tech note 9",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 9",
+    "uri": "optimal://tech/signals/2026-11-01-tech-note-9.md",
+    "genre": "note",
+    "abstract": "NOTE | tech | Tech note 9",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 5,
+    "words": 683
+   }
+  },
+  {
+   "id": "kp:tech-010",
+   "kind": "knowledge_page",
+   "label": "Tech note 10",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 10",
+    "uri": "optimal://tech/signals/2026-11-08-tech-note-10.md",
+    "genre": "doc",
+    "abstract": "NOTE | tech | Tech note 10",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 5,
+    "words": 527
+   }
+  },
+  {
+   "id": "kp:tech-011",
+   "kind": "knowledge_page",
+   "label": "Tech note 11",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 11",
+    "uri": "optimal://tech/signals/2026-11-15-tech-note-11.md",
+    "genre": "decision",
+    "abstract": "NOTE | tech | Tech note 11",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 4,
+    "words": 606
+   }
+  },
+  {
+   "id": "kp:tech-012",
+   "kind": "knowledge_page",
+   "label": "Tech note 12",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 12",
+    "uri": "optimal://tech/signals/2026-11-22-tech-note-12.md",
+    "genre": "note",
+    "abstract": "NOTE | tech | Tech note 12",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 4,
+    "words": 172
+   }
+  },
+  {
+   "id": "kp:tech-013",
+   "kind": "knowledge_page",
+   "label": "Tech note 13",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 13",
+    "uri": "optimal://tech/signals/2026-11-01-tech-note-13.md",
+    "genre": "decision",
+    "abstract": "NOTE | tech | Tech note 13",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 3,
+    "words": 704
+   }
+  },
+  {
+   "id": "kp:tech-014",
+   "kind": "knowledge_page",
+   "label": "Tech note 14",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 14",
+    "uri": "optimal://tech/signals/2026-11-08-tech-note-14.md",
+    "genre": "note",
+    "abstract": "NOTE | tech | Tech note 14",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 5,
+    "words": 177
+   }
+  },
+  {
+   "id": "kp:tech-015",
+   "kind": "knowledge_page",
+   "label": "Tech note 15",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 15",
+    "uri": "optimal://tech/signals/2026-11-15-tech-note-15.md",
+    "genre": "transcript",
+    "abstract": "NOTE | tech | Tech note 15",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 4,
+    "words": 534
+   }
+  },
+  {
+   "id": "kp:tech-016",
+   "kind": "knowledge_page",
+   "label": "Tech note 16",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 16",
+    "uri": "optimal://tech/signals/2026-11-22-tech-note-16.md",
+    "genre": "transcript",
+    "abstract": "NOTE | tech | Tech note 16",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 0,
+    "words": 680
+   }
+  },
+  {
+   "id": "kp:tech-017",
+   "kind": "knowledge_page",
+   "label": "Tech note 17",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 17",
+    "uri": "optimal://tech/signals/2026-11-01-tech-note-17.md",
+    "genre": "note",
+    "abstract": "NOTE | tech | Tech note 17",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 5,
+    "words": 461
+   }
+  },
+  {
+   "id": "kp:tech-018",
+   "kind": "knowledge_page",
+   "label": "Tech note 18",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 18",
+    "uri": "optimal://tech/signals/2026-11-08-tech-note-18.md",
+    "genre": "doc",
+    "abstract": "NOTE | tech | Tech note 18",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 5,
+    "words": 770
+   }
+  },
+  {
+   "id": "kp:tech-019",
+   "kind": "knowledge_page",
+   "label": "Tech note 19",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 19",
+    "uri": "optimal://tech/signals/2026-11-15-tech-note-19.md",
+    "genre": "doc",
+    "abstract": "NOTE | tech | Tech note 19",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 3,
+    "words": 925
+   }
+  },
+  {
+   "id": "kp:tech-020",
+   "kind": "knowledge_page",
+   "label": "Tech note 20",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 20",
+    "uri": "optimal://tech/signals/2026-11-22-tech-note-20.md",
+    "genre": "doc",
+    "abstract": "NOTE | tech | Tech note 20",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 3,
+    "words": 84
+   }
+  },
+  {
+   "id": "kp:tech-021",
+   "kind": "knowledge_page",
+   "label": "Tech note 21",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 21",
+    "uri": "optimal://tech/signals/2026-11-01-tech-note-21.md",
+    "genre": "doc",
+    "abstract": "NOTE | tech | Tech note 21",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 4,
+    "words": 864
+   }
+  },
+  {
+   "id": "kp:tech-022",
+   "kind": "knowledge_page",
+   "label": "Tech note 22",
+   "parent_id": "kf:tech",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Tech note 22",
+    "uri": "optimal://tech/signals/2026-11-08-tech-note-22.md",
+    "genre": "note",
+    "abstract": "NOTE | tech | Tech note 22",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 3,
+    "words": 927
+   }
+  },
+  {
+   "id": "kf:comms",
+   "kind": "knowledge_folder",
+   "label": "Communications",
+   "parent_id": "kf:company",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "slug": "comms",
+    "signal_count": 8
+   }
+  },
+  {
+   "id": "kp:comms-001",
+   "kind": "knowledge_page",
+   "label": "Communications note 1",
+   "parent_id": "kf:comms",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Communications note 1",
+    "uri": "optimal://comms/signals/2026-11-01-communications-note-1.md",
+    "genre": "decision",
+    "abstract": "NOTE | comms | Communications note 1",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 9,
+    "words": 728
+   }
+  },
+  {
+   "id": "kp:comms-002",
+   "kind": "knowledge_page",
+   "label": "Communications note 2",
+   "parent_id": "kf:comms",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Communications note 2",
+    "uri": "optimal://comms/signals/2026-11-08-communications-note-2.md",
+    "genre": "note",
+    "abstract": "NOTE | comms | Communications note 2",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 2,
+    "words": 366
+   }
+  },
+  {
+   "id": "kp:comms-003",
+   "kind": "knowledge_page",
+   "label": "Communications note 3",
+   "parent_id": "kf:comms",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Communications note 3",
+    "uri": "optimal://comms/signals/2026-11-15-communications-note-3.md",
+    "genre": "note",
+    "abstract": "NOTE | comms | Communications note 3",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 0,
+    "words": 700
+   }
+  },
+  {
+   "id": "kp:comms-004",
+   "kind": "knowledge_page",
+   "label": "Communications note 4",
+   "parent_id": "kf:comms",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Communications note 4",
+    "uri": "optimal://comms/signals/2026-11-22-communications-note-4.md",
+    "genre": "decision",
+    "abstract": "NOTE | comms | Communications note 4",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 2,
+    "words": 564
+   }
+  },
+  {
+   "id": "kp:comms-005",
+   "kind": "knowledge_page",
+   "label": "Communications note 5",
+   "parent_id": "kf:comms",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Communications note 5",
+    "uri": "optimal://comms/signals/2026-11-01-communications-note-5.md",
+    "genre": "decision",
+    "abstract": "NOTE | comms | Communications note 5",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 5,
+    "words": 297
+   }
+  },
+  {
+   "id": "kp:comms-006",
+   "kind": "knowledge_page",
+   "label": "Communications note 6",
+   "parent_id": "kf:comms",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Communications note 6",
+    "uri": "optimal://comms/signals/2026-11-08-communications-note-6.md",
+    "genre": "doc",
+    "abstract": "NOTE | comms | Communications note 6",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 2,
+    "words": 782
+   }
+  },
+  {
+   "id": "kp:comms-007",
+   "kind": "knowledge_page",
+   "label": "Communications note 7",
+   "parent_id": "kf:comms",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Communications note 7",
+    "uri": "optimal://comms/signals/2026-11-15-communications-note-7.md",
+    "genre": "note",
+    "abstract": "NOTE | comms | Communications note 7",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 5,
+    "words": 710
+   }
+  },
+  {
+   "id": "kp:comms-008",
+   "kind": "knowledge_page",
+   "label": "Communications note 8",
+   "parent_id": "kf:comms",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Communications note 8",
+    "uri": "optimal://comms/signals/2026-11-22-communications-note-8.md",
+    "genre": "doc",
+    "abstract": "NOTE | comms | Communications note 8",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 3,
+    "words": 861
+   }
+  },
+  {
+   "id": "kf:inbox",
+   "kind": "knowledge_folder",
+   "label": "Inbox",
+   "parent_id": "kf:company",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "slug": "inbox",
+    "signal_count": 12
+   }
+  },
+  {
+   "id": "kp:inbox-001",
+   "kind": "knowledge_page",
+   "label": "Inbox note 1",
+   "parent_id": "kf:inbox",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Inbox note 1",
+    "uri": "optimal://inbox/signals/2026-11-01-inbox-note-1.md",
+    "genre": "note",
+    "abstract": "NOTE | inbox | Inbox note 1",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 6,
+    "words": 593
+   }
+  },
+  {
+   "id": "kp:inbox-002",
+   "kind": "knowledge_page",
+   "label": "Inbox note 2",
+   "parent_id": "kf:inbox",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Inbox note 2",
+    "uri": "optimal://inbox/signals/2026-11-08-inbox-note-2.md",
+    "genre": "note",
+    "abstract": "NOTE | inbox | Inbox note 2",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 4,
+    "words": 309
+   }
+  },
+  {
+   "id": "kp:inbox-003",
+   "kind": "knowledge_page",
+   "label": "Inbox note 3",
+   "parent_id": "kf:inbox",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Inbox note 3",
+    "uri": "optimal://inbox/signals/2026-11-15-inbox-note-3.md",
+    "genre": "transcript",
+    "abstract": "NOTE | inbox | Inbox note 3",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 4,
+    "words": 397
+   }
+  },
+  {
+   "id": "kp:inbox-004",
+   "kind": "knowledge_page",
+   "label": "Inbox note 4",
+   "parent_id": "kf:inbox",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Inbox note 4",
+    "uri": "optimal://inbox/signals/2026-11-22-inbox-note-4.md",
+    "genre": "decision",
+    "abstract": "NOTE | inbox | Inbox note 4",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 0,
+    "words": 318
+   }
+  },
+  {
+   "id": "kp:inbox-005",
+   "kind": "knowledge_page",
+   "label": "Inbox note 5",
+   "parent_id": "kf:inbox",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Inbox note 5",
+    "uri": "optimal://inbox/signals/2026-11-01-inbox-note-5.md",
+    "genre": "transcript",
+    "abstract": "NOTE | inbox | Inbox note 5",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 3,
+    "words": 361
+   }
+  },
+  {
+   "id": "kp:inbox-006",
+   "kind": "knowledge_page",
+   "label": "Inbox note 6",
+   "parent_id": "kf:inbox",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Inbox note 6",
+    "uri": "optimal://inbox/signals/2026-11-08-inbox-note-6.md",
+    "genre": "note",
+    "abstract": "NOTE | inbox | Inbox note 6",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 5,
+    "words": 109
+   }
+  },
+  {
+   "id": "kp:inbox-007",
+   "kind": "knowledge_page",
+   "label": "Inbox note 7",
+   "parent_id": "kf:inbox",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Inbox note 7",
+    "uri": "optimal://inbox/signals/2026-11-15-inbox-note-7.md",
+    "genre": "doc",
+    "abstract": "NOTE | inbox | Inbox note 7",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 5,
+    "words": 904
+   }
+  },
+  {
+   "id": "kp:inbox-008",
+   "kind": "knowledge_page",
+   "label": "Inbox note 8",
+   "parent_id": "kf:inbox",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Inbox note 8",
+    "uri": "optimal://inbox/signals/2026-11-22-inbox-note-8.md",
+    "genre": "decision",
+    "abstract": "NOTE | inbox | Inbox note 8",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 4,
+    "words": 811
+   }
+  },
+  {
+   "id": "kp:inbox-009",
+   "kind": "knowledge_page",
+   "label": "Inbox note 9",
+   "parent_id": "kf:inbox",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Inbox note 9",
+    "uri": "optimal://inbox/signals/2026-11-01-inbox-note-9.md",
+    "genre": "note",
+    "abstract": "NOTE | inbox | Inbox note 9",
+    "modified_at": "2026-11-01T10:00:00Z",
+    "links": 3,
+    "words": 833
+   }
+  },
+  {
+   "id": "kp:inbox-010",
+   "kind": "knowledge_page",
+   "label": "Inbox note 10",
+   "parent_id": "kf:inbox",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Inbox note 10",
+    "uri": "optimal://inbox/signals/2026-11-08-inbox-note-10.md",
+    "genre": "transcript",
+    "abstract": "NOTE | inbox | Inbox note 10",
+    "modified_at": "2026-11-08T10:00:00Z",
+    "links": 5,
+    "words": 447
+   }
+  },
+  {
+   "id": "kp:inbox-011",
+   "kind": "knowledge_page",
+   "label": "Inbox note 11",
+   "parent_id": "kf:inbox",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Inbox note 11",
+    "uri": "optimal://inbox/signals/2026-11-15-inbox-note-11.md",
+    "genre": "note",
+    "abstract": "NOTE | inbox | Inbox note 11",
+    "modified_at": "2026-11-15T10:00:00Z",
+    "links": 6,
+    "words": 217
+   }
+  },
+  {
+   "id": "kp:inbox-012",
+   "kind": "knowledge_page",
+   "label": "Inbox note 12",
+   "parent_id": "kf:inbox",
+   "ring": null,
+   "status": "live",
+   "data": {
+    "title": "Inbox note 12",
+    "uri": "optimal://inbox/signals/2026-11-22-inbox-note-12.md",
+    "genre": "transcript",
+    "abstract": "NOTE | inbox | Inbox note 12",
+    "modified_at": "2026-11-22T10:00:00Z",
+    "links": 3,
+    "words": 806
+   }
+  }
+ ],
+ "edges": [
+  {
+   "source": "core",
+   "target": "department:00000000-0000-4000-8000-000000000001",
+   "kind": "pillar"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000002",
+   "target": "department:00000000-0000-4000-8000-000000000001",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000003",
+   "target": "department:00000000-0000-4000-8000-000000000001",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000003",
+   "target": "agent:00000000-0000-4000-8000-000000000002",
+   "kind": "reports_to"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000004",
+   "target": "department:00000000-0000-4000-8000-000000000001",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000004",
+   "target": "agent:00000000-0000-4000-8000-000000000002",
+   "kind": "reports_to"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000005",
+   "target": "department:00000000-0000-4000-8000-000000000001",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000005",
+   "target": "agent:00000000-0000-4000-8000-000000000002",
+   "kind": "reports_to"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000006",
+   "target": "department:00000000-0000-4000-8000-000000000001",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000006",
+   "target": "agent:00000000-0000-4000-8000-000000000002",
+   "kind": "reports_to"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000007",
+   "target": "department:00000000-0000-4000-8000-000000000001",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000007",
+   "target": "agent:00000000-0000-4000-8000-000000000002",
+   "kind": "reports_to"
+  },
+  {
+   "source": "person:user-ada-founder@00000000-0000-4000-8000-000000000001",
+   "target": "department:00000000-0000-4000-8000-000000000001",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000002",
+   "target": "skill:sales-skill-1@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000003",
+   "target": "skill:sales-skill-2@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000004",
+   "target": "skill:sales-skill-2@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000004",
+   "target": "skill:sales-skill-3@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000005",
+   "target": "skill:sales-skill-3@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000005",
+   "target": "skill:sales-skill-4@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000006",
+   "target": "skill:sales-skill-5@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000002",
+   "target": "tool:brain_search@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000004",
+   "target": "tool:brain_read@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000006",
+   "target": "tool:brain_ingest_text@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000002",
+   "target": "tool:connections_list@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000004",
+   "target": "tool:compute_exec@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000006",
+   "target": "tool:studio_note@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000007",
+   "target": "tool:studio_note@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000002",
+   "target": "tool:usage_summary@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000004",
+   "target": "tool:settings_get_profile@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000005",
+   "target": "tool:settings_get_profile@00000000-0000-4000-8000-000000000001",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "core",
+   "target": "department:00000000-0000-4000-8000-000000000008",
+   "kind": "pillar"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000009",
+   "target": "department:00000000-0000-4000-8000-000000000008",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000a",
+   "target": "department:00000000-0000-4000-8000-000000000008",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000a",
+   "target": "agent:00000000-0000-4000-8000-000000000009",
+   "kind": "reports_to"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000b",
+   "target": "department:00000000-0000-4000-8000-000000000008",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000b",
+   "target": "agent:00000000-0000-4000-8000-000000000009",
+   "kind": "reports_to"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000c",
+   "target": "department:00000000-0000-4000-8000-000000000008",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000c",
+   "target": "agent:00000000-0000-4000-8000-000000000009",
+   "kind": "reports_to"
+  },
+  {
+   "source": "person:user-grace-hopper@00000000-0000-4000-8000-000000000008",
+   "target": "department:00000000-0000-4000-8000-000000000008",
+   "kind": "member_of"
+  },
+  {
+   "source": "person:user-linus-ops@00000000-0000-4000-8000-000000000008",
+   "target": "department:00000000-0000-4000-8000-000000000008",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000009",
+   "target": "skill:finance-skill-1@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000a",
+   "target": "skill:finance-skill-1@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000a",
+   "target": "skill:finance-skill-2@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000b",
+   "target": "skill:finance-skill-2@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000b",
+   "target": "skill:finance-skill-3@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000009",
+   "target": "tool:studio_note@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000b",
+   "target": "tool:usage_summary@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000c",
+   "target": "tool:usage_summary@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000009",
+   "target": "tool:settings_get_profile@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000a",
+   "target": "tool:settings_get_profile@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000b",
+   "target": "tool:agents_delegate@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000c",
+   "target": "tool:agents_delegate@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000009",
+   "target": "tool:funnel_leads@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000a",
+   "target": "tool:funnel_leads@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000b",
+   "target": "tool:lab_breakouts@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000c",
+   "target": "tool:lab_breakouts@00000000-0000-4000-8000-000000000008",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "core",
+   "target": "department:00000000-0000-4000-8000-00000000000d",
+   "kind": "pillar"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000e",
+   "target": "department:00000000-0000-4000-8000-00000000000d",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000f",
+   "target": "department:00000000-0000-4000-8000-00000000000d",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000010",
+   "target": "department:00000000-0000-4000-8000-00000000000d",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000011",
+   "target": "department:00000000-0000-4000-8000-00000000000d",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000012",
+   "target": "department:00000000-0000-4000-8000-00000000000d",
+   "kind": "member_of"
+  },
+  {
+   "source": "person:user-mia-clark@00000000-0000-4000-8000-00000000000d",
+   "target": "department:00000000-0000-4000-8000-00000000000d",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000e",
+   "target": "skill:clients-skill-1@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000f",
+   "target": "skill:clients-skill-1@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000f",
+   "target": "skill:clients-skill-2@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000010",
+   "target": "skill:clients-skill-3@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000011",
+   "target": "skill:clients-skill-4@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000012",
+   "target": "skill:clients-skill-4@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000e",
+   "target": "tool:lab_breakouts@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000010",
+   "target": "tool:gmail_send@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000012",
+   "target": "tool:brain_search@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000e",
+   "target": "tool:brain_search@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000010",
+   "target": "tool:brain_search@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000f",
+   "target": "tool:brain_read@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000011",
+   "target": "tool:brain_ingest_text@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000012",
+   "target": "tool:brain_ingest_text@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000000e",
+   "target": "tool:connections_list@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000011",
+   "target": "tool:connections_list@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000010",
+   "target": "tool:compute_exec@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000011",
+   "target": "tool:compute_exec@00000000-0000-4000-8000-00000000000d",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "core",
+   "target": "department:00000000-0000-4000-8000-000000000013",
+   "kind": "pillar"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000014",
+   "target": "department:00000000-0000-4000-8000-000000000013",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000015",
+   "target": "department:00000000-0000-4000-8000-000000000013",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000015",
+   "target": "agent:00000000-0000-4000-8000-000000000014",
+   "kind": "reports_to"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000016",
+   "target": "department:00000000-0000-4000-8000-000000000013",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000016",
+   "target": "agent:00000000-0000-4000-8000-000000000014",
+   "kind": "reports_to"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000017",
+   "target": "department:00000000-0000-4000-8000-000000000013",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000017",
+   "target": "agent:00000000-0000-4000-8000-000000000014",
+   "kind": "reports_to"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000018",
+   "target": "department:00000000-0000-4000-8000-000000000013",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000018",
+   "target": "agent:00000000-0000-4000-8000-000000000014",
+   "kind": "reports_to"
+  },
+  {
+   "source": "person:user-dana-ruiz@00000000-0000-4000-8000-000000000013",
+   "target": "department:00000000-0000-4000-8000-000000000013",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000014",
+   "target": "skill:marketing-skill-1@00000000-0000-4000-8000-000000000013",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000015",
+   "target": "skill:marketing-skill-2@00000000-0000-4000-8000-000000000013",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000016",
+   "target": "skill:marketing-skill-3@00000000-0000-4000-8000-000000000013",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000017",
+   "target": "skill:marketing-skill-4@00000000-0000-4000-8000-000000000013",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000014",
+   "target": "tool:connections_list@00000000-0000-4000-8000-000000000013",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000017",
+   "target": "tool:connections_list@00000000-0000-4000-8000-000000000013",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000016",
+   "target": "tool:compute_exec@00000000-0000-4000-8000-000000000013",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000017",
+   "target": "tool:compute_exec@00000000-0000-4000-8000-000000000013",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000018",
+   "target": "tool:studio_note@00000000-0000-4000-8000-000000000013",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000015",
+   "target": "tool:usage_summary@00000000-0000-4000-8000-000000000013",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000016",
+   "target": "tool:usage_summary@00000000-0000-4000-8000-000000000013",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000017",
+   "target": "tool:settings_get_profile@00000000-0000-4000-8000-000000000013",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000015",
+   "target": "tool:settings_get_profile@00000000-0000-4000-8000-000000000013",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000014",
+   "target": "tool:agents_delegate@00000000-0000-4000-8000-000000000013",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "core",
+   "target": "department:00000000-0000-4000-8000-000000000019",
+   "kind": "pillar"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001a",
+   "target": "department:00000000-0000-4000-8000-000000000019",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001b",
+   "target": "department:00000000-0000-4000-8000-000000000019",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001b",
+   "target": "agent:00000000-0000-4000-8000-00000000001a",
+   "kind": "reports_to"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001c",
+   "target": "department:00000000-0000-4000-8000-000000000019",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001c",
+   "target": "agent:00000000-0000-4000-8000-00000000001a",
+   "kind": "reports_to"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001d",
+   "target": "department:00000000-0000-4000-8000-000000000019",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001d",
+   "target": "agent:00000000-0000-4000-8000-00000000001a",
+   "kind": "reports_to"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001e",
+   "target": "department:00000000-0000-4000-8000-000000000019",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001e",
+   "target": "agent:00000000-0000-4000-8000-00000000001a",
+   "kind": "reports_to"
+  },
+  {
+   "source": "person:user-theo-park@00000000-0000-4000-8000-000000000019",
+   "target": "department:00000000-0000-4000-8000-000000000019",
+   "kind": "member_of"
+  },
+  {
+   "source": "person:user-ivy-chen@00000000-0000-4000-8000-000000000019",
+   "target": "department:00000000-0000-4000-8000-000000000019",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001a",
+   "target": "skill:tech-skill-1@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001b",
+   "target": "skill:tech-skill-2@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001c",
+   "target": "skill:tech-skill-3@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001d",
+   "target": "skill:tech-skill-4@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001e",
+   "target": "skill:tech-skill-4@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001e",
+   "target": "skill:tech-skill-5@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001a",
+   "target": "skill:tech-skill-5@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001a",
+   "target": "tool:agents_delegate@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001b",
+   "target": "tool:agents_delegate@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001c",
+   "target": "tool:funnel_leads@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001d",
+   "target": "tool:funnel_leads@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001e",
+   "target": "tool:lab_breakouts@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001a",
+   "target": "tool:lab_breakouts@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001b",
+   "target": "tool:gmail_send@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001c",
+   "target": "tool:gmail_send@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001d",
+   "target": "tool:brain_search@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001e",
+   "target": "tool:brain_search@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001b",
+   "target": "tool:brain_search@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001a",
+   "target": "tool:brain_read@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001b",
+   "target": "tool:brain_read@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001c",
+   "target": "tool:brain_ingest_text@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001d",
+   "target": "tool:brain_ingest_text@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001e",
+   "target": "tool:connections_list@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001a",
+   "target": "tool:connections_list@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001b",
+   "target": "tool:compute_exec@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-00000000001e",
+   "target": "tool:compute_exec@00000000-0000-4000-8000-000000000019",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "core",
+   "target": "department:00000000-0000-4000-8000-00000000001f",
+   "kind": "pillar"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000020",
+   "target": "department:00000000-0000-4000-8000-00000000001f",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000021",
+   "target": "department:00000000-0000-4000-8000-00000000001f",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000021",
+   "target": "agent:00000000-0000-4000-8000-000000000020",
+   "kind": "reports_to"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000022",
+   "target": "department:00000000-0000-4000-8000-00000000001f",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000022",
+   "target": "agent:00000000-0000-4000-8000-000000000020",
+   "kind": "reports_to"
+  },
+  {
+   "source": "person:user-omar-haddad@00000000-0000-4000-8000-00000000001f",
+   "target": "department:00000000-0000-4000-8000-00000000001f",
+   "kind": "member_of"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000020",
+   "target": "skill:communications-skill-1@00000000-0000-4000-8000-00000000001f",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000021",
+   "target": "skill:communications-skill-2@00000000-0000-4000-8000-00000000001f",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000022",
+   "target": "skill:communications-skill-3@00000000-0000-4000-8000-00000000001f",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000020",
+   "target": "skill:communications-skill-3@00000000-0000-4000-8000-00000000001f",
+   "kind": "uses_skill"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000020",
+   "target": "tool:brain_read@00000000-0000-4000-8000-00000000001f",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000022",
+   "target": "tool:brain_ingest_text@00000000-0000-4000-8000-00000000001f",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000020",
+   "target": "tool:brain_ingest_text@00000000-0000-4000-8000-00000000001f",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000021",
+   "target": "tool:connections_list@00000000-0000-4000-8000-00000000001f",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000020",
+   "target": "tool:compute_exec@00000000-0000-4000-8000-00000000001f",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000022",
+   "target": "tool:studio_note@00000000-0000-4000-8000-00000000001f",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "agent:00000000-0000-4000-8000-000000000020",
+   "target": "tool:studio_note@00000000-0000-4000-8000-00000000001f",
+   "kind": "uses_tool"
+  },
+  {
+   "source": "kp:sales-001",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-002",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-003",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-004",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-005",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-006",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-007",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-008",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-009",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-010",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-011",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-012",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-013",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-014",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-015",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-016",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-017",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-018",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-019",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-020",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-021",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-022",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-023",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-024",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-025",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-026",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-027",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-028",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-029",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-030",
+   "target": "kf:sales",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:finance-001",
+   "target": "kf:finance",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:finance-002",
+   "target": "kf:finance",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:finance-003",
+   "target": "kf:finance",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:finance-004",
+   "target": "kf:finance",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:finance-005",
+   "target": "kf:finance",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:finance-006",
+   "target": "kf:finance",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:finance-007",
+   "target": "kf:finance",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:finance-008",
+   "target": "kf:finance",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:finance-009",
+   "target": "kf:finance",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:finance-010",
+   "target": "kf:finance",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:clients-001",
+   "target": "kf:clients",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:clients-002",
+   "target": "kf:clients",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:clients-003",
+   "target": "kf:clients",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:clients-004",
+   "target": "kf:clients",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:clients-005",
+   "target": "kf:clients",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:clients-006",
+   "target": "kf:clients",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:clients-007",
+   "target": "kf:clients",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:clients-008",
+   "target": "kf:clients",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:clients-009",
+   "target": "kf:clients",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:clients-010",
+   "target": "kf:clients",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:clients-011",
+   "target": "kf:clients",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:clients-012",
+   "target": "kf:clients",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-001",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-002",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-003",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-004",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-005",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-006",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-007",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-008",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-009",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-010",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-011",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-012",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-013",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-014",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-015",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-016",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-017",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:marketing-018",
+   "target": "kf:marketing",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-001",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-002",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-003",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-004",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-005",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-006",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-007",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-008",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-009",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-010",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-011",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-012",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-013",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-014",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-015",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-016",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-017",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-018",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-019",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-020",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-021",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:tech-022",
+   "target": "kf:tech",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:comms-001",
+   "target": "kf:comms",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:comms-002",
+   "target": "kf:comms",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:comms-003",
+   "target": "kf:comms",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:comms-004",
+   "target": "kf:comms",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:comms-005",
+   "target": "kf:comms",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:comms-006",
+   "target": "kf:comms",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:comms-007",
+   "target": "kf:comms",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:comms-008",
+   "target": "kf:comms",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:inbox-001",
+   "target": "kf:inbox",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:inbox-002",
+   "target": "kf:inbox",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:inbox-003",
+   "target": "kf:inbox",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:inbox-004",
+   "target": "kf:inbox",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:inbox-005",
+   "target": "kf:inbox",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:inbox-006",
+   "target": "kf:inbox",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:inbox-007",
+   "target": "kf:inbox",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:inbox-008",
+   "target": "kf:inbox",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:inbox-009",
+   "target": "kf:inbox",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:inbox-010",
+   "target": "kf:inbox",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:inbox-011",
+   "target": "kf:inbox",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:inbox-012",
+   "target": "kf:inbox",
+   "kind": "member_of"
+  },
+  {
+   "source": "kp:sales-001",
+   "target": "kp:sales-002",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-001",
+   "target": "kp:marketing-018",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-001",
+   "target": "kp:sales-021",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-001",
+   "target": "kp:marketing-014",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-001",
+   "target": "kp:sales-018",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-002",
+   "target": "kp:sales-003",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-002",
+   "target": "kp:sales-004",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:sales-002",
+   "target": "kp:sales-021",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:sales-003",
+   "target": "kp:sales-004",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-004",
+   "target": "kp:sales-006",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-006",
+   "target": "kp:sales-007",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-007",
+   "target": "kp:sales-008",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-007",
+   "target": "kp:sales-025",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:sales-008",
+   "target": "kp:sales-009",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-009",
+   "target": "kp:sales-010",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-010",
+   "target": "kp:sales-011",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-010",
+   "target": "kp:sales-024",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:sales-011",
+   "target": "kp:sales-012",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-011",
+   "target": "kp:sales-026",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:sales-012",
+   "target": "kp:sales-013",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-013",
+   "target": "kp:sales-015",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-013",
+   "target": "kp:marketing-003",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-015",
+   "target": "kp:sales-016",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-015",
+   "target": "kp:sales-008",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:sales-016",
+   "target": "kp:sales-017",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-017",
+   "target": "kp:sales-018",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-017",
+   "target": "kp:sales-029",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:sales-018",
+   "target": "kp:sales-019",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-018",
+   "target": "kp:sales-027",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:sales-019",
+   "target": "kp:sales-020",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-019",
+   "target": "kp:sales-016",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-020",
+   "target": "kp:sales-021",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-020",
+   "target": "kp:sales-008",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:sales-021",
+   "target": "kp:sales-022",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-022",
+   "target": "kp:sales-024",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-022",
+   "target": "kp:sales-019",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:sales-022",
+   "target": "kp:marketing-008",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:sales-024",
+   "target": "kp:sales-025",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-024",
+   "target": "kp:sales-016",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:sales-025",
+   "target": "kp:sales-026",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-026",
+   "target": "kp:sales-027",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-026",
+   "target": "kp:inbox-003",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-027",
+   "target": "kp:sales-028",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-028",
+   "target": "kp:sales-029",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-029",
+   "target": "kp:sales-030",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-029",
+   "target": "kp:sales-019",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:sales-030",
+   "target": "kp:sales-001",
+   "kind": "related"
+  },
+  {
+   "source": "kp:sales-030",
+   "target": "kp:sales-015",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:finance-001",
+   "target": "kp:finance-003",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-001",
+   "target": "kp:marketing-017",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-001",
+   "target": "kp:tech-010",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-001",
+   "target": "kp:sales-020",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-001",
+   "target": "kp:comms-007",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-003",
+   "target": "kp:finance-004",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-003",
+   "target": "kp:tech-009",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-004",
+   "target": "kp:finance-005",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-004",
+   "target": "kp:comms-001",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-005",
+   "target": "kp:finance-006",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-005",
+   "target": "kp:inbox-008",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-006",
+   "target": "kp:finance-007",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-007",
+   "target": "kp:finance-008",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-007",
+   "target": "kp:finance-005",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:finance-008",
+   "target": "kp:finance-009",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-009",
+   "target": "kp:finance-010",
+   "kind": "related"
+  },
+  {
+   "source": "kp:finance-010",
+   "target": "kp:finance-001",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-002",
+   "target": "kp:clients-003",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-002",
+   "target": "kp:sales-028",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-002",
+   "target": "kp:marketing-001",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-002",
+   "target": "kp:clients-004",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-002",
+   "target": "kp:marketing-011",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-003",
+   "target": "kp:clients-004",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-004",
+   "target": "kp:clients-005",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-004",
+   "target": "kp:clients-012",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:clients-004",
+   "target": "kp:inbox-012",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-005",
+   "target": "kp:clients-006",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-006",
+   "target": "kp:clients-007",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-007",
+   "target": "kp:clients-008",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-007",
+   "target": "kp:clients-011",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:clients-008",
+   "target": "kp:clients-009",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-009",
+   "target": "kp:clients-011",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-009",
+   "target": "kp:clients-004",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:clients-011",
+   "target": "kp:clients-012",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-011",
+   "target": "kp:clients-002",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:clients-011",
+   "target": "kp:tech-018",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-012",
+   "target": "kp:clients-002",
+   "kind": "related"
+  },
+  {
+   "source": "kp:clients-012",
+   "target": "kp:inbox-002",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:marketing-001",
+   "target": "kp:marketing-002",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-001",
+   "target": "kp:sales-004",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-001",
+   "target": "kp:marketing-011",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-001",
+   "target": "kp:tech-006",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-001",
+   "target": "kp:finance-005",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-002",
+   "target": "kp:marketing-003",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-003",
+   "target": "kp:marketing-004",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-003",
+   "target": "kp:finance-004",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-004",
+   "target": "kp:marketing-005",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-005",
+   "target": "kp:marketing-006",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-005",
+   "target": "kp:marketing-013",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:marketing-006",
+   "target": "kp:marketing-008",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-006",
+   "target": "kp:tech-008",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-008",
+   "target": "kp:marketing-009",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-008",
+   "target": "kp:marketing-004",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:marketing-009",
+   "target": "kp:marketing-010",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-009",
+   "target": "kp:marketing-013",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:marketing-010",
+   "target": "kp:marketing-011",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-010",
+   "target": "kp:marketing-018",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:marketing-010",
+   "target": "kp:sales-009",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:marketing-011",
+   "target": "kp:marketing-012",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-012",
+   "target": "kp:marketing-013",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-013",
+   "target": "kp:marketing-014",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-013",
+   "target": "kp:marketing-018",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:marketing-014",
+   "target": "kp:marketing-015",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-014",
+   "target": "kp:marketing-006",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:marketing-015",
+   "target": "kp:marketing-017",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-015",
+   "target": "kp:marketing-008",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:marketing-017",
+   "target": "kp:marketing-018",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-017",
+   "target": "kp:marketing-013",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:marketing-017",
+   "target": "kp:comms-005",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-018",
+   "target": "kp:marketing-001",
+   "kind": "related"
+  },
+  {
+   "source": "kp:marketing-018",
+   "target": "kp:inbox-011",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-001",
+   "target": "kp:tech-002",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-001",
+   "target": "kp:comms-007",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-001",
+   "target": "kp:inbox-010",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-001",
+   "target": "kp:comms-001",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-001",
+   "target": "kp:finance-001",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-002",
+   "target": "kp:tech-003",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-002",
+   "target": "kp:tech-012",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:tech-003",
+   "target": "kp:tech-004",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-004",
+   "target": "kp:tech-005",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-004",
+   "target": "kp:tech-013",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:tech-004",
+   "target": "kp:marketing-005",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:tech-005",
+   "target": "kp:tech-006",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-006",
+   "target": "kp:tech-008",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-006",
+   "target": "kp:tech-017",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:tech-008",
+   "target": "kp:tech-009",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-009",
+   "target": "kp:tech-010",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-009",
+   "target": "kp:sales-003",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-010",
+   "target": "kp:tech-011",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-010",
+   "target": "kp:tech-014",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:tech-010",
+   "target": "kp:sales-018",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-011",
+   "target": "kp:tech-012",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-011",
+   "target": "kp:tech-018",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:tech-011",
+   "target": "kp:finance-003",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:tech-012",
+   "target": "kp:tech-013",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-012",
+   "target": "kp:clients-007",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:tech-013",
+   "target": "kp:tech-014",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-014",
+   "target": "kp:tech-015",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-014",
+   "target": "kp:tech-018",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:tech-014",
+   "target": "kp:tech-006",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:tech-015",
+   "target": "kp:tech-017",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-015",
+   "target": "kp:tech-021",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-017",
+   "target": "kp:tech-018",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-017",
+   "target": "kp:tech-001",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:tech-017",
+   "target": "kp:inbox-006",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:tech-018",
+   "target": "kp:tech-019",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-019",
+   "target": "kp:tech-020",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-019",
+   "target": "kp:tech-022",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:tech-020",
+   "target": "kp:tech-021",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-021",
+   "target": "kp:tech-022",
+   "kind": "related"
+  },
+  {
+   "source": "kp:tech-021",
+   "target": "kp:tech-006",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:tech-022",
+   "target": "kp:tech-001",
+   "kind": "related"
+  },
+  {
+   "source": "kp:comms-001",
+   "target": "kp:comms-002",
+   "kind": "related"
+  },
+  {
+   "source": "kp:comms-001",
+   "target": "kp:marketing-014",
+   "kind": "related"
+  },
+  {
+   "source": "kp:comms-001",
+   "target": "kp:inbox-005",
+   "kind": "related"
+  },
+  {
+   "source": "kp:comms-001",
+   "target": "kp:marketing-005",
+   "kind": "related"
+  },
+  {
+   "source": "kp:comms-001",
+   "target": "kp:marketing-009",
+   "kind": "related"
+  },
+  {
+   "source": "kp:comms-002",
+   "target": "kp:comms-004",
+   "kind": "related"
+  },
+  {
+   "source": "kp:comms-004",
+   "target": "kp:comms-005",
+   "kind": "related"
+  },
+  {
+   "source": "kp:comms-005",
+   "target": "kp:comms-006",
+   "kind": "related"
+  },
+  {
+   "source": "kp:comms-005",
+   "target": "kp:comms-001",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:comms-006",
+   "target": "kp:comms-007",
+   "kind": "related"
+  },
+  {
+   "source": "kp:comms-007",
+   "target": "kp:comms-008",
+   "kind": "related"
+  },
+  {
+   "source": "kp:comms-007",
+   "target": "kp:clients-002",
+   "kind": "related"
+  },
+  {
+   "source": "kp:comms-008",
+   "target": "kp:comms-001",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-001",
+   "target": "kp:inbox-002",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-001",
+   "target": "kp:marketing-003",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-001",
+   "target": "kp:inbox-010",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-001",
+   "target": "kp:tech-009",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-001",
+   "target": "kp:comms-005",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-002",
+   "target": "kp:inbox-003",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-002",
+   "target": "kp:tech-015",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:inbox-003",
+   "target": "kp:inbox-005",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-003",
+   "target": "kp:comms-008",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-005",
+   "target": "kp:inbox-006",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-006",
+   "target": "kp:inbox-007",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-006",
+   "target": "kp:inbox-009",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:inbox-007",
+   "target": "kp:inbox-008",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-007",
+   "target": "kp:inbox-011",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:inbox-007",
+   "target": "kp:finance-001",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:inbox-008",
+   "target": "kp:inbox-009",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-008",
+   "target": "kp:clients-006",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-009",
+   "target": "kp:inbox-010",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-010",
+   "target": "kp:inbox-011",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-010",
+   "target": "kp:inbox-007",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:inbox-011",
+   "target": "kp:inbox-012",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-011",
+   "target": "kp:inbox-006",
+   "kind": "cites"
+  },
+  {
+   "source": "kp:inbox-011",
+   "target": "kp:tech-020",
+   "kind": "related"
+  },
+  {
+   "source": "kp:inbox-012",
+   "target": "kp:inbox-001",
+   "kind": "related"
+  },
+  {
+   "source": "skill:sales-skill-1@00000000-0000-4000-8000-000000000001",
+   "target": "kf:sales",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:sales-skill-2@00000000-0000-4000-8000-000000000001",
+   "target": "kf:sales",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:sales-skill-3@00000000-0000-4000-8000-000000000001",
+   "target": "kf:sales",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:sales-skill-4@00000000-0000-4000-8000-000000000001",
+   "target": "kf:sales",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:sales-skill-5@00000000-0000-4000-8000-000000000001",
+   "target": "kf:sales",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:finance-skill-1@00000000-0000-4000-8000-000000000008",
+   "target": "kf:finance",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:finance-skill-2@00000000-0000-4000-8000-000000000008",
+   "target": "kf:finance",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:finance-skill-3@00000000-0000-4000-8000-000000000008",
+   "target": "kf:finance",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:clients-skill-1@00000000-0000-4000-8000-00000000000d",
+   "target": "kf:clients",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:clients-skill-2@00000000-0000-4000-8000-00000000000d",
+   "target": "kf:clients",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:clients-skill-3@00000000-0000-4000-8000-00000000000d",
+   "target": "kf:clients",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:clients-skill-4@00000000-0000-4000-8000-00000000000d",
+   "target": "kf:clients",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:marketing-skill-1@00000000-0000-4000-8000-000000000013",
+   "target": "kf:marketing",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:marketing-skill-2@00000000-0000-4000-8000-000000000013",
+   "target": "kf:marketing",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:marketing-skill-3@00000000-0000-4000-8000-000000000013",
+   "target": "kf:marketing",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:marketing-skill-4@00000000-0000-4000-8000-000000000013",
+   "target": "kf:marketing",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:tech-skill-1@00000000-0000-4000-8000-000000000019",
+   "target": "kf:tech",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:tech-skill-2@00000000-0000-4000-8000-000000000019",
+   "target": "kf:tech",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:tech-skill-3@00000000-0000-4000-8000-000000000019",
+   "target": "kf:tech",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:tech-skill-4@00000000-0000-4000-8000-000000000019",
+   "target": "kf:tech",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:tech-skill-5@00000000-0000-4000-8000-000000000019",
+   "target": "kf:tech",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:communications-skill-1@00000000-0000-4000-8000-00000000001f",
+   "target": "kf:comms",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:communications-skill-2@00000000-0000-4000-8000-00000000001f",
+   "target": "kf:comms",
+   "kind": "reads"
+  },
+  {
+   "source": "skill:communications-skill-3@00000000-0000-4000-8000-00000000001f",
+   "target": "kf:comms",
+   "kind": "reads"
+  }
+ ],
+ "meta": {
+  "view": "knowledge",
+  "built_at": "2026-11-22T10:00:00Z",
+  "content_key": "fixture-knowledge-230",
+  "oe": {
+   "state": "live",
+   "age_s": 12,
+   "captured_at": "2026-11-22T09:59:48Z",
+   "keyword_only": false,
+   "degraded": [],
+   "warnings": [],
+   "error": null
+  },
+  "counts": {
+   "core": 1,
+   "department": 6,
+   "agent": 30,
+   "person": 8,
+   "skill": 24,
+   "tool": 41,
+   "knowledge_folder": 8,
+   "knowledge_page": 112
+  },
+  "caps_hit": {
+   "contexts": false,
+   "edges": false,
+   "entities": false
+  },
+  "stats": {
+   "signals": 112,
+   "contexts": 112,
+   "entities": 0,
+   "edges": 197,
+   "memories": 0,
+   "claims_pending": 3
+  },
+  "empty_departments": []
+ }
+}

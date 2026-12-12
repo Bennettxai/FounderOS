@@ -1,0 +1,330 @@
+{
+  "benchmark_version": "release-suites-v1",
+  "commit": "d33db4c2a4162fd1175c9175e589a4e57de89217",
+  "dataset_hashes": {
+    "benchmarks/datasets/gold_set_sample.jsonl": "32b4330f39ec893dcaf89b2d11c5bf4a3567f01197a83ed122f8c3babbbdf618"
+  },
+  "environment": {
+    "platform": "macOS-26.5-arm64-arm-64bit-Mach-O",
+    "python": "3.14.6"
+  },
+  "generated_at": "2026-08-13T16:42:51.552888+00:00",
+  "passed": true,
+  "passed_suites": 12,
+  "suites": [
+    {
+      "commands": [
+        [
+          "python3",
+          "benchmarks/scripts/gold_set_benchmark.py",
+          "--dataset",
+          "benchmarks/datasets/gold_set_sample.jsonl"
+        ],
+        [
+          "mix",
+          "test",
+          "--no-color",
+          "test/evaluation_test.exs",
+          "test/reconstruction_evaluation_test.exs"
+        ]
+      ],
+      "elapsed_seconds": 1.606,
+      "id": "gold_set",
+      "limitation": "Production qualification requires a private human-reviewed OptimalOS dataset.",
+      "meaning": "Reviewed-case schemas require current evidence, forbidden evidence, authorization, time, and abstention expectations, then run through persisted evaluation.",
+      "metrics": {
+        "cases": 2,
+        "failures": 0,
+        "tests": 6,
+        "valid_cases": 2
+      },
+      "name": "Governed Gold Set",
+      "output_tail": "",
+      "passed": true,
+      "qualification": "public_contract"
+    },
+    {
+      "commands": [
+        [
+          "mix",
+          "test",
+          "--no-color",
+          "test/entity_spine_test.exs",
+          "test/api/workspace_isolation_test.exs"
+        ]
+      ],
+      "elapsed_seconds": 1.531,
+      "id": "entity_identity",
+      "limitation": null,
+      "meaning": "Aliases, mentions, merges, and similarly named entities resolve without crossing scope.",
+      "metrics": {
+        "failures": 0,
+        "tests": 18
+      },
+      "name": "Entity and identity",
+      "output_tail": "",
+      "passed": true,
+      "qualification": "executed_regression"
+    },
+    {
+      "commands": [
+        [
+          "mix",
+          "test",
+          "--no-color",
+          "test/memory/episodic_test.exs",
+          "test/memory_core/episodes_and_detail_objects_test.exs"
+        ]
+      ],
+      "elapsed_seconds": 1.258,
+      "id": "episodic_memory",
+      "limitation": null,
+      "meaning": "Meetings, transcripts, speakers, event order, and episode details survive intake and recall.",
+      "metrics": {
+        "failures": 0,
+        "tests": 18
+      },
+      "name": "Episodic memory",
+      "output_tail": "",
+      "passed": true,
+      "qualification": "executed_regression"
+    },
+    {
+      "commands": [
+        [
+          "mix",
+          "test",
+          "--no-color",
+          "test/graph/semantic_predicates_test.exs",
+          "test/graph/workspace_scoping_test.exs",
+          "test/memory_reconstructor_test.exs"
+        ]
+      ],
+      "elapsed_seconds": 1.332,
+      "id": "graph_reasoning",
+      "limitation": null,
+      "meaning": "Relationship traversal remains scoped, bounded, and connected to canonical evidence.",
+      "metrics": {
+        "failures": 0,
+        "tests": 17
+      },
+      "name": "Graph and multi-hop reasoning",
+      "output_tail": "",
+      "passed": true,
+      "qualification": "executed_regression"
+    },
+    {
+      "commands": [
+        [
+          "mix",
+          "test",
+          "--no-color",
+          "test/wiki/integrity_test.exs",
+          "test/retrieval/deliver_test.exs",
+          "test/reconstruction_evaluation_test.exs"
+        ]
+      ],
+      "elapsed_seconds": 1.163,
+      "id": "citation_quality",
+      "limitation": null,
+      "meaning": "Answers preserve valid source links and expose broken or unsupported citations.",
+      "metrics": {
+        "failures": 0,
+        "tests": 19
+      },
+      "name": "Citation and evidence quality",
+      "output_tail": "",
+      "passed": true,
+      "qualification": "executed_regression"
+    },
+    {
+      "commands": [
+        [
+          "mix",
+          "test",
+          "--no-color",
+          "test/intake_test.exs",
+          "test/pipeline/intake_scope_test.exs",
+          "test/memory_core/truth_lifecycle_test.exs"
+        ]
+      ],
+      "elapsed_seconds": 1.949,
+      "id": "ingestion_lifecycle",
+      "limitation": null,
+      "meaning": "Sources become governed claims, facts, memories, episodes, and searchable projections without scope loss.",
+      "metrics": {
+        "failures": 0,
+        "tests": 94
+      },
+      "name": "End-to-end ingestion",
+      "output_tail": "",
+      "passed": true,
+      "qualification": "executed_regression"
+    },
+    {
+      "commands": [
+        [
+          "mix",
+          "test",
+          "--no-color",
+          "test/store/transaction_test.exs",
+          "test/ops/backup_test.exs",
+          "test/store/fts_integrity_test.exs"
+        ]
+      ],
+      "elapsed_seconds": 1.242,
+      "id": "crash_recovery",
+      "limitation": null,
+      "meaning": "Transactions, backups, retries, and rebuilds do not leave partial or corrupted canonical state.",
+      "metrics": {
+        "failures": 0,
+        "tests": 14
+      },
+      "name": "Crash and recovery",
+      "output_tail": "",
+      "passed": true,
+      "qualification": "executed_regression"
+    },
+    {
+      "commands": [
+        [
+          "mix",
+          "run",
+          "benchmarks/scripts/storage_capacity_benchmark.exs"
+        ],
+        [
+          "python3",
+          "benchmarks/scripts/artifact_gate.py",
+          "--artifact",
+          "benchmarks/results/system_governed_sustained_2026-08-13.json"
+        ],
+        [
+          "python3",
+          "-m",
+          "unittest",
+          "benchmarks.tests.test_system_benchmark"
+        ]
+      ],
+      "elapsed_seconds": 1.361,
+      "id": "capacity_soak",
+      "limitation": "A dedicated large-corpus soak run remains required for production capacity certification.",
+      "meaning": "Latency, throughput, and reliability remain measurable as request volume and concurrency increase.",
+      "metrics": {
+        "database_growth_bytes": 876544,
+        "endpoints": 2,
+        "insert_ms": 421.51,
+        "inserts_per_second": 23724.2,
+        "lookup_p50_ms": 0.025,
+        "lookup_p95_ms": 0.207,
+        "lookup_p99_ms": 0.336,
+        "records": 10000
+      },
+      "name": "Capacity and soak",
+      "output_tail": "",
+      "passed": true,
+      "qualification": "paced_smoke"
+    },
+    {
+      "commands": [
+        [
+          "mix",
+          "test",
+          "--no-color",
+          "test/api/rate_limit_test.exs"
+        ]
+      ],
+      "elapsed_seconds": 2.192,
+      "id": "overload_limits",
+      "limitation": null,
+      "meaning": "The Engine rejects excess traffic explicitly, isolates clients, and reports accepted latency honestly.",
+      "metrics": {
+        "failures": 0,
+        "tests": 17
+      },
+      "name": "Overload and rate limits",
+      "output_tail": "",
+      "passed": true,
+      "qualification": "executed_regression"
+    },
+    {
+      "commands": [
+        [
+          "python3",
+          "benchmarks/scripts/mutation_benchmark.py",
+          "--dataset",
+          "benchmarks/datasets/gold_set_sample.jsonl"
+        ],
+        [
+          "mix",
+          "test",
+          "--no-color",
+          "test/benchmarks/adversarial_retrieval_test.exs"
+        ],
+        [
+          "mix",
+          "test",
+          "--no-color",
+          "test/memory_core/governed_recall_test.exs",
+          "test/api/workspace_authorization_test.exs"
+        ]
+      ],
+      "elapsed_seconds": 2.886,
+      "id": "adversarial_mutation",
+      "limitation": "The public suite uses deterministic mutations rather than an adaptive external attacker.",
+      "meaning": "Noisy variants are generated, while stale distractors and hostile authorization text execute against governed retrieval.",
+      "metrics": {
+        "failures": 0,
+        "mutations": 8,
+        "tests": 31
+      },
+      "name": "Adversarial mutation",
+      "output_tail": "",
+      "passed": true,
+      "qualification": "deterministic_regression"
+    },
+    {
+      "commands": [
+        [
+          "mix",
+          "test",
+          "--no-color",
+          "test/memory_core/workflow_skill_promotion_test.exs",
+          "test/memory_core/asset_store_test.exs",
+          "test/connectors/asset_ingest_test.exs"
+        ]
+      ],
+      "elapsed_seconds": 1.401,
+      "id": "workflow_skill_asset",
+      "limitation": null,
+      "meaning": "Only eligible workflows, approved skills, and authorized extracted assets enter context.",
+      "metrics": {
+        "failures": 0,
+        "tests": 18
+      },
+      "name": "Workflow, skill, and asset governance",
+      "output_tail": "",
+      "passed": true,
+      "qualification": "executed_regression"
+    },
+    {
+      "commands": [
+        [
+          "python3",
+          "-m",
+          "unittest",
+          "benchmarks.tests.test_benchmark_history"
+        ]
+      ],
+      "elapsed_seconds": 0.051,
+      "id": "benchmark_history",
+      "limitation": null,
+      "meaning": "Every release can be compared with a prior baseline and regressions remain visible.",
+      "metrics": {},
+      "name": "Continuous benchmark history",
+      "output_tail": "",
+      "passed": true,
+      "qualification": "executed_regression"
+    }
+  ],
+  "total_suites": 12
+}

@@ -1,0 +1,4351 @@
+# M05 Agents and Chat: the core routes (M05-A01) and the P5 routes (M05-A02). Owner: M05.
+tags:
+  - name: Agents
+    description: >-
+      M05: the agent registry, the tool registry, tasks, schedules, review, broadcast, dispatch and activity
+      (spec/modules/M05-agents-chat.md §5.2, §5.5).
+  - name: Chat
+    description: >-
+      M05: team and direct threads, the thread stream, approvals inline (§5.3, §5.4). Tool approvals are decided through
+      the platform /approvals routes.
+paths:
+  /api/v1/fos/agents:
+    get:
+      tags:
+        - Agents
+      operationId: agentsList
+      summary: The roster
+      description: >-
+        Built-in agents (the Conductor, a module's own agent) are created on the first read; nothing else is ever
+        seeded. status is derived: running, paused, archived, needs_setup, error or idle.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: department
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - running
+              - paused
+              - archived
+              - needs_setup
+              - error
+              - idle
+        - name: q
+          in: query
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - next_cursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AgentSummary'
+                  next_cursor:
+                    type:
+                      - string
+                      - 'null'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Agents
+      operationId: agentsCreate
+      summary: Add an agent
+      description: >-
+        The slug comes from the name unless given (409 slug_taken). A new agent gets every read tool. 409
+        reports_to_cycle.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/agents/tools:
+    get:
+      tags:
+        - Agents
+      operationId: agentsTools
+      summary: The tool registry
+      description: >-
+        Every agent tool of the enabled modules with its class, args schema and honest configured state (setup_href when
+        not set up).
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AgentTool'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/agents/{id}:
+    get:
+      tags:
+        - Agents
+      operationId: agentsGet
+      summary: One agent
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The agent id.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags:
+        - Agents
+      operationId: agentsUpdate
+      summary: Edit an agent
+      description: >-
+        Any create field, or state. Archiving needs admin. A built-in agent keeps its name and slug and is never
+        archived (409 builtin_locked). A JSON null clears a nullable field. The computer is set from Compute, not here.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The agent id.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/agents/avatars/catalog:
+    get:
+      tags:
+        - Agents
+      operationId: agentsAvatarCatalog
+      summary: The avatar catalog
+      description: >-
+        W05 §3.1, §6: the characters an agent can be drawn as, the accessories each one fits, and the palettes (kit
+        categorical tokens). The catalog lives in the web build (web/src/avatars/catalog.json); the server validates
+        choices against its synced copy, so a new character needs no migration.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentAvatarCatalog'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/agents/{id}/avatar:
+    put:
+      tags:
+        - Agents
+      operationId: agentsSetAvatar
+      summary: Choose an agent's avatar
+      description: >-
+        W05 §3.4, §6. Manager and up (D34). The character, palette and accessory are checked against the catalog: 400
+        unknown_character, unknown_palette or accessory_not_for_character. Writes an agents.avatar_changed activity row
+        and publishes on the agents topic.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The agent id.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentAvatarInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentAvatar'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+        - Agents
+      operationId: agentsResetAvatar
+      summary: Reset an agent's avatar to its default
+      description: >-
+        Removes the stored choice, so the agent is drawn with its default (a built-in's fixed default, or the stable
+        mapping from its id). Manager and up. Writes the same activity row and topic event as a change.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The agent id.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentAvatar'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/agents/{id}/tools:
+    put:
+      tags:
+        - Agents
+      operationId: agentsSetTools
+      summary: Replace the tool grants
+      description: >-
+        auto_approve is refused for send and destroy tools for every role (400 auto_approve_not_allowed) and needs admin
+        for write and spend tools (403). A grant a module fixed on its own agent can't change (409 grant_locked). 400
+        unknown_tool.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The agent id.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - grants
+              properties:
+                grants:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/AgentGrantInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - grants
+                properties:
+                  grants:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AgentGrant'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/threads:
+    get:
+      tags:
+        - Chat
+      operationId: threadsList
+      summary: Threads
+      description: >-
+        The team thread first, then the caller's direct threads newest first. Another member's direct threads never
+        appear.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum:
+              - team
+              - direct
+        - name: agent_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: context_key
+          in: query
+          schema:
+            type: string
+            maxLength: 120
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - next_cursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ChatThread'
+                  next_cursor:
+                    type:
+                      - string
+                      - 'null'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Chat
+      operationId: threadsOpen
+      summary: Open a direct thread
+      description: 'One per agent and context_key for the caller: 200 with the existing thread or 201 with a new one.'
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatOpenThread'
+      responses:
+        '200':
+          description: Existing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatThread'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/threads/team:
+    get:
+      tags:
+        - Chat
+      operationId: threadsTeam
+      summary: The team thread
+      description: Created on first read.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatThread'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/threads/context:
+    get:
+      tags:
+        - Chat
+      operationId: threadsContext
+      summary: The dock header
+      description: >-
+        The model chip (provider, model, honest state; fake when the stub is on), the Conductor's state and the brain
+        memory state (not_configured, error, fake or ready).
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatThreadContext'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/threads/{id}:
+    patch:
+      tags:
+        - Chat
+      operationId: threadsUpdate
+      summary: Rename, archive or switch memory
+      description: A direct thread's owner, or a manager for the team thread. Archiving commits memory first when it is on.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The thread id.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatThreadPatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatThread'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags:
+        - Chat
+      operationId: threadsDelete
+      summary: Delete a direct thread
+      description: >-
+        A soft delete (SPEC R13): the owner's direct thread leaves every list; its rows stay. Memory is committed first
+        when it is on. The team thread can't be deleted (409 team_thread).
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The thread id.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/threads/{id}/messages:
+    get:
+      tags:
+        - Chat
+      operationId: threadsMessages
+      summary: Messages
+      description: Oldest first, 50 back from before_seq; next_cursor is the seq to pass as before_seq for the page before.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The thread id.
+          schema:
+            type: string
+            format: uuid
+        - name: before_seq
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - next_cursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ChatMessage'
+                  next_cursor:
+                    type:
+                      - string
+                      - 'null'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Chat
+      operationId: threadsPost
+      summary: Send a message
+      description: >-
+        Stores the message at once (status sent), routes it (team: @agent, else the Conductor; direct: the thread's
+        agent) and queues the turn. The reply streams on the thread stream. 503 not_configured with no model provider;
+        400 command_unavailable for /dispatch and /broadcast; 409 agent_paused.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: id
+          in: path
+          required: true
+          description: The thread id.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatPostInput'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatPostResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/threads/{id}/messages/{mid}:
+    patch:
+      tags:
+        - Chat
+      operationId: threadsEditLast
+      summary: Edit your last message
+      description: >-
+        SPEC R13. Only the author, and only their latest message while it is the thread's last user message (409
+        not_last_message). The replies it superseded are hidden, a reply in flight stops, and the turn runs again.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The thread id.
+          schema:
+            type: string
+            format: uuid
+        - name: mid
+          in: path
+          required: true
+          description: The message id.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content
+              properties:
+                content:
+                  type: string
+                  minLength: 1
+                  maxLength: 32000
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatPostResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/threads/{id}/messages/{mid}/retry:
+    post:
+      tags:
+        - Chat
+      operationId: threadsRetry
+      summary: Retry a reply
+      description: The author only, after a failed or stopped reply (409 run_in_flight while one runs).
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The thread id.
+          schema:
+            type: string
+            format: uuid
+        - name: mid
+          in: path
+          required: true
+          description: The message id.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - run_id
+                properties:
+                  run_id:
+                    type: string
+                    format: uuid
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/threads/{id}/stream:
+    get:
+      tags:
+        - Chat
+      operationId: threadsStream
+      summary: The thread stream (SSE)
+      description: >-
+        Event ids are <seq>.<n> per thread and monotonic. A connection gets a snapshot of each live run first; with
+        Last-Event-ID (header, or last_event_id on the first connect) it also gets the persisted messages after that
+        seq. A heartbeat comment comes every 15 s. Tokens are not persisted; the final message is.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeaderOptional'
+        - $ref: '#/components/parameters/WorkspaceQuery'
+        - $ref: '#/components/parameters/LastEventIDHeader'
+        - $ref: '#/components/parameters/LastEventIDQuery'
+        - name: id
+          in: path
+          required: true
+          description: The thread id.
+          schema:
+            type: string
+            format: uuid
+      x-sse-events:
+        - event: snapshot
+          schema:
+            $ref: '#/components/schemas/ChatSnapshot'
+        - event: message.created
+          schema:
+            $ref: '#/components/schemas/ChatMessage'
+        - event: run.started
+          schema:
+            $ref: '#/components/schemas/ChatRunStarted'
+        - event: token
+          schema:
+            $ref: '#/components/schemas/ChatToken'
+        - event: tool.call
+          schema:
+            $ref: '#/components/schemas/ChatToolCall'
+        - event: tool.result
+          schema:
+            $ref: '#/components/schemas/ChatToolResult'
+        - event: approval.required
+          schema:
+            $ref: '#/components/schemas/ChatApprovalRequired'
+        - event: approval.decided
+          schema:
+            $ref: '#/components/schemas/ChatApprovalDecided'
+        - event: receipt
+          schema:
+            $ref: '#/components/schemas/ChatReceipt'
+        - event: message.done
+          schema:
+            $ref: '#/components/schemas/ChatMessage'
+        - event: run.done
+          schema:
+            $ref: '#/components/schemas/ChatRunDone'
+        - event: run.error
+          schema:
+            $ref: '#/components/schemas/ChatRunError'
+      responses:
+        '200':
+          description: The thread stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/threads/{id}/runs/{run_id}/cancel:
+    post:
+      tags:
+        - Chat
+      operationId: threadsCancelRun
+      summary: Stop a reply
+      description: >-
+        The person who asked, or a manager. A queued run is cancelled at once; a running one stops and keeps the text so
+        far.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The thread id.
+          schema:
+            type: string
+            format: uuid
+        - name: run_id
+          in: path
+          required: true
+          description: The run id.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatRun'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/threads/{id}/commit:
+    post:
+      tags:
+        - Chat
+      operationId: threadsCommit
+      summary: Save to brain now
+      description: >-
+        Commits the messages after last_committed_seq to OptimalEngine (POST /api/sessions/commit) in segments of at
+        most 1,000 messages and 1 MB. Each segment's correlation_id is fos-thread:<thread_id>:<from>-<to>, so a retry
+        replays. 409 memory_off; 503 not_configured with no brain; skipped when nothing is new.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The thread id.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatCommitResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/agents/stats:
+    get:
+      tags:
+        - Agents
+      operationId: agentsStats
+      summary: The roster stat tiles
+      description: >-
+        Total, active, open tasks, enabled schedules, runs in 7 days and pending deliverables. Runs from private chats
+        count for everyone; only the number leaves.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentStats'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/agents/models:
+    get:
+      tags:
+        - Agents
+      operationId: agentsModels
+      summary: Models for the agent model selector
+      description: The models in the price table (llm/prices.go) and what each role resolves to.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentModels'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/agents/activity:
+    get:
+      tags:
+        - Agents
+      operationId: agentsActivity
+      summary: The activity feed
+      description: >-
+        Runs, assistant and tool messages, broadcast replies and deliverable decisions, newest first. User turns are
+        never in it; private chats show only to their owner.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: agent_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - next_cursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AgentActivityItem'
+                  next_cursor:
+                    type:
+                      - string
+                      - 'null'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/agents/people:
+    get:
+      tags:
+        - Agents
+      operationId: agentsPeopleList
+      summary: People seated in departments
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: department_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AgentPerson'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Agents
+      operationId: agentsPeopleSeat
+      summary: Seat a member in a department
+      description: 409 already_seated; 400 not_a_member or unknown_department.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentPersonInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentPerson'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/agents/people/{id}:
+    delete:
+      tags:
+        - Agents
+      operationId: agentsPeopleUnseat
+      summary: Take a person out of a department
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The seat id.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Removed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/agents/tasks:
+    get:
+      tags:
+        - Agents
+      operationId: agentsTasksList
+      summary: Tasks
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: agent_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - open
+              - doing
+              - blocked
+              - done
+              - active
+          description: active is every status but done
+        - name: owner_kind
+          in: query
+          schema:
+            type: string
+            enum:
+              - agent
+              - me
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - next_cursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AgentTask'
+                  next_cursor:
+                    type:
+                      - string
+                      - 'null'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Agents
+      operationId: agentsTasksCreate
+      summary: Add a task
+      description: Your own task (owner_kind me), or an agent's (manager; 403 below).
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentTaskInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentTask'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/agents/tasks/{id}:
+    patch:
+      tags:
+        - Agents
+      operationId: agentsTasksUpdate
+      summary: Change a task
+      description: Its creator or a manager (403 for anyone else).
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The task id.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentTaskInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentTask'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/agents/tasks/{id}/run:
+    post:
+      tags:
+        - Agents
+      operationId: agentsTasksRun
+      summary: Run an agent's task
+      description: The spend gate holds one turn first (412 confirm_required, 409 budget_exceeded). 409 no_agent for your own task.
+      x-action-class: spend
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: id
+          in: path
+          required: true
+          description: The task id.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: []
+              properties:
+                confirm:
+                  type: boolean
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentRunReceipt'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/AgentsConfirmRequired'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/agents/schedules:
+    get:
+      tags:
+        - Agents
+      operationId: agentsSchedulesList
+      summary: Schedules
+      description: Each with its plain-English cron and next 3 run times, plus whether upstream's job scheduler is turning.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: agent_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentScheduleList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Agents
+      operationId: agentsSchedulesCreate
+      summary: Add a schedule
+      description: 400 bad_cron (5 fields) or bad_timezone. An enabled schedule is mirrored into one upstream scheduled_jobs row.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentScheduleInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentSchedule'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/agents/schedules/preview:
+    get:
+      tags:
+        - Agents
+      operationId: agentsSchedulesPreview
+      summary: Read a cron expression
+      description: 'The form''s live reading: valid, the plain-English text, the next 3 run times, or the error.'
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: cron
+          in: query
+          schema:
+            type: string
+        - name: timezone
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentCronPreview'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/agents/schedules/{id}:
+    patch:
+      tags:
+        - Agents
+      operationId: agentsSchedulesUpdate
+      summary: Change a schedule
+      description: A change bumps its revision, so a job queued from the old one is refused. Disabling deletes the upstream mirror.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The schedule id.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentScheduleInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentSchedule'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/agents/deliverables:
+    get:
+      tags:
+        - Agents
+      operationId: agentsDeliverables
+      summary: Work to review
+      description: >-
+        The last 30 days. A task, schedule or dispatch run that ends ok with a summary is one; decide it through
+        /approvals/{id}/approve or reject (a reason is required to reject).
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - pending
+              - approved
+              - rejected
+              - all
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+          description: Default 60
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AgentDeliverable'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/agents/broadcast:
+    post:
+      tags:
+        - Agents
+      operationId: agentsBroadcast
+      summary: Broadcast to every active agent
+      description: >-
+        Posted to the team thread; one turn is held per agent (412 with the total), then every active agent but the
+        Conductor answers, 4 at a time.
+      x-action-class: spend
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentBroadcastInput'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentBroadcastResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/AgentsConfirmRequired'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/agents/broadcasts:
+    get:
+      tags:
+        - Agents
+      operationId: agentsBroadcasts
+      summary: The last 10 broadcasts with their replies
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AgentBroadcast'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/agents/dispatch:
+    post:
+      tags:
+        - Agents
+      operationId: agentsDispatch
+      summary: Hand work to an agent or a computer
+      description: >-
+        To an agent: a task and a dispatch run ("Sent to {agent} as a task"). To a running cloud computer: the command
+        runs ("Running on {computer}"); one that must be woken is a spend, and dispatch answers 409 not_live. A refused
+        dispatch writes nothing; a 502 carries the provider's error.
+      x-action-class: spend
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentDispatchInput'
+      responses:
+        '201':
+          description: Accepted, with its one receipt
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - receipt
+                properties:
+                  receipt:
+                    $ref: '#/components/schemas/AgentReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/AgentsConfirmRequired'
+        '502':
+          $ref: '#/components/responses/AgentsUpstreamFailed'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/agents/runs/{run_id}:
+    get:
+      tags:
+        - Agents
+      operationId: agentsRunGet
+      summary: One run with its steps
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: run_id
+          in: path
+          required: true
+          description: The run id.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentRunDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/agents/{id}/runs:
+    get:
+      tags:
+        - Agents
+      operationId: agentsRuns
+      summary: An agent's runs
+      description: Newest first. A private chat's runs show only to their owner.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The agent id.
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - next_cursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ChatRun'
+                  next_cursor:
+                    type:
+                      - string
+                      - 'null'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/agents/{id}/run:
+    post:
+      tags:
+        - Agents
+      operationId: agentsRun
+      summary: Run an agent now
+      description: With a prompt, or one of its tasks. The spend gate holds one turn first.
+      x-action-class: spend
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: id
+          in: path
+          required: true
+          description: The agent id.
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentRunInput'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentRunReceipt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/AgentsConfirmRequired'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/agents/{id}/works-with:
+    get:
+      tags:
+        - Agents
+      operationId: agentsWorksWith
+      summary: Who an agent works with
+      description: Reports-to, reports, the same department and the same computer, walked out to depth (at most 10).
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The agent id.
+          schema:
+            type: string
+            format: uuid
+        - name: depth
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+          description: Default 1
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AgentWorksWithItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/agents/{id}/connected:
+    get:
+      tags:
+        - Agents
+      operationId: agentsConnected
+      summary: An agent's connections
+      description: >-
+        Each granted tool's M10 state (Live, Key saved, Error, Not set up; none when it needs no connection), the
+        computer and the model.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          description: The agent id.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentConnected'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/threads/dock:
+    get:
+      tags:
+        - Chat
+      operationId: chatDockGet
+      summary: Your dock width
+      description: Stored per person in BusinessOS user settings (fos_dock_width); 380 until set.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatDockWidth'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Chat
+      operationId: chatDockPut
+      summary: Set your dock width
+      description: Also sets the fos-dock-width cookie mirror for the first paint.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - width
+              properties:
+                width:
+                  type: integer
+                  minimum: 300
+                  maximum: 760
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatDockWidth'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/threads/attachments:
+    post:
+      tags:
+        - Chat
+      operationId: chatAttachments
+      summary: Upload chat attachments
+      description: >-
+        At most 5 files of 10 MB: png, jpg, webp, gif, pdf, txt, md or csv. Send their storage_key values with the
+        message.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - files
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '201':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ChatAttachment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+components:
+  schemas:
+    AgentSummary:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - role
+        - department_id
+        - tier
+        - status
+        - builtin
+        - skills_count
+        - computer_id
+        - last_run_at
+        - last_run_ok
+        - avatar
+        - runner
+      properties:
+        runner:
+          $ref: '#/components/schemas/AgentRunner'
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+        department_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        tier:
+          type: string
+          enum:
+            - lead
+            - specialist
+            - worker
+        status:
+          $ref: '#/components/schemas/AgentStatus'
+        builtin:
+          type: boolean
+        skills_count:
+          type: integer
+        computer_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        last_run_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        last_run_ok:
+          type:
+            - boolean
+            - 'null'
+        avatar:
+          $ref: '#/components/schemas/AgentAvatar'
+    AgentAvatar:
+      type: object
+      description: >-
+        How the agent is drawn (W05 §3.1). Always present: chosen is false for the default (a built-in's fixed default,
+        or the stable mapping from the agent id that web and Go share).
+      required:
+        - character
+        - palette
+        - accessory
+        - chosen
+        - catalog_version
+      properties:
+        character:
+          type: string
+          pattern: ^[a-z][a-z0-9-]{1,30}$
+        palette:
+          type: string
+          pattern: ^cat-[0-9]{1,2}$
+        accessory:
+          type:
+            - string
+            - 'null'
+          pattern: ^[a-z][a-z0-9-]{1,30}$
+        chosen:
+          type: boolean
+        catalog_version:
+          type: integer
+    AgentAvatarInput:
+      type: object
+      required:
+        - character
+        - palette
+      properties:
+        character:
+          type: string
+        palette:
+          type: string
+        accessory:
+          type:
+            - string
+            - 'null'
+    AgentAvatarCatalog:
+      type: object
+      required:
+        - version
+        - characters
+        - palettes
+      properties:
+        version:
+          type: integer
+        characters:
+          type: array
+          items:
+            type: object
+            required:
+              - key
+              - name
+              - accessories
+            properties:
+              key:
+                type: string
+              name:
+                type: string
+              accessories:
+                type: array
+                items:
+                  type: string
+        palettes:
+          type: array
+          items:
+            type: string
+    AgentStatus:
+      type: string
+      enum:
+        - running
+        - paused
+        - archived
+        - needs_setup
+        - error
+        - idle
+      description: Derived, never stored.
+    Agent:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - role
+        - department_id
+        - tier
+        - reports_to
+        - charter
+        - instructions
+        - model_role
+        - model_override
+        - computer_id
+        - owner_user_id
+        - state
+        - builtin_key
+        - builtin
+        - max_steps
+        - last_run_at
+        - last_run_ok
+        - created_at
+        - updated_at
+        - status
+        - tools
+        - skills
+        - last_run
+        - avatar
+        - runner
+        - harness_preset
+        - fallback_runner
+      properties:
+        runner:
+          $ref: '#/components/schemas/AgentRunner'
+        harness_preset:
+          type:
+            - string
+            - 'null'
+          format: uuid
+          description: The K10 preset a This Mac (harness) agent launches; null for every other runner (2.2 A §3.8).
+        fallback_runner:
+          type: string
+          enum:
+            - native
+            - harness
+            - none
+          description: Where a cloud step runs when MIOSA can't take it (2.2 A §3.9, Q-A6).
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+        department_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        tier:
+          type: string
+          enum:
+            - lead
+            - specialist
+            - worker
+        reports_to:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        charter:
+          type: string
+        instructions:
+          type: string
+        model_role:
+          type: string
+          enum:
+            - agent
+            - deep
+            - cheap
+        model_override:
+          type:
+            - string
+            - 'null'
+        computer_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        owner_user_id:
+          type:
+            - string
+            - 'null'
+        state:
+          type: string
+          enum:
+            - active
+            - paused
+            - archived
+        builtin_key:
+          type:
+            - string
+            - 'null'
+        builtin:
+          type: boolean
+        max_steps:
+          type: integer
+          minimum: 1
+          maximum: 16
+        last_run_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        last_run_ok:
+          type:
+            - boolean
+            - 'null'
+        created_by:
+          type:
+            - string
+            - 'null'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/AgentStatus'
+        tools:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentGrant'
+        skills:
+          type: array
+          items: {}
+          description: M08 links skills (P5).
+        computer:
+          oneOf:
+            - $ref: '#/components/schemas/AgentConnectedComputer'
+            - type: 'null'
+          description: The agent's latest computer (M06); null when it has none.
+        last_run:
+          oneOf:
+            - $ref: '#/components/schemas/AgentRunSummary'
+            - type: 'null'
+        avatar:
+          $ref: '#/components/schemas/AgentAvatar'
+    AgentRunSummary:
+      type: object
+      required:
+        - id
+        - status
+        - trigger
+        - ok
+        - summary
+        - started_at
+        - finished_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        trigger:
+          type: string
+        ok:
+          type:
+            - boolean
+            - 'null'
+        summary:
+          type: string
+        started_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        finished_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    AgentInput:
+      type: object
+      required: []
+      properties:
+        slug:
+          type: string
+          maxLength: 60
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        role:
+          type: string
+          maxLength: 120
+        department_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        tier:
+          type: string
+          enum:
+            - lead
+            - specialist
+            - worker
+        reports_to:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        charter:
+          type: string
+          maxLength: 2000
+        instructions:
+          type: string
+          maxLength: 20000
+        model_role:
+          type: string
+          enum:
+            - agent
+            - deep
+            - cheap
+        model_override:
+          type:
+            - string
+            - 'null'
+          description: Must be in the price table.
+        owner_user_id:
+          type:
+            - string
+            - 'null'
+        state:
+          type: string
+          enum:
+            - active
+            - paused
+            - archived
+          description: PATCH only.
+        max_steps:
+          type: integer
+          minimum: 1
+          maximum: 16
+        runner:
+          $ref: '#/components/schemas/AgentRunner'
+        harness_preset:
+          type:
+            - string
+            - 'null'
+          format: uuid
+          description: Required when runner is harness (This Mac, operator only in Hire agent).
+        fallback_runner:
+          type: string
+          enum:
+            - native
+            - harness
+            - none
+    AgentRunner:
+      type: string
+      enum:
+        - native
+        - harness
+        - miosa
+      description: >-
+        Where the agent's runs work (2.2 A §3.7): native is FounderOS's own runtime, harness a local harness on the owner's
+        Mac (operator only), miosa a MIOSA cloud run. On K7 the miosa runner is named cloud.
+    AgentGrant:
+      type: object
+      required:
+        - tool_name
+        - auto_approve
+        - locked
+        - known
+        - configured
+        - setup_href
+      properties:
+        tool_name:
+          type: string
+        auto_approve:
+          type: boolean
+        locked:
+          type: boolean
+          description: Fixed by the module on its own agent (R12).
+        class:
+          anyOf:
+            - $ref: '#/components/schemas/ActionClass'
+            - type: string
+              const: ''
+        module:
+          type: string
+        known:
+          type: boolean
+          description: False when no module registers the tool any more.
+        configured:
+          type: boolean
+        setup_href:
+          type:
+            - string
+            - 'null'
+    AgentGrantInput:
+      type: object
+      required:
+        - tool_name
+      properties:
+        tool_name:
+          type: string
+        auto_approve:
+          type: boolean
+    AgentTool:
+      type: object
+      required:
+        - name
+        - module
+        - class
+        - description
+        - args_schema
+        - configured
+        - setup_href
+        - default_auto_approve
+        - locked
+        - auto_approve_allowed
+      properties:
+        name:
+          type: string
+        module:
+          type: string
+        class:
+          $ref: '#/components/schemas/ActionClass'
+        description:
+          type: string
+        args_schema:
+          type: object
+          additionalProperties: true
+        configured:
+          type: boolean
+        setup_href:
+          type:
+            - string
+            - 'null'
+        default_auto_approve:
+          type: boolean
+        locked:
+          type: boolean
+        auto_approve_allowed:
+          type: boolean
+    AgentRef:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - state
+        - builtin_key
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        state:
+          type: string
+        builtin_key:
+          type:
+            - string
+            - 'null'
+    ChatThread:
+      type: object
+      required:
+        - id
+        - kind
+        - agent
+        - owner_user_id
+        - context_key
+        - title
+        - memory_enabled
+        - message_count
+        - last_message_at
+        - last_committed_seq
+        - archived_at
+        - created_at
+        - preview
+        - last_role
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - team
+            - direct
+        agent:
+          oneOf:
+            - $ref: '#/components/schemas/AgentRef'
+            - type: 'null'
+        owner_user_id:
+          type:
+            - string
+            - 'null'
+        context_key:
+          type:
+            - string
+            - 'null'
+        title:
+          type: string
+        memory_enabled:
+          type: boolean
+        message_count:
+          type: integer
+        last_message_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        last_committed_seq:
+          type: integer
+        archived_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        preview:
+          type: string
+          description: At most 120 characters (lists only).
+        last_role:
+          type:
+            - string
+            - 'null'
+    ChatScreenContext:
+      type: object
+      required:
+        - route
+      properties:
+        route:
+          type: string
+        title:
+          type: string
+        selected_ids:
+          type: array
+          items:
+            type: string
+        summary:
+          type: string
+          maxLength: 4000
+    ChatMessage:
+      type: object
+      required:
+        - id
+        - thread_id
+        - seq
+        - role
+        - author_user_id
+        - agent_id
+        - run_id
+        - content
+        - parts
+        - routed_agent_id
+        - route_reason
+        - route_note
+        - screen_context
+        - status
+        - error_code
+        - error_message
+        - edited_at
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        thread_id:
+          type: string
+          format: uuid
+        seq:
+          type: integer
+        role:
+          type: string
+          enum:
+            - user
+            - assistant
+            - tool
+            - receipt
+            - system
+        author_user_id:
+          type:
+            - string
+            - 'null'
+        agent_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        run_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        content:
+          type: string
+        parts:
+          type: array
+          description: >-
+            Typed parts: tool {run_id, step, tool, class, args, args_summary, status, summary, links, approval_id?},
+            approval {approval}, receipt, citation, attachment.
+          items:
+            type: object
+            required:
+              - type
+            properties:
+              type:
+                type: string
+            additionalProperties: true
+        routed_agent_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        route_reason:
+          type:
+            - string
+            - 'null'
+          enum:
+            - mention
+            - conductor
+            - keyword
+            - fallback
+            - direct
+            - broadcast
+            - dispatch
+            - null
+        route_note:
+          type:
+            - string
+            - 'null'
+        screen_context:
+          oneOf:
+            - $ref: '#/components/schemas/ChatScreenContext'
+            - type: 'null'
+        status:
+          type: string
+          enum:
+            - sent
+            - streaming
+            - done
+            - failed
+            - cancelled
+        error_code:
+          type:
+            - string
+            - 'null'
+        error_message:
+          type:
+            - string
+            - 'null'
+        edited_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+    ChatOpenThread:
+      type: object
+      required:
+        - kind
+        - agent_id
+      properties:
+        kind:
+          type: string
+          const: direct
+        agent_id:
+          type: string
+          format: uuid
+        context_key:
+          type: string
+          maxLength: 120
+    ChatPostInput:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 32000
+        screen_context:
+          $ref: '#/components/schemas/ChatScreenContext'
+        attachments:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+          description: storage_key values from POST /threads/attachments.
+        confirm:
+          type: boolean
+          description: Answers a 412 from /broadcast or /dispatch.
+    ChatPostResult:
+      type: object
+      required:
+        - message
+        - run_id
+        - stream
+      properties:
+        message:
+          $ref: '#/components/schemas/ChatMessage'
+        run_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        stream:
+          type: string
+    ChatThreadPatch:
+      type: object
+      required: []
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        memory_enabled:
+          type: boolean
+        archived:
+          type: boolean
+    ChatUsage:
+      type: object
+      required:
+        - tokens_in
+        - tokens_out
+        - cost_cents
+      properties:
+        tokens_in:
+          type: integer
+        tokens_out:
+          type: integer
+        cost_cents:
+          type:
+            - number
+            - 'null'
+    ChatRun:
+      type: object
+      required:
+        - id
+        - agent_id
+        - thread_id
+        - trigger_message_id
+        - reply_message_id
+        - parent_run_id
+        - trigger
+        - status
+        - model
+        - steps
+        - ok
+        - summary
+        - error_code
+        - error_message
+        - usage
+        - created_at
+        - started_at
+        - finished_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        agent_id:
+          type: string
+          format: uuid
+        thread_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        trigger_message_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        reply_message_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        parent_run_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        trigger:
+          type: string
+          enum:
+            - chat
+            - task
+            - schedule
+            - broadcast
+            - dispatch
+            - resume
+            - manual
+        status:
+          type: string
+          enum:
+            - queued
+            - running
+            - waiting_approval
+            - done
+            - failed
+            - cancelled
+            - interrupted
+        model:
+          type:
+            - string
+            - 'null'
+        steps:
+          type: integer
+        ok:
+          type:
+            - boolean
+            - 'null'
+        summary:
+          type: string
+        error_code:
+          type:
+            - string
+            - 'null'
+        error_message:
+          type:
+            - string
+            - 'null'
+        usage:
+          oneOf:
+            - $ref: '#/components/schemas/ChatUsage'
+            - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+        started_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        finished_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    ChatModelState:
+      type: object
+      required:
+        - provider
+        - model
+        - state
+        - fake
+        - setup
+      properties:
+        provider:
+          type:
+            - string
+            - 'null'
+        model:
+          type:
+            - string
+            - 'null'
+        state:
+          type: string
+          enum:
+            - live
+            - key_saved
+            - error
+            - not_set_up
+        fake:
+          type: boolean
+        setup:
+          type:
+            - string
+            - 'null'
+    ChatThreadContext:
+      type: object
+      required:
+        - model
+        - conductor_state
+        - memory_state
+      properties:
+        model:
+          $ref: '#/components/schemas/ChatModelState'
+        conductor_state:
+          type: string
+          enum:
+            - active
+            - paused
+            - archived
+            - missing
+        memory_state:
+          type: string
+          enum:
+            - ready
+            - fake
+            - error
+            - not_configured
+    ChatCommitResult:
+      type: object
+      required:
+        - correlation_id
+        - segments
+        - committed
+        - skipped
+      properties:
+        correlation_id:
+          type: string
+        segments:
+          type: array
+          items:
+            type: string
+        committed:
+          type: integer
+        skipped:
+          type: boolean
+    ChatApprovalCard:
+      type: object
+      required:
+        - id
+        - kind
+        - class
+        - summary
+        - payload
+        - estimate_cents
+        - statement
+        - expires_at
+        - status
+        - reason
+        - reason_required
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        class:
+          $ref: '#/components/schemas/ActionClass'
+        summary:
+          type: string
+        payload:
+          type: object
+          additionalProperties: true
+          description: The exact payload that will run (x-secret args redacted).
+        estimate_cents:
+          type:
+            - number
+            - 'null'
+          description: Null renders "Cost not given".
+        statement:
+          type:
+            - string
+            - 'null'
+          description: The cost or loss statement.
+        expires_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+            - pending
+            - approved
+            - rejected
+            - expired
+            - cancelled
+        reason:
+          type:
+            - string
+            - 'null'
+        reason_required:
+          type: boolean
+    ChatRouted:
+      type: object
+      required:
+        - agent_id
+        - name
+        - reason
+        - note
+      properties:
+        agent_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        reason:
+          type: string
+        note:
+          type:
+            - string
+            - 'null'
+    ChatRunStarted:
+      type: object
+      required:
+        - run_id
+        - agent_id
+        - message_id
+        - model
+        - routed_to
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        agent_id:
+          type: string
+          format: uuid
+        message_id:
+          type: string
+          format: uuid
+        model:
+          type: string
+        routed_to:
+          $ref: '#/components/schemas/ChatRouted'
+    ChatToken:
+      type: object
+      required:
+        - run_id
+        - message_id
+        - text
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        message_id:
+          type: string
+          format: uuid
+        text:
+          type: string
+    ChatToolCall:
+      type: object
+      required:
+        - run_id
+        - step
+        - tool
+        - class
+        - args_summary
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        step:
+          type: integer
+        tool:
+          type: string
+        class:
+          $ref: '#/components/schemas/ActionClass'
+        args_summary:
+          type: string
+    ChatToolResult:
+      type: object
+      required:
+        - run_id
+        - step
+        - tool
+        - status
+        - summary
+        - links
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        step:
+          type: integer
+        tool:
+          type: string
+        status:
+          type: string
+          enum:
+            - ok
+            - error
+            - rejected
+            - expired
+            - cancelled
+        summary:
+          type: string
+        links:
+          type: array
+          items:
+            type: object
+            required:
+              - label
+              - href
+            properties:
+              label:
+                type: string
+              href:
+                type: string
+    ChatApprovalRequired:
+      type: object
+      required:
+        - run_id
+        - step
+        - approval
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        step:
+          type: integer
+        approval:
+          $ref: '#/components/schemas/ChatApprovalCard'
+    ChatApprovalDecided:
+      type: object
+      required:
+        - approval_id
+        - status
+      properties:
+        approval_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        reason:
+          type:
+            - string
+            - 'null'
+    ChatReceipt:
+      type: object
+      required:
+        - message_id
+        - text
+        - parts
+      properties:
+        message_id:
+          type: string
+          format: uuid
+        text:
+          type: string
+        parts:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    ChatRunDone:
+      type: object
+      required:
+        - run_id
+        - status
+        - steps
+        - usage
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        steps:
+          type: integer
+        usage:
+          $ref: '#/components/schemas/ChatUsage'
+    ChatRunError:
+      type: object
+      required:
+        - run_id
+        - code
+        - message
+        - ref
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        message:
+          type: string
+        ref:
+          type: string
+    ChatSnapshot:
+      type: object
+      required:
+        - run_id
+        - message_id
+        - agent_id
+        - text_so_far
+        - steps
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        message_id:
+          type: string
+          format: uuid
+        agent_id:
+          type: string
+          format: uuid
+        text_so_far:
+          type: string
+        steps:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    AgentTask:
+      type: object
+      required:
+        - id
+        - agent_id
+        - agent
+        - owner_kind
+        - assignee_user_id
+        - title
+        - detail
+        - status
+        - priority
+        - horizon
+        - due_at
+        - status_at
+        - last_run_id
+        - last_run
+        - source
+        - created_by
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        agent_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        agent:
+          oneOf:
+            - $ref: '#/components/schemas/AgentRef'
+            - type: 'null'
+        owner_kind:
+          type: string
+          enum:
+            - agent
+            - me
+        assignee_user_id:
+          type:
+            - string
+            - 'null'
+        title:
+          type: string
+        detail:
+          type: string
+        status:
+          type: string
+          enum:
+            - open
+            - doing
+            - blocked
+            - done
+        priority:
+          type: string
+          enum:
+            - low
+            - normal
+            - high
+        horizon:
+          type:
+            - string
+            - 'null'
+          enum:
+            - week
+            - month
+            - quarter
+            - null
+        due_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        status_at:
+          type: string
+          format: date-time
+        last_run_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        last_run:
+          oneOf:
+            - $ref: '#/components/schemas/AgentRunSummary'
+            - type: 'null'
+        source:
+          type: string
+          enum:
+            - manual
+            - dispatch
+            - delegate
+            - tool
+        created_by:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    AgentTaskInput:
+      type: object
+      required: []
+      properties:
+        agent_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        owner_kind:
+          type: string
+          enum:
+            - agent
+            - me
+        title:
+          type: string
+          maxLength: 200
+        detail:
+          type: string
+          maxLength: 4000
+        status:
+          type: string
+          enum:
+            - open
+            - doing
+            - blocked
+            - done
+        priority:
+          type: string
+          enum:
+            - low
+            - normal
+            - high
+        horizon:
+          type:
+            - string
+            - 'null'
+          enum:
+            - week
+            - month
+            - quarter
+            - null
+        due_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+      description: >-
+        POST: owner_kind me (yours) or agent (manager, with agent_id), and a title. PATCH: any field; null clears
+        horizon and due_at.
+    AgentSchedule:
+      type: object
+      required:
+        - id
+        - agent_id
+        - agent
+        - task_id
+        - prompt
+        - cron
+        - cron_text
+        - timezone
+        - enabled
+        - mirrored
+        - last_run_at
+        - last_run_id
+        - next_run_at
+        - next_runs
+        - created_by
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        agent_id:
+          type: string
+          format: uuid
+        agent:
+          oneOf:
+            - $ref: '#/components/schemas/AgentRef'
+            - type: 'null'
+        task_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        prompt:
+          type: string
+        cron:
+          type: string
+        cron_text:
+          type: string
+        timezone:
+          type: string
+        enabled:
+          type: boolean
+        mirrored:
+          type: boolean
+          description: An upstream scheduled_jobs row runs it.
+        last_run_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        last_run_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        next_run_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        next_runs:
+          type: array
+          items:
+            type: string
+            format: date-time
+          description: The next 3 run times (empty when disabled).
+        created_by:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    AgentScheduleInput:
+      type: object
+      required: []
+      properties:
+        agent_id:
+          type: string
+          format: uuid
+        task_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        prompt:
+          type: string
+          maxLength: 4000
+        cron:
+          type: string
+          description: 5 fields
+        timezone:
+          type: string
+          description: IANA; default UTC
+        enabled:
+          type: boolean
+      description: 'POST needs agent_id, cron and a prompt or task_id. PATCH: cron, timezone, enabled, prompt, task_id.'
+    AgentScheduleList:
+      type: object
+      required:
+        - items
+        - next_cursor
+        - worker
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentSchedule'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+        worker:
+          type: string
+          enum:
+            - running
+            - paused
+            - unknown
+          description: 'Whether upstream''s job scheduler is turning (paused: it is over 5 minutes behind).'
+    AgentCronPreview:
+      type: object
+      required:
+        - valid
+        - text
+        - next_runs
+        - error
+      properties:
+        valid:
+          type: boolean
+        text:
+          type: string
+        next_runs:
+          type: array
+          items:
+            type: string
+            format: date-time
+        error:
+          type:
+            - string
+            - 'null'
+    AgentLink:
+      type: object
+      required:
+        - label
+        - href
+      properties:
+        label:
+          type: string
+        href:
+          type: string
+    AgentDeliverable:
+      type: object
+      required:
+        - id
+        - run_id
+        - agent
+        - task_id
+        - title
+        - summary
+        - links
+        - approval_id
+        - status
+        - reason
+        - decided_at
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        run_id:
+          type: string
+          format: uuid
+        agent:
+          $ref: '#/components/schemas/AgentRef'
+        task_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        title:
+          type: string
+        summary:
+          type: string
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentLink'
+        approval_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        status:
+          type: string
+          enum:
+            - pending
+            - approved
+            - rejected
+        reason:
+          type:
+            - string
+            - 'null'
+        decided_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+    AgentBroadcastReply:
+      type: object
+      required:
+        - run_id
+        - agent_id
+        - agent_name
+        - status
+        - message_id
+        - preview
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        agent_id:
+          type: string
+          format: uuid
+        agent_name:
+          type: string
+        status:
+          type: string
+        message_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        preview:
+          type: string
+    AgentBroadcast:
+      type: object
+      required:
+        - id
+        - thread_id
+        - message_id
+        - content
+        - created_by
+        - agent_count
+        - reply_count
+        - created_at
+        - replies
+      properties:
+        id:
+          type: string
+          format: uuid
+        thread_id:
+          type: string
+          format: uuid
+        message_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        content:
+          type: string
+        created_by:
+          type: string
+        agent_count:
+          type: integer
+        reply_count:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        replies:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentBroadcastReply'
+    AgentBroadcastInput:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 32000
+        confirm:
+          type: boolean
+          description: Answers a 412.
+    AgentBroadcastResult:
+      type: object
+      required:
+        - broadcast_id
+        - message_id
+        - agent_count
+      properties:
+        broadcast_id:
+          type: string
+          format: uuid
+        message_id:
+          type: string
+          format: uuid
+        agent_count:
+          type: integer
+    AgentDispatchInput:
+      type: object
+      required:
+        - target
+        - request
+      properties:
+        target:
+          type: object
+          required:
+            - kind
+            - id
+          properties:
+            kind:
+              type: string
+              enum:
+                - agent
+                - computer
+            id:
+              type: string
+              format: uuid
+        request:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        thread_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        confirm:
+          type: boolean
+          description: Answers a 412.
+    AgentReceipt:
+      type: object
+      required:
+        - id
+        - text
+        - href
+        - status
+        - target_kind
+        - target_id
+        - run_id
+        - task_id
+        - message_id
+        - result
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+        href:
+          type: string
+        status:
+          type: string
+          enum:
+            - accepted
+            - running
+            - done
+            - failed
+        target_kind:
+          type: string
+          enum:
+            - agent
+            - computer
+        target_id:
+          type: string
+          format: uuid
+        run_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        task_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        message_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        result:
+          type: string
+    AgentRunReceipt:
+      type: object
+      required:
+        - run_id
+        - receipt
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        receipt:
+          $ref: '#/components/schemas/AgentReceipt'
+    AgentRunInput:
+      type: object
+      required: []
+      properties:
+        prompt:
+          type:
+            - string
+            - 'null'
+          maxLength: 32000
+        task_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        confirm:
+          type: boolean
+    AgentActivityItem:
+      type: object
+      required:
+        - id
+        - kind
+        - agent_id
+        - at
+        - summary
+        - ok
+        - run_id
+        - thread_id
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum:
+            - run
+            - message
+            - broadcast
+            - decision
+        agent_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        at:
+          type: string
+          format: date-time
+        summary:
+          type: string
+        ok:
+          type:
+            - boolean
+            - 'null'
+        run_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        thread_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+    AgentStats:
+      type: object
+      required:
+        - total
+        - active
+        - open_tasks
+        - schedules
+        - runs_7d
+        - pending_deliverables
+      properties:
+        total:
+          type:
+            - integer
+            - 'null'
+        active:
+          type:
+            - integer
+            - 'null'
+        open_tasks:
+          type:
+            - integer
+            - 'null'
+        schedules:
+          type:
+            - integer
+            - 'null'
+        runs_7d:
+          type:
+            - integer
+            - 'null'
+        pending_deliverables:
+          type:
+            - integer
+            - 'null'
+      description: 'Each tile is null when its source can''t answer: shown absent, never 0.'
+    AgentWorksWithItem:
+      type: object
+      required:
+        - agent
+        - relation
+        - depth
+        - via
+      properties:
+        agent:
+          $ref: '#/components/schemas/AgentSummary'
+        relation:
+          type: string
+          enum:
+            - reports_to
+            - report
+            - department
+            - computer
+            - skill
+        depth:
+          type: integer
+        via:
+          type:
+            - string
+            - 'null'
+          format: uuid
+    AgentConnectedTool:
+      type: object
+      required:
+        - name
+        - module
+        - class
+        - state
+        - slug
+        - fake
+        - setup_href
+      properties:
+        name:
+          type: string
+        module:
+          type: string
+        class:
+          $ref: '#/components/schemas/ActionClass'
+        state:
+          type: string
+          enum:
+            - live
+            - key_saved
+            - error
+            - not_set_up
+            - none
+        slug:
+          type:
+            - string
+            - 'null'
+        fake:
+          type: boolean
+        setup_href:
+          type:
+            - string
+            - 'null'
+    AgentConnectedComputer:
+      type: object
+      required:
+        - id
+        - name
+        - kind
+        - status
+        - href
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          type: string
+        status:
+          type: string
+        href:
+          type: string
+    AgentConnected:
+      type: object
+      required:
+        - tools
+        - computer
+        - model
+      properties:
+        tools:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentConnectedTool'
+        computer:
+          oneOf:
+            - $ref: '#/components/schemas/AgentConnectedComputer'
+            - type: 'null'
+        model:
+          $ref: '#/components/schemas/ChatModelState'
+    AgentPerson:
+      type: object
+      required:
+        - id
+        - department_id
+        - user_id
+        - name
+        - email
+        - title
+        - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        department_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+        name:
+          type:
+            - string
+            - 'null'
+        email:
+          type:
+            - string
+            - 'null'
+        title:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    AgentPersonInput:
+      type: object
+      required:
+        - department_id
+        - user_id
+      properties:
+        department_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+        title:
+          type: string
+          maxLength: 120
+    AgentStep:
+      type: object
+      required:
+        - id
+        - run_id
+        - seq
+        - kind
+        - tool_name
+        - action_class
+        - args
+        - result_summary
+        - status
+        - approval_id
+        - message_id
+        - usage_event_id
+        - started_at
+        - finished_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        run_id:
+          type: string
+          format: uuid
+        seq:
+          type: integer
+        kind:
+          type: string
+          enum:
+            - llm
+            - tool
+        tool_name:
+          type:
+            - string
+            - 'null'
+        action_class:
+          type:
+            - string
+            - 'null'
+        args: {}
+        result_summary:
+          type: string
+        status:
+          type: string
+          enum:
+            - ok
+            - error
+            - pending_approval
+            - approved
+            - rejected
+            - expired
+            - cancelled
+        approval_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        message_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        usage_event_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        started_at:
+          type: string
+          format: date-time
+        finished_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    AgentRunDetail:
+      type: object
+      required:
+        - id
+        - agent_id
+        - thread_id
+        - trigger_message_id
+        - reply_message_id
+        - parent_run_id
+        - trigger
+        - status
+        - model
+        - steps
+        - ok
+        - summary
+        - error_code
+        - error_message
+        - usage
+        - created_at
+        - started_at
+        - finished_at
+        - task_id
+        - schedule_id
+        - steps
+        - duration_ms
+      properties:
+        id:
+          type: string
+          format: uuid
+        agent_id:
+          type: string
+          format: uuid
+        thread_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        trigger_message_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        reply_message_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        parent_run_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        trigger:
+          type: string
+          enum:
+            - chat
+            - task
+            - schedule
+            - broadcast
+            - dispatch
+            - resume
+            - manual
+        status:
+          type: string
+          enum:
+            - queued
+            - running
+            - waiting_approval
+            - done
+            - failed
+            - cancelled
+            - interrupted
+        model:
+          type:
+            - string
+            - 'null'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentStep'
+        ok:
+          type:
+            - boolean
+            - 'null'
+        summary:
+          type: string
+        error_code:
+          type:
+            - string
+            - 'null'
+        error_message:
+          type:
+            - string
+            - 'null'
+        usage:
+          oneOf:
+            - $ref: '#/components/schemas/ChatUsage'
+            - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+        started_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        finished_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        task_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        schedule_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        duration_ms:
+          type:
+            - integer
+            - 'null'
+    AgentModelOption:
+      type: object
+      required:
+        - id
+        - provider
+        - input_per_m
+        - output_per_m
+        - context
+      properties:
+        id:
+          type: string
+        provider:
+          type: string
+        input_per_m:
+          type:
+            - number
+            - 'null'
+        output_per_m:
+          type:
+            - number
+            - 'null'
+        context:
+          type:
+            - integer
+            - 'null'
+    AgentModels:
+      type: object
+      required:
+        - items
+        - roles
+        - fake
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentModelOption'
+        roles:
+          type: object
+          additionalProperties:
+            type: string
+        fake:
+          type: boolean
+    ChatDockWidth:
+      type: object
+      required:
+        - width
+        - stored
+      properties:
+        width:
+          type: integer
+          minimum: 300
+          maximum: 760
+        stored:
+          type: boolean
+    ChatAttachment:
+      type: object
+      required:
+        - storage_key
+        - name
+        - mime
+        - bytes
+      properties:
+        storage_key:
+          type: string
+        name:
+          type: string
+        mime:
+          type: string
+        bytes:
+          type: integer
+  responses:
+    AgentsConfirmRequired:
+      description: 'confirm_required: the cost statement; send again with confirm'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    AgentsUpstreamFailed:
+      description: The provider failed; the message is its real error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# FounderOS W13-01: checks the BusinessOS desktop build the Go server serves on
+# FOS_DESKTOP_PORT (make fos-desktop: ELECTRON_BUILD=true VITE_FOS_SAME_ORIGIN=1).
+#   - the build exists (index.html, the SPA fallback, and _app/)
+#   - it is newer than every file under the frontend's src/ (dev.sh rebuilds a
+#     stale one, the same staleness rule as web/)
+#   - the bundle names no other origin for the API or Canopy: no localhost:8801,
+#     127.0.0.1:8801 as an API base, localhost:9190 or 127.0.0.1:9190
+#   - the bundle never opens upstream's host shell: no /api/terminal/ws
+#
+# Usage: scripts/fos/desktop-build-check [build dir] [frontend src dir]
+# Defaults: $FOS_DESKTOP_DIR or frontend/build, and frontend/src.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+BUILD="${1:-${FOS_DESKTOP_DIR:-$ROOT/frontend/build}}"
+SRC="${2:-$ROOT/frontend/src}"
+fail=0
+
+say() { printf '%s\n' "$*"; }
+bad() { say "FAIL $*"; fail=1; }
+
+if [ ! -f "$BUILD/index.html" ] || [ ! -d "$BUILD/_app" ]; then
+    bad "no desktop build in $BUILD (run: make fos-desktop)"
+    exit 1
+fi
+say "ok   build exists: $BUILD"
+
+if [ ! -d "$SRC" ]; then
+    bad "no frontend sources at $SRC"
+else
+    newer="$(find "$SRC" -type f -newer "$BUILD/index.html" -print 2>/dev/null | head -n 3)"
+    if [ -n "$newer" ]; then
+        bad "build is older than its sources (run: make fos-desktop), for example:"
+        printf '       %s\n' $newer
+    else
+        say "ok   build is newer than every file under $SRC"
+    fi
+fi
+
+# Every text asset the browser loads: the page, scripts, styles, maps, JSON.
+scan() {
+    local pattern="$1"
+    grep -rlF --include='*.html' --include='*.js' --include='*.mjs' --include='*.css' \
+        --include='*.json' --include='*.map' -- "$pattern" "$BUILD" 2>/dev/null || true
+}
+
+for pattern in 'localhost:8801' 'localhost:9190' '127.0.0.1:9190' '/api/terminal/ws'; do
+    hits="$(scan "$pattern")"
+    if [ -n "$hits" ]; then
+        bad "the bundle contains $pattern in:"
+        printf '       %s\n' $hits
+    else
+        say "ok   no $pattern in the bundle"
+    fi
+done
+
+# 127.0.0.1:8801 may appear only as the "Open Compute" link's default
+# (VITE_FOS_WEB_URL, TerminalShell.svelte), never as an API or socket base.
+api_hits="$(grep -rhoE --include='*.js' -- '"(https?|wss?)://127\.0\.0\.1:8801[^"]*"' "$BUILD" 2>/dev/null | grep -vxF '"http://127.0.0.1:8801"' || true)"
+if [ -n "$api_hits" ]; then
+    bad "the bundle uses 127.0.0.1:8801 beyond the Open Compute link: $api_hits"
+else
+    say "ok   127.0.0.1:8801 appears only as the Open Compute link's default"
+fi
+
+if [ "$fail" -ne 0 ]; then
+    say "desktop-build-check: FAILED"
+    exit 1
+fi
+say "desktop-build-check: ok"

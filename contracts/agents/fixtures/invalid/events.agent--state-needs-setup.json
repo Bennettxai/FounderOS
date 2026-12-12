@@ -1,0 +1,8 @@
+{
+  "id": "5f0c6d2e-8b1a-4c3d-9e7f-000000000201",
+  "name": "Conductor",
+  "department": null,
+  "role": "conductor",
+  "creature": { "hue_family": "teal", "seed": 1 },
+  "state": "needs_setup"
+}

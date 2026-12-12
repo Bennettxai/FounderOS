@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- RSSHub /anthropic/news output (RSS 2.0, the shape RSSHub serves for every route); values built for the test, not recorded: RSSHUB_URL is not set on this machine. -->
+<rss version="2.0"><channel><title>Anthropic News</title><link>https://www.anthropic.com/news</link>
+<item><title>Introducing Claude Opus 5.5</title><link>https://www.anthropic.com/news/claude-opus-5-5</link><guid>https://www.anthropic.com/news/claude-opus-5-5</guid><pubDate>Thu, 19 Nov 2026 17:00:00 GMT</pubDate></item>
+<item><title>Our approach to election integrity</title><link>https://www.anthropic.com/news/elections</link><guid>https://www.anthropic.com/news/elections</guid><pubDate>Mon, 16 Nov 2026 12:00:00 GMT</pubDate></item>
+</channel></rss>

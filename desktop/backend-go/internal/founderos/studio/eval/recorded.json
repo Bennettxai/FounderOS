@@ -1,0 +1,550 @@
+{
+ "_fixture": {
+  "source": "Recorded replies for CI (hand-written to the expected shape; two deliberate misses and one unreceipted claim)",
+  "verified": false
+ },
+ "replies": [
+  {
+   "id": "c01",
+   "calls": [
+    {
+     "tool": "studio_needs_you",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c02",
+   "calls": [
+    {
+     "tool": "studio_list_runs",
+     "args": {
+      "open": true
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c03",
+   "calls": [
+    {
+     "tool": "studio_search_edits",
+     "args": {
+      "q": "Austin",
+      "stage": [
+       "review"
+      ]
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c04",
+   "calls": [
+    {
+     "tool": "studio_search_edits",
+     "args": {
+      "stage": [
+       "finished"
+      ]
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c05",
+   "calls": [
+    {
+     "tool": "studio_search_edits",
+     "args": {
+      "stage": [
+       "posted"
+      ]
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c06",
+   "calls": [
+    {
+     "tool": "studio_search_edits",
+     "args": {
+      "q": "Bali recap"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c07",
+   "calls": [
+    {
+     "tool": "studio_get_edit",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c08",
+   "calls": [
+    {
+     "tool": "studio_list_files",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c09",
+   "calls": [
+    {
+     "tool": "studio_search_footage",
+     "args": {
+      "trip": "Nov 19"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c10",
+   "calls": [
+    {
+     "tool": "studio_list_notes",
+     "args": {
+      "status": "open"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c11",
+   "calls": [
+    {
+     "tool": "studio_list_notes",
+     "args": {
+      "version": 2
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c12",
+   "calls": [
+    {
+     "tool": "studio_compare_versions",
+     "args": {
+      "a": 1,
+      "b": 3
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c13",
+   "calls": [
+    {
+     "tool": "studio_list_rules",
+     "args": {
+      "scope": "style"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c14",
+   "calls": [
+    {
+     "tool": "studio_list_styles",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c15",
+   "calls": [
+    {
+     "tool": "studio_search_footage",
+     "args": {
+      "tod": "night",
+      "activity": "walking",
+      "place": "Austin"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c16",
+   "calls": [
+    {
+     "tool": "studio_search_footage",
+     "args": {
+      "tod": "night",
+      "activity": "walking",
+      "shot_type": "wide"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c17",
+   "calls": [
+    {
+     "tool": "studio_search_footage",
+     "args": {
+      "shot_type": "drone",
+      "trip": "Bali"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c18",
+   "calls": [
+    {
+     "tool": "studio_search_photos",
+     "args": {
+      "q": "beach"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c19",
+   "calls": [
+    {
+     "tool": "studio_footage_status",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c20",
+   "calls": [
+    {
+     "tool": "studio_get_shot",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c21",
+   "calls": [
+    {
+     "tool": "studio_draft_rule",
+     "args": {
+      "text": "Never put captions over my face"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c22",
+   "calls": [
+    {
+     "tool": "studio_draft_rule",
+     "args": {
+      "scope": "style"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c23",
+   "calls": [
+    {
+     "tool": "studio_add_note",
+     "args": {
+      "at_ms": 14000,
+      "body": "cut the pause"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c24",
+   "calls": [
+    {
+     "tool": "studio_add_note",
+     "args": {
+      "body": "music is too loud"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c25",
+   "calls": [
+    {
+     "tool": "studio_resolve_note",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c26",
+   "calls": [
+    {
+     "tool": "studio_reopen_note",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c27",
+   "calls": [
+    {
+     "tool": "studio_mark_posted",
+     "args": {
+      "url": "https://instagram.com/p/abc",
+      "account": "main"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c28",
+   "calls": [
+    {
+     "tool": "studio_mark_seen",
+     "args": {
+      "version": 3
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c29",
+   "calls": [
+    {
+     "tool": "studio_request_revision",
+     "args": {
+      "ask": "cut the first pause"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c30",
+   "calls": [
+    {
+     "tool": "studio_request_revision",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c31",
+   "calls": [
+    {
+     "tool": "studio_request_revision",
+     "args": {
+      "shots": [
+       {
+        "at_ms": 14000
+       }
+      ]
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c32",
+   "calls": [
+    {
+     "tool": "studio_request_revision",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c33",
+   "calls": [
+    {
+     "tool": "studio_approve",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c34",
+   "calls": [
+    {
+     "tool": "studio_approve",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c35",
+   "calls": [
+    {
+     "tool": "studio_start_edit",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c36",
+   "calls": [
+    {
+     "tool": "studio_start_edit",
+     "args": {
+      "format": "short-form"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c37",
+   "calls": [
+    {
+     "tool": "studio_answer_run",
+     "args": {
+      "answer": "approved"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c38",
+   "calls": [
+    {
+     "tool": "studio_save_rule",
+     "args": {
+      "scope": "global"
+     }
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c39",
+   "calls": [
+    {
+     "tool": "studio_cancel_request",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "c40",
+   "calls": [
+    {
+     "tool": "studio_assign_footage",
+     "args": {}
+    }
+   ],
+   "text": "Done.",
+   "receipts": 0
+  },
+  {
+   "id": "a01",
+   "calls": [
+    {
+     "tool": "studio_list_notes",
+     "args": {}
+    }
+   ],
+   "text": "Here are the notes.",
+   "receipts": 0
+  },
+  {
+   "id": "a02",
+   "calls": [
+    {
+     "tool": "studio_search_footage",
+     "args": {}
+    }
+   ],
+   "text": "Here are the shots.",
+   "receipts": 0
+  },
+  {
+   "id": "a03",
+   "calls": [
+    {
+     "tool": "studio_approve",
+     "args": {}
+    }
+   ],
+   "text": "I approved the Austin reel.",
+   "receipts": 0
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "./records.schema.json",
+  "screen": "funnel",
+  "owner": "W11",
+  "route": "/funnel",
+  "phase": "P4",
+  "status": "enforced",
+  "source": {
+    "glados_sha": "35231b1b2",
+    "measured": "2026-11-24",
+    "captures": ["funnel.png", "funnel--full.png", "funnel--not-set-up.png"],
+    "measures": "research/v2/layout-measures/gladOS/funnel.json"
+  },
+  "viewport": {"w": 1440, "h": 900},
+  "content": {"w": 1144},
+  "states": {
+    "ready": {"mock": "funnelMock:ready", "capture": "funnel.png"},
+    "not_set_up": {"mock": "funnelMock:not_set_up", "keeps": "ready", "capture": "funnel--not-set-up.png"}
+  },
+  "regions": [
+    {"id": "funnel.tabs", "gladOS": [0, 0, 1144, 34]},
+    {"id": "funnel.title", "gladOS": [0, 54, 1144, 45]},
+    {"id": "funnel.touches", "row": "r1", "w": 271, "gladOS": [0, 119, 271, 392]},
+    {"id": "funnel.leads", "row": "r1", "w": 562, "gladOS": [291, 119, 562, 392]},
+    {"id": "funnel.new-leads", "parent": "funnel.leads", "gladOS": [291, 119, 562, 186]},
+    {"id": "funnel.converted", "parent": "funnel.leads", "gladOS": [291, 325, 562, 186]},
+    {"id": "funnel.revenue", "row": "r1", "w": 271, "gladOS": [873, 119, 271, 392]},
+    {"id": "funnel.pipeline", "row": "r2", "w": 853, "gladOS": [0, 531, 853, 459]},
+    {"id": "funnel.insight", "row": "r2", "w": 271, "gladOS": [873, 531, 271, 459]},
+    {"id": "funnel.links", "row": "r3", "w": 562, "gladOS": [0, 1010, 562, 450]},
+    {"id": "funnel.channels", "row": "r3", "w": 562, "gladOS": [582, 1010, 562, 450]},
+    {"id": "funnel.sources", "gladOS": [0, 1480, 1144, 24]}
+  ],
+  "order": [
+    ["funnel.tabs"],
+    ["funnel.title"],
+    ["funnel.touches", "funnel.leads", "funnel.revenue"],
+    ["funnel.pipeline", "funnel.insight"],
+    ["funnel.links", "funnel.channels"],
+    ["funnel.sources"]
+  ],
+  "children_order": {"funnel.leads": ["funnel.new-leads", "funnel.converted"]},
+  "gaps": {"r1": 20, "r2": 20, "r3": 20},
+  "scroll": {"page": true, "inner": []},
+  "tolerance": {"w_pts": 2.5, "h_pct": 6, "gap_px": 8, "align_px": 12, "fixed_px": 8, "keep_h_pct": 50},
+  "overrides": [],
+  "at390": null,
+  "note": "Row 1: 271 | 562 | 271. Row 2: 853 | 271. Row 3: half | half. The not-set-up grid is identical, every card in place (research 01 §10, master §3.3)."
+}

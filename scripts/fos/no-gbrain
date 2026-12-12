@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+// no-gbrain (M07-B11): nothing of GladOS's old brain survives in FounderOS.
+// - zero hits for the G-brain names (the brain doctor CLI, the radial page,
+//   the capture store) in web/src and desktop/backend-go/internal/founderos;
+// - the web route table has no /database, /knowledge or /drift route.
+// The Go route table is checked by TestNoGBrainRoutes (internal/founderos/brain).
+// Usage: scripts/fos/no-gbrain [paths...]
+import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
+import { join, resolve, basename } from 'node:path';
+import { REPO, findAll, rel } from './_scan.mjs';
+
+// Built from parts so this file never matches itself if it is ever scanned.
+const NAMES = ['g' + 'brain', 'g-' + 'brain', 'G-' + 'Brain', 'brain' + '-store'];
+const RE = new RegExp(NAMES.map((n) => n.replace(/[-]/g, '\\-')).join('|'), 'g');
+const TEXT = /\.(?:go|[cm]?[jt]sx?|css|html?|svg|json|md|mdx|txt|ya?ml|sql)$/i;
+const SKIP = new Set(['node_modules', 'dist', '.git']);
+const BANNED_ROUTES = ['database', 'knowledge', 'drift'];
+
+const args = process.argv.slice(2).filter((a) => !a.startsWith('-'));
+const roots = args.length ? args.map((a) => resolve(a)) : [join(REPO, 'web', 'src'), join(REPO, 'desktop', 'backend-go', 'internal', 'founderos')];
+
+const files = [];
+const routeHits = [];
+const visit = (p, inRoutes) => {
+  const st = statSync(p);
+  if (st.isDirectory()) {
+    const name = basename(p);
+    if (SKIP.has(name)) return;
+    const routes = inRoutes || (name === 'routes' && basename(resolve(p, '..')) === 'app');
+    for (const child of readdirSync(p)) {
+      if (routes && BANNED_ROUTES.includes(child.replace(/\.(tsx|ts)$/, '').replace(/\..*$/, ''))) routeHits.push(join(p, child));
+      visit(join(p, child), routes);
+    }
+  } else if (TEXT.test(p)) files.push(p);
+};
+for (const r of roots) if (existsSync(r)) visit(r, false);
+
+let bad = 0;
+for (const f of files.sort()) {
+  for (const h of findAll(readFileSync(f, 'utf8'), RE)) {
+    bad++;
+    console.error(`${rel(f)}:${h.line}:${h.col}  "${h.match}": GladOS's old brain is removed from FounderOS (M07 §10)`);
+  }
+}
+for (const r of routeHits) {
+  bad++;
+  console.error(`${rel(r)}: the /database, /knowledge and /drift routes are removed (M07-B11); Brain lives at /brain`);
+}
+if (bad) {
+  console.error(`no-gbrain: ${bad} hit${bad === 1 ? '' : 's'}`);
+  process.exit(1);
+}
+console.log(`no-gbrain: ok (${files.length} files)`);

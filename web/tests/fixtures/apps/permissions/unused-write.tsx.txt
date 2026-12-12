@@ -1,0 +1,6 @@
+// P-05 fixture: a module that only reads Usage but declares write:usage too.
+import { api } from '@/api/client';
+
+export function read() {
+  return api.GET('/api/v1/fos/usage/summary', {} as never);
+}

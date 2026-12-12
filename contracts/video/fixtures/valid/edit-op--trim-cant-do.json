@@ -1,0 +1,12 @@
+{
+  "id": "0193a1b2-c3d4-7e5f-8a6b-000000000e02",
+  "version_id": "0193a1b2-c3d4-7e5f-8a6b-000000000e00",
+  "base_timeline_rev": 3,
+  "kind": "trim",
+  "range": { "from_ms": 0, "to_ms": 2000 },
+  "anchor": { "type": "item", "item_id": "intro" },
+  "args": { "edge": "end" },
+  "status": "cant_do",
+  "job_id": "5f0c6d2e-8b1a-4c3d-9e7f-000000000e03",
+  "author": { "kind": "agent", "id": "5f0c6d2e-8b1a-4c3d-9e7f-000000000200" }
+}

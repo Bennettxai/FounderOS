@@ -1,0 +1,2 @@
+desktop/backend-go/internal/founderos/platform/secrets.go
+web/src/lib/mfa.ts

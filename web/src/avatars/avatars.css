@@ -1,0 +1,272 @@
+/* W05 agent avatars (spec/v2/workstreams/W05-agents.md §3.1, §3.2).
+   FounderOS code, the second exception to run rule 5: drawn only with kit
+   tokens and moved only with kit motion tokens.
+   - Colour: the body is a kit categorical token (--g-cat-*), features are
+     the kit's inverse ink, and shade and light are mixes of those tokens.
+   - Motion: durations are var(--dur-*) or var(--loop-*), easing is
+     var(--ease*), and only transform and opacity animate; opacity only on
+     leaves (the glyphs: spark, "z", speech, alert). motion.test.ts checks it.
+   - State: the root's data-state picks the parts and the loop. React only
+     changes that attribute at a stream or tool start or end.
+   - Budget: data-offscreen (one shared IntersectionObserver), a hidden tab
+     (:root[data-av-hidden]) and data-loop="hold" (past 40 idle loops) pause
+     or hold the loops. Reduced motion runs nothing and shows still poses. */
+
+.fav {
+  --av-body: var(--g-cat-8);
+  --av-feature: var(--g-ink-inverse);
+  --av-shade: color-mix(in srgb, var(--av-body) 72%, var(--g-ink-inverse));
+  --av-light: color-mix(in srgb, var(--av-body) 62%, var(--g-ink));
+  --av-face: var(--av-feature);
+  --av-phase: 0;
+  --av-blink: 2;
+}
+.fav .fav-svg[data-face-tone='light'] {
+  --av-face: var(--av-light);
+}
+.fav[data-palette='cat-7'] { --av-body: var(--g-cat-7); }
+.fav[data-palette='cat-8'] { --av-body: var(--g-cat-8); }
+.fav[data-palette='cat-9'] { --av-body: var(--g-cat-9); }
+.fav[data-palette='cat-10'] { --av-body: var(--g-cat-10); }
+.fav[data-palette='cat-11'] { --av-body: var(--g-cat-11); }
+
+.fav-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ── Paint ─────────────────────────────────────────────────────────────── */
+.fav .fav-b { fill: var(--av-body); }
+.fav .fav-s { fill: var(--av-shade); }
+.fav .fav-l { fill: var(--av-light); }
+.fav .fav-f { fill: var(--av-feature); }
+.fav .fav-ks { stroke: var(--av-shade); }
+.fav .fav-kl { stroke: var(--av-light); }
+.fav .fav-fs { stroke: var(--av-feature); }
+.fav .fav-bs { stroke: var(--av-body); }
+.fav .fav-ft { fill: var(--av-face); }
+.fav .fav-fts { stroke: var(--av-face); }
+.fav .fav-glint { fill: var(--av-body); }
+.fav .fav-g { fill: var(--g-ink); }
+.fav .fav-gs { stroke: var(--g-ink); }
+.fav .fav-gi { fill: var(--g-bg); }
+.fav .fav-gis { stroke: var(--g-ink-inverse); }
+.fav .fav-err { fill: var(--g-err); }
+.fav .fav-spark { fill: var(--g-accent); }
+.fav .fav-shadow { fill: var(--gl-drop); }
+.fav .fav-dots { stroke: var(--g-muted); visibility: hidden; }
+
+/* ── Parts per state (instant: these are not leaves, so they never fade) ── */
+.fav .fav-eyes-closed,
+.fav .fav-brows,
+.fav .fav-m-frown,
+.fav .fav-m-sleep,
+.fav .fav-m-flat,
+.fav .fav-hand {
+  visibility: hidden;
+}
+.fav .fav-m,
+.fav .fav-eye,
+.fav .fav-hand-pulse,
+.fav .fav-sway {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fav .fav-m { transform: scale(0); }
+.fav .fav-m-0 { transform: scale(1); }
+
+.fav[data-state='asleep'] .fav-eyes { visibility: hidden; }
+.fav[data-state='asleep'] .fav-eyes-closed { visibility: visible; }
+.fav[data-state='asleep'] .fav-m-0 { transform: scale(0); }
+.fav[data-state='asleep'] .fav-m-sleep { visibility: visible; }
+
+.fav[data-state='error'] .fav-brows,
+.fav[data-state='error'] .fav-m-frown { visibility: visible; }
+.fav[data-state='error'] .fav-m-0 { transform: scale(0); }
+
+.fav[data-state='waiting'] .fav-hand { visibility: visible; }
+.fav[data-state='waiting'] .fav-m-0 { transform: scale(0); }
+.fav[data-state='waiting'] .fav-m-3 { transform: scale(1); }
+
+.fav[data-state='needs_setup'] .fav-figure { opacity: 0.5; }
+.fav[data-state='needs_setup'] .fav-dots,
+.fav[data-state='needs_setup'] .fav-m-flat { visibility: visible; }
+.fav[data-state='needs_setup'] .fav-m-0 { transform: scale(0); }
+
+.fav[data-state='archived'] .fav-svg { filter: grayscale(1); }
+.fav[data-state='archived'] .fav-figure { opacity: 0.6; }
+
+/* Working: eyes look down and aside, crossing over on the kit spring. */
+.fav .fav-look {
+  transition: transform var(--dur-arrive) var(--ease-spring);
+}
+.fav[data-state='working'] .fav-look { transform: translate(1.6px, 1.9px); }
+
+/* ── Glyphs: leaves, so they cross over with opacity ─────────────────────── */
+.fav .fav-glyph {
+  opacity: 0;
+  transition: opacity var(--dur-arrive) var(--ease-spring);
+}
+.fav[data-state='working'] .fav-spark,
+.fav[data-state='asleep'] .fav-z-wrap,
+.fav[data-state='error'] .fav-alert {
+  opacity: 1;
+}
+.fav .fav-orbit {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+}
+.fav .fav-figure {
+  transform-box: view-box;
+  transform-origin: 32px 57px;
+}
+.fav .fav-z {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ── Keyframes (transform and opacity only) ──────────────────────────────── */
+@keyframes fav-breathe {
+  from { transform: scale(1); }
+  to { transform: scale(1.025); }
+}
+@keyframes fav-squash {
+  from { transform: scale(1, 1); }
+  to { transform: scale(1.04, 0.955); }
+}
+@keyframes fav-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96.5% { transform: scaleY(0.1); }
+}
+@keyframes fav-sway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+@keyframes fav-mouth {
+  0%, 21% { transform: scale(1); }
+  25%, 100% { transform: scale(0); }
+}
+@keyframes fav-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.2px); }
+}
+@keyframes fav-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes fav-pulse {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.14) rotate(-8deg); }
+}
+@keyframes fav-z {
+  0% { transform: translate(0, 0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate(2.5px, -7px); opacity: 0; }
+}
+
+/* ── Loops ─────────────────────────────────────────────────────────────────
+   Idle and asleep breathe and blink; talking, working and waiting have their
+   own loops. Phase offsets come from the agent id (--av-phase, --av-blink). */
+.fav[data-state='idle'] .fav-figure,
+.fav[data-state='talking'] .fav-figure,
+.fav[data-state='working'] .fav-figure,
+.fav[data-state='waiting'] .fav-figure {
+  animation: fav-breathe var(--loop-breathe) var(--ease) infinite alternate;
+  animation-delay: calc(var(--av-phase) * var(--loop-breathe) * -1);
+}
+.fav[data-agent-avatar='moss'][data-state='idle'] .fav-figure,
+.fav[data-agent-avatar='moss'][data-state='talking'] .fav-figure,
+.fav[data-agent-avatar='moss'][data-state='working'] .fav-figure,
+.fav[data-agent-avatar='moss'][data-state='waiting'] .fav-figure {
+  animation-name: fav-squash;
+}
+.fav[data-state='asleep'] .fav-figure {
+  animation: fav-breathe calc(var(--loop-breathe) * 1.6) var(--ease) infinite alternate;
+  animation-delay: calc(var(--av-phase) * var(--loop-breathe) * -1);
+}
+.fav[data-state='idle'] .fav-eye,
+.fav[data-state='talking'] .fav-eye,
+.fav[data-state='waiting'] .fav-eye {
+  animation: fav-blink calc(var(--loop-breathe) * var(--av-blink)) var(--ease) infinite;
+  animation-delay: calc(var(--av-phase) * var(--loop-breathe) * -2);
+}
+.fav[data-state='idle'] .fav-sway,
+.fav[data-state='asleep'] .fav-sway {
+  animation: fav-sway calc(var(--loop-breathe) * 1.5) var(--ease) infinite alternate;
+  animation-delay: calc(var(--av-phase) * var(--loop-breathe) * -1.5);
+}
+
+/* Talking: four mouth shapes at about 8 Hz, and a slight head bob. */
+.fav[data-state='talking'] .fav-m {
+  animation: fav-mouth calc(var(--dur-overlay) * 2) var(--ease) infinite;
+}
+.fav[data-state='talking'] .fav-m-1 { animation-delay: calc(var(--dur-overlay) * -0.5); }
+.fav[data-state='talking'] .fav-m-2 { animation-delay: calc(var(--dur-overlay) * -1); }
+.fav[data-state='talking'] .fav-m-3 { animation-delay: calc(var(--dur-overlay) * -1.5); }
+.fav[data-state='talking'] .fav-bob {
+  animation: fav-bob calc(var(--dur-overlay) * 4) var(--ease) infinite;
+}
+
+/* Working: a spark orbits. */
+.fav[data-state='working'] .fav-orbit {
+  animation: fav-orbit calc(var(--loop-orbit) * 2) var(--ease-melt) infinite;
+}
+
+/* Waiting: one raised hand with a slow pulse. */
+.fav[data-state='waiting'] .fav-hand-pulse {
+  animation: fav-pulse var(--loop-breathe) var(--ease) infinite;
+}
+
+/* Asleep: a small "z" rises and fades. */
+.fav[data-state='asleep'] .fav-z {
+  animation: fav-z calc(var(--loop-breathe) * 1.25) var(--ease-enter) infinite;
+}
+.fav[data-state='asleep'] .fav-z-2 { animation-delay: calc(var(--loop-breathe) * -0.6); }
+
+/* ── Size: below 32 px only blink and breathe remain (§3.1) ──────────────── */
+.fav[data-size='xs'] .fav-m,
+.fav[data-size='xs'] .fav-bob,
+.fav[data-size='xs'] .fav-orbit,
+.fav[data-size='xs'] .fav-hand-pulse,
+.fav[data-size='xs'] .fav-z,
+.fav[data-size='xs'] .fav-sway {
+  animation: none;
+}
+.fav[data-size='xs'][data-state='talking'] .fav-m-0 { transform: scale(0); }
+.fav[data-size='xs'][data-state='talking'] .fav-m-2 { transform: scale(1); }
+
+/* ── Budget ─────────────────────────────────────────────────────────────── */
+.fav[data-offscreen] *,
+:root[data-av-hidden] .fav * {
+  animation-play-state: paused !important;
+}
+.fav[data-loop='hold'][data-state='idle'] *,
+.fav[data-loop='hold'][data-state='asleep'] * {
+  animation: none !important;
+}
+
+/* ── Reduced motion: nothing runs; each state shows its still pose ───────── */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .fav *,
+  :root:not([data-motion='full']) .fav {
+    animation: none !important;
+    transition: none !important;
+  }
+  :root:not([data-motion='full']) .fav[data-state='talking'] .fav-m-0 { transform: scale(0); }
+  :root:not([data-motion='full']) .fav[data-state='talking'] .fav-m-2 { transform: scale(1); }
+  :root:not([data-motion='full']) .fav[data-state='talking'] .fav-speech { opacity: 1; }
+  :root:not([data-motion='full']) .fav[data-state='asleep'] .fav-z-wrap { opacity: 0; }
+}
+:root[data-motion='reduced'] .fav *,
+:root[data-motion='reduced'] .fav {
+  animation: none !important;
+  transition: none !important;
+}
+:root[data-motion='reduced'] .fav[data-state='talking'] .fav-m-0 { transform: scale(0); }
+:root[data-motion='reduced'] .fav[data-state='talking'] .fav-m-2 { transform: scale(1); }
+:root[data-motion='reduced'] .fav[data-state='talking'] .fav-speech { opacity: 1; }
+:root[data-motion='reduced'] .fav[data-state='asleep'] .fav-z-wrap { opacity: 0; }

@@ -1,0 +1,16 @@
+{
+  "_fixture": {
+    "source": "research/05-services.md \u00a71.3 (GET /api/health {status, live, ok?, release, degraded, warnings})",
+    "verified_live": true,
+    "recorded": "2026-11-22",
+    "note": "Verified shape: the live check runs against the local engine with auth on."
+  },
+  "status": 200,
+  "body": {
+    "status": "ok",
+    "live": true,
+    "release": "0.4.0",
+    "degraded": [],
+    "warnings": []
+  }
+}

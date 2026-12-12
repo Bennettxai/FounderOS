@@ -1,0 +1,343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/agents/events.json",
+  "title": "K7 agent, Conductor and dispatch events",
+  "$comment": "K7 v1. Events on the workspace stream. Flights start only on dispatch.accepted and end on dispatch.finished [honest]. Guests receive only dispatch.accepted and dispatch.finished for windows in their scope, never with task text, and agent.state only for agents shown in a window in their scope; never dispatch.proposed, dispatch.updated, dispatch.refused, approval.* or terminal.status [sec]. The guest set is enforced by ws/canvas-server.json's event frame.",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "type": {
+      "enum": [
+        "agent.state",
+        "dispatch.proposed",
+        "dispatch.accepted",
+        "dispatch.updated",
+        "dispatch.refused",
+        "dispatch.finished",
+        "approval.requested",
+        "approval.resolved",
+        "terminal.status"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": { "const": "agent.state" }
+        },
+        "required": ["type"]
+      },
+      "then": { "$ref": "#/$defs/agent_state" }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": { "const": "dispatch.proposed" }
+        },
+        "required": ["type"]
+      },
+      "then": { "$ref": "#/$defs/dispatch_proposed" }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": { "const": "dispatch.accepted" }
+        },
+        "required": ["type"]
+      },
+      "then": { "$ref": "#/$defs/dispatch_accepted" }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": { "const": "dispatch.updated" }
+        },
+        "required": ["type"]
+      },
+      "then": { "$ref": "#/$defs/dispatch_updated" }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": { "const": "dispatch.refused" }
+        },
+        "required": ["type"]
+      },
+      "then": { "$ref": "#/$defs/dispatch_refused" }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": { "const": "dispatch.finished" }
+        },
+        "required": ["type"]
+      },
+      "then": { "$ref": "#/$defs/dispatch_finished" }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": { "const": "approval.requested" }
+        },
+        "required": ["type"]
+      },
+      "then": { "$ref": "#/$defs/approval" }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": { "const": "approval.resolved" }
+        },
+        "required": ["type"]
+      },
+      "then": { "$ref": "#/$defs/approval_resolved" }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": { "const": "terminal.status" }
+        },
+        "required": ["type"]
+      },
+      "then": { "$ref": "#/$defs/terminal_status" }
+    }
+  ],
+  "$defs": {
+    "state": {
+      "enum": ["idle", "asleep", "talking", "working", "needs_you", "error", "done", "disabled"]
+    },
+    "state_reason": {
+      "enum": ["needs_setup", "paused", "archived"]
+    },
+    "agent": {
+      "$comment": "The agent summary.",
+      "type": "object",
+      "required": ["id", "name", "department", "role", "creature", "state"],
+      "properties": {
+        "id": { "$ref": "../common.json#/$defs/uuid" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "department": {
+          "anyOf": [
+            { "type": "string", "maxLength": 200 },
+            { "type": "null" }
+          ]
+        },
+        "role": {
+          "enum": ["conductor", "worker"]
+        },
+        "creature": {
+          "type": "object",
+          "required": ["hue_family", "seed"],
+          "properties": {
+            "hue_family": { "type": "string", "minLength": 1, "maxLength": 32 },
+            "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 }
+          }
+        },
+        "state": { "$ref": "#/$defs/state" },
+        "state_reason": { "$ref": "#/$defs/state_reason" }
+      },
+      "allOf": [
+        {
+          "$comment": "state_reason goes only with disabled (CP-B-4, CR55). There is no needs_setup state.",
+          "if": {
+            "not": {
+              "properties": {
+                "state": { "const": "disabled" }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": ["state_reason"]
+            }
+          }
+        }
+      ]
+    },
+    "agent_state": {
+      "type": "object",
+      "required": ["type", "agent_id", "state"],
+      "properties": {
+        "type": { "const": "agent.state" },
+        "at": { "$ref": "../common.json#/$defs/time" },
+        "agent_id": { "$ref": "../common.json#/$defs/uuid" },
+        "state": { "$ref": "#/$defs/state" },
+        "state_reason": { "$ref": "#/$defs/state_reason" },
+        "run_id": { "$ref": "../common.json#/$defs/uuid" }
+      },
+      "allOf": [
+        {
+          "$comment": "state_reason goes only with disabled (CP-B-4, CR55). There is no needs_setup state.",
+          "if": {
+            "not": {
+              "properties": {
+                "state": { "const": "disabled" }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": ["state_reason"]
+            }
+          }
+        }
+      ]
+    },
+    "dispatch_proposed": {
+      "type": "object",
+      "required": ["type", "dispatch_id", "from", "to", "task", "target"],
+      "properties": {
+        "type": { "const": "dispatch.proposed" },
+        "at": { "$ref": "../common.json#/$defs/time" },
+        "dispatch_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "from": { "$ref": "../common.json#/$defs/uuid" },
+        "to": { "$ref": "../common.json#/$defs/uuid" },
+        "task": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "target": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": ["window_id"],
+              "properties": {
+                "window_id": { "$ref": "../common.json#/$defs/uuid7" }
+              }
+            },
+            {
+              "type": "object",
+              "required": ["kind", "params"],
+              "properties": {
+                "kind": { "$ref": "../common.json#/$defs/window_kind" },
+                "params": { "type": "object" }
+              }
+            }
+          ]
+        },
+        "plan_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "step": { "type": "integer", "minimum": 0 },
+        "runner": {
+          "enum": ["native", "harness", "cloud"]
+        }
+      }
+    },
+    "dispatch_accepted": {
+      "type": "object",
+      "required": ["type", "dispatch_id", "receipt_id", "window_id"],
+      "properties": {
+        "type": { "const": "dispatch.accepted" },
+        "at": { "$ref": "../common.json#/$defs/time" },
+        "dispatch_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "receipt_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "window_id": { "$ref": "../common.json#/$defs/uuid7" }
+      }
+    },
+    "dispatch_updated": {
+      "type": "object",
+      "required": ["type", "dispatch_id", "attempt", "runner", "note"],
+      "properties": {
+        "type": { "const": "dispatch.updated" },
+        "at": { "$ref": "../common.json#/$defs/time" },
+        "dispatch_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "attempt": { "type": "integer", "minimum": 1 },
+        "runner": {
+          "enum": ["native", "harness", "cloud"]
+        },
+        "note": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "dispatch_refused": {
+      "type": "object",
+      "required": ["type", "dispatch_id", "reason"],
+      "properties": {
+        "type": { "const": "dispatch.refused" },
+        "at": { "$ref": "../common.json#/$defs/time" },
+        "dispatch_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "dispatch_finished": {
+      "type": "object",
+      "required": ["type", "dispatch_id", "outcome", "receipt_id"],
+      "properties": {
+        "type": { "const": "dispatch.finished" },
+        "at": { "$ref": "../common.json#/$defs/time" },
+        "dispatch_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "outcome": {
+          "enum": ["ok", "error", "cancelled"]
+        },
+        "receipt_id": {
+          "anyOf": [
+            { "$ref": "../common.json#/$defs/uuid7" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "required": ["type", "approval_id", "agent_id", "summary"],
+      "properties": {
+        "type": { "const": "approval.requested" },
+        "at": { "$ref": "../common.json#/$defs/time" },
+        "approval_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "agent_id": { "$ref": "../common.json#/$defs/uuid" },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "decision": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "kind": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "dispatch_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "window_id": { "$ref": "../common.json#/$defs/uuid7" }
+      }
+    },
+    "approval_resolved": {
+      "type": "object",
+      "required": ["type", "approval_id", "agent_id", "summary", "decision"],
+      "properties": {
+        "type": { "const": "approval.resolved" },
+        "at": { "$ref": "../common.json#/$defs/time" },
+        "approval_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "agent_id": { "$ref": "../common.json#/$defs/uuid" },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "decision": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "kind": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "dispatch_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "window_id": { "$ref": "../common.json#/$defs/uuid7" }
+      }
+    },
+    "terminal_status": {
+      "type": "object",
+      "required": ["type", "session_id", "status", "at"],
+      "properties": {
+        "type": { "const": "terminal.status" },
+        "at": { "$ref": "../common.json#/$defs/time" },
+        "session_id": { "$ref": "../common.json#/$defs/uuid" },
+        "window_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "status": {
+          "enum": ["idle", "working", "needs_attention", "finished", "exited"]
+        }
+      },
+      "$comment": "Members only (P-T-2, CR73)."
+    },
+    "guest_dispatch_accepted": {
+      "allOf": [
+        { "$ref": "#/$defs/dispatch_accepted" },
+        {
+          "not": {
+            "required": ["task"]
+          }
+        }
+      ],
+      "$comment": "What a guest receives: never task text (CP-A5)."
+    },
+    "guest_dispatch_finished": {
+      "allOf": [
+        { "$ref": "#/$defs/dispatch_finished" },
+        {
+          "not": {
+            "required": ["task"]
+          }
+        }
+      ],
+      "$comment": "What a guest receives: never task text (CP-A5)."
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "./records.schema.json",
+  "screen": "lab-top",
+  "owner": "W10",
+  "route": "/lab",
+  "phase": "P4",
+  "status": "enforced",
+  "source": {
+    "glados_sha": "35231b1b2",
+    "measured": "2026-11-24",
+    "captures": ["lab.png", "lab--full.png"],
+    "measures": "research/v2/layout-measures/gladOS/lab-top.json"
+  },
+  "viewport": {"w": 1440, "h": 900},
+  "content": {"w": 1136},
+  "states": {"ready": {"mock": "labMock:today", "capture": "lab.png"}},
+  "regions": [
+    {"id": "lab-top.band", "gladOS": [0, 0, 1136, 444]},
+    {"id": "lab-top.heroes", "parent": "lab-top.band", "row": "top", "w": 468, "gladOS": [0, 97, 468, 274]},
+    {"id": "lab-top.widgets", "parent": "lab-top.band", "row": "top", "w": 620, "gladOS": [516, 24, 620, 420]},
+    {
+      "id": "lab-top.network",
+      "parent": "lab-top.widgets",
+      "row": "cards",
+      "fixed": true,
+      "w": 302,
+      "h": 420,
+      "gladOS": [516, 24, 302, 420]
+    },
+    {
+      "id": "lab-top.breakouts",
+      "parent": "lab-top.widgets",
+      "row": "cards",
+      "fixed": true,
+      "w": 302,
+      "h": 420,
+      "gladOS": [834, 24, 302, 420]
+    }
+  ],
+  "order": [],
+  "children_order": {},
+  "gaps": {"top": 48, "cards": 16},
+  "row_align": {"top": "center"},
+  "scroll": {"page": true, "inner": []},
+  "tolerance": {"w_pts": 2.5, "h_pct": 6, "gap_px": 8, "align_px": 12, "fixed_px": 8, "keep_h_pct": 50},
+  "overrides": [],
+  "at390": null,
+  "note": "Content Lab Today, the top band only: the hero pair 468 | the widgets 620; the creator network and breakouts cards side by side, 302 x 420 each (research 01 §9). The rest of the page is D2's redesign and isn't checked."
+}

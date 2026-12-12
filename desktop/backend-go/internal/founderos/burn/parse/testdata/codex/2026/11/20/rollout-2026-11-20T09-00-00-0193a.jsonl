@@ -1,0 +1,9 @@
+{"timestamp":"2026-11-20T09:00:00.000Z","type":"session_meta","payload":{"id":"0193a","cwd":"/Users/op/.paperclip/seat-1/CANARY_CWD_c0de","originator":"codex_cli_rs","source":"cli","instructions":"CANARY_MSG_instr_4411"}}
+{"timestamp":"2026-11-20T09:01:00.000Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"CANARY_MSG_text_9b9b"}]}}
+{"timestamp":"2026-11-20T09:05:00.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1000,"cached_input_tokens":400,"output_tokens":100,"reasoning_output_tokens":20,"total_tokens":1100}},"rate_limits":{"primary":{"used_percent":12.5,"window_minutes":300,"resets_at":1795251600},"secondary":{"used_percent":40,"window_minutes":10080,"resets_at":1795651600}}}}
+{"timestamp":"2026-11-20T09:20:00.000Z","type":"response_item","payload":{"type":"function_call","name":"shell","arguments":"{\"command\":[\"cat\",\"CANARY_TOOL_IN_3c3c\"]}"}}
+{"timestamp":"2026-11-20T09:21:00.000Z","type":"response_item","payload":{"type":"function_call_output","output":"CANARY_TOOL_OUT_1d1d token_count"}}
+{"timestamp":"2026-11-20T09:30:00.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":3000,"cached_input_tokens":1000,"output_tokens":300,"total_tokens":3300}},"rate_limits":{"primary":{"used_percent":20,"window_minutes":300,"resets_at":1795251600}}}}
+{"timestamp":"2026-11-21T08:00:00.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":5000,"cached_input_tokens":2000,"output_tokens":500,"total_tokens":5500}}}}
+{"timestamp":"2026-11-21T08:01:00.000Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"primary":{"used_percent":3,"window_minutes":10080,"resets_in_seconds":3600}}}}
+{"timestamp":"2026-11-21T08:02:00.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{

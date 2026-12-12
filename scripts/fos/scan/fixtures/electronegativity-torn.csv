@@ -1,0 +1,3 @@
+issue, severity, confidence, filename, location, sample, description, url
+ted in the target application",https://github.com/doyensec/electronegativity/wiki/CSP_GLOBAL_CHECK
+OPEN_EXTERNAL_JS_CHECK,"MEDIUM","TENTATIVE","main/desktop-window.ts","50:38","void openExternalSafely(url, (u) => shell.openExternal(u));","Review the use of openExternal",https://github.com/doyensec/electronegativity/wiki/OPEN_EXTERNAL_JS_CHECK

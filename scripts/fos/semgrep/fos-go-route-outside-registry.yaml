@@ -1,0 +1,27 @@
+rules:
+  - id: fos-go-route-outside-registry
+    languages: [go]
+    severity: ERROR
+    message: >-
+      A FounderOS route registered straight on a gin router. It skips
+      platform.Routes, so it has no minimum role (the default-deny registry
+      panics only for routes it sees), no permission id, and no case in the
+      tenancy suite or the contract check. Register it with Routes.Handle or
+      Routes.Route (M12 §5.1, SPEC §0.7, SEC-15c).
+    metadata:
+      spec: W01-SEC-15c
+    paths:
+      include:
+        - "**/internal/founderos/**"
+    patterns:
+      - pattern-either:
+          - pattern: '($G : *gin.RouterGroup).$VERB(...)'
+          - pattern: '($G : *gin.Engine).$VERB(...)'
+          - pattern: '($G : gin.IRouter).$VERB(...)'
+          - pattern: '($G : gin.IRoutes).$VERB(...)'
+      - metavariable-regex:
+          metavariable: $VERB
+          regex: ^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|Any|Handle|Match|Static|StaticFS|StaticFile|StaticFileFS)$
+      # The registry's own methods are where routes are allowed to land.
+      - pattern-not-inside: |
+          func ($RS *Routes) $M(...) { ... }

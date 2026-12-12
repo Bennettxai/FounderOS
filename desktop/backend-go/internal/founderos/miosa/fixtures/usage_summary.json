@@ -1,0 +1,10 @@
+{
+  "_fixture": {
+    "source": "research/05-services.md \u00a73 (@miosa/sdk 2.0.6 types and GladOS GP/lib/compute, read 2026-11-22)",
+    "verified": false,
+    "note": "usage.current(): GET /usage/summary -> {period_start, period_end, total_credits, ...}."
+  },
+  "period_start": "2026-11-01T00:00:00Z",
+  "period_end": "2026-11-30T23:59:59Z",
+  "total_credits": 1500
+}

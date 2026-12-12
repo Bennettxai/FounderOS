@@ -1,0 +1,48 @@
+{
+ "meta": {
+  "state": "not_configured",
+  "setup": "/connections#trakyo",
+  "error": null
+ },
+ "sample": false,
+ "period": "30d",
+ "touch": "first",
+ "currency": "USD",
+ "headline": {
+  "dollars_per_click": {
+   "value": null,
+   "low_sample": false
+  },
+  "days_to_book": {
+   "value": null,
+   "low_sample": false
+  },
+  "days_to_close": {
+   "value": null,
+   "low_sample": false
+  }
+ },
+ "steps": [],
+ "deltas": {},
+ "content": [],
+ "leaderboard": [],
+ "more_count": 0,
+ "channels": [],
+ "timeseries": {
+  "interval": "day",
+  "metrics": {}
+ },
+ "no_clicks": false,
+ "sources": [
+  {
+   "slug": "trakyo",
+   "name": "Trakyo",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#trakyo",
+   "usable": false,
+   "truncated": false
+  }
+ ]
+}

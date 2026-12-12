@@ -1,0 +1,29 @@
+rules:
+  - id: fos-ts-pty-env-spread
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      A child process or PTY gets process.env (spread or whole) as its env.
+      Electron main's environment carries FounderOS's own secrets (the
+      operator secret, DSNs, NODE_OPTIONS, ELECTRON_*), and an agent in a
+      harness runs as the owner. Build a terminal or harness env only with
+      T's one env module, desktop/src/main/terminals/env.ts (an allowlist
+      plus a strip list, SPEC CR41, S §3 H1, S-H-01).
+    metadata:
+      spec: S-X-04, S-H-01, CR41
+    paths:
+      include:
+        - "desktop/src/**"
+      exclude:
+        - "desktop/src/main/terminals/env.ts"
+    patterns:
+      - pattern-either:
+          - pattern: '$F(..., {..., env: {..., ...process.env, ...}, ...}, ...)'
+          - pattern: '$O.$F(..., {..., env: {..., ...process.env, ...}, ...}, ...)'
+          - pattern: '$F(..., {..., env: process.env, ...}, ...)'
+          - pattern: '$O.$F(..., {..., env: process.env, ...}, ...)'
+          - pattern: '$F(..., {..., env: Object.assign(..., process.env, ...), ...}, ...)'
+          - pattern: '$O.$F(..., {..., env: Object.assign(..., process.env, ...), ...}, ...)'
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(spawn|spawnSync|execFile|execFileSync|fork|exec|execSync)$

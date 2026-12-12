@@ -1,0 +1,10 @@
+BusinessOS
+Copyright 2026 MIOSA LLC and BusinessOS contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It includes the Optimal Engine (optimal-engine/), also licensed under the Apache License, Version 2.0.
+
+FounderOS 2.0 is a modified version of BusinessOS. FounderOS modifications copyright the FounderOS authors.
+Files added or changed for FounderOS are marked in their headers or listed in docs/founderos/CHANGES.md.
+
+It includes the Content Lab service (services/content-lab/), a fork of CINTEL (brodyautomates/contentintel at 1b6e146); see services/content-lab/UPSTREAM.md.

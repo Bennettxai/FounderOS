@@ -1,0 +1,164 @@
+/*
+ * Home's layout (spec/modules/M01-home.md §3.1): the page box is a container,
+ * so the grid follows the space the sidebar and the chat dock leave, not the
+ * viewport (W04 §3.5 below for the columns). The tier is measured
+ * in home.tsx and written to data-tier; every card is its own container.
+ * Spacing is library tokens; colours are graph or library tokens only.
+ */
+.fos-home {
+  container: home / inline-size;
+  min-width: 0;
+}
+
+/*
+ * W04 §3.5, GladOS's grid: three columns 300 | 508 | 296 with gap 20 from a
+ * 1080 px container (GladOS fills a 1144 box at 1440); below it main on top with left and right side by side;
+ * below 640 one column, main, left, right. The main column comes first in
+ * the DOM, so a phone reads the business first.
+ */
+.fos-home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'main' 'left' 'right';
+  gap: var(--g-space-5);
+  align-items: start;
+}
+@container home (min-width: 640px) {
+  .fos-home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'main main' 'left right';
+  }
+}
+@container home (min-width: 1080px) {
+  .fos-home-grid {
+    grid-template-columns: minmax(0, 300fr) minmax(0, 508fr) minmax(0, 296fr);
+    grid-template-areas: 'left main right';
+  }
+}
+.fos-home-col {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--g-space-5);
+}
+.fos-home-col[data-col='main'] {
+  grid-area: main;
+}
+.fos-home-col[data-col='left'] {
+  grid-area: left;
+}
+.fos-home-col[data-col='right'] {
+  grid-area: right;
+}
+.fos-home-region {
+  min-width: 0;
+}
+.fos-home-heroes,
+.fos-home-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--g-space-5);
+  min-width: 0;
+}
+/* Needs you and Done today keep their height when empty (master §3.3). */
+.fos-home-pair {
+  min-height: 320px;
+}
+.fos-home-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--g-space-3);
+  min-width: 0;
+}
+@container home (max-width: 639px) {
+  .fos-home-heroes,
+  .fos-home-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Needs you and Done today keep their height when empty (master §3.3). */
+.fos-home-pair {
+  min-height: 320px;
+}
+.fos-home-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* The usage card: GladOS's 294 in every state; the kit year grid at 10 px is shorter than the card. */
+.fos-home-usage {
+  gap: var(--g-space-3);
+  min-height: 294px;
+}
+
+/* Cards keep their height across states, so the grid doesn't jump. */
+.fos-home-card {
+  container-type: inline-size;
+  min-width: 0;
+}
+[data-section='needs_you'] {
+  min-height: 220px;
+}
+[data-section='done_today'],
+[data-section='computers'] {
+  min-height: 180px;
+}
+[data-section='outputs'] {
+  min-height: 200px;
+}
+
+.fos-home-outputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--g-space-3);
+}
+@container (min-width: 520px) {
+  .fos-home-outputs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The team map stage: glyphs and edges crisp in token colours (src/graph/graph.css). */
+.fos-team-stage {
+  width: 100%;
+}
+.fos-team-hits {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.fos-team-hit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  outline: none;
+}
+.fos-team-hit > .fos-team-avatar {
+  position: absolute;
+  inset: 2px;
+  width: auto;
+  height: auto;
+}
+.fos-team-hit:focus-visible {
+  box-shadow: 0 0 0 2px var(--kg-accent);
+}
+.fos-team-stage .kg-status[data-status='paused'] {
+  fill: var(--kg-muted);
+}
+.kg-legend-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--kg-agent);
+}
+.kg-legend-dot[data-status='running'] {
+  background: var(--kg-accent);
+}
+.kg-legend-dot[data-status='needs_setup'] {
+  background: var(--kg-person);
+}
+.kg-legend-dot[data-status='error'] {
+  background: var(--g-err);
+}
+.kg-legend-dot[data-status='paused'] {
+  background: var(--kg-muted);
+}

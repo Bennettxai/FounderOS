@@ -1,0 +1,15 @@
+{
+  "_fixture": {
+    "source": "vendor docs, https://api.manychat.com/swagger (GET /fb/page/getInfo) (read for the M10 spec; not called live yet)",
+    "verified_live": false,
+    "recorded": "2026-11-22"
+  },
+  "status": 200,
+  "body": {
+    "status": "success",
+    "data": {
+      "id": 1,
+      "name": "Fixture page"
+    }
+  }
+}

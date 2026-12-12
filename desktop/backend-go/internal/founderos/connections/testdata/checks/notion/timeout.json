@@ -1,0 +1,15 @@
+{
+  "_fixture": {
+    "source": "synthetic: the service answers after the check's time limit",
+    "verified_live": false,
+    "recorded": "2026-11-22"
+  },
+  "status": 200,
+  "body": {
+    "object": "user",
+    "id": "fixture",
+    "type": "bot",
+    "bot": {}
+  },
+  "delay_ms": 1500
+}

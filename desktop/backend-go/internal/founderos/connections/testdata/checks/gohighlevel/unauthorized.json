@@ -1,0 +1,12 @@
+{
+  "_fixture": {
+    "source": "vendor docs, https://highlevel.stoplight.io/docs/integrations/ (GET /locations/{locationId}, Version 2021-07-28) (read for the M10 spec; not called live yet)",
+    "verified_live": false,
+    "recorded": "2026-11-22"
+  },
+  "status": 401,
+  "body": {
+    "statusCode": 401,
+    "message": "Invalid JWT"
+  }
+}

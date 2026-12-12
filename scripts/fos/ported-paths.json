@@ -1,0 +1,16 @@
+{
+  "$comment": "S §7.3, S-X-02, S-H-17: every folder holding code ported from Paradev or Orca, the commit each source is pinned at, and Paradev's parts that are never ported (they write into harness configs, put scripts first on PATH, or open a relay or tunnel: research 02 §2.5, S §3 H9). Read by scripts/fos/scan/ported.mjs (security-scan ported). A folder covers the files directly in it; a trailing /** covers everything below. A port outside these folders, at another commit, without its header or without a THIRD_PARTY_NOTICES.md row fails. Orca has no pinned commit because nothing is ported from it yet: pin one here, in the commit that ports the first file.",
+  "sources": {
+    "paradev": { "repo": "https://github.com/ParadevAI/Paradev", "commit": "0d1dedacf7b6bb03b37b7a34ee093bf7a2f2d701", "licence": "MIT" },
+    "orca": { "repo": "https://github.com/stablyai/orca", "commit": null, "licence": "MIT" }
+  },
+  "never_ported": ["packages/agent-setup", "packages/host-service/src/tunnel", "apps/relay"],
+  "paths": [
+    "desktop/src/main/pty-daemon/**",
+    "desktop/src/main/terminals",
+    "desktop/src/main/terminals/config",
+    "desktop/src/main/terminals/importer",
+    "desktop/src/main/terminals/ports",
+    "web/src/modules/terminals/panes/core/**"
+  ]
+}

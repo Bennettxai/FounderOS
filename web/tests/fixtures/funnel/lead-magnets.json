@@ -1,0 +1,117 @@
+{
+ "items": [
+  {
+   "id": "92972864-a688-5f37-bbb8-905f481c62e7",
+   "name": "AI agency starter kit",
+   "offer": "A 12-page kit and the offer template",
+   "live_url": "https://brody.example/ai-agency-kit",
+   "destination": "email",
+   "campaign": "YouTube Q4",
+   "status": "live",
+   "went_live_at": "2026-10-14T12:00:00Z",
+   "notes": null,
+   "created_by": null,
+   "created_at": "2026-10-09T12:00:00Z",
+   "updated_at": "2026-10-14T12:00:00Z",
+   "captures": {
+    "state": "tracked",
+    "count": 0,
+    "period": "30d"
+   }
+  },
+  {
+   "id": "6e4a9306-df29-50d3-aa39-48103ebf6be3",
+   "name": "Three offers swipe file",
+   "offer": "The three AI offers, written out",
+   "live_url": "https://brody.example/offers",
+   "destination": "email",
+   "campaign": "Instagram",
+   "status": "live",
+   "went_live_at": "2026-11-05T12:00:00Z",
+   "notes": null,
+   "created_by": null,
+   "created_at": "2026-10-31T12:00:00Z",
+   "updated_at": "2026-11-05T12:00:00Z",
+   "captures": {
+    "state": "tracked",
+    "count": 3,
+    "period": "30d"
+   }
+  },
+  {
+   "id": "5a023108-9528-55fd-b103-74afae3074d6",
+   "name": "Free audit call",
+   "offer": "A 30-minute automation audit",
+   "live_url": "https://brody.example/audit",
+   "destination": "booking",
+   "campaign": "Meta ads",
+   "status": "live",
+   "went_live_at": "2026-11-14T12:00:00Z",
+   "notes": null,
+   "created_by": null,
+   "created_at": "2026-11-09T12:00:00Z",
+   "updated_at": "2026-11-14T12:00:00Z",
+   "captures": {
+    "state": "tracked",
+    "count": 1,
+    "period": "30d"
+   }
+  },
+  {
+   "id": "38b6e310-2910-5230-879f-390be36a615f",
+   "name": "Overnight checklist",
+   "offer": "The overnight agent checklist",
+   "live_url": "https://brody.example/overnight",
+   "destination": "email",
+   "campaign": "Stories",
+   "status": "paused",
+   "went_live_at": "2026-10-24T12:00:00Z",
+   "notes": null,
+   "created_by": null,
+   "created_at": "2026-10-19T12:00:00Z",
+   "updated_at": "2026-10-24T12:00:00Z",
+   "captures": {
+    "state": "not_tracked",
+    "reason": "Captures are counted for live pages."
+   }
+  },
+  {
+   "id": "f5e4c208-cda7-5f8d-9195-7bd30a90046e",
+   "name": "Webinar replay",
+   "offer": "The founder webinar replay",
+   "live_url": "https://brody.example/webinar",
+   "destination": "booking",
+   "campaign": "Meta ads",
+   "status": "archived",
+   "went_live_at": "2026-09-14T12:00:00Z",
+   "notes": null,
+   "created_by": null,
+   "created_at": "2026-09-09T12:00:00Z",
+   "updated_at": "2026-09-14T12:00:00Z",
+   "captures": {
+    "state": "not_tracked",
+    "reason": "Captures are counted for live pages."
+   }
+  },
+  {
+   "id": "b7207fe9-8d72-587d-9b76-3f8733745337",
+   "name": "Pricing calculator",
+   "offer": "A retainer pricing sheet",
+   "live_url": null,
+   "destination": "email",
+   "campaign": null,
+   "status": "draft",
+   "went_live_at": null,
+   "notes": null,
+   "created_by": null,
+   "created_at": "2026-11-19T12:00:00Z",
+   "updated_at": "2026-11-24T12:00:00Z",
+   "captures": {
+    "state": "not_tracked",
+    "reason": "Captures are counted for live pages."
+   }
+  }
+ ],
+ "next_cursor": null,
+ "sample": true
+}

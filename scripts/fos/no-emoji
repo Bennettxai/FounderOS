@@ -1,0 +1,26 @@
+#!/usr/bin/env node
+// no-emoji (SPEC §6.15, D13): no emojis anywhere in web/src; inline stroke icons only.
+// Flags: any default-emoji code point (Emoji_Presentation, which includes flags and
+// skin tones), the emoji variation selector U+FE0F (which turns a text symbol into an
+// emoji), the keycap mark U+20E3, and any pictograph from U+1F000 up. Text symbols
+// such as the arrows and the Cmd key glyph used in shortcuts pass.
+// Usage: scripts/fos/no-emoji [paths...]
+import { readFileSync } from 'node:fs';
+import { findAll, rel, rootsFromArgs, walk } from './_scan.mjs';
+
+const EMOJI = /[\p{Emoji_Presentation}\u{FE0F}\u{20E3}]|(?=\p{Extended_Pictographic})[\u{1F000}-\u{1FFFF}]/gu;
+const hex = (s) => [...s].map((c) => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')).join(' ');
+
+const files = walk(rootsFromArgs(process.argv.slice(2)));
+let bad = 0;
+for (const f of files) {
+  for (const h of findAll(readFileSync(f, 'utf8'), EMOJI)) {
+    bad++;
+    console.error(`${rel(f)}:${h.line}:${h.col}  emoji ${hex(h.match)}: use a lucide-react stroke icon instead`);
+  }
+}
+if (bad) {
+  console.error(`no-emoji: ${bad} emoji code point${bad === 1 ? '' : 's'} found`);
+  process.exit(1);
+}
+console.log(`no-emoji: ok (${files.length} files)`);

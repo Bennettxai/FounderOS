@@ -1,0 +1,28 @@
+rules:
+  - id: fos-ts-html-injection
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      Markup written into the page outside React's escaping
+      (dangerouslySetInnerHTML, innerHTML, outerHTML, insertAdjacentHTML,
+      document.write). Any request, model or user value in it is script in the
+      app's origin, and in Electron that reaches window.fos. Render text
+      through JSX; each kept use is listed in SEMGREP_IGNORE with why its input
+      is fixed (research 06 §3.2, SEC-15c).
+    metadata:
+      spec: W01-SEC-15c
+    pattern-either:
+      - pattern: <$EL dangerouslySetInnerHTML={$X} />
+      - pattern: <$EL dangerouslySetInnerHTML={$X}>$...BODY</$EL>
+      - pattern: '{dangerouslySetInnerHTML: $X}'
+      - patterns:
+          - pattern-either:
+              - pattern: $E.innerHTML = $X
+              - pattern: $E.outerHTML = $X
+              - pattern: $E.insertAdjacentHTML($P, $X)
+              - pattern: document.write($X)
+              - pattern: document.writeln($X)
+          - pattern-not: $E.innerHTML = "..."
+          - pattern-not: $E.outerHTML = "..."
+          - pattern-not: $E.insertAdjacentHTML($P, "...")
+          - pattern-not: document.write("...")

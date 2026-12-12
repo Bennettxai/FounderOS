@@ -1,0 +1,185 @@
+{
+ "screen": "usage",
+ "glados_sha": "35231b1b27a69103f6932a7d69dbbe8191375390",
+ "measured": "2026-11-24",
+ "tool": "scripts/fos/parity/capture-gladOS.mjs",
+ "selectors": "scripts/fos/parity/gladOS-regions.json",
+ "captures": {
+  "usage--sample": {
+   "state": "ready",
+   "at": 1440,
+   "url": "/usage?sample=1",
+   "regions": [
+    "usage.header",
+    "usage.activity",
+    "usage.hero",
+    "usage.burn",
+    "usage.volume",
+    "usage.models",
+    "usage.limits",
+    "usage.plans"
+   ],
+   "measurement": {
+    "url": "/usage?sample=1",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 1418.97
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 1510.97
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 1563,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "usage.header": {
+      "id": "usage.header",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 80,
+       "w": 1144,
+       "h": 73.13
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "usage.activity": {
+      "id": "usage.activity",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 177.13,
+       "w": 1144,
+       "h": 345.44
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "usage.hero": {
+      "id": "usage.hero",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 546.56,
+       "w": 468.33,
+       "h": 250
+      },
+      "clipped": true,
+      "sticky": false,
+      "loading": false,
+      "cols": 3
+     },
+     "usage.burn": {
+      "id": "usage.burn",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 752.33,
+       "y": 546.56,
+       "w": 655.66,
+       "h": 267.69
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "usage.volume": {
+      "id": "usage.volume",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 838.25,
+       "w": 368,
+       "h": 279.03
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "usage.models": {
+      "id": "usage.models",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 652,
+       "y": 838.25,
+       "w": 368,
+       "h": 279.03
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "usage.limits": {
+      "id": "usage.limits",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 1040,
+       "y": 838.25,
+       "w": 368,
+       "h": 279.03
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "usage.plans": {
+      "id": "usage.plans",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 1204.97,
+       "w": 1144,
+       "h": 196.75
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 3
+     }
+    }
+   }
+  }
+ }
+}

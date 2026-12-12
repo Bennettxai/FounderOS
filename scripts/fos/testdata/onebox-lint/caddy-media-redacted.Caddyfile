@@ -1,0 +1,76 @@
+# onebox-lint fixture: fails caddy-media-redacted only (the media capability logged).
+# FounderOS one box (W15-10): the TLS proxy, the only thing that publishes a
+# port. One site, the public origin, in front of the Go API, which also serves
+# the web build (W15-04).
+#
+# Settings (environment, read by Caddy itself, never by the API):
+#   FOS_DOMAIN       the public host, app.<domain> when live; 127.0.0.1 for the
+#                    loopback proofs
+#   FOS_TLS          an email for Let's Encrypt when live; "internal" (Caddy's
+#                    own local CA) for the loopback proofs
+#   FOS_API_UPSTREAM where the API listens, default api:8080 (the compose
+#                    service); the process-mode smoke points it at loopback
+#   FOS_HTTP_PORT, FOS_HTTPS_PORT, FOS_CADDY_ADMIN
+#                    defaults 80, 443 and localhost:2019 (inside the
+#                    container); the process-mode smoke moves them to free
+#                    loopback ports and turns the admin API off
+#
+# HSTS: the Go server sets it in production (security_headers.go), so this
+# file adds no second one. Cookie, Authorization and Set-Cookie are redacted
+# from Caddy's access log by default; the access log also replaces the media
+# capability in /api/v1/fos/media/<token>. TestOneBoxLoopback's log_scan
+# checks both rather than trusting them.
+{
+	admin {$FOS_CADDY_ADMIN:localhost:2019}
+	http_port {$FOS_HTTP_PORT:80}
+	https_port {$FOS_HTTPS_PORT:443}
+	# Never touch the host's trust store (tls internal would try to).
+	skip_install_trust
+	# The runtime log (errors such as an upstream that went away) also
+	# records request headers: Caddy redacts Cookie and Authorization, and
+	# this drops FounderOS's own token headers and the media capability too.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			request>headers>X-Csrf-Token delete
+			request>headers>X-Fos-Operator delete
+		}
+	}
+}
+
+{$FOS_DOMAIN} {
+	tls {$FOS_TLS}
+
+	# Compress the web build and JSON; never the event stream, which must
+	# reach the browser frame by frame.
+	encode zstd gzip {
+		match {
+			header Content-Type text/html*
+			header Content-Type text/css*
+			header Content-Type text/javascript*
+			header Content-Type application/javascript*
+			header Content-Type application/json*
+			header Content-Type image/svg+xml*
+		}
+	}
+
+	reverse_proxy {$FOS_API_UPSTREAM:api:8080} {
+		# Server-sent events (notifications, chat, progress) are passed on
+		# as they're written.
+		flush_interval -1
+	}
+
+	log {
+		output stdout
+		format filter {
+			wrap json
+			request>uri regexp /media/[^/?]+ /media/REDACTED
+			request>headers>Cookie delete
+			request>headers>Authorization delete
+			request>headers>X-Csrf-Token delete
+			request>headers>X-Fos-Operator delete
+			resp_headers>Set-Cookie delete
+		}
+	}
+}

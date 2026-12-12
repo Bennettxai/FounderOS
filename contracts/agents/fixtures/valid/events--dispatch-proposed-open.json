@@ -1,0 +1,15 @@
+{
+  "type": "dispatch.proposed",
+  "at": "2026-12-11T10:00:00Z",
+  "dispatch_id": "0193a1b2-c3d4-7e5f-8a6b-000000000c02",
+  "from": "5f0c6d2e-8b1a-4c3d-9e7f-000000000201",
+  "to": "5f0c6d2e-8b1a-4c3d-9e7f-000000000200",
+  "task": "Pull last week's spend into a table",
+  "target": {
+    "kind": "table",
+    "params": { "source": "usage.spend" }
+  },
+  "plan_id": "0193a1b2-c3d4-7e5f-8a6b-000000000c03",
+  "step": 1,
+  "runner": "native"
+}

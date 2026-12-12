@@ -1,0 +1,12 @@
+{
+  "id": "desktop",
+  "name": "Desktop",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "monitor",
+  "launch": "desktop",
+  "windows": [],
+  "permissions": [],
+  "data": [],
+  "available": "yes"
+}

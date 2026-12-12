@@ -1,0 +1,80 @@
+rules:
+  - id: fos-go-file-request-path
+    mode: taint
+    languages: [go]
+    severity: ERROR
+    message: >-
+      A request value names a file the server reads, serves, writes or deletes
+      (c.File, os.ReadFile, os.Open, os.Remove ...). That is path traversal
+      unless the value is resolved (filepath.EvalSymlinks) and checked against
+      a base directory with a trailing separator, or mapped through an id the
+      server owns (research 06 F-03, F-30, SEC-15c).
+    metadata:
+      spec: W01-SEC-15c
+    pattern-sources:
+      - pattern-either:
+          - pattern: '($C : *gin.Context).Query(...)'
+          - pattern: '($C : *gin.Context).DefaultQuery(...)'
+          - pattern: '($C : *gin.Context).GetQuery(...)'
+          - pattern: '($C : *gin.Context).QueryArray(...)'
+          - pattern: '($C : *gin.Context).QueryMap(...)'
+          - pattern: '($C : *gin.Context).Param(...)'
+          - pattern: '($C : *gin.Context).PostForm(...)'
+          - pattern: '($C : *gin.Context).DefaultPostForm(...)'
+          - pattern: '($C : *gin.Context).GetPostForm(...)'
+          - pattern: '($C : *gin.Context).GetHeader(...)'
+          - pattern: '($C : *gin.Context).Cookie(...)'
+          - pattern: '($C : *gin.Context).GetRawData()'
+          - pattern: '($C : *gin.Context).Request.URL.Query()'
+          - pattern: '($C : *gin.Context).Request.URL.Path'
+          - pattern: '($C : *gin.Context).Request.FormValue(...)'
+          - pattern: '($C : *gin.Context).Request.PostFormValue(...)'
+          - pattern: '($C : *gin.Context).Request.Header.Get(...)'
+          - pattern: '($C : *gin.Context).Request.Body'
+          - pattern: '($R : *http.Request).URL.Query()'
+          - pattern: '($R : *http.Request).URL.Path'
+          - pattern: '($R : *http.Request).FormValue(...)'
+          - pattern: '($R : *http.Request).PostFormValue(...)'
+          - pattern: '($R : *http.Request).PathValue(...)'
+          - pattern: '($R : *http.Request).Header.Get(...)'
+          - pattern: '($R : *http.Request).Body'
+      - by-side-effect: true
+        patterns:
+          - pattern-either:
+              - pattern: '($C : *gin.Context).ShouldBindJSON(&$X)'
+              - pattern: '($C : *gin.Context).BindJSON(&$X)'
+              - pattern: '($C : *gin.Context).ShouldBind(&$X)'
+              - pattern: '($C : *gin.Context).Bind(&$X)'
+              - pattern: '($C : *gin.Context).ShouldBindQuery(&$X)'
+              - pattern: '($C : *gin.Context).BindQuery(&$X)'
+              - pattern: '($C : *gin.Context).ShouldBindUri(&$X)'
+              - pattern: '($C : *gin.Context).ShouldBindWith(&$X, ...)'
+          - focus-metavariable: $X
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: uuid.Parse(...)
+          - pattern: uuid.MustParse(...)
+          - pattern: strconv.Atoi(...)
+          - pattern: strconv.ParseInt(...)
+          - pattern: strconv.ParseUint(...)
+          - pattern: strconv.ParseBool(...)
+          - pattern: strconv.ParseFloat(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: '($C : *gin.Context).File($P)'
+              - pattern: '($C : *gin.Context).FileAttachment($P, ...)'
+              - pattern: '($C : *gin.Context).FileFromFS($P, ...)'
+              - pattern: http.ServeFile($W, $R, $P)
+              - pattern: os.ReadFile($P)
+              - pattern: ioutil.ReadFile($P)
+              - pattern: os.Open($P)
+              - pattern: os.OpenFile($P, ...)
+              - pattern: os.ReadDir($P)
+              - pattern: os.Create($P)
+              - pattern: os.WriteFile($P, ...)
+              - pattern: os.Remove($P)
+              - pattern: os.RemoveAll($P)
+              - pattern: os.Rename($P, ...)
+              - pattern: os.Rename($Q, $P)
+          - focus-metavariable: $P

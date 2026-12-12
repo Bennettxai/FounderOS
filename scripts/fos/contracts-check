@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# contracts-check (SPEC §7 gate step 1, CONTRACTS K0): validates every JSON
+# Schema under contracts/ and every fixture against it, offline. Valid fixtures
+# must pass, invalid ones must fail on the rule they name, every schema needs
+# both kinds, and the K2 registry must match window.json. Exits non-zero on any
+# failure. Needs Node 22.18+ and installs the runner's pinned deps on first use.
+#
+# Usage: scripts/fos/contracts-check [--contracts <dir>] [--out <report.json>]
+# Test:  node --test scripts/fos/contracts-check.test.mjs
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+PKG="$ROOT/contracts/conformance"
+
+if ! node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a === 22 && b >= 18) ? 0 : 1)'; then
+  echo "contracts-check: needs Node 22.18 or later (found $(node --version))" >&2
+  exit 2
+fi
+if [[ ! -d "$PKG/node_modules/ajv" || ! -d "$PKG/node_modules/ajv-formats" ]]; then
+  echo "contracts-check: installing the runner's pinned dependencies (npm ci)" >&2
+  npm ci --prefix "$PKG" --no-audit --no-fund --silent
+fi
+
+OUT="$(mktemp -d "${TMPDIR:-/tmp}/fos-contracts-check.XXXXXX")"
+trap 'rm -rf "$OUT"' EXIT
+# Arguments after the defaults win, so --out keeps the report somewhere lasting.
+status=0
+node "$PKG/fos-conformance.js" --offline --quiet --out "$OUT/conformance-report.json" "$@" || status=$?
+exit "$status"

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/canvas/props/terminal.json",
+  "title": "Window props: terminal (placeholder)",
+  "$comment": "Placeholder owned by T, which tightens it through the coordinator (run rule 3). Used by terminal_local and terminal_cloud. T plans {session_ids: uuid[] <= 16, layout?: WorkspaceState} (P-T-5). K1 already rules that terminal props hold session ids only, never a path, a cwd or a command line, so those keys are refused here. Until then it is permissive but capped: the K1 base, at most 32 keys, at most 8 KB.",
+  "allOf": [
+    { "$ref": "base.json" }
+  ],
+  "type": "object",
+  "maxProperties": 32,
+  "properties": {
+    "session_ids": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "$ref": "../../common.json#/$defs/uuid" }
+    },
+    "layout": { "type": "object" }
+  },
+  "propertyNames": {
+    "not": {
+      "enum": ["path", "cwd", "dir", "command", "command_line", "cmd", "args", "argv", "env", "shell"]
+    }
+  }
+}

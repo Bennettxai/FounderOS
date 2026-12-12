@@ -1,0 +1,112 @@
+{
+  "v": 1,
+  "kit": { "id": "ffmpeg_edl", "version": "1" },
+  "fps": 30,
+  "duration_frames": 600,
+  "tracks": [
+    {
+      "id": "v1",
+      "kind": "clip",
+      "name": "Video",
+      "items": [
+        {
+          "id": "clip-1",
+          "start": 0,
+          "end": 150,
+          "label": "A001.mov",
+          "source": { "file": "edl.json", "pointer": "/clips/0" },
+          "anchor": { "type": "frame" },
+          "edit": { "trim": true, "move": false, "delete": true }
+        },
+        {
+          "id": "clip-2",
+          "start": 150,
+          "end": 260,
+          "label": "A002.mov",
+          "source": { "file": "edl.json", "pointer": "/clips/1" },
+          "anchor": { "type": "frame" },
+          "edit": { "trim": true, "move": false, "delete": true }
+        },
+        {
+          "id": "clip-3",
+          "start": 260,
+          "end": 410,
+          "label": "A003.mov",
+          "source": { "file": "edl.json", "pointer": "/clips/2" },
+          "anchor": { "type": "frame" },
+          "edit": { "trim": true, "move": false, "delete": true }
+        },
+        {
+          "id": "clip-4",
+          "start": 410,
+          "end": 480,
+          "label": "A004.mov",
+          "source": { "file": "edl.json", "pointer": "/clips/3" },
+          "anchor": { "type": "frame" },
+          "edit": { "trim": true, "move": false, "delete": true }
+        },
+        {
+          "id": "clip-5",
+          "start": 480,
+          "end": 600,
+          "label": "A005.mov",
+          "source": { "file": "edl.json", "pointer": "/clips/4" },
+          "anchor": { "type": "frame" },
+          "edit": { "trim": true, "move": false, "delete": true }
+        }
+      ]
+    },
+    {
+      "id": "a1",
+      "kind": "voice",
+      "name": "Dialogue",
+      "items": [
+        {
+          "id": "dlg-1",
+          "start": 0,
+          "end": 150,
+          "label": "A001.mov audio",
+          "source": { "file": "edl.json", "pointer": "/clips/0/audio" },
+          "anchor": { "type": "item", "item_id": "clip-1" },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "dlg-2",
+          "start": 150,
+          "end": 260,
+          "label": "A002.mov audio",
+          "source": { "file": "edl.json", "pointer": "/clips/1/audio" },
+          "anchor": { "type": "item", "item_id": "clip-2" },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "dlg-3",
+          "start": 260,
+          "end": 410,
+          "label": "A003.mov audio",
+          "source": { "file": "edl.json", "pointer": "/clips/2/audio" },
+          "anchor": { "type": "item", "item_id": "clip-3" },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "dlg-4",
+          "start": 410,
+          "end": 480,
+          "label": "A004.mov audio",
+          "source": { "file": "edl.json", "pointer": "/clips/3/audio" },
+          "anchor": { "type": "item", "item_id": "clip-4" },
+          "edit": { "trim": false, "move": false, "delete": false }
+        },
+        {
+          "id": "dlg-5",
+          "start": 480,
+          "end": 600,
+          "label": "A005.mov audio",
+          "source": { "file": "edl.json", "pointer": "/clips/4/audio" },
+          "anchor": { "type": "item", "item_id": "clip-5" },
+          "edit": { "trim": false, "move": false, "delete": false }
+        }
+      ]
+    }
+  ]
+}

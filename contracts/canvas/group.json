@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/canvas/group.json",
+  "title": "K1 group",
+  "$comment": "K1 v1. A window joins a group by group_id, and moving a group is one op batch. $defs/create is the group in a group.create op; the server fills version.",
+  "type": "object",
+  "required": ["id", "space_id", "name", "z", "version"],
+  "properties": {
+    "id": { "$ref": "../common.json#/$defs/uuid7" },
+    "space_id": { "$ref": "../common.json#/$defs/uuid7" },
+    "name": { "type": "string", "maxLength": 200 },
+    "z": { "$ref": "window.json#/$defs/z" },
+    "version": { "$ref": "../common.json#/$defs/int64" }
+  },
+  "$defs": {
+    "create": {
+      "type": "object",
+      "required": ["id", "name", "z"],
+      "properties": {
+        "id": { "$ref": "../common.json#/$defs/uuid7" },
+        "space_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "name": { "type": "string", "maxLength": 200 },
+        "z": { "$ref": "window.json#/$defs/z" }
+      }
+    },
+    "patch": {
+      "$comment": "The p of a group.set op.",
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "name": { "type": "string", "maxLength": 200 },
+        "z": { "$ref": "window.json#/$defs/z" }
+      }
+    }
+  }
+}

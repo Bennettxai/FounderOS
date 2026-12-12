@@ -1,0 +1,42 @@
+rules:
+  - id: fos-go-wide-cors
+    languages: [go]
+    severity: ERROR
+    message: >-
+      CORS lets any origin in (a "*" origin, AllowAllOrigins, an
+      AllowOriginFunc that returns true, or the request's Origin echoed back
+      without a check). With cookie sessions any web page can then read API
+      responses. Allow the configured ALLOWED_ORIGINS only (research 06 §2,
+      SEC-15c).
+    metadata:
+      spec: W01-SEC-15c
+    pattern-either:
+      - pattern: 'cors.Config{..., AllowAllOrigins: true, ...}'
+      - pattern: 'cors.Config{..., AllowOrigins: []string{..., "*", ...}, ...}'
+      - pattern: |
+          $CFG.AllowAllOrigins = true
+      - patterns:
+          - pattern: 'cors.Config{..., AllowOriginFunc: $FN, ...}'
+          - metavariable-pattern:
+              metavariable: $FN
+              pattern: 'func($O string) bool { return true }'
+      - pattern: $W.Header().Set("=~/(?i)^access-control-allow-origin$/", "*")
+      - pattern: $W.Header().Add("=~/(?i)^access-control-allow-origin$/", "*")
+      - pattern: $C.Header("=~/(?i)^access-control-allow-origin$/", "*")
+      - pattern: $W.Header().Set("=~/(?i)^access-control-allow-origin$/", $C.GetHeader("Origin"))
+      - pattern: $W.Header().Set("=~/(?i)^access-control-allow-origin$/", $R.Header.Get("Origin"))
+      - pattern: $C.Header("=~/(?i)^access-control-allow-origin$/", $C.GetHeader("Origin"))
+      - pattern: $C.Header("=~/(?i)^access-control-allow-origin$/", $R.Header.Get("Origin"))
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $O := $R.Header.Get("Origin")
+                  ...
+              - pattern-inside: |
+                  $O := $C.GetHeader("Origin")
+                  ...
+          - pattern-either:
+              - pattern: $W.Header().Set("=~/(?i)^access-control-allow-origin$/", $O)
+              - pattern: $C.Header("=~/(?i)^access-control-allow-origin$/", $O)
+          - pattern-not-inside: |
+              if $COND { ... }

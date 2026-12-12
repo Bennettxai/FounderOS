@@ -1,0 +1,23 @@
+{
+  "space--grid-too-fine.json": { "rule": "K1 Space: settings.grid is 8 to 64", "path": "/settings/grid" },
+  "space--over-window-cap.json": { "rule": "K1 Space: limits.max_windows is 250 (CR52)", "path": "/limits/max_windows" },
+  "window--props-over-8kb.json": { "rule": "K1: props are at most 8 KB", "path": "/props", "keyword": "x-fos-maxBytes" },
+  "window--rect-out-of-range.json": { "rule": "K1 Encoding: coordinates are within +-1,000,000", "path": "/rect/x" },
+  "window--video-below-min.json": { "rule": "K2: video is at least 360x300 (CR69)", "path": "/rect/w" },
+  "window--video-ref-type.json": { "rule": "K2: a video window refs a media_edit (CP-V-1)", "path": "/ref/type" },
+  "window--embed-with-ref.json": { "rule": "K2: browser_embed has no ref (the URL is in props)", "path": "/ref" },
+  "window--embed-file-url.json": { "rule": "K2: browser_embed navigates http and https only", "path": "/props/url" },
+  "window--terminal-props-cwd.json": { "rule": "K1 Props: terminal props never hold a path, a cwd or a command line", "path": "/props" },
+  "window--brain-level.json": { "rule": "K2: brain props level is dial, department or documents", "path": "/props/level" },
+  "window--module-ref-id.json": { "rule": "K2: a module window's ref.id is \"<module>:<page>\"", "path": "/ref/id" },
+  "window--z-too-long.json": { "rule": "K1: z is at most 64 chars", "path": "/z" },
+  "window--id-not-v7.json": { "rule": "K1: a window id is a client-generated UUID v7", "path": "/id" },
+  "window--content-zoom.json": { "rule": "K1 Props: content_zoom is 0.5 to 2", "path": "/props/content_zoom" },
+  "window.create--no-ref.json": { "rule": "K1: ref is set at create", "path": "" },
+  "group--empty-z.json": { "rule": "K1: z is a non-empty fractional index", "path": "/z" },
+  "layout--state-closed.json": { "rule": "K1: state is normal, minimized or docked (docked means closed)", "path": "/windows/0/state" },
+  "viewport--zoom-too-far.json": { "rule": "K1 Viewport: zoom is 0.1 to 2.0", "path": "/zoom" },
+  "kind-registry--unshareable-guest-view.json": { "rule": "K2: a window that isn't shareable is omitted from a guest's view entirely", "path": "/kinds/0/guest/view" },
+  "kind-registry--reserved-shareable.json": { "rule": "K2 and D52: a reserved kind isn't shareable", "path": "/kinds/0/shareable" },
+  "kind-registry--live-cost.json": { "rule": "K2: live_cost is none, iframe, webgl, video, stream or native", "path": "/kinds/0/live_cost" }
+}

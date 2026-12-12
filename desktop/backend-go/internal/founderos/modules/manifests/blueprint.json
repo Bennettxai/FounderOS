@@ -1,0 +1,48 @@
+{
+  "id": "blueprint",
+  "name": "Blueprint",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "drafting-compass",
+  "group": "System",
+  "order": 140,
+  "routes": [
+    {
+      "path": "/blueprint",
+      "title": "Blueprint"
+    }
+  ],
+  "windows": [
+    {
+      "kind": "module",
+      "page": "map",
+      "title": "Blueprint",
+      "default": {
+        "w": 1100,
+        "h": 720
+      },
+      "min": {
+        "w": 640,
+        "h": 480
+      },
+      "live_cost": "none",
+      "shareable": false,
+      "guest_edit": []
+    }
+  ],
+  "permissions": [
+    "read:blueprint",
+    "read:graph",
+    "write:blueprint"
+  ],
+  "data": [
+    "blueprint",
+    "graph"
+  ],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "blueprint",
+    "setup": [],
+    "private": false
+  }
+}

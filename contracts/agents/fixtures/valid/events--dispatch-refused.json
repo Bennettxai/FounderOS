@@ -1,0 +1,6 @@
+{
+  "type": "dispatch.refused",
+  "at": "2026-12-11T10:00:00Z",
+  "dispatch_id": "0193a1b2-c3d4-7e5f-8a6b-000000000c06",
+  "reason": "No agent in Sales can use the browser."
+}

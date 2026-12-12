@@ -1,0 +1,796 @@
+{
+ "meta": {
+  "state": "ready",
+  "setup": null,
+  "error": null
+ },
+ "sample": true,
+ "period": "90d",
+ "touch": "first",
+ "currency": "USD",
+ "headline": {
+  "dollars_per_click": {
+   "value": 3.24,
+   "low_sample": false
+  },
+  "days_to_book": {
+   "value": 6.2,
+   "low_sample": false
+  },
+  "days_to_close": {
+   "value": 19.4,
+   "low_sample": false
+  }
+ },
+ "steps": [
+  {
+   "metric": "clicks",
+   "label": "Clicks",
+   "value": 34933,
+   "rate_from_prev": null
+  },
+  {
+   "metric": "visits",
+   "label": "Visits",
+   "value": 25928,
+   "rate_from_prev": {
+    "label": "visit",
+    "value": 0.742220822717774,
+    "low_sample": false,
+    "money": false
+   }
+  },
+  {
+   "metric": "forms",
+   "label": "Forms",
+   "value": 1483,
+   "rate_from_prev": {
+    "label": "opt in",
+    "value": 0.057196852823202714,
+    "low_sample": false,
+    "money": false
+   }
+  },
+  {
+   "metric": "bookings",
+   "label": "Bookings",
+   "value": 170,
+   "rate_from_prev": {
+    "label": "book",
+    "value": 0.11463250168577209,
+    "low_sample": false,
+    "money": false
+   }
+  },
+  {
+   "metric": "revenue",
+   "label": "Revenue",
+   "value": 113162,
+   "rate_from_prev": {
+    "label": "close",
+    "value": 0.3118,
+    "low_sample": false,
+    "money": false
+   }
+  }
+ ],
+ "deltas": {
+  "bookings": 18,
+  "clicks": 12.4,
+  "forms": -3.1,
+  "revenue": 22.5,
+  "visits": 9.8
+ },
+ "content": [
+  {
+   "key": "ci_01",
+   "id": "ci_01",
+   "name": "How I built an AI agency in 90 days",
+   "type": "youtube",
+   "channel": "YouTube",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 8424,
+   "visits": 6507,
+   "forms": 491,
+   "bookings": 65,
+   "revenue": 49680,
+   "share": 0.439,
+   "rates": {
+    "optin": {
+     "value": 0.0755,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.1324,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 5.8974,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_02",
+   "id": "ci_02",
+   "name": "3 AI offers that sell themselves",
+   "type": "instagram",
+   "channel": "Instagram",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 5967,
+   "visits": 4455,
+   "forms": 259,
+   "bookings": 30,
+   "revenue": 16740,
+   "share": 0.1479,
+   "rates": {
+    "optin": {
+     "value": 0.0581,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.1158,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 2.8054,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_03",
+   "id": "ci_03",
+   "name": "Meta ad 4: the audit offer",
+   "type": "meta_ad",
+   "channel": "Meta ads",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 5346,
+   "visits": 3564,
+   "forms": 192,
+   "bookings": 24,
+   "revenue": 13770,
+   "share": 0.1217,
+   "rates": {
+    "optin": {
+     "value": 0.0539,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.125,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 2.5758,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_04",
+   "id": "ci_04",
+   "name": "Claude Code for founders",
+   "type": "youtube",
+   "channel": "YouTube",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 3915,
+   "visits": 2970,
+   "forms": 173,
+   "bookings": 22,
+   "revenue": 12960,
+   "share": 0.1145,
+   "rates": {
+    "optin": {
+     "value": 0.0582,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.1272,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 3.3103,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_05",
+   "id": "ci_05",
+   "name": "The overnight checklist reel",
+   "type": "instagram",
+   "channel": "Instagram",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 2646,
+   "visits": 1944,
+   "forms": 108,
+   "bookings": 11,
+   "revenue": 5670,
+   "share": 0.0501,
+   "rates": {
+    "optin": {
+     "value": 0.0556,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.1019,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 2.1429,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_06",
+   "id": "ci_06",
+   "name": "newsletter.example",
+   "type": "referrer",
+   "channel": "Referrer",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 1647,
+   "visits": 1404,
+   "forms": 76,
+   "bookings": 8,
+   "revenue": 5130,
+   "share": 0.0453,
+   "rates": {
+    "optin": {
+     "value": 0.0541,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.1053,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 3.1148,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_07",
+   "id": "ci_07",
+   "name": "My client onboarding system",
+   "type": "youtube",
+   "channel": "YouTube",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 1458,
+   "visits": 1107,
+   "forms": 54,
+   "bookings": 5,
+   "revenue": 3240,
+   "share": 0.0286,
+   "rates": {
+    "optin": {
+     "value": 0.0488,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.0926,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 2.2222,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "_rest",
+   "id": null,
+   "name": "Everything else, 3 more",
+   "type": "",
+   "channel": "",
+   "published_at": null,
+   "clicks": 5530,
+   "visits": 3977,
+   "forms": 130,
+   "bookings": 5,
+   "revenue": 5972,
+   "share": 0.0528,
+   "rates": {
+    "optin": {
+     "value": null,
+     "low_sample": false
+    },
+    "booking": {
+     "value": null,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": null,
+     "low_sample": false
+    }
+   },
+   "remainder": true
+  }
+ ],
+ "leaderboard": [
+  {
+   "key": "ci_01",
+   "id": "ci_01",
+   "name": "How I built an AI agency in 90 days",
+   "type": "youtube",
+   "channel": "YouTube",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 8424,
+   "visits": 6507,
+   "forms": 491,
+   "bookings": 65,
+   "revenue": 49680,
+   "share": 0.439,
+   "rates": {
+    "optin": {
+     "value": 0.0755,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.1324,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 5.8974,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_02",
+   "id": "ci_02",
+   "name": "3 AI offers that sell themselves",
+   "type": "instagram",
+   "channel": "Instagram",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 5967,
+   "visits": 4455,
+   "forms": 259,
+   "bookings": 30,
+   "revenue": 16740,
+   "share": 0.1479,
+   "rates": {
+    "optin": {
+     "value": 0.0581,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.1158,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 2.8054,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_03",
+   "id": "ci_03",
+   "name": "Meta ad 4: the audit offer",
+   "type": "meta_ad",
+   "channel": "Meta ads",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 5346,
+   "visits": 3564,
+   "forms": 192,
+   "bookings": 24,
+   "revenue": 13770,
+   "share": 0.1217,
+   "rates": {
+    "optin": {
+     "value": 0.0539,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.125,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 2.5758,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_04",
+   "id": "ci_04",
+   "name": "Claude Code for founders",
+   "type": "youtube",
+   "channel": "YouTube",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 3915,
+   "visits": 2970,
+   "forms": 173,
+   "bookings": 22,
+   "revenue": 12960,
+   "share": 0.1145,
+   "rates": {
+    "optin": {
+     "value": 0.0582,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.1272,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 3.3103,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_05",
+   "id": "ci_05",
+   "name": "The overnight checklist reel",
+   "type": "instagram",
+   "channel": "Instagram",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 2646,
+   "visits": 1944,
+   "forms": 108,
+   "bookings": 11,
+   "revenue": 5670,
+   "share": 0.0501,
+   "rates": {
+    "optin": {
+     "value": 0.0556,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.1019,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 2.1429,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_06",
+   "id": "ci_06",
+   "name": "newsletter.example",
+   "type": "referrer",
+   "channel": "Referrer",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 1647,
+   "visits": 1404,
+   "forms": 76,
+   "bookings": 8,
+   "revenue": 5130,
+   "share": 0.0453,
+   "rates": {
+    "optin": {
+     "value": 0.0541,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.1053,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 3.1148,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_07",
+   "id": "ci_07",
+   "name": "My client onboarding system",
+   "type": "youtube",
+   "channel": "YouTube",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 1458,
+   "visits": 1107,
+   "forms": 54,
+   "bookings": 5,
+   "revenue": 3240,
+   "share": 0.0286,
+   "rates": {
+    "optin": {
+     "value": 0.0488,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.0926,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 2.2222,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_08",
+   "id": "ci_08",
+   "name": "Carousel: five tools",
+   "type": "instagram",
+   "channel": "Instagram",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 1134,
+   "visits": 810,
+   "forms": 30,
+   "bookings": 3,
+   "revenue": 1620,
+   "share": 0.0143,
+   "rates": {
+    "optin": {
+     "value": 0.037,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.1,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 1.4286,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_09",
+   "id": "ci_09",
+   "name": "Podcast guest spot",
+   "type": "custom",
+   "channel": "Podcasts",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 702,
+   "visits": 540,
+   "forms": 22,
+   "bookings": 3,
+   "revenue": 0,
+   "share": 0,
+   "rates": {
+    "optin": {
+     "value": 0.0407,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0.1364,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 0,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  },
+  {
+   "key": "ci_10",
+   "id": "ci_10",
+   "name": "Meta ad 7: webinar",
+   "type": "meta_ad",
+   "channel": "Meta ads",
+   "published_at": "2026-09-01T00:00:00Z",
+   "clicks": 810,
+   "visits": 486,
+   "forms": 8,
+   "bookings": 0,
+   "revenue": 0,
+   "share": 0,
+   "rates": {
+    "optin": {
+     "value": 0.0165,
+     "low_sample": false
+    },
+    "booking": {
+     "value": 0,
+     "low_sample": false
+    },
+    "click_to_cash": {
+     "value": 0,
+     "low_sample": false
+    }
+   },
+   "remainder": false
+  }
+ ],
+ "more_count": 3,
+ "channels": [
+  {
+   "key": "src_yt",
+   "name": "YouTube",
+   "type": "youtube",
+   "content_count": 3,
+   "unique_leads": 646,
+   "clicks": 13797,
+   "bookings": 92,
+   "revenue": 65880,
+   "booked_rate": {
+    "value": 0.1281,
+    "low_sample": false
+   },
+   "dollars_per_click": {
+    "value": 4.7749510763209395,
+    "low_sample": false
+   }
+  },
+  {
+   "key": "src_ig",
+   "name": "Instagram",
+   "type": "instagram",
+   "content_count": 3,
+   "unique_leads": 357,
+   "clicks": 9747,
+   "bookings": 44,
+   "revenue": 24030,
+   "booked_rate": {
+    "value": 0.1108,
+    "low_sample": false
+   },
+   "dollars_per_click": {
+    "value": 2.4653739612188366,
+    "low_sample": false
+   }
+  },
+  {
+   "key": "src_meta",
+   "name": "Meta ads",
+   "type": "meta_ad",
+   "content_count": 2,
+   "unique_leads": 180,
+   "clicks": 6156,
+   "bookings": 24,
+   "revenue": 13770,
+   "booked_rate": {
+    "value": 0.12,
+    "low_sample": false
+   },
+   "dollars_per_click": {
+    "value": 2.236842105263158,
+    "low_sample": false
+   }
+  },
+  {
+   "key": "src_ref",
+   "name": "Referrer",
+   "type": "referrer",
+   "content_count": 1,
+   "unique_leads": 68,
+   "clicks": 1647,
+   "bookings": 8,
+   "revenue": 5130,
+   "booked_rate": {
+    "value": 0.1053,
+    "low_sample": false
+   },
+   "dollars_per_click": {
+    "value": 3.1147540983606556,
+    "low_sample": false
+   }
+  },
+  {
+   "key": "src_pod",
+   "name": "Podcasts",
+   "type": "custom",
+   "content_count": 1,
+   "unique_leads": 20,
+   "clicks": 702,
+   "bookings": 3,
+   "revenue": 0,
+   "booked_rate": {
+    "value": 0.1364,
+    "low_sample": false
+   },
+   "dollars_per_click": {
+    "value": 0,
+    "low_sample": false
+   }
+  }
+ ],
+ "timeseries": {
+  "interval": "week",
+  "metrics": {
+   "bookings": [
+    17,
+    20,
+    21,
+    19,
+    16,
+    14,
+    15,
+    18,
+    21,
+    22,
+    20,
+    17,
+    15
+   ],
+   "clicks": [
+    2800,
+    3376,
+    3538,
+    3183,
+    2602,
+    2256,
+    2427,
+    3008,
+    3580,
+    3731,
+    3368,
+    2788,
+    2449
+   ],
+   "forms": [
+    126,
+    152,
+    159,
+    143,
+    117,
+    102,
+    109,
+    135,
+    161,
+    168,
+    152,
+    125,
+    110
+   ],
+   "revenue": [
+    11900,
+    14349,
+    15035,
+    13528,
+    11060,
+    9587,
+    10315,
+    12783,
+    15213,
+    15856,
+    14316,
+    11848,
+    10410
+   ],
+   "visits": [
+    2100,
+    2532,
+    2653,
+    2387,
+    1952,
+    1692,
+    1820,
+    2256,
+    2685,
+    2798,
+    2526,
+    2091,
+    1837
+   ]
+  }
+ },
+ "no_clicks": false,
+ "sources": [
+  {
+   "slug": "trakyo",
+   "name": "Trakyo",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#trakyo",
+   "usable": false,
+   "truncated": false
+  }
+ ]
+}

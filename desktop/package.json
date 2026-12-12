@@ -1,0 +1,90 @@
+{
+  "name": "founderos-desktop",
+  "productName": "FounderOS",
+  "version": "1.0.9",
+  "description": "FounderOS desktop app",
+  "main": ".vite/build/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "electron-forge start",
+    "package": "electron-forge package",
+    "premake": "node scripts/rebuild-dmg-native.cjs && npm run build:all",
+    "make": "electron-forge make",
+    "publish": "electron-forge publish",
+    "lint": "tsc --noEmit",
+    "test": "tsx --test \"src/**/*.test.ts\" \"tests/**/*.test.ts\"",
+    "test:harness-threats": "node scripts/harness-threats.mjs",
+    "test:electron": "npm run build:dev && playwright test -c tests/electron/playwright.config.ts",
+    "test:packaged": "playwright test -c tests/electron/packaged/playwright.config.ts",
+    "build:dev": "vite build -c vite.pty-daemon.config.ts && vite build -c vite.main.config.ts --mode development && vite build -c vite.preload.config.ts --mode development && FOS_PRELOAD_ENTRY=src/preload/desktop.ts vite build -c vite.preload.config.ts --mode development",
+    "rebuild:native": "electron-rebuild -f -o better-sqlite3,node-pty,canvas",
+    "check:native": "ELECTRON_RUN_AS_NODE=1 electron scripts/check-native.cjs",
+    "test:engine-key": "tsx --test src/main/engine/credential-key.test.ts",
+    "smoke:primitives": "../scripts/smoke-packaged-primitives.sh",
+    "release:metadata": "node scripts/generate-updater-metadata.mjs",
+    "release:upload-metadata": "node scripts/upload-updater-metadata.mjs",
+    "build:frontend": "./scripts/build-frontend.sh",
+    "build:backend": "./scripts/build-backend.sh",
+    "build:engine": "FOS_BUILD_ENGINE=1 ./scripts/stage-engine.sh",
+    "generate:icons": "node scripts/generate-icons.js",
+    "build:all": "npm run build:frontend && npm run build:backend && npm run build:engine && npm run stage:pty-daemon",
+    "build:pty-daemon": "vite build -c vite.pty-daemon.config.ts",
+    "stage:pty-daemon": "./scripts/stage-pty-daemon.sh"
+  },
+  "keywords": [
+    "founderos",
+    "desktop",
+    "electron"
+  ],
+  "author": {
+    "name": "FounderOS"
+  },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@electron-forge/cli": "^8.0.1",
+    "@electron-forge/maker-deb": "^8.0.1",
+    "@electron-forge/maker-dmg": "^8.0.1",
+    "@electron-forge/maker-rpm": "^8.0.1",
+    "@electron-forge/maker-squirrel": "^8.0.1",
+    "@electron-forge/maker-zip": "^8.0.1",
+    "@electron-forge/plugin-auto-unpack-natives": "^8.0.1",
+    "@electron-forge/plugin-fuses": "8.0.1",
+    "@electron-forge/plugin-vite": "^8.0.1",
+    "@electron-forge/publisher-github": "^8.0.1",
+    "@electron/fuses": "2.1.3",
+    "@electron/rebuild": "^4.2.1",
+    "@playwright/test": "^1.65.1",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/js-yaml": "4.0.9",
+    "@types/node": "^24.9.0",
+    "canvas": "^3.2.3",
+    "electron": "45.4.1",
+    "tsx": "^4.23.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.8"
+  },
+  "dependencies": {
+    "@xterm/addon-serialize": "0.14.0",
+    "@xterm/headless": "6.0.0",
+    "better-sqlite3": "^13.2.0",
+    "electron-squirrel-startup": "^1.0.0",
+    "electron-store": "^8.1.0",
+    "electron-updater": "^6.1.7",
+    "js-yaml": "4.3.2",
+    "node-pty": "^1.1.0",
+    "smol-toml": "1.9.1"
+  },
+  "allowScripts": {
+    "electron@45.4.1": true,
+    "better-sqlite3@13.2.0": true,
+    "canvas@3.2.3": true,
+    "node-pty@1.1.0": true,
+    "fs-xattr@0.3.1": true,
+    "macos-alias@0.2.12": true,
+    "electron-winstaller@5.4.0": true,
+    "fsevents@2.3.3": true,
+    "esbuild@0.28.1": true
+  }
+}

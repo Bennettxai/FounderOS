@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/conformance/schemas/profile.json",
+  "title": "Conformance profile",
+  "$comment": "K0: the profile names the K sections a server claims. FounderOS claims all of them; another server may claim a subset, and the report says which ones it claimed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "name", "claims"],
+  "properties": {
+    "v": { "const": 1 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8", "K9", "K10"]
+      }
+    },
+    "notes": { "type": "string", "maxLength": 2000 }
+  }
+}

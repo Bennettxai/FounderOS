@@ -1,0 +1,55 @@
+/* The engine's perf page (bench.tsx, test builds only). Kit tokens only, like the rest of the canvas. */
+.cv-bench-page {
+  position: fixed;
+  inset: 0;
+  background: var(--canvas-ground);
+}
+.cv-bench-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+.cv-bench-term {
+  padding: 4px;
+  box-sizing: border-box;
+}
+.cv-bench-snap {
+  margin: 0;
+  padding: 8px;
+  font: 11px/1.3 Menlo, monospace;
+  color: var(--g-muted);
+  white-space: pre;
+  overflow: hidden;
+}
+.cv-bench-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  color: var(--g-ink);
+}
+.cv-bench-card small {
+  color: var(--g-muted);
+}
+.cv-bench-body {
+  padding: 10px;
+  color: var(--g-ink);
+  overflow: hidden;
+}
+.cv-bench-body p,
+.cv-bench-body h1 {
+  margin: 0 0 6px;
+  font-size: var(--g-fs-cap);
+}
+.cv-bench-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 40px;
+}
+.cv-bench-spark span {
+  flex: 1;
+  background: var(--g-accent);
+}

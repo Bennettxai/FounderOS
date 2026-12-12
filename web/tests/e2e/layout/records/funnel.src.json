@@ -1,0 +1,133 @@
+{
+  "screen": "funnel",
+  "owner": "W11",
+  "route": "/funnel",
+  "phase": "P4",
+  "status": "enforced",
+  "note": "Row 1: 271 | 562 | 271. Row 2: 853 | 271. Row 3: half | half. The not-set-up grid is identical, every card in place (research 01 §10, master §3.3).",
+  "captures": [
+    "funnel.png",
+    "funnel--full.png",
+    "funnel--not-set-up.png"
+  ],
+  "states": {
+    "ready": {
+      "mock": "funnelMock:ready",
+      "capture": "funnel.png"
+    },
+    "not_set_up": {
+      "mock": "funnelMock:not_set_up",
+      "keeps": "ready",
+      "capture": "funnel--not-set-up.png"
+    }
+  },
+  "regions": [
+    {
+      "id": "funnel.tabs"
+    },
+    {
+      "id": "funnel.title"
+    },
+    {
+      "id": "funnel.touches",
+      "row": "r1",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "funnel.leads",
+      "row": "r1",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "funnel.new-leads",
+      "parent": "funnel.leads"
+    },
+    {
+      "id": "funnel.converted",
+      "parent": "funnel.leads"
+    },
+    {
+      "id": "funnel.revenue",
+      "row": "r1",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "funnel.pipeline",
+      "row": "r2",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "funnel.insight",
+      "row": "r2",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "funnel.links",
+      "row": "r3",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "funnel.channels",
+      "row": "r3",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "funnel.sources"
+    }
+  ],
+  "order": [
+    [
+      "funnel.tabs"
+    ],
+    [
+      "funnel.title"
+    ],
+    [
+      "funnel.touches",
+      "funnel.leads",
+      "funnel.revenue"
+    ],
+    [
+      "funnel.pipeline",
+      "funnel.insight"
+    ],
+    [
+      "funnel.links",
+      "funnel.channels"
+    ],
+    [
+      "funnel.sources"
+    ]
+  ],
+  "children_order": {
+    "funnel.leads": [
+      "funnel.new-leads",
+      "funnel.converted"
+    ]
+  },
+  "gaps": {
+    "r1": "measure",
+    "r2": "measure",
+    "r3": "measure"
+  },
+  "scroll": {
+    "page": true,
+    "inner": []
+  },
+  "overrides": [],
+  "at390": null
+}

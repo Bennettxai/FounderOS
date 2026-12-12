@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/canvas/layout.json",
+  "title": "K1 layout",
+  "$comment": "K1 v1 (CP-C-5). A saved arrangement: positions only, never content. Applying it moves the windows it names, packs any others to the right, never closes a window, and skips windows that no longer exist. Served over HTTP.",
+  "type": "object",
+  "required": ["id", "space_id", "name", "windows", "created_by", "updated_at"],
+  "properties": {
+    "id": { "$ref": "../common.json#/$defs/uuid7" },
+    "space_id": { "$ref": "../common.json#/$defs/uuid7" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "windows": {
+      "type": "array",
+      "maxItems": 250,
+      "items": {
+        "type": "object",
+        "required": ["window_id", "rect", "state", "z"],
+        "properties": {
+          "window_id": { "$ref": "../common.json#/$defs/uuid7" },
+          "rect": { "$ref": "../common.json#/$defs/rect" },
+          "state": {
+            "enum": ["normal", "minimized", "docked"]
+          },
+          "z": { "$ref": "window.json#/$defs/z" }
+        }
+      }
+    },
+    "created_by": { "$ref": "../common.json#/$defs/actor_ref" },
+    "updated_at": { "$ref": "../common.json#/$defs/time_http" }
+  }
+}

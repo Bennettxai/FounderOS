@@ -1,0 +1,19 @@
+{
+  "t": "op",
+  "op_id": "0193a1b2-c3d4-7e5f-8a6b-000000000801",
+  "base_seq": 41,
+  "ops": [
+    {
+      "k": "win.create",
+      "window": {
+        "id": "0193a1b2-c3d4-7e5f-8a6b-000000000800",
+        "kind": "notes",
+        "ref": { "type": "notes_doc", "id": "0193a1b2-c3d4-7e5f-8a6b-000000000307" },
+        "rect": { "x": 10, "y": 20, "w": 400, "h": 480 },
+        "z": "a2",
+        "title": "Plan",
+        "props": {}
+      }
+    }
+  ]
+}

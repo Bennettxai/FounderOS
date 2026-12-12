@@ -1,0 +1,29 @@
+rules:
+  - id: fos-ts-wide-cors
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      CORS lets any origin in (enableCors() with no options, origin true or
+      "*", or a "*" Access-Control-Allow-Origin header). Name the allowed
+      origins; in production Content Lab allows none (research 06 §3.2,
+      SEC-15c).
+    metadata:
+      spec: W01-SEC-15c
+    pattern-either:
+      - pattern: $APP.enableCors()
+      - pattern: '$APP.enableCors({..., origin: true, ...})'
+      - pattern: '$APP.enableCors({..., origin: "*", ...})'
+      - pattern: '$APP.enableCors({..., origin: ["*"], ...})'
+      - pattern: 'NestFactory.create(..., {..., cors: true, ...})'
+      - pattern: 'NestFactory.create(..., {..., cors: {..., origin: true, ...}, ...})'
+      - pattern: 'NestFactory.create(..., {..., cors: {..., origin: "*", ...}, ...})'
+      - pattern: '$APP.register($PLUGIN, {..., origin: true, ...})'
+      - pattern: '$APP.register($PLUGIN, {..., origin: "*", ...})'
+      - pattern: cors()
+      - pattern: 'cors({..., origin: true, ...})'
+      - pattern: 'cors({..., origin: "*", ...})'
+      - pattern: $RES.setHeader("=~/(?i)^access-control-allow-origin$/", "*")
+      - pattern: $RES.header("=~/(?i)^access-control-allow-origin$/", "*")
+      - pattern: $RES.set("=~/(?i)^access-control-allow-origin$/", "*")
+      - pattern: $RES.setHeader("=~/(?i)^access-control-allow-origin$/", $REQ.headers.origin)
+      - pattern: $RES.header("=~/(?i)^access-control-allow-origin$/", $REQ.headers.origin)

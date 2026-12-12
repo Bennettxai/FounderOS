@@ -1,0 +1,29 @@
+{
+  "$comment": "S-I-01 (S §4 I1, T §3.12): the only files the importer may open, per source, relative to home (`*` is one path segment, `**/` any depth of folders). `read` files are opened read-only once, at most the importer's byte cap; `sqlite` files are opened with mode=ro and query_only, for the importer's fixed statements only. Anything else is refused before open, and never-read.json wins over this list. The detector and disk sources open no file: they list folders and run hardened git (I5). `repo` is a project's config files at its root (T §3.7).",
+  "paradev": {
+    "read": [".paradev/app-state.json"],
+    "sqlite": [".paradev/host/*/host.db", ".paradev/local.db"]
+  },
+  "orca": {
+    "read": ["Library/Application Support/Orca/orca-profile-index.json", "Library/Application Support/Orca/profiles/*/orca-data.json"],
+    "sqlite": []
+  },
+  "detector": { "read": [], "sqlite": [] },
+  "disk": { "read": [], "sqlite": [] },
+  "repo": {
+    "read": [
+      "**/.paradev/config.toml",
+      "**/.paradev/config.local.toml",
+      "**/.paradev/config.json",
+      "**/.paradev/config.local.json",
+      "**/.superset/config.json",
+      "**/.superset/config.local.json",
+      "**/orca.yaml",
+      "**/.paradev/setup.sh",
+      "**/.paradev/teardown.sh",
+      "**/.paradev/run.sh",
+      "**/.paradev/ports.json"
+    ],
+    "sqlite": []
+  }
+}

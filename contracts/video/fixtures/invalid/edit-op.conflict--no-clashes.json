@@ -1,0 +1,5 @@
+{
+  "error": { "code": "conflict", "message": "x" },
+  "current_rev": 7,
+  "clashing_op_ids": []
+}

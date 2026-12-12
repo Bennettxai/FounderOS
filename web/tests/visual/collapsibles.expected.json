@@ -1,0 +1,23 @@
+{
+  "about": "The 19 users of glass-collapse (W03 §5.6): each with its route, the URL and fixture that show it, the steps that bring it on screen, and a selector for its panels. collapsibles.vis.ts fails when a listed user isn't found. A user no FounderOS screen renders yet is listed as absent, with the source check that proves it; the test fails the day a screen starts rendering it, so it gets a route here.",
+  "users": [
+    {"user": "kit accordion", "route": "/studio/videos/$id", "selector": "[data-slot=accordion-content]", "note": "the watch page's accordion, on the fixture library's Austin reel"},
+    {"user": "kit collapsible", "route": "/settings/setup", "selector": "[data-slot=collapsible-content]"},
+    {"user": "kit reasoning", "route": "/chat", "selector": "[data-slot=reasoning] .glass-collapse", "absent": "Reasoning", "note": "no screen under web/src/modules or web/src/app renders the kit's Reasoning, and the e2e agents mock sends no reasoning part"},
+    {"user": "kit tool", "route": "/chat", "fixture": "team", "selector": "[data-slot=tool] .glass-collapse", "steps": [{"fill": "role=textbox[name=\"Message Team\"]", "text": "@ada look it up [[tool:web_lookup]]", "enter": true}, {"wait": "[data-slot=tool]"}]},
+    {"user": "kit subagent", "route": "/chat", "fixture": "team", "selector": "[data-slot=subagent] .glass-collapse", "steps": [{"fill": "role=textbox[name=\"Message Team\"]", "text": "@ada hand this on [[tool:agents_delegate]]", "enter": true}, {"wait": "[data-slot=subagent]"}], "noPanelYet": "[data-slot=subagent]", "note": "the e2e agents mock never finishes a delegated run, so Subagent has no result and keeps its Collapsible disabled with no panel; the test proves the row renders with no panel, and fails once a panel appears, so it gets the clip check then"},
+    {"user": "kit chain-of-thought", "route": "/brain/ask", "fixture": "brain", "selector": "[data-slot=chain-of-thought] .glass-collapse", "steps": [{"fill": "main textarea, main [role=textbox]", "text": "What does the growth retainer cost?", "enter": true}, {"wait": "[data-testid=brain-trace]"}]},
+    {"user": "connections block: Browse by category", "route": "/connections", "selector": "[data-section=categories] [data-slot=collapsible-content]"},
+    {"user": "Settings Setup", "route": "/settings/setup", "selector": "[data-slot=settings] [data-slot=collapsible-content]"},
+    {"user": "Settings People", "route": "/settings/people", "selector": "[data-slot=settings] [data-slot=collapsible-content]", "note": "the Roles card's permission matrix, opened by the sweep"},
+    {"user": "Studio footage", "route": "/studio/footage", "path": "/studio/footage?tab=dump", "selector": "[data-testid=plan-dialog] [data-slot=accordion-content]", "steps": [{"click": "[data-testid=organize]"}, {"wait": "[data-testid=plan-dialog]"}], "note": "the Organize the dump plan dialog's groups, on the fixture library", "fixture": "studioLibrary"},
+    {"user": "Studio watch", "route": "/studio/videos/$id", "selector": "main [data-slot=accordion-content]"},
+    {"user": "Studio approval cards", "route": "/studio", "path": "/studio?about=edit:e-austin", "fixture": "studioLibrary", "selector": "[data-testid=studio-approval] [data-slot=collapsible-content]", "steps": [{"fill": "role=textbox[name=\"Ask Studio\"]", "text": "the hook drags, cut the first pause", "enter": true}, {"wait": "[data-testid=studio-approval]"}]},
+    {"user": "Lab ideas", "route": "/lab/ideas", "fixture": "lab", "selector": "[data-testid=lab-ideas] [data-slot=collapsible-content]"},
+    {"user": "Lab radar", "route": "/lab/radar", "fixture": "lab", "selector": "[data-testid=lab-radar] [data-slot=collapsible-content]"},
+    {"user": "Agents chats", "route": "/chat", "selector": "[data-testid=chat-rail]"},
+    {"user": "Agents sheet", "route": "/agents", "path": "/agents?agent=agent-bo&sheet_tab=work", "fixture": "team", "selector": "[data-testid=sheet-runs] [data-slot=accordion-content]", "steps": [{"click": "[data-testid=agent-sheet] >> role=button[name=\"Run now\"]"}, {"fill": "role=textbox[name=\"What to do\"]", "text": "Draft three subject lines"}, {"click": "role=button[name=\"Run now\"] >> nth=-1"}, {"wait": "[data-testid=run-row]"}]},
+    {"user": "Funnel journey sheet", "route": "/funnel/journeys", "path": "/funnel/journeys?sample=1&lead=attio%3Ad01", "selector": "[data-testid=funnel-events] [data-slot=collapsible-content]"},
+    {"user": "Blueprint inspector", "route": "/blueprint", "path": "{blueprint-focus:Rep}", "fixture": "blueprint", "selector": "[data-testid=bp-relations] [data-slot=collapsible-content]"}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "probe": {"duration_ms": 12000, "width": 1920, "height": 1080, "fps": 29.97, "vcodec": "h264", "has_audio": true, "camera": "Sony FX3", "captured_at": "2026-11-19T21:04:00Z"},
+  "shots": [
+    {"t_in_ms": 0, "t_out_ms": 4200},
+    {"t_in_ms": 4200, "t_out_ms": 8100},
+    {"t_in_ms": 8100, "t_out_ms": 12000}
+  ],
+  "transcript": [
+    {"t_in_ms": 300, "t_out_ms": 3900, "text": "So this is the night walk through Austin."},
+    {"t_in_ms": 8400, "t_out_ms": 11600, "text": "And that is the whole city lit up."}
+  ]
+}

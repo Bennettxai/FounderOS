@@ -1,0 +1,26 @@
+rules:
+  - id: fos-ts-importer-raw-fs
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      An importer module imports fs or a SQLite driver. Every importer read
+      goes through S's read guard (desktop/src/main/security/read-guard.ts),
+      which checks the never-read list and the allowlist before any open and
+      opens SQLite read-only; T's importer receives it as the ReadGuard
+      interface (importer/guard.ts) and never opens a file itself (S §4 I1,
+      S-I-01).
+    metadata:
+      spec: S-X-04, S-I-01
+    paths:
+      include:
+        - "**/terminals/importer/**"
+    patterns:
+      - pattern-either:
+          - pattern: import $X from "=~/^(node:)?(fs|fs\/promises|sqlite)$|^(better-sqlite3|sqlite3|sqlite|sql\.js|fs-extra|graceful-fs|@databases\/sqlite)$/";
+          - pattern: import * as $X from "=~/^(node:)?(fs|fs\/promises|sqlite)$|^(better-sqlite3|sqlite3|sqlite|sql\.js|fs-extra|graceful-fs|@databases\/sqlite)$/";
+          - pattern: import { ... } from "=~/^(node:)?(fs|fs\/promises|sqlite)$|^(better-sqlite3|sqlite3|sqlite|sql\.js|fs-extra|graceful-fs|@databases\/sqlite)$/";
+          - pattern: import "=~/^(node:)?(fs|fs\/promises|sqlite)$|^(better-sqlite3|sqlite3|sqlite|sql\.js|fs-extra|graceful-fs|@databases\/sqlite)$/";
+          - pattern: require("=~/^(node:)?(fs|fs\/promises|sqlite)$|^(better-sqlite3|sqlite3|sqlite|sql\.js|fs-extra|graceful-fs|@databases\/sqlite)$/")
+          - pattern: import("=~/^(node:)?(fs|fs\/promises|sqlite)$|^(better-sqlite3|sqlite3|sqlite|sql\.js|fs-extra|graceful-fs|@databases\/sqlite)$/")
+      # A type-only import compiles away and opens nothing.
+      - pattern-not-regex: '^\s*import\s+type\b'

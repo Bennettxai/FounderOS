@@ -1,0 +1,115 @@
+{
+  "rendered_at_note": "deterministic: kgTime frozen; no clock",
+  "viewport": "1440x900",
+  "dpr": 2,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+  "frames": [
+    {
+      "id": "01-dial",
+      "file": "01-dial.png",
+      "title": "The dial at rest",
+      "t": 4000,
+      "sha256": "7a624ce2c5fbc0996b5069baf0190cafb11728a8198016b3f5d806bee11b8e82",
+      "bytes": 989707
+    },
+    {
+      "id": "02-shapes",
+      "file": "02-shapes.png",
+      "title": "Node shapes",
+      "t": 4000,
+      "sha256": "a9bcb90312673c7aea4e00d4c71709f60636e53e0a4d614d8f05b3470cc30ceb",
+      "bytes": 84256
+    },
+    {
+      "id": "03-lock-on",
+      "file": "03-lock-on.png",
+      "title": "Lock-on and hover",
+      "t": 4000,
+      "sha256": "f6f6ed48ec574918bdb320913a0e2035030f56b17d58e482f566a4aeb62c18e2",
+      "bytes": 665370
+    },
+    {
+      "id": "04-sweep",
+      "file": "04-sweep.png",
+      "title": "The sweep",
+      "t": 4000,
+      "sha256": "a4f5dd0e94cf645e45c9f50d8d17b160406b2e51cc955481098842923cab2523",
+      "bytes": 1562270
+    },
+    {
+      "id": "05-dive",
+      "file": "05-dive.png",
+      "title": "Rotate, dive and grow",
+      "t": 0,
+      "sha256": "115287e4280b6a498c01686d5d6bca9283e4f923a9fde487f0d160b3e1e1e4ca",
+      "bytes": 1478343
+    },
+    {
+      "id": "06a-l2",
+      "file": "06a-l2.png",
+      "title": "L2 settled",
+      "t": 4000,
+      "sha256": "e90fa8bd5604d7e6e7e2525e36d36417f6ae356698af33c0d2f71e3eb362aa40",
+      "bytes": 313664
+    },
+    {
+      "id": "06b-l2-card",
+      "file": "06b-l2-card.png",
+      "title": "L2 with the skill card",
+      "t": 4000,
+      "sha256": "ca4b453363d1822c43e69aef9e511c42626fa7ea9c7dbb50d13fc9d461d24571",
+      "bytes": 377067
+    },
+    {
+      "id": "07-l3",
+      "file": "07-l3.png",
+      "title": "L3 · the document field",
+      "t": 4000,
+      "sha256": "5e43a2bfee5e45280a82ba923545c71377e95fe45a4485721cfc4259d2ae8362",
+      "bytes": 850005
+    },
+    {
+      "id": "08-creatures",
+      "file": "08-creatures.png",
+      "title": "Creatures · 8 states × 8 families",
+      "t": 4000,
+      "sha256": "eb264474621e999879a5be3e187e0bd6b797632ee1996cd5a4a6c091300e0890",
+      "bytes": 463110
+    },
+    {
+      "id": "09-zoom",
+      "file": "09-zoom.png",
+      "title": "Creatures at every zoom level",
+      "t": 4000,
+      "sha256": "9e610f711865d13650115e07f6d7f8ee87f0a47a8783db18239f2a55cc769a0d",
+      "bytes": 1667339
+    },
+    {
+      "id": "10-pulses",
+      "file": "10-pulses.png",
+      "title": "Read and write pulses",
+      "t": 4000,
+      "sha256": "980fa6a5f1a57f981e3d3bcd0185a97f978bcb575e4b2ad7ee8ac61bbfc6cacb",
+      "bytes": 1201164
+    },
+    {
+      "id": "11-calm",
+      "file": "11-calm.png",
+      "title": "Calm · the dial as a still",
+      "t": 4000,
+      "sha256": "46b8c09ef4014bc4985da7ec72670153b727f83693cd03d8c08b545f521655b1",
+      "bytes": 948914
+    }
+  ],
+  "sheet": {
+    "file": "sheet.png",
+    "sha256": "1f350f5fe234809ff09c8e120a20f29c19c4799fa3c01d0074d19c5e556e850c"
+  },
+  "clip": {
+    "file": "dive.mp4",
+    "fps": 60,
+    "frames": 142,
+    "from": 0,
+    "to": 1600
+  }
+}

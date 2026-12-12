@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "kinds": [
+    {
+      "kind": "notes",
+      "label": "Notes",
+      "ref_type": "notes_doc",
+      "min": { "w": 240, "h": 200 },
+      "max": { "w": 1200, "h": 2000 },
+      "default": { "w": 400, "h": 480 },
+      "purpose": "make",
+      "shareable": true,
+      "guest": {
+        "view": true,
+        "comment": true,
+        "edit": ["edit_block", "comment"]
+      },
+      "guest_props": ["content_zoom"],
+      "live_cost": "gpu",
+      "available": "yes",
+      "props_schema": "canvas/props/notes.json"
+    }
+  ]
+}

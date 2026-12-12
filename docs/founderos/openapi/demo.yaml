@@ -1,0 +1,145 @@
+# Demo workspace routes (spec/v2/workstreams/W12-demo.md §6). Owner: W12.
+# Every route is owner only, answers 404 unless FOS_DEMO_WORKSPACE=allow, and
+# answers 404 inside a demo workspace. Events on the settings topic:
+# demo.progress {progress, step}, demo.ready {workspace_id}, demo.failed
+# {error}, demo.removed {}.
+tags:
+  - name: Demo
+    description: >-
+      W12: a separate workspace filled with a realistic business, for filming and client demos. It can't send, post,
+      spend or reach real accounts.
+paths:
+  /api/v1/fos/settings/demo:
+    get:
+      tags:
+        - Demo
+      operationId: demoGet
+      summary: The demo workspace switch
+      description: available is false when FOS_DEMO_WORKSPACE isn't allow (the route then answers 404).
+      x-action-class: read
+      x-min-role: owner
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Demo
+      operationId: demoPut
+      summary: Turn the demo workspace on or off
+      description: >-
+        on true makes the workspace and writes the world (202; progress on the settings topic). on false deletes the
+        demo workspace and everything in it (202). Real workspaces are not touched.
+      x-action-class: destroy
+      x-min-role: owner
+      x-loss: Deletes the demo workspace and everything in it. Real workspaces are not touched.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [on]
+              properties:
+                'on':
+                  type: boolean
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/settings/demo/regenerate:
+    post:
+      tags:
+        - Demo
+      operationId: demoRegenerate
+      summary: Replace the demo workspace with a fresh one
+      x-action-class: destroy
+      x-min-role: owner
+      x-loss: Replaces the demo workspace with a fresh one.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+components:
+  schemas:
+    DemoStatus:
+      type: object
+      required: [available, state, workspace, progress, step, as_of, world_version, error]
+      properties:
+        available:
+          type: boolean
+        state:
+          type: string
+          enum: [off, generating, ready, failed, tearing_down]
+        workspace:
+          type: object
+          nullable: true
+          required: [id, name]
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        step:
+          type: string
+          nullable: true
+        as_of:
+          type: string
+          format: date
+          nullable: true
+        world_version:
+          type: integer
+          nullable: true
+        error:
+          type: string
+          nullable: true

@@ -1,0 +1,12 @@
+{
+  "id": "0193a1b2-c3d4-7e5f-8a6b-000000000d05",
+  "source": "paradev-v2",
+  "label": "Claude Code",
+  "command": "claude",
+  "args": ["--api-key", "sk-fixture-not-a-real-key"],
+  "prompt_transport": "argument",
+  "prompt_args": ["-p"],
+  "session_id_args": ["--session-id"],
+  "resume_args": ["--resume"],
+  "fork_args": ["--fork-session"]
+}

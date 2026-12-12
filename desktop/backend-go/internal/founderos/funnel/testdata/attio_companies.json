@@ -1,0 +1,4 @@
+{
+  "_fixture": {"source": "Attio API reference: POST /v2/objects/companies/records/query with filter record_id $in", "verified": false},
+  "data": [{"id": {"record_id": "com_1"}, "values": {"name": [{"value": "Northwind Traders"}], "domains": [{"domain": "northwind.example"}]}}]
+}

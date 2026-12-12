@@ -1,0 +1,20 @@
+{
+  "id": "canopy",
+  "name": "Canopy",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "tree-deciduous",
+  "group": "Workforce",
+  "order": 100,
+  "launch": "canopy",
+  "routes": [],
+  "windows": [],
+  "permissions": [],
+  "data": [],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "canopy",
+    "setup": [],
+    "private": false
+  }
+}

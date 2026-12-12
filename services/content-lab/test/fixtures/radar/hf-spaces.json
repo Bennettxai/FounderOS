@@ -1,0 +1,72 @@
+[
+ {
+  "id": "JCisHERE/wan2-2-i2v-v3",
+  "likes": 656,
+  "trendingScore": 156,
+  "sdk": "gradio",
+  "createdAt": "2026-09-28T17:30:26.000Z"
+ },
+ {
+  "id": "MiniMaxAI/minimax-h3-image",
+  "likes": 305,
+  "trendingScore": 134,
+  "sdk": "gradio",
+  "createdAt": "2026-11-09T13:26:35.000Z"
+ },
+ {
+  "id": "huggingface/moe-blogpost",
+  "likes": 833,
+  "trendingScore": 126,
+  "sdk": "docker",
+  "createdAt": "2026-10-09T15:24:25.000Z"
+ },
+ {
+  "id": "joelniklaus/harness-leaderboard",
+  "likes": 531,
+  "trendingScore": 98,
+  "sdk": "docker",
+  "createdAt": "2026-10-15T06:00:13.000Z"
+ },
+ {
+  "id": "waitinghere/Krea2T-Revamped",
+  "likes": 153,
+  "trendingScore": 87,
+  "sdk": "gradio",
+  "createdAt": "2026-10-19T03:38:31.000Z"
+ },
+ {
+  "id": "Lakonik/pi-H3",
+  "likes": 135,
+  "trendingScore": 87,
+  "sdk": "gradio",
+  "createdAt": "2026-11-09T04:59:51.000Z"
+ },
+ {
+  "id": "cfahlgren1/slack-moji",
+  "likes": 98,
+  "trendingScore": 76,
+  "sdk": "static",
+  "createdAt": "2026-11-16T16:52:00.000Z"
+ },
+ {
+  "id": "hugging-apps/bfs-best-face-swap",
+  "likes": 1054,
+  "trendingScore": 69,
+  "sdk": "gradio",
+  "createdAt": "2026-09-27T18:26:19.000Z"
+ },
+ {
+  "id": "amisima/Qwen-2.1-Turbo-Qwen-Face-Swap-MOSS-Image-Edit-Outpaint-Qwen-Detail-Enhancer",
+  "likes": 132,
+  "trendingScore": 50,
+  "sdk": "gradio",
+  "createdAt": "2026-09-25T09:54:39.000Z"
+ },
+ {
+  "id": "thejagstudio/tessera-pixel-studio",
+  "likes": 83,
+  "trendingScore": 48,
+  "sdk": "gradio",
+  "createdAt": "2026-11-09T20:45:03.000Z"
+ }
+]

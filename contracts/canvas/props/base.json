@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/canvas/props/base.json",
+  "title": "Window props: the common base",
+  "$comment": "K1 Props (CP-C-6). Every kind's props schema extends this base. Props are at most 8 KB as compact JSON.",
+  "type": "object",
+  "properties": {
+    "content_zoom": { "type": "number", "minimum": 0.5, "maximum": 2 }
+  },
+  "x-fos-maxBytes": 8192
+}

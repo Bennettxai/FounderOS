@@ -1,0 +1,2 @@
+desktop/src/main/terminals/env.ts
+desktop/src/main/terminals/harness/launch.ts

@@ -1,0 +1,60 @@
+{
+  "id": "skills",
+  "name": "Skills",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "sparkles",
+  "group": "Workforce",
+  "order": 70,
+  "routes": [
+    {
+      "path": "/skills",
+      "title": "Skills"
+    },
+    {
+      "path": "/skills/$slug",
+      "title": "Skill"
+    },
+    {
+      "path": "/skills/new",
+      "title": "New skill"
+    },
+    {
+      "path": "/skills/import",
+      "title": "Import skills"
+    }
+  ],
+  "windows": [
+    {
+      "kind": "module",
+      "page": "list",
+      "title": "Skills",
+      "default": {
+        "w": 900,
+        "h": 640
+      },
+      "min": {
+        "w": 640,
+        "h": 480
+      },
+      "live_cost": "webgl",
+      "shareable": false,
+      "guest_edit": []
+    }
+  ],
+  "permissions": [
+    "read:graph",
+    "read:skills",
+    "write:skills"
+  ],
+  "data": [
+    "graph",
+    "skills"
+  ],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "skills",
+    "setup": [],
+    "private": false
+  }
+}

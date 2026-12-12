@@ -1,0 +1,7 @@
+{
+  "type": "node.added",
+  "at": "2026-12-11T10:00:00Z",
+  "agent_id": null,
+  "run_id": null,
+  "node": { "id": "doc:pricing", "kind": "document", "department": "Sales" }
+}

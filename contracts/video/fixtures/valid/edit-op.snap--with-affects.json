@@ -1,0 +1,11 @@
+{
+  "asked": { "from_ms": 3350, "to_ms": 4700 },
+  "snapped": { "from_ms": 3300, "to_ms": 4800 },
+  "anchor": { "type": "words", "i0": 10, "i1": 14 },
+  "far": false,
+  "affects": [
+    { "item_id": "s1-l01", "track": "labels", "label": "one file", "effect": "anchor_lost" },
+    { "item_id": "cap-2", "track": "captions", "effect": "shortened" },
+    { "item_id": "sfx-01", "effect": "removed" }
+  ]
+}

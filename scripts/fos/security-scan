@@ -1,0 +1,530 @@
+#!/usr/bin/env node
+// security-scan (SPEC §6.8, §7 step 7, X30, W01-SEC-15): the gate's security
+// checks, each with its checked exceptions written down here with the reason.
+//   gitleaks     gitleaks git . over every commit (never the working tree:
+//                it holds gitignored env files with real keys). Exceptions
+//                live in .gitleaksignore.
+//   govulncheck  desktop/backend-go: fails on any vulnerability the code
+//                reaches (symbol level) that isn't on GOVULN_ALLOW.
+//   npm          npm audit --omit=dev in web/, desktop/,
+//                services/content-lab/ (W01-SEC-08a) and contracts/conformance/
+//                (S-X-03): fails on any high or critical advisory that isn't on
+//                NPM_ALLOW. The PTY daemon has no package of its own: it runs
+//                on desktop's production dependencies (scan/licences.mjs
+//                DAEMON_PACKAGES), so desktop's audit covers it, and the
+//                report says so.
+//   licences     S-X-01 (S §7.3): the licence of every installed npm package
+//                in web/, desktop/ (the daemon's packages included) and
+//                contracts/conformance/ is on the allowed list, or on
+//                LICENCE_ALLOW with a reason (scan/licences.mjs).
+//   ported       S-X-02, S-H-17 (S §7.3, run rule 2): code ported from
+//                Paradev or Orca sits in a folder ported-paths.json lists,
+//                carries its header (repo, pinned commit, original path, MIT,
+//                copyright, FounderOS's changes) and has a THIRD_PARTY_NOTICES.md
+//                row, and nothing comes from Paradev's never-ported parts
+//                (agent-setup, the host service's tunnel, the relay)
+//                (scan/ported.mjs).
+//   mix          mix hex.audit in optimal-engine/ (W01-SEC-08b): fails on any
+//                advisory or retirement that isn't on MIX_ALLOW. OptimalEngine
+//                is vendored upstream code, so this build scans it and never
+//                edits it.
+//   tools        the scanners D30 installed, at their pinned versions
+//                (docs/founderos/SETUP.md, "Security scanners").
+//   firewall     the route firewall diff (W01-SEC-01a/01b, SEC-15): the real
+//                route table against the allow-list, the removed paths, the
+//                reachable-handler split, and firewall-gen --check.
+//   tenancy      the upstream tenancy suite (W01-SEC-04a, P7, CR1):
+//                TestUpstreamTenancyCoversAllowList and
+//                TestUpstreamTenancySuiteCatchesMissingCase; missing or failing
+//                fails the scan.
+//   exposure     W01-SEC-15d: TestNonLoopbackBindRefused, TestTrustedProxyConfig
+//                and the compose lint (its fixtures and the two compose files);
+//                W15: the one box's lint and preflight tests.
+//   envmodes     W01-SEC-15e: env-modes.test.mjs on fixtures, then the working
+//                tree's own key-bearing .env* files must be 0600 (the gate's
+//                clean worktree has none; dev.sh runs the same check).
+//   zap          W01-SEC-15a: a ZAP baseline (passive) of a disposable server
+//                in production mode and the web build on loopback
+//                (scan/zap.mjs). High fails; medium and low need ZAP_ALLOW.
+//   electron     W01-SEC-15b: electronegativity over desktop/src with
+//                ELECTRON_ALLOW, then the Electron security specs
+//                (scan/electron.mjs).
+//   semgrep      W01-SEC-15c: the project rules in scripts/fos/semgrep over
+//                desktop/backend-go, desktop/src, web/src and
+//                services/content-lab/src, with SEMGREP_IGNORE (scan/semgrep.mjs).
+//                2.2 adds S-X-04's four (S §7.4): fos-ts-importer-raw-fs,
+//                fos-ts-pty-env-spread, fos-ts-pty-typed-command and
+//                fos-go-share-accepts-resource-id.
+//   docs         W01-SEC-13: the security documents exist, and every commit
+//                since security-docs-map.json landed that changes a file
+//                mapped to a SEC item also changes docs/security/THREAT-MODEL.md
+//                (security-docs-check.mjs, with its fixture tests). 2.2
+//                (S-TM-01 to S-TM-03): the threat model's 2.2 rows each name a
+//                control and a test, and no row is still planned at its
+//                phase's gate (s22-tm-check.mjs, with its tests; the gate of
+//                Pn sets FOS22_PHASE=Pn).
+//   s22          S-X-05 (SPEC §7 step 5): every S suite due by the current
+//                2.2 phase (S-security.md §8) runs, and a missing, failing or
+//                skipping one fails (scan/s22.mjs). With no phase (FOS22_PHASE
+//                unset and no fos22 tag) nothing is due.
+// Usage: scripts/fos/security-scan [check ...]   (default: every check, in
+// the order above). The SEC-15 scanners run offline; only the dependency
+// audits (govulncheck, npm audit, mix hex.audit) look advisories up.
+// govulncheck: go install golang.org/x/vuln/cmd/govulncheck@latest
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { homedir } from 'node:os';
+import path from 'node:path';
+import { electronCheck, ELECTRONEGATIVITY_VERSION } from './scan/electron.mjs';
+import { DAEMON_PACKAGES, licenceScan } from './scan/licences.mjs';
+import { portedScan } from './scan/ported.mjs';
+import { s22Scan } from './scan/s22.mjs';
+import { semgrepScan, SEMGREP_VERSION } from './scan/semgrep.mjs';
+import { zapBaseline, ZAP_VERSION } from './scan/zap.mjs';
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+
+// Reachable Go vulnerabilities left in place, with why. An entry that stops
+// matching fails the scan. (Empty from 628107c, when the Docker daemon
+// advisories GO-2026-4883, -4887 and others became module-level only.)
+const GOVULN_ALLOW = {
+  'GO-2026-7067':
+    'Checked 2026-12-11 (CR29). Moby: unprivileged local users can inject frames into encrypted Swarm overlay networks. The bug is in the daemon\'s overlay driver (libnetwork/drivers/overlay/encryption.go, fixed by moby commits 1150173b, 250d0dd1, 7661845b), which this server never links: it uses only the Docker client (docker/docker/client, api/types/..., errdefs; go list -deps has no libnetwork or daemon package). govulncheck calls it reachable only because the OSV entry (review_status UNREVIEWED) names no packages or symbols, so every call into the module counts. No fixed docker/docker v26+ release exists (fixed: N/A; the module is pinned to v27.4.1 by go.mod\'s replace). Remove when the entry is reviewed down to the overlay package or the client moves to a fixed module.',
+};
+
+// High or critical npm advisories left in place, keyed <dir>:<package>, with
+// why. Empty since 2026-11-25: the Content Lab fork is on zod 4
+// (GHSA-mrhx-c7xc-m3w5).
+//
+// What npm audit can't see, written down so it isn't a silent pass (CR29,
+// 2026-12-11): monaco-editor bundles its own copy of DOMPurify
+// (esm/vs/base/browser/dompurify), which the dompurify 3.5.0 override doesn't
+// reach. web is on monaco-editor 0.55.1, whose copy is 3.2.7. No monaco
+// release bundles 3.5.0 (0.58.0, the newest, bundles 3.4.17; nightlies to
+// 0.59.0-dev-20261211 the same), so GHSA-hrxw-jjj6-2g2j (high, fixed in 3.5.0)
+// stays in every monaco build. It needs SAFE_FOR_TEMPLATES, which monaco's one
+// caller (base/browser/domSanitize.js) never sets, in 0.55.1 or 0.58.0.
+// 0.58.0 would clear the copy's other advisories, but it moves monaco's ESM
+// paths (exports "./*" -> esm/vs/*, basic-languages -> languages/definitions),
+// so the kit's code-editor.tsx must change with it, and kit files carry no
+// FounderOS edits: that's a library request.
+const NPM_ALLOW = {};
+
+// npm audit covers these package roots. desktop/ is the PTY daemon's too.
+const NPM_DIRS = ['web', 'desktop', 'services/content-lab', 'contracts/conformance'];
+
+// Installed npm packages whose licence isn't on scan/licences.mjs's allowed
+// list, keyed <dir>:<package>, with the exact licence string they carry and
+// why each is acceptable. A changed licence or a package that's gone fails
+// the scan until this list is updated (S-X-01).
+const LICENCE_ALLOW = {
+  'desktop:argparse': { licence: 'Python-2.0', reason: 'The PSF licence, permissive. A production dependency of js-yaml 4 (Terminals reads orca.yaml), which uses it only in its command-line bin (bin/js-yaml.js); the library the app imports never loads it.' },
+  'web:argparse': { licence: 'Python-2.0', reason: 'As desktop:argparse; dev only, through openapi-typescript\'s js-yaml (npm run api:gen).' },
+  'desktop:lightningcss': { licence: 'MPL-2.0', reason: 'Dev only: vite\'s CSS minifier at build time. MPL-2.0 is file-level copyleft on its own files, none of which ship or are changed.' },
+  'desktop:lightningcss-darwin-arm64': { licence: 'MPL-2.0', reason: 'The native binary of desktop:lightningcss; dev only, same reason.' },
+  'web:lightningcss': { licence: 'MPL-2.0', reason: 'Dev only: vite\'s and Tailwind\'s CSS minifier at build time; none of its files ship or are changed.' },
+  'web:lightningcss-darwin-arm64': { licence: 'MPL-2.0', reason: 'The native binary of web:lightningcss; dev only, same reason.' },
+  'web:axe-core': { licence: 'MPL-2.0', reason: 'Dev only: the accessibility checks in the Playwright suites. Never bundled.' },
+  'web:@axe-core/playwright': { licence: 'MPL-2.0', reason: 'Dev only: the Playwright wrapper of web:axe-core.' },
+  'web:caniuse-lite': { licence: 'CC-BY-4.0', reason: 'Dev only: browser-support data browserslist reads at build time (through Babel in the router plugin). Data, not code, and it never ships.' },
+  'desktop:color-convert': { licence: 'UNKNOWN', reason: 'Version 0.5.3 declares no licence in package.json; its LICENSE file is MIT (Heather Arthur). Dev only: appdmg\'s parse-color, under the DMG maker.' },
+};
+
+// OptimalEngine Hex advisories left in place, keyed <package> <version> <id>,
+// with why. Each has a fixed release; taking it means bumping the vendored
+// engine's mix.lock, which this build doesn't do (W01 §5.1 SEC-08b, BLOCKERS.md).
+// When the engine is refreshed the entry stops matching and the scan says so.
+const MIX_ALLOW = {
+  'cowboy 2.20.0 EEF-CVE-2026-115701':
+    'HIGH, memory exhaustion from pipelined HTTP/1.1 data. The engine listens on 127.0.0.1 by default (api/endpoint.ex parse_ip) and requires a bearer key (TestOERunsWithAuthOn); only local processes reach it. Fixed in cowboy 2.21.0.',
+  'cowlib 2.21.0 EEF-CVE-2026-113431':
+    'HIGH, HTTP/2 HPACK header-list amplification (memory). Same loopback-only, key-required listener; no TLS, so HTTP/2 needs a local client that speaks h2c prior knowledge. Fixed in cowlib 2.22.0.',
+  'cowlib 2.21.0 EEF-CVE-2026-43966':
+    'MEDIUM, response splitting via non-VCHAR bytes in escape_string/2. Headers the engine sets come from its own code, not request values passed through. Fixed in cowlib 2.22.0.',
+  'plug 1.20.3 EEF-CVE-2026-120287':
+    'MEDIUM, multipart framing not charged to the :length limit. Upload size on a loopback, key-required API; the Go API is the only caller. Fixed in plug 1.20.4.',
+};
+
+// electronegativity findings at MEDIUM or above, keyed "<CHECK> <file under
+// desktop/src>", with why each is safe and which test proves it in the
+// running app. Both windows build their options in helper functions
+// (mainWindowOptions, the Quick Chat options), which electronegativity can't
+// follow, so it flags their preferences; security-prefs.spec.ts reads them
+// back from the live process.
+const ELECTRON_ALLOW = {
+  'CSP_GLOBAL_CHECK N/A':
+    'The CSP is a response header from app-protocol.ts (protocol.handle), not a <meta> tag or a webRequest hook, which is all electronegativity looks for. smoke.spec.ts (app://) checks the header on the main frame with the build\'s inline-script hashes and no violations, and that an injected inline script is refused; app-protocol.test.ts checks the policy.',
+  'PROTOCOL_HANDLER_JS_CHECK main/index.ts':
+    'founderos:// is the desktop sign-in return and the connections deep link. A callback is exchanged only for a sign-in this process started (state and PKCE, W01-SEC-05g); deeplink-auth.spec.ts sends unsolicited ?token= and ?code=&state= and the cookie jar stays empty.',
+  'OPEN_EXTERNAL_JS_CHECK main/window.ts':
+    'The one shell.openExternal call is inside openExternalSafely (ipc/open-external.ts), which opens https: and mailto: only (W01-SEC-05f, open-external.test.ts); semgrep rule fos-ts-open-external-unchecked fails any call outside it.',
+  'AUXCLICK_JS_CHECK main/window.ts':
+    'A middle click asks for a new window, and lockNavigation\'s setWindowOpenHandler denies every one (opening only https: or mailto: outside the app). security-prefs.spec.ts middle-clicks a target=_blank link and checks no window or web contents appears.',
+  'AUXCLICK_JS_CHECK main/popup/chat-popup.ts':
+    'Quick Chat gets the same navigation lock and window-open handler as the main window; installContentsGuards denies new windows for every web contents. security-prefs.spec.ts counts every window and web contents.',
+  'CONTEXT_ISOLATION_JS_CHECK main/window.ts':
+    'contextIsolation is on (set by mainWindowOptions, and the Electron 45 default). security-prefs.spec.ts reads it from getLastWebPreferences for every window and checks the page sees window.fos but no require, process or ipcRenderer.',
+  'CONTEXT_ISOLATION_JS_CHECK main/popup/chat-popup.ts':
+    'As for the main window: security-prefs.spec.ts checks Quick Chat\'s live webPreferences too.',
+  'SANDBOX_JS_CHECK main/window.ts':
+    'sandbox: true (W01-SEC-05b). security-prefs.spec.ts reads it per window, and smoke.spec.ts checks every renderer process is sandboxed (app.getAppMetrics).',
+  'SANDBOX_JS_CHECK main/popup/chat-popup.ts':
+    'sandbox: true on Quick Chat as well; the same two specs cover it.',
+  'PRELOAD_JS_CHECK main/window.ts':
+    'The one preload (preload/index.js) exposes window.fos over contextBridge: apiUrl, platform, setWindowBackground, server.retry and (macOS) worker, each IPC call through createTrustedIpc; smoke.spec.ts asserts that exact key list, the registered channels and each one\'s sender refusal and no window.electron (W01-SEC-05a), and security-prefs.spec.ts checks the page sees no require, process, ipcRenderer or electron.',
+  'PRELOAD_JS_CHECK main/popup/chat-popup.ts':
+    'Quick Chat loads the same preload; the same specs cover it.',
+  'OPEN_EXTERNAL_JS_CHECK main/desktop-window.ts':
+    'W13\'s Desktop and Canopy windows open links outside only through openOutside, which refuses anything but https and then calls openExternalSafely (the same checked helper as the main window); semgrep rule fos-ts-open-external-unchecked fails any other call.',
+  'AUXCLICK_JS_CHECK main/desktop-window.ts':
+    'Both W13 windows get lock(): setWindowOpenHandler denies every new window (a middle click included) and will-navigate and will-redirect keep them on their own origin. desktop-window.spec.ts "off-origin navigation blocked" checks no window opens and the page stays put.',
+  'CONTEXT_ISOLATION_JS_CHECK main/desktop-window.ts':
+    'contextIsolation: true and no Node in desktopWindowOptions and canopyWindowOptions (desktop-urls.test.ts, "window options"); desktop-window.spec.ts checks each live window\'s page sees no require, process or electron.',
+  'SANDBOX_JS_CHECK main/desktop-window.ts':
+    'sandbox: true on both W13 windows; desktop-window.spec.ts checks each one\'s renderer process is sandboxed (app.getAppMetrics), and hardenWebview forces sandbox on any <webview> in the Desktop window (desktop-urls.test.ts).',
+  'OPEN_EXTERNAL_JS_CHECK main/security/browser-local-main.ts':
+    'The local browser view (S-E-03) loads an http: or https: window.open in the same view and hands anything else to openExternalSafely, which opens only https: and mailto: (browser-local.test.ts "window.open", s22-browser-local.spec.ts S-E-03: no window or web contents appears, and file: and a custom scheme open nothing).',
+};
+
+// semgrep findings kept on purpose, each with its reason. A finding matches
+// on rule and file, and on the enclosing Go function when one is named.
+const SEMGREP_IGNORE = [
+  { rule: 'fos-go-public-route', path: 'desktop/backend-go/internal/founderos/security/mfaroutes/routes.go',
+    reason: 'POST /auth/mfa/verify (W01-SEC-06b): the second sign-in step, so there is no session yet. It reads only {challenge, code}; the challenge is single use, short-lived and burned after five wrong codes, and the auth limiter answers 429 past its limits. TestSignInChallenge covers wrong codes, reuse, expiry and the burn. The other MFA routes take a session.' },
+  { rule: 'fos-go-public-route', path: 'desktop/backend-go/internal/founderos/settings/routes.go',
+    reason: 'POST /invites/peek: shows an invite\'s workspace name and inviter before sign-up, so there is no session yet. It needs the invite token, which is the capability, and returns only that invite\'s summary.' },
+  { rule: 'fos-go-public-route', path: 'desktop/backend-go/internal/founderos/security/desktopauth/routes.go',
+    reason: 'POST /auth/desktop/exchange (W01-SEC-05g): trades a one-time code for a session, so there is no session yet. The code lives 60 s, is single use and is bound to the PKCE challenge; TestDesktopAuthExchange refuses a wrong verifier, reuse, expiry and unknown codes.' },
+  { rule: 'fos-go-public-route', path: 'desktop/backend-go/internal/founderos/storage/routes.go',
+    reason: 'GET and HEAD /media/:token: media links for <img> and <video>, which send no headers. The token is an HMAC-signed, short-lived capability for one object (SPEC §6.8; key split in W01-SEC-11b).' },
+  { rule: 'fos-go-public-route', path: 'desktop/backend-go/internal/founderos/connections/routes.go',
+    reason: 'GET /connections/oauth/done/:token: the page an OAuth provider sends the browser back to. The signed token names the pending connection; nothing else is read from the request.' },
+  { rule: 'fos-go-route-outside-registry', path: 'desktop/backend-go/internal/founderos/compute/routes.go',
+    reason: 'The fake MIOSA desktop page, registered only when FOS_FAKES includes miosa (tests and the dev stack): a static page that echoes an HTML-escaped id under CSP default-src \'none\', with no data behind it.' },
+  { rule: 'fos-go-route-outside-registry', path: 'desktop/backend-go/internal/founderos/canopy/proxy.go', func: 'RegisterRoot',
+    reason: 'W13 (§3.2): /canopy and /canopy/*path live outside /api/v1, where platform.Routes can\'t register. Every request runs canopy.Service.handle first: a FounderOS session, local operator mode, the workspace owning the instance, Origin and Sec-Fetch-Site on writes and the socket, the route-group allow-list. The firewall lists each method with its reason (firewall/extras.go), and TestProxy* in internal/founderos/canopy prove every refusal.' },
+  { rule: 'fos-go-exec-inherits-env', path: 'desktop/backend-go/internal/services/app_deployment.go',
+    reason: 'Upstream OSA deploy (research 06 F-11): off unless OSA_ENABLED=true, and the route firewall 404s every /osa/deployment route whatever the setting (TestRemovedUpstreamPathsAre404). If it is ever wanted it runs in a MIOSA sandbox with an empty env.' },
+  { rule: 'fos-go-exec-inherits-env', path: 'desktop/backend-go/scripts/run_live_tests.go',
+    reason: 'A developer script (//go:build ignore) that runs go test in the developer\'s own shell environment; it is not part of the server.' },
+  // W01-SEC-15c deleted upstream's dead IPC modules (ipc/database.ts,
+  // agents/ipc.ts, audio/meeting-recorder.ts), and terminal/pty-manager.ts
+  // kept only its PTY core in W13, so no IPC file is on this list.
+  { rule: 'fos-ts-nest-route-without-guard', path: 'services/content-lab/src/modules/health/health.controller.ts',
+    reason: 'GET /health, the liveness probe the Go API and the dev script poll: it returns only a status word and a timestamp (PublicHealthStatus). /health/details, which says more, has ServiceRoleGuard.' },
+  { rule: 'fos-ts-html-injection', path: 'web/src/components/ui/appearance.tsx',
+    reason: 'The pre-paint <script id="fos-appearance"> built by appearanceScript() from normalisePrefs(), which keeps only known enum values, so no request or user text reaches it (research 06 §3.2). Its hash is in the CSP (W01-SEC-05c).' },
+  // S-X-04 (2.2): process.env reaching a spawn outside T's env module.
+  { rule: 'fos-ts-pty-env-spread', path: 'desktop/src/main/pty-daemon/Server.ts',
+    reason: 'The daemon\'s handoff spawns its own successor (the new daemon bundle), not a shell: the env it passes on is the daemon\'s own, which the supervisor built from T-10\'s allowlist with buildSessionEnv (terminals/supervisor.ts, S-H-02), so no FounderOS secret is in it. Sessions get their env from each open, never from the daemon\'s process.env.' },
+  { rule: 'fos-ts-pty-env-spread', path: 'desktop/src/main/engine/manager.ts',
+    reason: 'The bundled OptimalEngine (start and stop), FounderOS\'s own loopback service and not a terminal, shell or harness, so no agent runs with this env; it needs its model keys and OPTIMAL_* settings from it. It does inherit all of main\'s env, which S reports to the coordinator (2.2 P2) rather than changes here.' },
+  { rule: 'fos-go-handler-sql-unscoped', path: 'desktop/backend-go/internal/handlers/auth_google.go', func: 'GoogleAuthHandler.Logout',
+    reason: 'Sign-out deletes the sessions whose tokens the caller\'s own cookies carry (DELETE FROM session WHERE token = ANY($1)); the token is the scope.' },
+  { rule: 'fos-go-handler-sql-unscoped', path: 'desktop/backend-go/internal/handlers/auth_password_reset.go', func: 'PasswordResetHandler.ResetPassword',
+    reason: 'Looks up and then consumes one reset token by its value; the single-use token is the scope, and the password update itself is WHERE "userId" = the token\'s user.' },
+  { rule: 'fos-go-handler-sql-unscoped', path: 'desktop/backend-go/internal/handlers/integrations.go', func: 'IntegrationsHandler.GetProviders',
+    reason: 'Reads integration_providers, the install-wide catalog of provider names and icons; it holds no tenant data.' },
+  { rule: 'fos-go-handler-sql-unscoped', path: 'desktop/backend-go/internal/handlers/integrations_status.go', func: 'IntegrationsHandler.GetAllIntegrationsStatus',
+    reason: 'The unscoped query is the same integration_providers catalog; the user\'s own connections are read with their user id in the queries above it.' },
+];
+
+// ZAP baseline alerts at Medium or Low left in place, keyed by ZAP's
+// alertRef, with why. `only` limits an entry to the URLs it was checked on.
+// High always fails.
+const ZAP_ALLOW = {
+  '10055-6': {
+    name: 'CSP: style-src unsafe-inline',
+    only: /^GET http:\/\/127\.0\.0\.1:\d+\/(?!api\/|health|ready)/,
+    reason: 'The web app\'s pages allow inline styles: React style={{}} attributes and the glass kit\'s computed styles are inline style attributes, which need style-src \'unsafe-inline\'. Scripts stay hash-only (no unsafe- script source: ZAP raises no script-src alert here, and smoke.spec.ts checks the app:// policy), which is the XSS boundary; CSS injection would need an HTML injection point, which semgrep\'s fos-ts-html-injection fails. The BusinessOS desktop\'s and Canopy\'s Svelte pages (W13-04) need it for the same reason (Svelte style: directives and the code editor set style attributes), with hash-only scripts too. Limited to those pages, never an API response.',
+  },
+  '10010': {
+    name: 'Cookie No HttpOnly Flag',
+    only: /^GET http:\/\/127\.0\.0\.1:\d+\/api\/v1\/auth\/csrf$/,
+    reason: 'csrf_token is the double-submit CSRF token, readable by design (middleware/csrf.go: the client reads it for X-CSRF-Token; web/src/api/csrf.ts). It is not a credential: a mutating request needs it in a header too, which another site cannot set. The session cookie is HttpOnly (no 10010 on it).',
+  },
+};
+
+let failed = 0;
+const fail = (what, msg) => {
+  failed++;
+  console.error(`security-scan: ${what}: ${msg}`);
+};
+
+function run(cmd, args, cwd) {
+  return spawnSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 256 << 20 });
+}
+
+function gitleaks() {
+  const r = run('gitleaks', ['git', '.', '--no-banner', '--redact', '--exit-code', '1'], root);
+  if (r.error) return fail('gitleaks', `not installed (${r.error.code})`);
+  const out = (r.stdout + r.stderr).trim().split('\n');
+  const summary = out.filter((l) => /commits scanned|no leaks found|leaks found/.test(l)).map((l) => l.replace(/\x1b\[[0-9;]*m/g, '').replace(/^.*?INF\s+/, '').trim());
+  if (r.status !== 0) return fail('gitleaks', `findings (see gitleaks git . -v)\n${out.slice(-20).join('\n')}`);
+  console.log(`gitleaks: ok (${summary.join('; ')})`);
+}
+
+// govulncheck -format json prints a stream of JSON objects.
+function jsonStream(txt) {
+  const objs = [];
+  let depth = 0, start = -1, inStr = false, esc = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === '\\') esc = true;
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') inStr = true;
+    else if (c === '{') { if (depth++ === 0) start = i; }
+    else if (c === '}' && --depth === 0) objs.push(JSON.parse(txt.slice(start, i + 1)));
+  }
+  return objs;
+}
+
+function govulncheck() {
+  let bin = 'govulncheck';
+  const gobin = path.join(homedir(), 'go', 'bin', 'govulncheck');
+  if (run(bin, ['-version']).error && existsSync(gobin)) bin = gobin;
+  const r = run(bin, ['-format', 'json', './...'], path.join(root, 'desktop/backend-go'));
+  if (r.error) return fail('govulncheck', `not installed (go install golang.org/x/vuln/cmd/govulncheck@latest)`);
+  if (r.status !== 0) return fail('govulncheck', r.stderr.trim().split('\n').slice(-5).join('\n'));
+  const objs = jsonStream(r.stdout);
+  const goVersion = objs.find((o) => o.config)?.config?.go_version ?? '?';
+  const reached = new Map();
+  for (const o of objs) {
+    const f = o.finding;
+    if (!f || !f.trace?.[0]?.function) continue; // module or package level: not called
+    const t = f.trace[0];
+    reached.set(f.osv, `${t.module}@${t.version} (fixed in ${f.fixed_version || 'none'})`);
+  }
+  const open = [...reached].filter(([id]) => !GOVULN_ALLOW[id]);
+  for (const [id, where] of open) fail('govulncheck', `${id} reachable in ${where}`);
+  for (const id of Object.keys(GOVULN_ALLOW)) {
+    if (!reached.has(id)) fail('govulncheck', `${id} is allowed but no longer found; remove it from GOVULN_ALLOW`);
+  }
+  if (!open.length) console.log(`govulncheck: ok (${goVersion}; ${reached.size} reachable, all ${Object.keys(GOVULN_ALLOW).length} on the checked list)`);
+}
+
+function npmAudit() {
+  for (const dir of NPM_DIRS) {
+    const r = run('npm', ['audit', '--omit=dev', '--json'], path.join(root, dir));
+    let rep;
+    try {
+      rep = JSON.parse(r.stdout);
+    } catch {
+      fail(`npm audit ${dir}`, (r.stderr || r.stdout).trim().split('\n').slice(-5).join('\n'));
+      continue;
+    }
+    const counts = rep.metadata?.vulnerabilities ?? {};
+    const bad = Object.entries(rep.vulnerabilities ?? {}).filter(([, v]) => v.severity === 'high' || v.severity === 'critical');
+    const open = bad.filter(([name]) => !NPM_ALLOW[`${dir}:${name}`]);
+    for (const [name, v] of open) {
+      const fix = v.fixAvailable === true ? 'npm audit fix' : v.fixAvailable ? `${v.fixAvailable.name}@${v.fixAvailable.version}${v.fixAvailable.isSemVerMajor ? ' (major)' : ''}` : 'no fix';
+      fail(`npm audit ${dir}`, `${v.severity} ${name} ${v.range} (fix: ${fix})`);
+    }
+    const daemon = dir === 'desktop' ? `; covers the PTY daemon's ${DAEMON_PACKAGES.join(', ')}` : '';
+    if (!open.length) console.log(`npm audit ${dir}: ok (critical ${counts.critical ?? 0}, high ${counts.high ?? 0}, moderate ${counts.moderate ?? 0}, low ${counts.low ?? 0}; ${bad.length - open.length} high or critical on the checked list${daemon})`);
+  }
+}
+
+function licences() {
+  const t = run('node', ['--test', 'scripts/fos/scan/licences.test.mjs'], root);
+  if (t.status !== 0) return fail('licences', `licences.test.mjs:\n${(t.stdout + t.stderr).trim().split('\n').slice(-15).join('\n')}`);
+  const { findings, lines } = licenceScan({ root, allow: LICENCE_ALLOW });
+  for (const f of findings) fail('licences', f);
+  for (const l of lines) console.log(l);
+  if (!findings.length) console.log(`licences: ok (fixtures ${(t.stdout.match(/^ℹ pass (\d+)/m) || [])[1]} passed)`);
+}
+
+// mix hex.audit prints "  <package> <version> - <ID> (<SEVERITY>)" per
+// advisory, and "  <package> <version> retired: ..." style lines for
+// retirements; any line it prints under Advisories/Retired counts.
+// OptimalEngine: every advisory is fixed or on MIX_ALLOW. Vendored Canopy
+// (CR29): every HIGH or CRITICAL one is fixed or on MIX_ALLOW with its
+// reason; its medium and low ones are counted, not gated.
+function mixAuditDir(rel, gated) {
+  const dir = path.join(root, rel);
+  const what = `mix hex.audit ${rel}`;
+  if (!existsSync(path.join(dir, 'mix.exs'))) return fail(what, `${rel}/mix.exs not found`);
+  const r = run('mix', ['hex.audit'], dir);
+  if (r.error) return fail(what, `mix not installed (${r.error.code})`);
+  const out = `${r.stdout}\n${r.stderr}`;
+  const found = new Map();
+  for (const m of out.matchAll(/^\s{2}(\S+) (\S+) - (\S+) \((\w+)\)$/gm)) found.set(`${m[1]} ${m[2]} ${m[3]}`, m[4]);
+  const retired = [...out.matchAll(/^\s{2}(\S+) (\S+)\s+(?:retired|\(retired\)).*$/gim)].map((m) => `${m[1]} ${m[2]} retired`);
+  // and the newer retirement form: "  erlexec 2.2.4 - (deprecated) Deprecated".
+  for (const m of out.matchAll(/^\s{2}(\S+) (\S+) - \((\w+)\).*$/gm)) retired.push(`${m[1]} ${m[2]} retired`);
+  for (const k of retired) found.set(k, 'RETIRED');
+  if (r.status !== 0 && found.size === 0) return fail(what, out.trim().split('\n').slice(-8).join('\n'));
+  const allow = Object.fromEntries(Object.entries(MIX_ALLOW).filter(([k]) => (k.startsWith('canopy:') ? rel !== 'optimal-engine' : rel === 'optimal-engine')).map(([k, v]) => [k.replace(/^canopy:/, ''), v]));
+  const isGated = ([, sev]) => gated.includes(sev);
+  const open = [...found].filter((f) => isGated(f) && !allow[f[0]]);
+  for (const [k, sev] of open) fail(what, `${sev} ${k} (not on MIX_ALLOW)`);
+  for (const k of Object.keys(allow)) if (!found.has(k)) fail(what, `${k} is allowed but no longer found; remove it from MIX_ALLOW`);
+  const ungated = [...found].filter((f) => !isGated(f)).length;
+  if (!open.length && Object.keys(allow).every((k) => found.has(k))) console.log(`${what}: ok (${found.size} advisories; every gated one on the checked list${ungated ? `; ${ungated} below the gate, counted` : ''})`);
+}
+
+function mixAudit() {
+  mixAuditDir('optimal-engine', ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'RETIRED']);
+  mixAuditDir('services/canopy/backend', ['CRITICAL', 'HIGH']);
+}
+
+function goTest(what, pattern, extraEnv = {}) {
+  const r = spawnSync('go', ['test', './cmd/server', '-run', pattern, '-count=1', '-v'], {
+    cwd: path.join(root, 'desktop/backend-go'),
+    encoding: 'utf8',
+    maxBuffer: 256 << 20,
+    env: { ...process.env, FOS_TEST_DB_PREFIX: process.env.FOS_TEST_DB_PREFIX || 'fos_secscan', ...extraEnv },
+  });
+  const out = `${r.stdout}\n${r.stderr}`;
+  const passed = [...out.matchAll(/^--- PASS: (\S+)/gm)].map((m) => m[1]);
+  const failedTests = [...out.matchAll(/^--- FAIL: (\S+)/gm)].map((m) => m[1]);
+  if (r.status !== 0 || failedTests.length) {
+    fail(what, `go test -run '${pattern}' failed${failedTests.length ? ` (${failedTests.join(', ')})` : ''}:\n${out.trim().split('\n').filter((l) => !/^\d{4}\/\d\d\/\d\d .* (INFO|DEBUG) /.test(l)).slice(-25).join('\n')}`);
+    return null;
+  }
+  return passed;
+}
+
+function tools() {
+  const have = [];
+  const v = (cmd, args) => {
+    const r = spawnSync(cmd, args, { encoding: 'utf8' });
+    return r.error ? '' : `${r.stdout}${r.stderr}`.trim();
+  };
+  const sg = v('semgrep', ['--version']);
+  if (sg !== SEMGREP_VERSION) fail('tools', `semgrep ${sg || 'missing'}, want ${SEMGREP_VERSION}`);
+  else have.push(`semgrep ${sg}`);
+  const age = v('age', ['--version']);
+  if (age !== 'v1.3.2') fail('tools', `age ${age || 'missing'}, want v1.3.2 (W15-17 backups; nothing in P1 uses it)`);
+  else have.push(`age ${age}`);
+  const zapHome = process.env.FOS_ZAP_HOME || path.join(homedir(), '.fos-tools', `ZAP_${ZAP_VERSION}`);
+  if (!existsSync(path.join(zapHome, `zap-${ZAP_VERSION}.jar`))) fail('tools', `ZAP ${ZAP_VERSION} not at ${zapHome}`);
+  else have.push(`ZAP ${ZAP_VERSION}`);
+  const java = v(path.join(process.env.FOS_ZAP_JAVA_HOME || '/opt/homebrew/opt/openjdk@25', 'bin', 'java'), ['-version']).match(/version "([^"]+)"/);
+  if (!java) fail('tools', 'Java for ZAP not found (brew install openjdk@25)');
+  else have.push(`Java ${java[1]}`);
+  const en = path.join(process.env.FOS_ELECTRONEGATIVITY || path.join(homedir(), '.fos-tools', `electronegativity-${ELECTRONEGATIVITY_VERSION}`, 'node_modules', '@doyensec', 'electronegativity'), 'package.json');
+  if (!existsSync(en)) fail('tools', `electronegativity ${ELECTRONEGATIVITY_VERSION} not installed`);
+  else have.push(`electronegativity ${ELECTRONEGATIVITY_VERSION}`);
+  if (have.length === 5) console.log(`tools: ok (${have.join(', ')})`);
+}
+
+function firewall() {
+  const passed = goTest('firewall', '^(TestMountedRoutesMatchAllowList|TestRemovedUpstreamPathsAre404|TestFirewallReachableHandlers|TestParseHandlerName)$');
+  const gen = run('node', ['scripts/fos/firewall-gen.mjs', '--check'], root);
+  if (gen.status !== 0) fail('firewall', `firewall-gen --check: ${(gen.stderr || gen.stdout).trim().split('\n').slice(-5).join('\n')}`);
+  if (passed && passed.length === 4 && gen.status === 0) console.log(`firewall: ok (${passed.join(', ')}; firewall-gen --check)`);
+  else if (passed && passed.length !== 4) fail('firewall', `expected 4 tests to pass, got ${passed.length} (${passed.join(', ')})`);
+}
+
+// The upstream tenancy suite (W01-SEC-04a, built in P7 with the routes it
+// protects, CR1). Every allow-listed upstream route has a case called as a
+// user of workspace B with A's ids; a missing suite or a failing case fails.
+const TENANCY_TESTS = ['TestUpstreamTenancyCoversAllowList', 'TestUpstreamTenancySuiteCatchesMissingCase'];
+function tenancy() {
+  const dir = path.join(root, 'desktop/backend-go/cmd/server');
+  const src = run('sh', ['-c', 'cat *_test.go'], dir).stdout || '';
+  const present = TENANCY_TESTS.filter((t) => new RegExp(`^func ${t}\\(`, 'm').test(src));
+  if (present.length !== TENANCY_TESTS.length) {
+    return fail('tenancy', `missing ${TENANCY_TESTS.filter((t) => !present.includes(t)).join(', ')} in cmd/server (W01-SEC-04a)`);
+  }
+  const passed = goTest('tenancy', `^(${TENANCY_TESTS.join('|')})$`);
+  if (passed && passed.length === TENANCY_TESTS.length) console.log(`tenancy: ok (${passed.join(', ')})`);
+  else if (passed) fail('tenancy', `expected ${TENANCY_TESTS.length} tests to pass, got ${passed.length} (${passed.join(', ')})`);
+}
+
+function exposure() {
+  const passed = goTest('exposure', '^(TestNonLoopbackBindRefused|TestTrustedProxyConfig)$');
+  const t = run('node', ['--test', 'scripts/fos/compose-lint.test.mjs'], root);
+  if (t.status !== 0) fail('exposure', `compose-lint.test.mjs:\n${(t.stdout + t.stderr).trim().split('\n').slice(-15).join('\n')}`);
+  const l = run('node', ['scripts/fos/compose-lint.mjs'], root);
+  if (l.status !== 0) fail('exposure', `compose-lint: ${(l.stdout + l.stderr).trim().split('\n').slice(-10).join('\n')}`);
+  const tests = (t.stdout.match(/^ℹ pass (\d+)/m) || [])[1];
+  // W15: the one box keeps its exposure rules too (only the proxy publishes,
+  // the hosted bind, the env file outside the repo, ...) and the preflight
+  // refuses an unsafe env file.
+  const ob = run('node', ['--test', 'scripts/fos/onebox-lint.test.mjs', 'scripts/fos/onebox-preflight.test.mjs'], root);
+  if (ob.status !== 0) fail('exposure', `onebox-lint / onebox-preflight tests:\n${(ob.stdout + ob.stderr).trim().split('\n').slice(-15).join('\n')}`);
+  const obTests = (ob.stdout.match(/^ℹ pass (\d+)/m) || [])[1];
+  if (passed && passed.length === 2 && t.status === 0 && l.status === 0 && ob.status === 0) console.log(`exposure: ok (${passed.join(', ')}; compose-lint fixtures ${tests} passed; both compose files clean; the one box's lint and preflight ${obTests} passed)`);
+}
+
+function envmodes() {
+  const t = run('node', ['--test', 'scripts/fos/env-modes.test.mjs'], root);
+  if (t.status !== 0) return fail('envmodes', `env-modes.test.mjs:\n${(t.stdout + t.stderr).trim().split('\n').slice(-15).join('\n')}`);
+  const tests = (t.stdout.match(/^ℹ pass (\d+)/m) || [])[1];
+  const tree = run('node', ['scripts/fos/env-modes.mjs', root], root);
+  if (tree.status !== 0) return fail('envmodes', `fixtures ${tests} passed; the working tree has key-bearing env files wider than 0600:\n${(tree.stdout + tree.stderr).trim()}`);
+  const inTree = (tree.stdout.match(/\(([^)]*)\)/) || [])[1] || tree.stdout.trim();
+  console.log(`envmodes: ok (fixtures ${tests} passed; this tree: ${inTree})`);
+}
+
+async function zap() {
+  const found = await zapBaseline({ root, allow: ZAP_ALLOW });
+  for (const f of found) fail('zap', f);
+  if (!found.length) console.log('zap: ok');
+}
+
+function electron() {
+  const found = electronCheck({ root, allow: ELECTRON_ALLOW });
+  for (const f of found) fail('electron', f);
+  if (!found.length) console.log('electron: ok');
+}
+
+function semgrep() {
+  const found = semgrepScan({ root, ignores: SEMGREP_IGNORE });
+  for (const f of found) fail('semgrep', f);
+}
+
+function docs() {
+  const t = run('node', ['--test', 'scripts/fos/security-docs-check.test.mjs'], root);
+  if (t.status !== 0) return fail('docs', `security-docs-check.test.mjs:\n${(t.stdout + t.stderr).trim().split('\n').slice(-15).join('\n')}`);
+  const tests = (t.stdout.match(/^ℹ pass (\d+)/m) || [])[1];
+  const d = run('node', ['scripts/fos/security-docs-check.mjs', '--docs'], root);
+  if (d.status !== 0) return fail('docs', (d.stdout + d.stderr).trim());
+  const c = run('node', ['scripts/fos/security-docs-check.mjs', '--since-map'], root);
+  if (c.status !== 0) return fail('docs', (c.stdout + c.stderr).trim());
+  const tt = run('node', ['--test', 'scripts/fos/s22-tm-check.test.mjs'], root);
+  if (tt.status !== 0) return fail('docs', `s22-tm-check.test.mjs:\n${(tt.stdout + tt.stderr).trim().split('\n').slice(-15).join('\n')}`);
+  const tm = run('node', ['scripts/fos/s22-tm-check.mjs'], root);
+  if (tm.status !== 0) return fail('docs', (tm.stdout + tm.stderr).trim());
+  console.log(`docs: ok (fixtures ${tests} passed; ${d.stdout.trim().replace(/^security-docs-check: ok /, '')}; ${c.stdout.trim().replace(/^security-docs-check: /, '')}; ${tm.stdout.trim()})`);
+}
+
+function ported() {
+  const t = run('node', ['--test', 'scripts/fos/scan/ported.test.mjs'], root);
+  if (t.status !== 0) return fail('ported', `ported.test.mjs:\n${(t.stdout + t.stderr).trim().split('\n').slice(-15).join('\n')}`);
+  const { findings, ports } = portedScan({ root });
+  for (const f of findings) fail('ported', f);
+  if (!findings.length) console.log(`ported: ok (fixtures ${(t.stdout.match(/^ℹ pass (\d+)/m) || [])[1]} passed; ${ports.length} ported files, each with its header and a notices row)`);
+}
+
+function s22() {
+  const t = run('node', ['--test', 'scripts/fos/scan/s22.test.mjs'], root);
+  if (t.status !== 0) return fail('s22', `s22.test.mjs:\n${(t.stdout + t.stderr).trim().split('\n').slice(-15).join('\n')}`);
+  const { failures, lines } = s22Scan({ root });
+  for (const f of failures) fail('s22', f);
+  for (const l of lines) console.log(l);
+  if (!failures.length) console.log(`s22: ok (fixtures ${(t.stdout.match(/^ℹ pass (\d+)/m) || [])[1]} passed)`);
+}
+
+const CHECKS = { gitleaks, govulncheck, npm: npmAudit, licences, ported, mix: mixAudit, tools, firewall, tenancy, exposure, envmodes, zap, electron, semgrep, docs, s22 };
+const want = process.argv.slice(2);
+for (const w of want) {
+  if (!CHECKS[w]) {
+    console.error(`security-scan: unknown check ${w} (one of: ${Object.keys(CHECKS).join(' ')})`);
+    process.exit(2);
+  }
+}
+for (const [name, fn] of Object.entries(CHECKS)) {
+  if (!want.length || want.includes(name)) await fn();
+}
+if (failed) {
+  console.error(`security-scan: ${failed} finding${failed === 1 ? '' : 's'}`);
+  process.exit(1);
+}
+console.log('security-scan: ok');

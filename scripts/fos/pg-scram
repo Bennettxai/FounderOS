@@ -1,0 +1,249 @@
+#!/usr/bin/env bash
+# pg-scram (S-H-19, SPEC D59, S Q-S-5): move the local dev Postgres cluster
+# from `trust` to `scram-sha-256`.
+#
+# Why: 2.2 runs agent harnesses as the owner (D45). With `trust` on loopback
+# any local process, an agent included, can open psql as the migrator and
+# read every workspace. After this, every login needs a password, and the
+# passwords live only in the backend env file (0600).
+#
+# What it does, in this order, stopping at the first failure:
+#   1. Reads MIGRATE_DATABASE_URL (the table owner, written by db-roles) from
+#      the env file. Refuses a cluster that isn't on this machine (host other
+#      than 127.0.0.1, localhost or ::1, a host= option, or a server address
+#      that isn't loopback), a migrator that isn't a superuser, and an hba
+#      file that is a symlink or isn't owned by the user running this.
+#   2. Sets password_encryption = scram-sha-256 (ALTER SYSTEM) and gives the
+#      migrator a password: the one already in its URL when there is one,
+#      else a new random one. Re-hashes bos_app and fos_app from their DSNs
+#      when their stored hash is still md5.
+#   3. Writes MIGRATE_DATABASE_URL with the password into the env file (0600),
+#      before anything can lock it out.
+#   4. Copies pg_hba.conf to pg_hba.conf.fos-trust.bak (once; an existing
+#      backup is kept), changes every `trust` method to `scram-sha-256`, and
+#      reloads. Nothing else in the file changes.
+#   5. Checks: the hba file has no parse errors, a login with the password
+#      works, and a passwordless login (TCP and the socket) is refused. If
+#      the password login fails, the backup is put back and reloaded.
+# A rerun changes nothing: no trust line, a SCRAM verifier and a password in
+# the URL mean there is nothing to do.
+#
+# Usage: scripts/fos/pg-scram [ENV_FILE]              apply (default desktop/backend-go/.env)
+#        scripts/fos/pg-scram --check [ENV_FILE]      report, change nothing; exit 1 if trust remains
+#        scripts/fos/pg-scram --rollback [ENV_FILE]   put pg_hba.conf.fos-trust.bak back and reload
+# Never prints a password, and never puts one on a command line: psql gets it
+# through PGPASSWORD in its environment. Needs psql (BUSINESSOS_PG_BIN or PATH).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+MODE=apply
+case "${1:-}" in
+    --check) MODE=check; shift ;;
+    --rollback) MODE=rollback; shift ;;
+    -h|--help) sed -n '2,36p' "$0"; exit 0 ;;
+esac
+ENV_FILE="${1:-$ROOT/desktop/backend-go/.env}"
+PG_BIN="${BUSINESSOS_PG_BIN:-/opt/homebrew/opt/postgresql@18/bin}"
+PSQL="$PG_BIN/psql"
+[ -x "$PSQL" ] || PSQL="$(command -v psql || true)"
+
+die() { echo "pg-scram: $*" >&2; exit 1; }
+say() { echo "pg-scram: $*"; }
+[ -n "$PSQL" ] || die "psql not found (set BUSINESSOS_PG_BIN)"
+[ -f "$ENV_FILE" ] || die "$ENV_FILE not found"
+
+read_env() {
+    local v
+    v=$(grep -E "^$1=" "$ENV_FILE" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '\r')
+    case "$v" in \"*\") v=${v#\"}; v=${v%\"} ;; \'*\') v=${v#\'}; v=${v%\'} ;; esac
+    printf '%s' "$v"
+}
+
+set_env() {
+    local key="$1" value="$2" tmp
+    tmp=$(mktemp "$ENV_FILE.XXXXXX")
+    chmod 600 "$tmp"
+    awk -v key="$key" -v value="$value" '
+        BEGIN { found = 0 }
+        $0 ~ "^" key "=" { if (!found) print key "=" value; found = 1; next }
+        { print }
+        END { if (!found) print key "=" value }
+    ' "$ENV_FILE" > "$tmp"
+    mv "$tmp" "$ENV_FILE"
+}
+
+url_user() { local s="${1#*://}"; s="${s%%@*}"; [ "$s" = "${1#*://}" ] && return 0; printf '%s' "${s%%:*}"; }
+url_pass() { local s="${1#*://}"; s="${s%%@*}"; [ "$s" = "${1#*://}" ] && return 0; case "$s" in *:*) printf '%s' "${s#*:}" ;; esac; }
+url_hostport() { local s="${1#*://}"; s="${s#*@}"; s="${s%%/*}"; s="${s%%\?*}"; printf '%s' "$s"; }
+url_query() { case "$1" in *\?*) printf '%s' "${1#*\?}" ;; esac; }
+# with_login swaps a URL's credentials for user[:password].
+with_login() {
+    local url="$1" user="$2" pass="${3:-}" scheme rest
+    scheme="${url%%://*}"
+    rest="${url#*://}"
+    case "$rest" in *@*) rest="${rest#*@}" ;; esac
+    if [ -n "$pass" ]; then printf '%s://%s:%s@%s' "$scheme" "$user" "$pass" "$rest"; else printf '%s://%s@%s' "$scheme" "$user" "$rest"; fi
+}
+
+migrator=$(read_env MIGRATE_DATABASE_URL)
+[ -n "$migrator" ] || die "no MIGRATE_DATABASE_URL in $ENV_FILE (run scripts/fos/db-roles first)"
+user=$(url_user "$migrator")
+[ -n "$user" ] || die "MIGRATE_DATABASE_URL names no login"
+case "$user" in bos_app|fos_app) die "the migrator login is $user; MIGRATE_DATABASE_URL must be the table owner" ;; esac
+hostport=$(url_hostport "$migrator")
+case "$hostport" in
+    \[*\]*) host="${hostport#\[}"; host="${host%%\]*}"; port="${hostport##*\]}"; port="${port#:}" ;;
+    *) host="${hostport%%:*}"; port="${hostport##*:}"; [ "$port" = "$hostport" ] && port="" ;;
+esac
+port="${port:-5432}"
+case "$host" in 127.0.0.1|localhost|::1) ;; *) die "refusing: the cluster in MIGRATE_DATABASE_URL isn't on this machine ($host)" ;; esac
+case "$(url_query "$migrator")" in *host=*|*hostaddr=*) die "refusing: MIGRATE_DATABASE_URL carries a host option" ;; esac
+[[ "$port" =~ ^[0-9]+$ ]] || die "MIGRATE_DATABASE_URL has no usable port"
+pw=$(url_pass "$migrator")
+bare=$(with_login "$migrator" "$user")
+
+# A password file that never exists, so ~/.pgpass can't answer for a login.
+NOPASS="${TMPDIR:-/tmp}/fos-pg-scram-no-passfile-$$"
+# q <password> <sql...>: one psql call as the migrator; the password reaches
+# psql through its environment only.
+q() {
+    local p="$1"; shift
+    PGPASSWORD="$p" PGPASSFILE="$NOPASS" PGCONNECT_TIMEOUT=5 "$PSQL" "$bare" -X -q -v ON_ERROR_STOP=1 "$@"
+}
+qv() { q "$1" -At -c "$2"; }
+
+# passwordless <host-or-socket-dir>: 0 when a login with no password works.
+passwordless() {
+    env -u PGPASSWORD PGPASSFILE="$NOPASS" PGCONNECT_TIMEOUT=5 "$PSQL" -X -q -At -h "$1" -p "$port" -U "$user" -d postgres -c 'SELECT 1' >/dev/null 2>&1
+}
+
+# trust_lines <file>: how many rules use the trust method. The method is the
+# last field that isn't an option (key=value); comments and blanks don't count.
+trust_lines() {
+    awk '
+        { sub(/#.*/, "") }
+        NF == 0 { next }
+        $1 == "include" || $1 == "include_if_exists" || $1 == "include_dir" { next }
+        { m = ""; for (i = NF; i > 0; i--) if (index($i, "=") == 0) { m = $i; break } }
+        m == "trust" { n++ }
+        END { print n + 0 }
+    ' "$1"
+}
+
+reload() { qv "$1" "SELECT pg_reload_conf()" >/dev/null; sleep 1; }
+
+# Connects with whatever password we have; under trust any (or none) works.
+qv "$pw" "SELECT 1" >/dev/null 2>&1 || die "can't connect as the migrator ($user@$host:$port); is Postgres up?"
+[ "$(qv "$pw" "SELECT rolsuper FROM pg_roles WHERE rolname = current_user")" = t ] || die "the migrator ($user) isn't a superuser, so it can't change the cluster's auth"
+addr=$(qv "$pw" "SELECT coalesce(host(inet_server_addr()), 'socket')")
+case "$addr" in 127.0.0.1|::1|socket) ;; *) die "refusing: the server answers from $addr, not loopback" ;; esac
+hba=$(qv "$pw" "SHOW hba_file")
+datadir=$(qv "$pw" "SHOW data_directory")
+PG_CTL="$(dirname "$PSQL")/pg_ctl"
+sockdir=$(qv "$pw" "SHOW unix_socket_directories" | cut -d, -f1 | tr -d ' ')
+[ -f "$hba" ] || die "the hba file isn't on this machine ($hba)"
+[ ! -L "$hba" ] || die "refusing: $hba is a symlink"
+[ -O "$hba" ] || die "refusing: $hba isn't owned by $(id -un)"
+backup="$hba.fos-trust.bak"
+
+if [ "$MODE" = check ]; then
+    n=$(trust_lines "$hba")
+    enc=$(qv "$pw" "SHOW password_encryption")
+    say "hba file: $n trust rule(s)"
+    say "password_encryption: $enc"
+    if passwordless "$host"; then say "a passwordless login over $host works"; else say "a passwordless login over $host is refused"; fi
+    [ "$n" = 0 ] && exit 0 || exit 1
+fi
+
+if [ "$MODE" = rollback ]; then
+    [ -f "$backup" ] || die "no backup at $backup; nothing to roll back"
+    cp -p "$backup" "$hba"
+    reload "$pw"
+    say "put $backup back and reloaded; logins on this cluster are as they were before the move ($(trust_lines "$hba") trust rule(s))"
+    exit 0
+fi
+
+# 2. password_encryption and the migrator's password.
+enc=$(qv "$pw" "SHOW password_encryption")
+if [ "$enc" != scram-sha-256 ]; then
+    qv "$pw" "ALTER SYSTEM SET password_encryption = 'scram-sha-256'" >/dev/null
+    reload "$pw"
+    say "password_encryption set to scram-sha-256"
+fi
+verifier=$(qv "$pw" "SELECT coalesce(left(rolpassword, 14), '') FROM pg_authid WHERE rolname = current_user")
+if [ -z "$pw" ] || [ "$verifier" != 'SCRAM-SHA-256$' ]; then
+    if [ -z "$pw" ]; then pw=$(openssl rand -hex 24); fi
+    [[ "$pw" =~ ^[A-Za-z0-9._~-]+$ ]] || die "the migrator's existing password has characters this script won't handle; set a plain one in MIGRATE_DATABASE_URL"
+    # The password goes to psql on stdin, never on its command line.
+    printf "SET password_encryption = 'scram-sha-256';\nALTER ROLE CURRENT_USER PASSWORD '%s';\n" "$pw" | q "$pw" >/dev/null
+    say "the migrator ($user) has a SCRAM password"
+fi
+# Roles whose stored hash is still md5 can't log in once md5 is gone from the
+# cluster's defaults; re-hash the two this stack holds the passwords for.
+for k in DATABASE_URL FOS_DATABASE_URL; do
+    v=$(read_env "$k"); r=$(url_user "$v"); p=$(url_pass "$v")
+    case "$r" in bos_app|fos_app) ;; *) continue ;; esac
+    [ -n "$p" ] || continue
+    [[ "$p" =~ ^[A-Za-z0-9._~-]+$ ]] || continue
+    if [ "$(qv "$pw" "SELECT coalesce(left(rolpassword, 3), '') FROM pg_authid WHERE rolname = '$r'")" = md5 ]; then
+        printf "SET password_encryption = 'scram-sha-256';\nALTER ROLE %s PASSWORD '%s';\n" "$r" "$p" | q "$pw" >/dev/null
+        say "re-hashed $r's password as SCRAM"
+    fi
+done
+# Logins with no password at all can't connect after the move; name them.
+nopw=$(qv "$pw" "SELECT string_agg(rolname, ', ' ORDER BY rolname) FROM pg_authid WHERE rolcanlogin AND rolpassword IS NULL")
+[ -z "$nopw" ] || say "these logins have no password and won't connect after the move until they get one: $nopw (dev.sh gives canopy_app one, CANOPY_DB_PASSWORD in .env.fos)"
+
+# 3. The env file first, so the migrator can never be locked out of its own cluster.
+want=$(with_login "$migrator" "$user" "$pw")
+if [ "$(read_env MIGRATE_DATABASE_URL)" != "$want" ]; then
+    set_env MIGRATE_DATABASE_URL "$want"
+    chmod 600 "$ENV_FILE"
+    say "wrote MIGRATE_DATABASE_URL with its password into $ENV_FILE (mode 600)"
+fi
+
+# 4. The hba file.
+n=$(trust_lines "$hba")
+if [ "$n" != 0 ]; then
+    [ -f "$backup" ] || cp -p "$hba" "$backup"
+    tmp=$(mktemp "$hba.XXXXXX")
+    awk '
+        {
+            line = $0; body = line; sub(/#.*/, "", body); comment = substr(line, length(body) + 1)
+            nf = split(body, f)
+            m = 0
+            for (i = nf; i > 0; i--) if (index(f[i], "=") == 0) { m = i; break }
+            if (m == 0 || f[m] != "trust" || f[1] ~ /^include/) { print line; next }
+            # Replace the m-th field only; spacing and any comment stay.
+            k = 0; out = ""; rest = body
+            while (match(rest, /[^ \t]+/)) {
+                out = out substr(rest, 1, RSTART - 1)
+                tok = substr(rest, RSTART, RLENGTH)
+                rest = substr(rest, RSTART + RLENGTH)
+                k++
+                out = out (k == m ? "scram-sha-256" : tok)
+            }
+            print out rest comment
+        }
+    ' "$hba" > "$tmp"
+    chmod "$(stat -f %Lp "$hba" 2>/dev/null || stat -c %a "$hba")" "$tmp"
+    mv "$tmp" "$hba"
+    [ "$(trust_lines "$hba")" = 0 ] || { cp -p "$backup" "$hba"; die "the rewrite left a trust rule; put the backup back"; }
+    errs=$(qv "$pw" "SELECT count(*) FROM pg_hba_file_rules WHERE error IS NOT NULL")
+    if [ "$errs" != 0 ]; then cp -p "$backup" "$hba"; die "the rewritten hba file has $errs error(s); put the backup back, nothing reloaded"; fi
+    reload "$pw"
+    say "pg_hba.conf: $n trust rule(s) now scram-sha-256 (backup: $backup), reloaded"
+fi
+
+# 5. Prove it.
+if ! qv "$pw" "SELECT 1" >/dev/null 2>&1; then
+    # No login works now, so the reload goes through pg_ctl on the data folder.
+    if [ -f "$backup" ]; then cp -p "$backup" "$hba"; "$PG_CTL" -D "$datadir" reload >/dev/null 2>&1 || true; fi
+    die "the migrator can't log in with its password after the move; the backup was put back and reloaded"
+fi
+refused=yes
+for h in "$host" ${sockdir:+"$sockdir"}; do
+    if passwordless "$h"; then refused=no; say "a passwordless login over $h still works"; fi
+done
+[ "$refused" = yes ] || die "passwordless logins still work; check $hba for other methods (peer, ident) or an include"
+say "done: no trust rule, the migrator logs in with its password, a passwordless login is refused"

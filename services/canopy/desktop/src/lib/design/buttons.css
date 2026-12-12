@@ -1,0 +1,910 @@
+/* Canopy v2 — Button System
+ * Extracted from Miosa-osa/foundation src/lib/styles/app.css (commit a6f26df).
+ * Four shape families: pill (primary CTAs), rounded (forms/inline), compact (toolbars), glass (overlay contexts).
+ * D1 decision: pill-primary is the default CTA shape. Rounded for inline utility controls.
+ * No tailwind-variants dependency — pure CSS utility classes.
+ */
+
+/* ===== Button configurable tokens ===== */
+:root {
+  --btn-h-xs: 24px;
+  --btn-h-sm: 28px;
+  --btn-h-default: 32px;
+  --btn-h-lg: 36px;
+  --btn-h-xl: 40px;
+
+  --btn-font-xs: 11px;
+  --btn-font-sm: 12px;
+  --btn-font-default: 13px;
+  --btn-font-lg: 14px;
+  --btn-font-xl: 15px;
+
+  --btn-px-xs: 8px;
+  --btn-px-sm: 12px;
+  --btn-px-default: 16px;
+  --btn-px-lg: 20px;
+  --btn-px-xl: 28px;
+
+  --btn-icon-xs: 22px;
+  --btn-icon-sm: 26px;
+  --btn-icon-default: 30px;
+  --btn-icon-lg: 34px;
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+
+  --font-medium: 500;
+}
+
+/* ===== PILL BUTTONS (primary CTA shape) ===== */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: var(--btn-h-default);
+  padding: 0 var(--btn-px-default);
+  font-size: var(--btn-font-default);
+  font-weight: var(--font-medium);
+  border-radius: 9999px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  border: none;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, sans-serif);
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.btn-pill-primary {
+  background: linear-gradient(180deg, #1a1a1a 0%, #000000 100%);
+  color: white;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.1) inset,
+    0 4px 16px 0 rgba(0, 0, 0, 0.3),
+    0 8px 24px 0 rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-pill-primary::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, transparent 100%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.btn-pill-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #2a2a2a 0%, #0a0a0a 100%);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.15) inset,
+    0 6px 24px 0 rgba(0, 0, 0, 0.4),
+    0 12px 32px 0 rgba(0, 0, 0, 0.2);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.btn-pill-primary:active:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.1) inset,
+    0 2px 8px 0 rgba(0, 0, 0, 0.3),
+    0 4px 16px 0 rgba(0, 0, 0, 0.15);
+}
+
+.btn-pill-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dark .btn-pill-primary {
+  background: linear-gradient(180deg, #3a3a3c 0%, #1c1c1e 100%);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.12) inset,
+    0 4px 16px 0 rgba(0, 0, 0, 0.5),
+    0 8px 24px 0 rgba(0, 0, 0, 0.3);
+}
+
+.dark .btn-pill-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #4a4a4c 0%, #2c2c2e 100%);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.18) inset,
+    0 6px 24px 0 rgba(0, 0, 0, 0.6),
+    0 12px 32px 0 rgba(0, 0, 0, 0.4);
+}
+
+.btn-pill-secondary {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: var(--fg);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-pill-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 1);
+  border-color: rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-md);
+}
+
+.dark .btn-pill-secondary {
+  background: rgba(58, 58, 60, 0.8);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--fg);
+}
+
+.dark .btn-pill-secondary:hover:not(:disabled) {
+  background: rgba(58, 58, 60, 1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn-pill-ghost {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  color: #666;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.4) inset,
+    0 2px 8px 0 rgba(0, 0, 0, 0.04);
+}
+
+.btn-pill-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(0, 0, 0, 0.12);
+  color: #1a1a1a;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.5) inset,
+    0 4px 12px 0 rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+.dark .btn-pill-ghost {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #a1a1a6;
+}
+
+.dark .btn-pill-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #f5f5f7;
+}
+
+.btn-pill-danger {
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+  color: white;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.15) inset,
+    0 4px 16px 0 rgba(220, 38, 38, 0.3),
+    0 8px 24px 0 rgba(220, 38, 38, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-pill-danger::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.btn-pill-danger:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.2) inset,
+    0 6px 24px 0 rgba(220, 38, 38, 0.4),
+    0 12px 32px 0 rgba(220, 38, 38, 0.2);
+}
+
+.btn-pill-danger:active:not(:disabled) {
+  transform: translateY(-1px);
+}
+.btn-pill-danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-pill-success {
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+  color: white;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.15) inset,
+    0 4px 16px 0 rgba(22, 163, 74, 0.3),
+    0 8px 24px 0 rgba(22, 163, 74, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-pill-success::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.btn-pill-success:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.2) inset,
+    0 6px 24px 0 rgba(22, 163, 74, 0.4),
+    0 12px 32px 0 rgba(22, 163, 74, 0.2);
+}
+
+.btn-pill-success:active:not(:disabled) {
+  transform: translateY(-1px);
+}
+.btn-pill-success:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-pill-outline {
+  background: transparent;
+  border: 2px solid #1a1a1a;
+  color: #1a1a1a;
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.06);
+}
+
+.btn-pill-outline:hover:not(:disabled) {
+  background: #1a1a1a;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.1) inset,
+    0 4px 16px 0 rgba(0, 0, 0, 0.3);
+}
+
+.btn-pill-outline:active:not(:disabled) {
+  transform: translateY(-1px);
+}
+.btn-pill-outline:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dark .btn-pill-outline {
+  border-color: #e5e5e5;
+  color: #e5e5e5;
+}
+.dark .btn-pill-outline:hover:not(:disabled) {
+  background: #e5e5e5;
+  color: #1a1a1a;
+}
+
+.btn-pill-glass {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--dt);
+}
+
+.btn-pill-glass:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+.btn-pill-glass:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+}
+.btn-pill-glass:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Pill sizes */
+.btn-pill-xs {
+  min-height: var(--btn-h-xs);
+  padding: 0 var(--btn-px-xs);
+  font-size: var(--btn-font-xs);
+  gap: 0.25rem;
+}
+.btn-pill-sm {
+  min-height: var(--btn-h-sm);
+  padding: 0 var(--btn-px-sm);
+  font-size: var(--btn-font-sm);
+}
+.btn-pill-lg {
+  min-height: var(--btn-h-lg);
+  padding: 0 var(--btn-px-lg);
+  font-size: var(--btn-font-lg);
+}
+.btn-pill-xl {
+  min-height: var(--btn-h-xl);
+  padding: 0 var(--btn-px-xl);
+  font-size: var(--btn-font-xl);
+}
+
+/* Pill icon-only */
+.btn-pill-icon {
+  padding: 0;
+  min-width: var(--btn-icon-default);
+  min-height: var(--btn-icon-default);
+}
+.btn-pill-icon.btn-pill-sm {
+  min-width: var(--btn-icon-sm);
+  min-height: var(--btn-icon-sm);
+  padding: 0;
+}
+.btn-pill-icon.btn-pill-lg {
+  min-width: var(--btn-icon-lg);
+  min-height: var(--btn-icon-lg);
+  padding: 0;
+}
+
+/* Pill spinner */
+.btn-pill-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  border-top-color: #111;
+  border-radius: 50%;
+  animation: cnp-btn-spin 0.65s linear infinite;
+  flex-shrink: 0;
+}
+
+.dark .btn-pill-spinner {
+  border-color: rgba(255, 255, 255, 0.15);
+  border-top-color: #fff;
+}
+
+@keyframes cnp-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===== ROUNDED BUTTONS (8px — inline utility controls, forms, segmented controls) ===== */
+.btn-rounded {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: var(--btn-h-default);
+  padding: 0 var(--btn-px-default);
+  font-size: var(--btn-font-default);
+  font-weight: var(--font-medium);
+  border-radius: 8px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  border: none;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, sans-serif);
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.btn-rounded-primary {
+  background: linear-gradient(180deg, #1a1a1a 0%, #000000 100%);
+  color: white;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.1) inset,
+    0 3px 10px 0 rgba(0, 0, 0, 0.25),
+    0 6px 18px 0 rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-rounded-primary::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, transparent 100%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.btn-rounded-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #2a2a2a 0%, #0a0a0a 100%);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.14) inset,
+    0 5px 16px 0 rgba(0, 0, 0, 0.35),
+    0 10px 24px 0 rgba(0, 0, 0, 0.18);
+}
+
+.btn-rounded-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+.btn-rounded-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dark .btn-rounded-primary {
+  background: linear-gradient(180deg, #f5f5f7 0%, #e0e0e5 100%);
+  color: #111;
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.dark .btn-rounded-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffffff 0%, #f0f0f5 100%);
+}
+
+.btn-rounded-secondary {
+  background: rgba(255, 255, 255, 0.88);
+  color: #333;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.6) inset,
+    0 2px 6px 0 rgba(0, 0, 0, 0.06);
+}
+
+.btn-rounded-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 1);
+  border-color: rgba(0, 0, 0, 0.18);
+  transform: translateY(-1px);
+}
+
+.btn-rounded-secondary:active:not(:disabled) {
+  transform: translateY(0);
+}
+.btn-rounded-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dark .btn-rounded-secondary {
+  background: rgba(58, 58, 60, 0.8);
+  color: #ddd;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark .btn-rounded-secondary:hover:not(:disabled) {
+  background: rgba(72, 72, 74, 0.95);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.btn-rounded-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: #555;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.btn-rounded-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #111;
+  transform: translateY(-1px);
+}
+
+.btn-rounded-ghost:active:not(:disabled) {
+  transform: translateY(0);
+}
+.btn-rounded-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dark .btn-rounded-ghost {
+  background: rgba(255, 255, 255, 0.04);
+  color: #999;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.dark .btn-rounded-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  color: #eee;
+}
+
+.btn-rounded-outline {
+  background: transparent;
+  color: #1a1a1a;
+  border: 1.5px solid #1a1a1a;
+}
+
+.btn-rounded-outline:hover:not(:disabled) {
+  background: #1a1a1a;
+  color: white;
+  transform: translateY(-1px);
+}
+.btn-rounded-outline:active:not(:disabled) {
+  transform: translateY(0);
+}
+.btn-rounded-outline:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dark .btn-rounded-outline {
+  border-color: #e0e0e5;
+  color: #e0e0e5;
+}
+.dark .btn-rounded-outline:hover:not(:disabled) {
+  background: #e0e0e5;
+  color: #1a1a1a;
+}
+
+.btn-rounded-danger {
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-rounded-danger::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, transparent 100%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.btn-rounded-danger:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+}
+
+.btn-rounded-danger:active:not(:disabled) {
+  transform: translateY(0);
+}
+.btn-rounded-danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Rounded sizes */
+.btn-rounded-xs {
+  min-height: var(--btn-h-xs);
+  padding: 0 var(--btn-px-xs);
+  font-size: var(--btn-font-xs);
+  border-radius: 6px;
+}
+.btn-rounded-sm {
+  min-height: var(--btn-h-sm);
+  padding: 0 var(--btn-px-sm);
+  font-size: var(--btn-font-sm);
+}
+.btn-rounded-lg {
+  min-height: var(--btn-h-lg);
+  padding: 0 var(--btn-px-lg);
+  font-size: var(--btn-font-lg);
+  border-radius: 10px;
+}
+
+/* Rounded icon-only */
+.btn-rounded-icon {
+  padding: 0;
+  min-width: var(--btn-icon-default);
+  min-height: var(--btn-icon-default);
+}
+.btn-rounded-icon.btn-rounded-sm {
+  min-width: var(--btn-icon-sm);
+  min-height: var(--btn-icon-sm);
+  padding: 0;
+}
+.btn-rounded-icon.btn-rounded-lg {
+  min-width: var(--btn-icon-lg);
+  min-height: var(--btn-icon-lg);
+  padding: 0;
+}
+
+/* ===== COMPACT BUTTONS (toolbars, dense UIs, 6px radius) ===== */
+.btn-compact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: var(--btn-h-xs);
+  padding: 0 var(--btn-px-xs);
+  font-size: var(--btn-font-xs);
+  font-weight: 500;
+  border-radius: 6px;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  border: none;
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, sans-serif);
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.btn-compact:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-compact-primary {
+  background: linear-gradient(180deg, #1a1a1a 0%, #000000 100%);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-compact-primary::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, transparent 100%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.btn-compact-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #2a2a2a 0%, #0a0a0a 100%);
+}
+.btn-compact-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dark .btn-compact-primary {
+  background: linear-gradient(180deg, #f5f5f7 0%, #e0e0e5 100%);
+  color: #111;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.btn-compact-secondary {
+  background: rgba(255, 255, 255, 0.85);
+  color: #444;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.btn-compact-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 1);
+  color: #222;
+  border-color: rgba(0, 0, 0, 0.16);
+}
+.btn-compact-secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dark .btn-compact-secondary {
+  background: rgba(58, 58, 60, 0.75);
+  color: #bbb;
+  border-color: rgba(255, 255, 255, 0.09);
+}
+.dark .btn-compact-secondary:hover:not(:disabled) {
+  background: rgba(72, 72, 74, 0.9);
+  color: #ddd;
+}
+
+.btn-compact-ghost {
+  background: transparent;
+  color: #666;
+  border: 1px solid transparent;
+}
+
+.btn-compact-ghost:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.05);
+  color: #222;
+  border-color: rgba(0, 0, 0, 0.06);
+}
+.btn-compact-ghost:active:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08);
+}
+.btn-compact-ghost:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dark .btn-compact-ghost {
+  color: #888;
+}
+.dark .btn-compact-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ccc;
+}
+
+.btn-compact-danger {
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-compact-danger:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f87171 0%, #ef4444 100%);
+}
+.btn-compact-danger:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Compact icon */
+.btn-compact-icon {
+  padding: 0.25rem;
+  min-width: 24px;
+  min-height: 24px;
+}
+
+/* ===== GLASS BUTTONS (glassmorphic, overlay contexts) ===== */
+.btn-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: var(--btn-h-default);
+  padding: 0 var(--btn-px-default);
+  font-size: var(--btn-font-default);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  font-family: inherit;
+  text-decoration: none;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.btn-glass-pill {
+  border-radius: 9999px;
+}
+.btn-glass-rounded {
+  border-radius: 8px;
+}
+.btn-glass-compact {
+  border-radius: 6px;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+.btn-glass-light {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-glass-light:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.btn-glass-frosted {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.btn-glass-frosted:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Glass sizes */
+.btn-glass-xs {
+  min-height: var(--btn-h-xs);
+  padding: 0 var(--btn-px-xs);
+  font-size: var(--btn-font-xs);
+}
+.btn-glass-sm {
+  min-height: var(--btn-h-sm);
+  padding: 0 var(--btn-px-sm);
+  font-size: var(--btn-font-sm);
+}
+.btn-glass-lg {
+  min-height: var(--btn-h-lg);
+  padding: 0 var(--btn-px-lg);
+  font-size: var(--btn-font-lg);
+}
+.btn-glass-xl {
+  min-height: var(--btn-h-xl);
+  padding: 0 var(--btn-px-xl);
+  font-size: var(--btn-font-xl);
+}
+
+.btn-glass-icon {
+  padding: 0.5rem;
+  min-width: 36px;
+  min-height: 36px;
+}
+.btn-glass-icon.btn-glass-sm {
+  padding: 0;
+  min-width: var(--btn-icon-sm);
+  min-height: var(--btn-icon-sm);
+}
+.btn-glass-icon.btn-glass-lg {
+  padding: 0;
+  min-width: var(--btn-icon-lg);
+  min-height: var(--btn-icon-lg);
+}
+
+.btn-glass:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  backdrop-filter: none;
+}
+.btn-glass:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ===== Week 4 Shell Polish — focus rings + motion consistency ===== */
+
+/*
+ * Consistent focus-visible ring across all button families.
+ * Spec: outline: 2px solid var(--cnp-accent); outline-offset: 2px; dur-fast fade.
+ * Uses :focus-visible so mouse clicks never show the ring.
+ * --cnp-accent is the user-configurable accent (theme store). --accent is the
+ * Multica shadcn token (neutral grey), which we avoid here.
+ */
+.btn-pill:focus-visible,
+.btn-rounded:focus-visible,
+.btn-compact:focus-visible,
+.btn-glass:focus-visible {
+  outline: 2px solid var(--cnp-accent, oklch(0.78 0.18 145));
+  outline-offset: 2px;
+  transition: outline-offset var(--dur-fast, 160ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/*
+ * Hover transition standardisation.
+ * The base transition uses "all 0.2s" which is fine, but we harmonise the
+ * background token so motion.css tokens apply consistently.
+ */
+.btn-compact:not(:disabled) {
+  transition:
+    background var(--dur-instant, 80ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    color var(--dur-instant, 80ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color var(--dur-instant, 80ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/*
+ * Panel slide-in: applied to inset panels (PushPanel, session context, etc.)
+ * via .canopy-panel-enter utility class.
+ */
+.canopy-panel-enter {
+  animation: slide-in-right var(--dur-normal, 240ms) var(--ease-io, cubic-bezier(0.65, 0, 0.35, 1))
+    both;
+}
+
+/*
+ * Reduce motion: disable all button transforms for users who prefer it.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .btn-pill,
+  .btn-rounded,
+  .btn-compact,
+  .btn-glass {
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}

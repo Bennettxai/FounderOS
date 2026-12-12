@@ -1,0 +1,7 @@
+Canopy, (c) 2026 Roberto H. Luna / MIOSA, licensed under the Apache License,
+Version 2.0 (LICENSE). Upstream's own notice file is NOTICE.md, kept as it is.
+
+Vendored into FounderOS at services/canopy from
+https://github.com/Miosa-osa/canopy at dfc4ec5fd495e2875b2d89be18a1d389b01ca4f0
+(see UPSTREAM). FounderOS modified some files; each change is listed in
+PATCHES.md and marked in the source with "FounderOS patch".

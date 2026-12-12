@@ -1,0 +1,4679 @@
+{
+ "v": 1,
+ "fixture": "instrument-530",
+ "now": "2026-12-10T09:00:00Z",
+ "meta": {
+  "nodes": 530,
+  "creatures": 60,
+  "pages_total": 446,
+  "docs_cap": 1000
+ },
+ "departments": [
+  {
+   "id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "name": "Sales",
+   "position": 0,
+   "colour_token": "chart-1",
+   "tagline": "Pipeline and closing",
+   "groups": [
+    "Prospecting",
+    "Qualification",
+    "Proposals",
+    "Follow-up"
+   ]
+  },
+  {
+   "id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "name": "Finance",
+   "position": 1,
+   "colour_token": "chart-2",
+   "tagline": "Books, billing and cash",
+   "groups": [
+    "Invoicing",
+    "Reconciliation",
+    "Forecasts"
+   ]
+  },
+  {
+   "id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "name": "Clients",
+   "position": 2,
+   "colour_token": "chart-3",
+   "tagline": "Delivery and retention",
+   "groups": [
+    "Onboarding",
+    "Delivery",
+    "Renewals"
+   ]
+  },
+  {
+   "id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "name": "Marketing",
+   "position": 3,
+   "colour_token": "chart-4",
+   "tagline": "Audience and demand",
+   "groups": [
+    "Content",
+    "Campaigns",
+    "Analytics",
+    "Partners"
+   ]
+  },
+  {
+   "id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "name": "Tech",
+   "position": 4,
+   "colour_token": "chart-5",
+   "tagline": "Product and systems",
+   "groups": [
+    "Releases",
+    "Monitoring",
+    "Data"
+   ]
+  },
+  {
+   "id": "cf3da547-0000-4000-8000-950fb1050090",
+   "name": "Communications",
+   "position": 5,
+   "colour_token": "chart-6",
+   "tagline": "Inbox, calls and posts",
+   "groups": [
+    "Inbox",
+    "Calls",
+    "Posts"
+   ]
+  },
+  {
+   "id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "name": "Operations",
+   "position": 6,
+   "colour_token": null,
+   "tagline": "Process and suppliers",
+   "groups": [
+    "Process",
+    "Suppliers",
+    "Scheduling"
+   ]
+  },
+  {
+   "id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "name": "People",
+   "position": 7,
+   "colour_token": null,
+   "tagline": "Hiring and the team",
+   "groups": [
+    "Hiring",
+    "Team care",
+    "Payroll"
+   ]
+  }
+ ],
+ "conductor": {
+  "id": "4fe7f1a6-0000-4000-8000-6a94948089f6",
+  "name": "Conductor",
+  "role": "conductor",
+  "state": "idle",
+  "seed": 3611516843
+ },
+ "agents": [
+  {
+   "id": "4fe7f1a6-0000-4000-8000-9ea5493366b9",
+   "name": "Ledger",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "lead": true,
+   "role": "worker",
+   "state": "idle",
+   "seed": 2617989033,
+   "hired_at": "2026-11-20T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-73d18154724a",
+   "name": "Scout",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "lead": false,
+   "role": "worker",
+   "state": "working",
+   "seed": 3087681176,
+   "hired_at": "2026-07-04T09:00:00Z",
+   "progress": null
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-828845f7f3f9",
+   "name": "Quill",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "lead": false,
+   "role": "worker",
+   "state": "done",
+   "seed": 2070650133,
+   "hired_at": "2026-09-05T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-c7e0fa39a7df",
+   "name": "Atlas",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "lead": false,
+   "role": "worker",
+   "state": "asleep",
+   "seed": 251760493,
+   "hired_at": "2026-04-18T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-475cf553ee51",
+   "name": "Relay",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "lead": false,
+   "role": "worker",
+   "state": "needs_you",
+   "seed": 1513363241,
+   "hired_at": "2026-12-10T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-5be2486ff4a1",
+   "name": "Sable",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "lead": false,
+   "role": "worker",
+   "state": "disabled",
+   "seed": 692921929,
+   "hired_at": "2026-07-21T09:00:00Z",
+   "state_reason": "needs_setup"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-ee55a07ca3c2",
+   "name": "Harbor",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "lead": false,
+   "role": "worker",
+   "state": "talking",
+   "seed": 1272912695,
+   "hired_at": "2026-07-12T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-be6bb9df9d09",
+   "name": "Vesper",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "lead": false,
+   "role": "worker",
+   "state": "error",
+   "seed": 497066573,
+   "hired_at": "2026-09-01T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-bf0d28f259e4",
+   "name": "Tally",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "lead": true,
+   "role": "worker",
+   "state": "working",
+   "seed": 2050846344,
+   "hired_at": "2026-09-30T09:00:00Z",
+   "progress": 0.58
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-bda48d668224",
+   "name": "Pilot",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 2007909686,
+   "hired_at": "2026-12-10T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-bfbbdcbbb6a9",
+   "name": "Juniper",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "lead": false,
+   "role": "worker",
+   "state": "done",
+   "seed": 175019982,
+   "hired_at": "2026-05-11T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-880730d3627d",
+   "name": "Cobalt",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 789688745,
+   "hired_at": "2026-05-25T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-cad83fd21114",
+   "name": "Wren",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 2932572209,
+   "hired_at": "2026-05-08T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-8fe7bebce66e",
+   "name": "Signal",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "lead": false,
+   "role": "worker",
+   "state": "error",
+   "seed": 1106371707,
+   "hired_at": "2026-10-15T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-2411653ed1c8",
+   "name": "Fable",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "lead": false,
+   "role": "worker",
+   "state": "done",
+   "seed": 2133697060,
+   "hired_at": "2026-06-26T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-77f5229b180d",
+   "name": "Rook",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "lead": true,
+   "role": "worker",
+   "state": "idle",
+   "seed": 1214115412,
+   "hired_at": "2026-09-23T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-4fd88e3c307a",
+   "name": "Marlow",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "lead": false,
+   "role": "worker",
+   "state": "asleep",
+   "seed": 1097659609,
+   "hired_at": "2026-10-15T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-d87ec36d90b3",
+   "name": "Ember",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "lead": false,
+   "role": "worker",
+   "state": "needs_you",
+   "seed": 19385807,
+   "hired_at": "2026-10-17T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-8b5cc9dea4e8",
+   "name": "Tessel",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "lead": false,
+   "role": "worker",
+   "state": "working",
+   "seed": 3529095980,
+   "hired_at": "2026-11-29T09:00:00Z",
+   "progress": 0.36
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-f7a23846afc0",
+   "name": "Orbit",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "lead": false,
+   "role": "worker",
+   "state": "asleep",
+   "seed": 2520052072,
+   "hired_at": "2026-11-29T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-7bab060854fa",
+   "name": "Kestrel",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 493420617,
+   "hired_at": "2026-08-10T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-be1cab4987bf",
+   "name": "Basil",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "lead": false,
+   "role": "worker",
+   "state": "done",
+   "seed": 2879870317,
+   "hired_at": "2026-08-22T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-3ef5fe2be50d",
+   "name": "Cinder",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "lead": true,
+   "role": "worker",
+   "state": "working",
+   "seed": 4260174751,
+   "hired_at": "2026-10-27T09:00:00Z",
+   "progress": 0.44
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-1ddf98930de9",
+   "name": "Lumen",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 3694842789,
+   "hired_at": "2026-05-01T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-4fb6fb940e36",
+   "name": "Moss",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "lead": false,
+   "role": "worker",
+   "state": "working",
+   "seed": 2064990280,
+   "hired_at": "2026-09-21T09:00:00Z",
+   "progress": 0.24
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-8239606bcb49",
+   "name": "Parcel",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 3444811167,
+   "hired_at": "2026-10-02T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-f9b43eb26d60",
+   "name": "Quarry",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "lead": false,
+   "role": "worker",
+   "state": "working",
+   "seed": 1801902742,
+   "hired_at": "2026-11-15T09:00:00Z",
+   "progress": 0.01
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-20a226766768",
+   "name": "Rivet",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "lead": false,
+   "role": "worker",
+   "state": "needs_you",
+   "seed": 2943796480,
+   "hired_at": "2026-09-24T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-83698c990dcb",
+   "name": "Saffron",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "lead": false,
+   "role": "worker",
+   "state": "done",
+   "seed": 4178758991,
+   "hired_at": "2026-06-17T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-c4932a1d35d3",
+   "name": "Thistle",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "lead": false,
+   "role": "worker",
+   "state": "needs_you",
+   "seed": 1603701499,
+   "hired_at": "2026-10-20T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-52c19d578681",
+   "name": "Umber",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "lead": true,
+   "role": "worker",
+   "state": "idle",
+   "seed": 3710292362,
+   "hired_at": "2026-08-22T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-8add8e44faf2",
+   "name": "Vane",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 755958860,
+   "hired_at": "2026-08-17T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-8de0fe8e61d8",
+   "name": "Willow",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "lead": false,
+   "role": "worker",
+   "state": "working",
+   "seed": 4179362851,
+   "hired_at": "2026-05-15T09:00:00Z",
+   "progress": 0.44
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-a58fdd4c22c2",
+   "name": "Yarrow",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 3094847309,
+   "hired_at": "2026-08-24T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-111f337265f0",
+   "name": "Zephyr",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 2385342404,
+   "hired_at": "2026-06-06T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-27f5ead41082",
+   "name": "Alder",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 1457681762,
+   "hired_at": "2026-10-27T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-8276208c41da",
+   "name": "Briar",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 3556581793,
+   "hired_at": "2026-08-26T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-9cce78090f37",
+   "name": "Clove",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "lead": false,
+   "role": "worker",
+   "state": "done",
+   "seed": 607273013,
+   "hired_at": "2026-04-28T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-c6c0fa61d2fb",
+   "name": "Dune",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "lead": true,
+   "role": "worker",
+   "state": "idle",
+   "seed": 99974345,
+   "hired_at": "2026-08-20T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-2a03519725c1",
+   "name": "Fennel",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "lead": false,
+   "role": "worker",
+   "state": "done",
+   "seed": 4005132982,
+   "hired_at": "2026-08-18T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-562d1c16bd00",
+   "name": "Garnet",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "lead": false,
+   "role": "worker",
+   "state": "error",
+   "seed": 2215398245,
+   "hired_at": "2026-05-04T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-f68b444a5ee0",
+   "name": "Hollis",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 971393811,
+   "hired_at": "2026-11-07T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-2f9b69f9e133",
+   "name": "Indigo",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 1534670394,
+   "hired_at": "2026-06-24T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-54e3d7a2f37c",
+   "name": "Jasper",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 1428606331,
+   "hired_at": "2026-09-20T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-354c24b4c21e",
+   "name": "Kite",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "lead": false,
+   "role": "worker",
+   "state": "talking",
+   "seed": 1961725599,
+   "hired_at": "2026-06-26T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-becc40ec0c22",
+   "name": "Linden",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "lead": true,
+   "role": "worker",
+   "state": "needs_you",
+   "seed": 3633132319,
+   "hired_at": "2026-10-29T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-2fc8ca47f711",
+   "name": "Maple",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "lead": false,
+   "role": "worker",
+   "state": "asleep",
+   "seed": 413117398,
+   "hired_at": "2026-10-12T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-613732f82e6a",
+   "name": "Nimbus",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "lead": false,
+   "role": "worker",
+   "state": "talking",
+   "seed": 1479236865,
+   "hired_at": "2026-11-12T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-904084b2e918",
+   "name": "Onyx",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 4071387907,
+   "hired_at": "2026-08-11T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-45ca59d6b6f4",
+   "name": "Pebble",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 286661124,
+   "hired_at": "2026-07-13T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-17061286d000",
+   "name": "Reed",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "lead": false,
+   "role": "worker",
+   "state": "asleep",
+   "seed": 2969952382,
+   "hired_at": "2026-06-11T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-eebc23d72efd",
+   "name": "Slate",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "lead": false,
+   "role": "worker",
+   "state": "working",
+   "seed": 576733401,
+   "hired_at": "2026-04-19T09:00:00Z",
+   "progress": null
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-6de46d11e63f",
+   "name": "Tamsin",
+   "department_id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "lead": true,
+   "role": "worker",
+   "state": "talking",
+   "seed": 3591266576,
+   "hired_at": "2026-04-18T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-e8dcbe8d53ef",
+   "name": "Upton",
+   "department_id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "lead": false,
+   "role": "worker",
+   "state": "done",
+   "seed": 2037411219,
+   "hired_at": "2026-09-25T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-b77c741325e1",
+   "name": "Velvet",
+   "department_id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 375783712,
+   "hired_at": "2026-07-19T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-261de2fa0424",
+   "name": "Wicket",
+   "department_id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 1062614104,
+   "hired_at": "2026-08-26T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-efcdaad43262",
+   "name": "Yew",
+   "department_id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "lead": false,
+   "role": "worker",
+   "state": "talking",
+   "seed": 3566189498,
+   "hired_at": "2026-08-28T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-e9b84f8ebd50",
+   "name": "Zinnia",
+   "department_id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "lead": false,
+   "role": "worker",
+   "state": "idle",
+   "seed": 3248900735,
+   "hired_at": "2026-04-16T09:00:00Z"
+  },
+  {
+   "id": "4fe7f1a6-0000-4000-8000-b06b862d0e17",
+   "name": "Arbor",
+   "department_id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "lead": false,
+   "role": "worker",
+   "state": "asleep",
+   "seed": 1646183448,
+   "hired_at": "2026-05-03T09:00:00Z"
+  }
+ ],
+ "skills": [
+  {
+   "id": "skill:ca15d036-0000-4000-8000-77ba564c0d16",
+   "name": "Research a prospect",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "agent_id": "4fe7f1a6-0000-4000-8000-9ea5493366b9",
+   "group": "Prospecting",
+   "state": "done",
+   "runs": 91,
+   "last_run_at": "2026-11-14T21:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-5868d9189346",
+   "name": "Score an inbound lead",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "agent_id": "4fe7f1a6-0000-4000-8000-73d18154724a",
+   "group": "Qualification",
+   "state": "running",
+   "runs": 54,
+   "last_run_at": "2026-11-17T20:00:00Z",
+   "progress": 0.05
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-2381d8f86486",
+   "name": "Draft a proposal",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "agent_id": "4fe7f1a6-0000-4000-8000-828845f7f3f9",
+   "group": "Proposals",
+   "state": "idle",
+   "runs": 1,
+   "last_run_at": "2026-11-08T23:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-0b6a99fe4d54",
+   "name": "Price a deal",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "agent_id": "4fe7f1a6-0000-4000-8000-c7e0fa39a7df",
+   "group": "Follow-up",
+   "state": "idle",
+   "runs": 61,
+   "last_run_at": "2026-12-04T18:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-e2f83ebea710",
+   "name": "Book a discovery call",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "agent_id": "4fe7f1a6-0000-4000-8000-475cf553ee51",
+   "group": "Prospecting",
+   "state": "idle",
+   "runs": 0,
+   "last_run_at": "2026-11-20T15:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-b6e69897d6b9",
+   "name": "Write a follow-up",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "agent_id": "4fe7f1a6-0000-4000-8000-5be2486ff4a1",
+   "group": "Qualification",
+   "state": "running",
+   "runs": 25,
+   "last_run_at": "2026-11-28T04:00:00Z",
+   "progress": 0.47
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-7aabd6987a7a",
+   "name": "Move a deal stage",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "agent_id": "4fe7f1a6-0000-4000-8000-ee55a07ca3c2",
+   "group": "Proposals",
+   "state": "done",
+   "runs": 53,
+   "last_run_at": "2026-11-18T09:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-6d2587721ab8",
+   "name": "Prepare a call brief",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "agent_id": "4fe7f1a6-0000-4000-8000-be6bb9df9d09",
+   "group": "Follow-up",
+   "state": "idle",
+   "runs": 94,
+   "last_run_at": "2026-11-16T09:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-2f828119a7b7",
+   "name": "Check a contract",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "agent_id": "4fe7f1a6-0000-4000-8000-9ea5493366b9",
+   "group": "Prospecting",
+   "state": "idle",
+   "runs": 77,
+   "last_run_at": "2026-12-06T15:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-84d216f35c95",
+   "name": "Recap a meeting",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "agent_id": "4fe7f1a6-0000-4000-8000-73d18154724a",
+   "group": "Qualification",
+   "state": "done",
+   "runs": 46,
+   "last_run_at": "2026-11-19T09:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-08583ed9650f",
+   "name": "Find warm intros",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "agent_id": "4fe7f1a6-0000-4000-8000-828845f7f3f9",
+   "group": "Proposals",
+   "state": "idle",
+   "runs": 4,
+   "last_run_at": "2026-11-20T08:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-4f8361378269",
+   "name": "Close-out summary",
+   "department_id": "cf3da547-0000-4000-8000-d5f4fbf0f157",
+   "agent_id": "4fe7f1a6-0000-4000-8000-c7e0fa39a7df",
+   "group": "Follow-up",
+   "state": "needs_you",
+   "runs": 61,
+   "last_run_at": "2026-11-18T21:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-8e09f3b84b02",
+   "name": "Raise an invoice",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "agent_id": "4fe7f1a6-0000-4000-8000-bf0d28f259e4",
+   "group": "Invoicing",
+   "state": "idle",
+   "runs": 0,
+   "last_run_at": "2026-11-28T14:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-cce4edb9e393",
+   "name": "Chase an unpaid invoice",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "agent_id": "4fe7f1a6-0000-4000-8000-bda48d668224",
+   "group": "Reconciliation",
+   "state": "done",
+   "runs": 47,
+   "last_run_at": "2026-11-25T13:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-e644a6e539eb",
+   "name": "Reconcile the bank feed",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "agent_id": "4fe7f1a6-0000-4000-8000-bfbbdcbbb6a9",
+   "group": "Forecasts",
+   "state": "needs_you",
+   "runs": 15,
+   "last_run_at": "2026-11-29T03:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-37d52ab1720b",
+   "name": "Categorise expenses",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "agent_id": "4fe7f1a6-0000-4000-8000-880730d3627d",
+   "group": "Invoicing",
+   "state": "disabled",
+   "runs": 27,
+   "last_run_at": "2026-11-27T06:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-d19ce96c4fc2",
+   "name": "Forecast cash",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "agent_id": "4fe7f1a6-0000-4000-8000-cad83fd21114",
+   "group": "Reconciliation",
+   "state": "disabled",
+   "runs": 31,
+   "last_run_at": "2026-12-04T18:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-31fd33c58b33",
+   "name": "Close the month",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "agent_id": "4fe7f1a6-0000-4000-8000-8fe7bebce66e",
+   "group": "Forecasts",
+   "state": "disabled",
+   "runs": 34,
+   "last_run_at": "2026-12-07T03:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-d0e7f7bb77f9",
+   "name": "Check a refund",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "agent_id": "4fe7f1a6-0000-4000-8000-2411653ed1c8",
+   "group": "Invoicing",
+   "state": "running",
+   "runs": 14,
+   "last_run_at": "2026-11-15T05:00:00Z",
+   "progress": null
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-51333bdf1165",
+   "name": "Prepare a VAT return",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "agent_id": "4fe7f1a6-0000-4000-8000-bf0d28f259e4",
+   "group": "Reconciliation",
+   "state": "done",
+   "runs": 51,
+   "last_run_at": "2026-11-09T05:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-7551e368be12",
+   "name": "Flag an odd charge",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "agent_id": "4fe7f1a6-0000-4000-8000-bda48d668224",
+   "group": "Forecasts",
+   "state": "running",
+   "runs": 0,
+   "last_run_at": "2026-11-28T16:00:00Z",
+   "progress": null
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-45fad16b6815",
+   "name": "Update the budget",
+   "department_id": "cf3da547-0000-4000-8000-8b10866e218d",
+   "agent_id": "4fe7f1a6-0000-4000-8000-bfbbdcbbb6a9",
+   "group": "Invoicing",
+   "state": "idle",
+   "runs": 0,
+   "last_run_at": "2026-11-29T03:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-4cb4cfb74ae5",
+   "name": "Run a kickoff",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "agent_id": "4fe7f1a6-0000-4000-8000-77f5229b180d",
+   "group": "Onboarding",
+   "state": "disabled",
+   "runs": 11,
+   "last_run_at": "2026-12-02T12:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-5503449587d3",
+   "name": "Write a status update",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "agent_id": "4fe7f1a6-0000-4000-8000-4fd88e3c307a",
+   "group": "Delivery",
+   "state": "idle",
+   "runs": 39,
+   "last_run_at": "2026-11-20T12:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-7065fe8269bc",
+   "name": "Plan a delivery sprint",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "agent_id": "4fe7f1a6-0000-4000-8000-d87ec36d90b3",
+   "group": "Renewals",
+   "state": "running",
+   "runs": 77,
+   "last_run_at": "2026-12-05T19:00:00Z",
+   "progress": null
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-5c7c15860f2c",
+   "name": "Answer a client question",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "agent_id": "4fe7f1a6-0000-4000-8000-8b5cc9dea4e8",
+   "group": "Onboarding",
+   "state": "done",
+   "runs": 24,
+   "last_run_at": "2026-11-11T11:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-71afdc5f94c5",
+   "name": "Collect feedback",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "agent_id": "4fe7f1a6-0000-4000-8000-f7a23846afc0",
+   "group": "Delivery",
+   "state": "idle",
+   "runs": 12,
+   "last_run_at": "2026-12-05T09:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-23324dde7240",
+   "name": "Prepare a renewal",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "agent_id": "4fe7f1a6-0000-4000-8000-7bab060854fa",
+   "group": "Renewals",
+   "state": "idle",
+   "runs": 21,
+   "last_run_at": "2026-11-25T14:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-217ea9061bc4",
+   "name": "Spot a churn risk",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "agent_id": "4fe7f1a6-0000-4000-8000-be1cab4987bf",
+   "group": "Onboarding",
+   "state": "done",
+   "runs": 3,
+   "last_run_at": "2026-12-04T15:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-e192514742b5",
+   "name": "Write a case study",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "agent_id": "4fe7f1a6-0000-4000-8000-77f5229b180d",
+   "group": "Delivery",
+   "state": "idle",
+   "runs": 83,
+   "last_run_at": "2026-11-15T04:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-cba8670d776b",
+   "name": "Hand over a project",
+   "department_id": "cf3da547-0000-4000-8000-d4929bec1b37",
+   "agent_id": "4fe7f1a6-0000-4000-8000-4fd88e3c307a",
+   "group": "Renewals",
+   "state": "needs_you",
+   "runs": 62,
+   "last_run_at": "2026-11-12T10:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-34c34a15edbb",
+   "name": "Draft a newsletter",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-3ef5fe2be50d",
+   "group": "Content",
+   "state": "idle",
+   "runs": 57,
+   "last_run_at": "2026-12-04T03:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-74ea7779d90f",
+   "name": "Plan the content week",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-1ddf98930de9",
+   "group": "Campaigns",
+   "state": "idle",
+   "runs": 4,
+   "last_run_at": "2026-11-13T16:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-155190e500b7",
+   "name": "Write a launch post",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-4fb6fb940e36",
+   "group": "Analytics",
+   "state": "idle",
+   "runs": 2,
+   "last_run_at": "2026-11-03T08:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-b22ce909af97",
+   "name": "Cut a clip",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-8239606bcb49",
+   "group": "Partners",
+   "state": "idle",
+   "runs": 95,
+   "last_run_at": "2026-12-05T02:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-ee45f3701a56",
+   "name": "Report on a campaign",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-f9b43eb26d60",
+   "group": "Content",
+   "state": "running",
+   "runs": 24,
+   "last_run_at": "2026-11-15T23:00:00Z",
+   "progress": 0.08
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-2399b78b7ad5",
+   "name": "Brief a partner",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-20a226766768",
+   "group": "Campaigns",
+   "state": "running",
+   "runs": 15,
+   "last_run_at": "2026-11-04T19:00:00Z",
+   "progress": 0.14
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-eb84b6c7f7dd",
+   "name": "Research a keyword",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-83698c990dcb",
+   "group": "Analytics",
+   "state": "done",
+   "runs": 71,
+   "last_run_at": "2026-11-12T18:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-d8c639442a92",
+   "name": "Refresh a landing page",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-c4932a1d35d3",
+   "group": "Partners",
+   "state": "idle",
+   "runs": 87,
+   "last_run_at": "2026-12-05T21:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-4d47de1e875c",
+   "name": "Tag a lead source",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-3ef5fe2be50d",
+   "group": "Content",
+   "state": "done",
+   "runs": 57,
+   "last_run_at": "2026-11-11T14:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-690f68cc7ae6",
+   "name": "Plan a webinar",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-1ddf98930de9",
+   "group": "Campaigns",
+   "state": "idle",
+   "runs": 2,
+   "last_run_at": "2026-11-09T23:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-644cb33c6016",
+   "name": "Write ad variants",
+   "department_id": "cf3da547-0000-4000-8000-b81d2c289b0f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-4fb6fb940e36",
+   "group": "Analytics",
+   "state": "idle",
+   "runs": 109,
+   "last_run_at": "2026-12-05T16:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-15a1eacd7133",
+   "name": "Triage a bug",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "agent_id": "4fe7f1a6-0000-4000-8000-52c19d578681",
+   "group": "Releases",
+   "state": "idle",
+   "runs": 1,
+   "last_run_at": "2026-12-03T02:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-e4b04e7383c1",
+   "name": "Write release notes",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "agent_id": "4fe7f1a6-0000-4000-8000-8add8e44faf2",
+   "group": "Monitoring",
+   "state": "needs_you",
+   "runs": 11,
+   "last_run_at": "2026-12-01T13:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-32d323639311",
+   "name": "Review a pull request",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "agent_id": "4fe7f1a6-0000-4000-8000-8de0fe8e61d8",
+   "group": "Data",
+   "state": "idle",
+   "runs": 70,
+   "last_run_at": "2026-12-06T13:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-37d4eaf89bca",
+   "name": "Check uptime",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "agent_id": "4fe7f1a6-0000-4000-8000-a58fdd4c22c2",
+   "group": "Releases",
+   "state": "needs_you",
+   "runs": 117,
+   "last_run_at": "2026-12-07T08:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-962e778fa701",
+   "name": "Rotate a key",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "agent_id": "4fe7f1a6-0000-4000-8000-111f337265f0",
+   "group": "Monitoring",
+   "state": "done",
+   "runs": 68,
+   "last_run_at": "2026-12-07T10:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-ee6d92c05432",
+   "name": "Plan a migration",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "agent_id": "4fe7f1a6-0000-4000-8000-27f5ead41082",
+   "group": "Data",
+   "state": "idle",
+   "runs": 46,
+   "last_run_at": "2026-11-16T11:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-e0d7c2296e73",
+   "name": "Answer a data question",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "agent_id": "4fe7f1a6-0000-4000-8000-8276208c41da",
+   "group": "Releases",
+   "state": "idle",
+   "runs": 22,
+   "last_run_at": "2026-12-09T20:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-2af7ce6f985d",
+   "name": "Draft a spec",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "agent_id": "4fe7f1a6-0000-4000-8000-9cce78090f37",
+   "group": "Monitoring",
+   "state": "idle",
+   "runs": 105,
+   "last_run_at": "2026-11-24T15:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-aa9c6e86fce0",
+   "name": "Watch error rates",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "agent_id": "4fe7f1a6-0000-4000-8000-52c19d578681",
+   "group": "Data",
+   "state": "idle",
+   "runs": 36,
+   "last_run_at": "2026-11-29T14:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-d67512f4a806",
+   "name": "Back up a database",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "agent_id": "4fe7f1a6-0000-4000-8000-8add8e44faf2",
+   "group": "Releases",
+   "state": "done",
+   "runs": 63,
+   "last_run_at": "2026-11-08T16:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-0015fc8f704d",
+   "name": "Audit access",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "agent_id": "4fe7f1a6-0000-4000-8000-8de0fe8e61d8",
+   "group": "Monitoring",
+   "state": "disabled",
+   "runs": 21,
+   "last_run_at": "2026-11-09T11:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-0d5a9ba83472",
+   "name": "Tidy a backlog",
+   "department_id": "cf3da547-0000-4000-8000-64c01b484d91",
+   "agent_id": "4fe7f1a6-0000-4000-8000-a58fdd4c22c2",
+   "group": "Data",
+   "state": "idle",
+   "runs": 2,
+   "last_run_at": "2026-12-02T12:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-b034af6417c2",
+   "name": "Sort the inbox",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "agent_id": "4fe7f1a6-0000-4000-8000-c6c0fa61d2fb",
+   "group": "Inbox",
+   "state": "idle",
+   "runs": 33,
+   "last_run_at": "2026-11-07T20:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-781045c99217",
+   "name": "Draft a reply",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "agent_id": "4fe7f1a6-0000-4000-8000-2a03519725c1",
+   "group": "Calls",
+   "state": "done",
+   "runs": 33,
+   "last_run_at": "2026-11-04T23:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-b238fa7e49ac",
+   "name": "Summarise a thread",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "agent_id": "4fe7f1a6-0000-4000-8000-562d1c16bd00",
+   "group": "Posts",
+   "state": "idle",
+   "runs": 0,
+   "last_run_at": "2026-11-22T02:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-26cbb7b452fe",
+   "name": "Log a call",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "agent_id": "4fe7f1a6-0000-4000-8000-f68b444a5ee0",
+   "group": "Inbox",
+   "state": "idle",
+   "runs": 41,
+   "last_run_at": "2026-11-15T10:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-78b2a4889c0a",
+   "name": "Write a call recap",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "agent_id": "4fe7f1a6-0000-4000-8000-2f9b69f9e133",
+   "group": "Calls",
+   "state": "idle",
+   "runs": 73,
+   "last_run_at": "2026-11-14T19:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-79557e1bd309",
+   "name": "Plan a post",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "agent_id": "4fe7f1a6-0000-4000-8000-54e3d7a2f37c",
+   "group": "Posts",
+   "state": "done",
+   "runs": 3,
+   "last_run_at": "2026-11-30T20:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-622d895ddea7",
+   "name": "Answer a DM",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "agent_id": "4fe7f1a6-0000-4000-8000-354c24b4c21e",
+   "group": "Inbox",
+   "state": "idle",
+   "runs": 61,
+   "last_run_at": "2026-11-28T19:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-406e513e3628",
+   "name": "Flag an urgent message",
+   "department_id": "cf3da547-0000-4000-8000-950fb1050090",
+   "agent_id": "4fe7f1a6-0000-4000-8000-c6c0fa61d2fb",
+   "group": "Calls",
+   "state": "running",
+   "runs": 14,
+   "last_run_at": "2026-11-01T11:00:00Z",
+   "progress": 0.63
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-82b6c83ae470",
+   "name": "Map a process",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-becc40ec0c22",
+   "group": "Process",
+   "state": "running",
+   "runs": 4,
+   "last_run_at": "2026-11-09T07:00:00Z",
+   "progress": null
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-711172114a6b",
+   "name": "Order supplies",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-2fc8ca47f711",
+   "group": "Suppliers",
+   "state": "running",
+   "runs": 12,
+   "last_run_at": "2026-11-01T08:00:00Z",
+   "progress": null
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-55f7e6f453f6",
+   "name": "Compare suppliers",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-613732f82e6a",
+   "group": "Scheduling",
+   "state": "done",
+   "runs": 7,
+   "last_run_at": "2026-11-10T15:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-1397582e04b4",
+   "name": "Plan the week",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-904084b2e918",
+   "group": "Process",
+   "state": "running",
+   "runs": 95,
+   "last_run_at": "2026-11-03T17:00:00Z",
+   "progress": null
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-e542e982fa64",
+   "name": "Track a delivery",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-45ca59d6b6f4",
+   "group": "Suppliers",
+   "state": "idle",
+   "runs": 84,
+   "last_run_at": "2026-11-04T06:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-4cfd1f7af464",
+   "name": "Write an SOP",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-17061286d000",
+   "group": "Scheduling",
+   "state": "idle",
+   "runs": 0,
+   "last_run_at": "2026-11-23T08:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-e5501738fed6",
+   "name": "Check stock",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-eebc23d72efd",
+   "group": "Process",
+   "state": "done",
+   "runs": 8,
+   "last_run_at": "2026-11-15T13:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-d3481643f311",
+   "name": "Book a contractor",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-becc40ec0c22",
+   "group": "Suppliers",
+   "state": "idle",
+   "runs": 28,
+   "last_run_at": "2026-12-08T14:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-f809bdd3a529",
+   "name": "Review a supplier",
+   "department_id": "cf3da547-0000-4000-8000-a15603f6754f",
+   "agent_id": "4fe7f1a6-0000-4000-8000-2fc8ca47f711",
+   "group": "Scheduling",
+   "state": "running",
+   "runs": 25,
+   "last_run_at": "2026-11-12T16:00:00Z",
+   "progress": 0.59
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-f2f428ae6428",
+   "name": "Write a job post",
+   "department_id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "agent_id": "4fe7f1a6-0000-4000-8000-6de46d11e63f",
+   "group": "Hiring",
+   "state": "idle",
+   "runs": 46,
+   "last_run_at": "2026-11-07T03:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-4584e86808be",
+   "name": "Screen applicants",
+   "department_id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "agent_id": "4fe7f1a6-0000-4000-8000-e8dcbe8d53ef",
+   "group": "Team care",
+   "state": "idle",
+   "runs": 88,
+   "last_run_at": "2026-11-17T06:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-1f2bf6602e16",
+   "name": "Book interviews",
+   "department_id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "agent_id": "4fe7f1a6-0000-4000-8000-b77c741325e1",
+   "group": "Payroll",
+   "state": "idle",
+   "runs": 18,
+   "last_run_at": "2026-11-27T06:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-ff0906a1fd4b",
+   "name": "Prepare an offer",
+   "department_id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "agent_id": "4fe7f1a6-0000-4000-8000-261de2fa0424",
+   "group": "Hiring",
+   "state": "disabled",
+   "runs": 105,
+   "last_run_at": "2026-11-03T01:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-2ba5bcdba4e5",
+   "name": "Plan onboarding",
+   "department_id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "agent_id": "4fe7f1a6-0000-4000-8000-efcdaad43262",
+   "group": "Team care",
+   "state": "idle",
+   "runs": 74,
+   "last_run_at": "2026-12-04T07:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-b31b1b9b61c1",
+   "name": "Run a check-in",
+   "department_id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "agent_id": "4fe7f1a6-0000-4000-8000-e9b84f8ebd50",
+   "group": "Payroll",
+   "state": "done",
+   "runs": 32,
+   "last_run_at": "2026-11-10T04:00:00Z"
+  },
+  {
+   "id": "skill:ca15d036-0000-4000-8000-c51fbc842ca2",
+   "name": "Track time off",
+   "department_id": "cf3da547-0000-4000-8000-17a89c1b060e",
+   "agent_id": "4fe7f1a6-0000-4000-8000-b06b862d0e17",
+   "group": "Hiring",
+   "state": "idle",
+   "runs": 29,
+   "last_run_at": "2026-11-18T15:00:00Z"
+  }
+ ],
+ "sources": [
+  {
+   "id": "source:1bcf29d8-0000-4000-8000-dba59bed049d",
+   "name": "Uploads",
+   "state": "connected",
+   "count": 1409
+  },
+  {
+   "id": "source:1bcf29d8-0000-4000-8000-b97001972167",
+   "name": "Email",
+   "state": "syncing",
+   "count": 681,
+   "progress": 0.96
+  },
+  {
+   "id": "source:1bcf29d8-0000-4000-8000-389d476f653f",
+   "name": "Calendar",
+   "state": "synced",
+   "count": 2192
+  },
+  {
+   "id": "source:1bcf29d8-0000-4000-8000-0e762647fc17",
+   "name": "Drive",
+   "state": "needs_reauth",
+   "count": 1078
+  },
+  {
+   "id": "source:1bcf29d8-0000-4000-8000-21846ea75257",
+   "name": "CRM",
+   "state": "not_configured",
+   "count": 0
+  },
+  {
+   "id": "source:1bcf29d8-0000-4000-8000-ab3b719e94ce",
+   "name": "Calls",
+   "state": "connected",
+   "count": 1496
+  }
+ ],
+ "documents": [
+  {
+   "id": "doc:instrument-530-00001",
+   "department": 0,
+   "age_days": 102.6,
+   "degree": 6,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00002",
+   "department": 6,
+   "age_days": 389,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00003",
+   "department": 3,
+   "age_days": 34.6,
+   "degree": 6,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00004",
+   "department": 1,
+   "age_days": 172,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00005",
+   "department": 4,
+   "age_days": 198,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00006",
+   "department": 3,
+   "age_days": 194.3,
+   "degree": 11,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00007",
+   "department": 2,
+   "age_days": 309.2,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00008",
+   "department": 4,
+   "age_days": 0.3,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00009",
+   "department": 2,
+   "age_days": 41,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00010",
+   "department": 4,
+   "age_days": 329.9,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00011",
+   "department": 2,
+   "age_days": 13.5,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00012",
+   "department": 3,
+   "age_days": 235.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00013",
+   "department": 0,
+   "age_days": 5.1,
+   "degree": 1,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00014",
+   "department": 6,
+   "age_days": 199.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00015",
+   "department": 5,
+   "age_days": 0,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00016",
+   "department": 3,
+   "age_days": 72.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00017",
+   "department": 3,
+   "age_days": 213.7,
+   "degree": 5,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00018",
+   "department": 3,
+   "age_days": 15.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00019",
+   "department": 6,
+   "age_days": 486,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00020",
+   "department": 4,
+   "age_days": 301.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00021",
+   "department": 0,
+   "age_days": 349.4,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00022",
+   "department": 4,
+   "age_days": 79.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00023",
+   "department": 4,
+   "age_days": 395.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00024",
+   "department": 0,
+   "age_days": 13,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00025",
+   "department": null,
+   "age_days": 51.6,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00026",
+   "department": 3,
+   "age_days": 206.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00027",
+   "department": 0,
+   "age_days": 267.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00028",
+   "department": 4,
+   "age_days": 11.8,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00029",
+   "department": 2,
+   "age_days": 69.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00030",
+   "department": 4,
+   "age_days": 28.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00031",
+   "department": null,
+   "age_days": 19,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00032",
+   "department": 0,
+   "age_days": 28.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00033",
+   "department": 2,
+   "age_days": 67.3,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00034",
+   "department": 4,
+   "age_days": 139.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00035",
+   "department": 5,
+   "age_days": 46.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00036",
+   "department": 0,
+   "age_days": 53.3,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00037",
+   "department": 0,
+   "age_days": 148.9,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00038",
+   "department": 6,
+   "age_days": 18.9,
+   "degree": 7,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00039",
+   "department": 1,
+   "age_days": 92.4,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00040",
+   "department": 1,
+   "age_days": 374.4,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00041",
+   "department": 6,
+   "age_days": 36.2,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00042",
+   "department": 3,
+   "age_days": 344.9,
+   "degree": 23,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00043",
+   "department": 0,
+   "age_days": 377.6,
+   "degree": 0,
+   "state": "excluded"
+  },
+  {
+   "id": "doc:instrument-530-00044",
+   "department": 2,
+   "age_days": 2.8,
+   "degree": 1,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00045",
+   "department": 6,
+   "age_days": 47.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00046",
+   "department": null,
+   "age_days": 61.9,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00047",
+   "department": 0,
+   "age_days": 30.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00048",
+   "department": 3,
+   "age_days": 0,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00049",
+   "department": 6,
+   "age_days": 8.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00050",
+   "department": 3,
+   "age_days": 66.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00051",
+   "department": 0,
+   "age_days": 2,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00052",
+   "department": 3,
+   "age_days": 167.8,
+   "degree": 5,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00053",
+   "department": 0,
+   "age_days": 336.5,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00054",
+   "department": 6,
+   "age_days": 453.1,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00055",
+   "department": 6,
+   "age_days": 0.1,
+   "degree": 7,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00056",
+   "department": 5,
+   "age_days": 55.5,
+   "degree": 5,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00057",
+   "department": 7,
+   "age_days": 13.1,
+   "degree": 0,
+   "state": "failed"
+  },
+  {
+   "id": "doc:instrument-530-00058",
+   "department": 4,
+   "age_days": 304.7,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00059",
+   "department": 3,
+   "age_days": 230.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00060",
+   "department": 4,
+   "age_days": 187.3,
+   "degree": 0,
+   "state": "failed"
+  },
+  {
+   "id": "doc:instrument-530-00061",
+   "department": 4,
+   "age_days": 39.1,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00062",
+   "department": 3,
+   "age_days": 7.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00063",
+   "department": 5,
+   "age_days": 189.8,
+   "degree": 10,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00064",
+   "department": 4,
+   "age_days": 281,
+   "degree": 8,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00065",
+   "department": 4,
+   "age_days": 391,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00066",
+   "department": 3,
+   "age_days": 24.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00067",
+   "department": 4,
+   "age_days": 68,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00068",
+   "department": 3,
+   "age_days": 1.4,
+   "degree": 2,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00069",
+   "department": 0,
+   "age_days": 17,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00070",
+   "department": 7,
+   "age_days": 305.5,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00071",
+   "department": 6,
+   "age_days": 155.6,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00072",
+   "department": 6,
+   "age_days": 83,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00073",
+   "department": 6,
+   "age_days": 29.4,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00074",
+   "department": 3,
+   "age_days": 3.6,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00075",
+   "department": 3,
+   "age_days": 18.1,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00076",
+   "department": 4,
+   "age_days": 252,
+   "degree": 5,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00077",
+   "department": 2,
+   "age_days": 90.3,
+   "degree": 6,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00078",
+   "department": 4,
+   "age_days": 139,
+   "degree": 78,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00079",
+   "department": 5,
+   "age_days": 0.4,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00080",
+   "department": 4,
+   "age_days": 1.6,
+   "degree": 4,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00081",
+   "department": 3,
+   "age_days": 293.4,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00082",
+   "department": 1,
+   "age_days": 0.1,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00083",
+   "department": 0,
+   "age_days": 105.5,
+   "degree": 3,
+   "state": "excluded"
+  },
+  {
+   "id": "doc:instrument-530-00084",
+   "department": 7,
+   "age_days": 0.8,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00085",
+   "department": 0,
+   "age_days": 109.1,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00086",
+   "department": 3,
+   "age_days": 254,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00087",
+   "department": 4,
+   "age_days": 267.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00088",
+   "department": 5,
+   "age_days": 412.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00089",
+   "department": 1,
+   "age_days": 207.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00090",
+   "department": 6,
+   "age_days": 216.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00091",
+   "department": 5,
+   "age_days": 45.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00092",
+   "department": 6,
+   "age_days": 456,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00093",
+   "department": 3,
+   "age_days": 125.5,
+   "degree": 4,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00094",
+   "department": 7,
+   "age_days": 4,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00095",
+   "department": 2,
+   "age_days": 3.3,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00096",
+   "department": 4,
+   "age_days": 161.5,
+   "degree": 10,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00097",
+   "department": 6,
+   "age_days": 5.1,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00098",
+   "department": 6,
+   "age_days": 166.1,
+   "degree": 0,
+   "state": "failed"
+  },
+  {
+   "id": "doc:instrument-530-00099",
+   "department": 6,
+   "age_days": 356.2,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00100",
+   "department": 3,
+   "age_days": 16.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00101",
+   "department": 2,
+   "age_days": 197.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00102",
+   "department": 0,
+   "age_days": 366.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00103",
+   "department": 3,
+   "age_days": 203.7,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00104",
+   "department": 0,
+   "age_days": 394.8,
+   "degree": 6,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00105",
+   "department": 4,
+   "age_days": 323.8,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00106",
+   "department": 1,
+   "age_days": 3.8,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00107",
+   "department": 7,
+   "age_days": 362.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00108",
+   "department": 1,
+   "age_days": 26.5,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00109",
+   "department": 4,
+   "age_days": 0.3,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00110",
+   "department": 3,
+   "age_days": 161.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00111",
+   "department": 2,
+   "age_days": 1.5,
+   "degree": 23,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00112",
+   "department": 6,
+   "age_days": 137.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00113",
+   "department": 5,
+   "age_days": 17.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00114",
+   "department": 7,
+   "age_days": 325.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00115",
+   "department": 4,
+   "age_days": 99.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00116",
+   "department": 1,
+   "age_days": 1.3,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00117",
+   "department": 4,
+   "age_days": 30.1,
+   "degree": 7,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00118",
+   "department": 3,
+   "age_days": 0.5,
+   "degree": 0,
+   "state": "ingesting",
+   "progress": 0.02
+  },
+  {
+   "id": "doc:instrument-530-00119",
+   "department": 4,
+   "age_days": 395.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00120",
+   "department": 5,
+   "age_days": 2.2,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00121",
+   "department": 2,
+   "age_days": 0.6,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00122",
+   "department": 2,
+   "age_days": 37.9,
+   "degree": 0,
+   "state": "failed"
+  },
+  {
+   "id": "doc:instrument-530-00123",
+   "department": 4,
+   "age_days": 406.5,
+   "degree": 13,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00124",
+   "department": 0,
+   "age_days": 16.9,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00125",
+   "department": 4,
+   "age_days": 112.3,
+   "degree": 4,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00126",
+   "department": 3,
+   "age_days": 102.9,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00127",
+   "department": 4,
+   "age_days": 111.4,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00128",
+   "department": 3,
+   "age_days": 2.5,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00129",
+   "department": 2,
+   "age_days": 139.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00130",
+   "department": null,
+   "age_days": 115.1,
+   "degree": 0,
+   "state": "excluded"
+  },
+  {
+   "id": "doc:instrument-530-00131",
+   "department": 2,
+   "age_days": 38.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00132",
+   "department": 2,
+   "age_days": 324.4,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00133",
+   "department": 3,
+   "age_days": 113.4,
+   "degree": 2,
+   "state": "excluded"
+  },
+  {
+   "id": "doc:instrument-530-00134",
+   "department": 5,
+   "age_days": 174.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00135",
+   "department": 4,
+   "age_days": 0.6,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00136",
+   "department": 0,
+   "age_days": 53.9,
+   "degree": 6,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00137",
+   "department": 5,
+   "age_days": 56.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00138",
+   "department": 4,
+   "age_days": 0,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00139",
+   "department": 4,
+   "age_days": 276.9,
+   "degree": 0,
+   "state": "failed"
+  },
+  {
+   "id": "doc:instrument-530-00140",
+   "department": 6,
+   "age_days": 24.7,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00141",
+   "department": null,
+   "age_days": 244.4,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00142",
+   "department": 5,
+   "age_days": 226.9,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00143",
+   "department": 3,
+   "age_days": 151.1,
+   "degree": 33,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00144",
+   "department": 4,
+   "age_days": 272.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00145",
+   "department": 0,
+   "age_days": 284.7,
+   "degree": 17,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00146",
+   "department": 7,
+   "age_days": 187.7,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00147",
+   "department": 5,
+   "age_days": 32.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00148",
+   "department": 0,
+   "age_days": 495.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00149",
+   "department": null,
+   "age_days": 396.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00150",
+   "department": 6,
+   "age_days": 280.1,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00151",
+   "department": 5,
+   "age_days": 9.4,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00152",
+   "department": 3,
+   "age_days": 99.7,
+   "degree": 12,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00153",
+   "department": 2,
+   "age_days": 56.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00154",
+   "department": 6,
+   "age_days": 113.8,
+   "degree": 16,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00155",
+   "department": 3,
+   "age_days": 511.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00156",
+   "department": 1,
+   "age_days": 33.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00157",
+   "department": 7,
+   "age_days": 17.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00158",
+   "department": 0,
+   "age_days": 0.2,
+   "degree": 1,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00159",
+   "department": 3,
+   "age_days": 0.3,
+   "degree": 1,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00160",
+   "department": 7,
+   "age_days": 20.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00161",
+   "department": 0,
+   "age_days": 192.5,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00162",
+   "department": 6,
+   "age_days": 28.8,
+   "degree": 8,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00163",
+   "department": 2,
+   "age_days": 11.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00164",
+   "department": 3,
+   "age_days": 228.8,
+   "degree": 4,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00165",
+   "department": 0,
+   "age_days": 14.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00166",
+   "department": 6,
+   "age_days": 76.8,
+   "degree": 16,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00167",
+   "department": 0,
+   "age_days": 222.1,
+   "degree": 194,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00168",
+   "department": 1,
+   "age_days": 155,
+   "degree": 0,
+   "state": "failed"
+  },
+  {
+   "id": "doc:instrument-530-00169",
+   "department": 4,
+   "age_days": 2.5,
+   "degree": 3,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00170",
+   "department": 5,
+   "age_days": 0.2,
+   "degree": 2,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00171",
+   "department": 5,
+   "age_days": 415.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00172",
+   "department": 5,
+   "age_days": 81.3,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00173",
+   "department": 0,
+   "age_days": 160.3,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00174",
+   "department": 2,
+   "age_days": 390.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00175",
+   "department": 0,
+   "age_days": 1.3,
+   "degree": 1,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00176",
+   "department": 6,
+   "age_days": 39.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00177",
+   "department": 4,
+   "age_days": 183.6,
+   "degree": 9,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00178",
+   "department": 2,
+   "age_days": 113.4,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00179",
+   "department": 4,
+   "age_days": 150,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00180",
+   "department": 5,
+   "age_days": 157.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00181",
+   "department": 1,
+   "age_days": 11.9,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00182",
+   "department": 4,
+   "age_days": 6.5,
+   "degree": 0,
+   "state": "ingesting",
+   "progress": 0.01
+  },
+  {
+   "id": "doc:instrument-530-00183",
+   "department": 0,
+   "age_days": 119.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00184",
+   "department": 4,
+   "age_days": 293.1,
+   "degree": 5,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00185",
+   "department": 5,
+   "age_days": 0.5,
+   "degree": 3,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00186",
+   "department": 4,
+   "age_days": 49.4,
+   "degree": 6,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00187",
+   "department": 1,
+   "age_days": 48.3,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00188",
+   "department": 0,
+   "age_days": 284.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00189",
+   "department": 4,
+   "age_days": 75.7,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00190",
+   "department": 4,
+   "age_days": 279.3,
+   "degree": 17,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00191",
+   "department": 4,
+   "age_days": 4.1,
+   "degree": 8,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00192",
+   "department": 4,
+   "age_days": 287.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00193",
+   "department": 4,
+   "age_days": 6.1,
+   "degree": 1,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00194",
+   "department": 0,
+   "age_days": 16.2,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00195",
+   "department": 2,
+   "age_days": 519.5,
+   "degree": 4,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00196",
+   "department": 5,
+   "age_days": 456.4,
+   "degree": 0,
+   "state": "failed"
+  },
+  {
+   "id": "doc:instrument-530-00197",
+   "department": 2,
+   "age_days": 68.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00198",
+   "department": 2,
+   "age_days": 47.8,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00199",
+   "department": 4,
+   "age_days": 7.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00200",
+   "department": 7,
+   "age_days": 84.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00201",
+   "department": 6,
+   "age_days": 246.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00202",
+   "department": 2,
+   "age_days": 248.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00203",
+   "department": 4,
+   "age_days": 3.4,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00204",
+   "department": 7,
+   "age_days": 466.7,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00205",
+   "department": 0,
+   "age_days": 213.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00206",
+   "department": 3,
+   "age_days": 0,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00207",
+   "department": 1,
+   "age_days": 51.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00208",
+   "department": 6,
+   "age_days": 185,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00209",
+   "department": 5,
+   "age_days": 90.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00210",
+   "department": 4,
+   "age_days": 137.4,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00211",
+   "department": 4,
+   "age_days": 141.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00212",
+   "department": 5,
+   "age_days": 11.3,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00213",
+   "department": 5,
+   "age_days": 500.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00214",
+   "department": 1,
+   "age_days": 126.3,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00215",
+   "department": 6,
+   "age_days": 307,
+   "degree": 0,
+   "state": "excluded"
+  },
+  {
+   "id": "doc:instrument-530-00216",
+   "department": 6,
+   "age_days": 12.4,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00217",
+   "department": 7,
+   "age_days": 2.3,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00218",
+   "department": 4,
+   "age_days": 0,
+   "degree": 1,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00219",
+   "department": 0,
+   "age_days": 62.7,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00220",
+   "department": 4,
+   "age_days": 494.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00221",
+   "department": 1,
+   "age_days": 3,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00222",
+   "department": 1,
+   "age_days": 129.4,
+   "degree": 9,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00223",
+   "department": 6,
+   "age_days": 2.4,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00224",
+   "department": 3,
+   "age_days": 319.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00225",
+   "department": 6,
+   "age_days": 0,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00226",
+   "department": 2,
+   "age_days": 46.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00227",
+   "department": 4,
+   "age_days": 322.6,
+   "degree": 23,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00228",
+   "department": 3,
+   "age_days": 81.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00229",
+   "department": 4,
+   "age_days": 115,
+   "degree": 4,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00230",
+   "department": 4,
+   "age_days": 377.3,
+   "degree": 47,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00231",
+   "department": 7,
+   "age_days": 354.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00232",
+   "department": 7,
+   "age_days": 151.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00233",
+   "department": 4,
+   "age_days": 65.5,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00234",
+   "department": 0,
+   "age_days": 18.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00235",
+   "department": 1,
+   "age_days": 81.4,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00236",
+   "department": 6,
+   "age_days": 7.3,
+   "degree": 2,
+   "state": "excluded"
+  },
+  {
+   "id": "doc:instrument-530-00237",
+   "department": 2,
+   "age_days": 84.3,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00238",
+   "department": 2,
+   "age_days": 422.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00239",
+   "department": 7,
+   "age_days": 117,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00240",
+   "department": 3,
+   "age_days": 230.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00241",
+   "department": 2,
+   "age_days": 21.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00242",
+   "department": 0,
+   "age_days": 147,
+   "degree": 13,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00243",
+   "department": 4,
+   "age_days": 438.6,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00244",
+   "department": 4,
+   "age_days": 2.1,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00245",
+   "department": 2,
+   "age_days": 16.2,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00246",
+   "department": 4,
+   "age_days": 206.6,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00247",
+   "department": 2,
+   "age_days": 17.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00248",
+   "department": 1,
+   "age_days": 154,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00249",
+   "department": 5,
+   "age_days": 305.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00250",
+   "department": 1,
+   "age_days": 28.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00251",
+   "department": 2,
+   "age_days": 0,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00252",
+   "department": 1,
+   "age_days": 220.7,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00253",
+   "department": 4,
+   "age_days": 315.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00254",
+   "department": 3,
+   "age_days": 0.8,
+   "degree": 17,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00255",
+   "department": 1,
+   "age_days": 64.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00256",
+   "department": 1,
+   "age_days": 60.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00257",
+   "department": 0,
+   "age_days": 305.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00258",
+   "department": 1,
+   "age_days": 109.4,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00259",
+   "department": 3,
+   "age_days": 323.3,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00260",
+   "department": 4,
+   "age_days": 25.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00261",
+   "department": 2,
+   "age_days": 0.1,
+   "degree": 2,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00262",
+   "department": 1,
+   "age_days": 0.5,
+   "degree": 8,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00263",
+   "department": 0,
+   "age_days": 61.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00264",
+   "department": 3,
+   "age_days": 0.9,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00265",
+   "department": 4,
+   "age_days": 160.9,
+   "degree": 20,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00266",
+   "department": 6,
+   "age_days": 50.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00267",
+   "department": 2,
+   "age_days": 119.4,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00268",
+   "department": 0,
+   "age_days": 22.4,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00269",
+   "department": 0,
+   "age_days": 36,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00270",
+   "department": 0,
+   "age_days": 49.2,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00271",
+   "department": 2,
+   "age_days": 223.5,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00272",
+   "department": 5,
+   "age_days": 84.2,
+   "degree": 0,
+   "state": "failed"
+  },
+  {
+   "id": "doc:instrument-530-00273",
+   "department": 5,
+   "age_days": 6.5,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00274",
+   "department": 4,
+   "age_days": 133.4,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00275",
+   "department": 2,
+   "age_days": 42.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00276",
+   "department": 1,
+   "age_days": 326.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00277",
+   "department": 5,
+   "age_days": 21,
+   "degree": 6,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00278",
+   "department": 4,
+   "age_days": 35.5,
+   "degree": 5,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00279",
+   "department": 4,
+   "age_days": 46.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00280",
+   "department": 5,
+   "age_days": 2.2,
+   "degree": 2,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00281",
+   "department": 7,
+   "age_days": 0,
+   "degree": 4,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00282",
+   "department": 5,
+   "age_days": 319.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00283",
+   "department": 0,
+   "age_days": 13.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00284",
+   "department": 6,
+   "age_days": 68,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00285",
+   "department": 6,
+   "age_days": 35.6,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00286",
+   "department": 4,
+   "age_days": 330.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00287",
+   "department": 3,
+   "age_days": 246.6,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00288",
+   "department": 4,
+   "age_days": 197.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00289",
+   "department": 0,
+   "age_days": 380.4,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00290",
+   "department": 3,
+   "age_days": 11.4,
+   "degree": 81,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00291",
+   "department": 5,
+   "age_days": 177.5,
+   "degree": 6,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00292",
+   "department": 3,
+   "age_days": 21,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00293",
+   "department": 1,
+   "age_days": 90.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00294",
+   "department": 5,
+   "age_days": 34.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00295",
+   "department": 2,
+   "age_days": 96.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00296",
+   "department": 4,
+   "age_days": 97.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00297",
+   "department": 4,
+   "age_days": 3.1,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00298",
+   "department": 1,
+   "age_days": 273.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00299",
+   "department": 4,
+   "age_days": 394,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00300",
+   "department": 5,
+   "age_days": 126.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00301",
+   "department": 6,
+   "age_days": 35.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00302",
+   "department": 2,
+   "age_days": 80.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00303",
+   "department": 3,
+   "age_days": 457.1,
+   "degree": 0,
+   "state": "failed"
+  },
+  {
+   "id": "doc:instrument-530-00304",
+   "department": 6,
+   "age_days": 164,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00305",
+   "department": 1,
+   "age_days": 30.8,
+   "degree": 0,
+   "state": "failed"
+  },
+  {
+   "id": "doc:instrument-530-00306",
+   "department": 3,
+   "age_days": 211.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00307",
+   "department": null,
+   "age_days": 91,
+   "degree": 204,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00308",
+   "department": 5,
+   "age_days": 397,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00309",
+   "department": 0,
+   "age_days": 111.2,
+   "degree": 14,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00310",
+   "department": 5,
+   "age_days": 113.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00311",
+   "department": 0,
+   "age_days": 0.4,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00312",
+   "department": 1,
+   "age_days": 247.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00313",
+   "department": 1,
+   "age_days": 440.2,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00314",
+   "department": 0,
+   "age_days": 74.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00315",
+   "department": 4,
+   "age_days": 45.5,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00316",
+   "department": 3,
+   "age_days": 54.9,
+   "degree": 5,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00317",
+   "department": 6,
+   "age_days": 449.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00318",
+   "department": 5,
+   "age_days": 92.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00319",
+   "department": 7,
+   "age_days": 136.9,
+   "degree": 4,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00320",
+   "department": 4,
+   "age_days": 40,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00321",
+   "department": 4,
+   "age_days": 6.6,
+   "degree": 4,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00322",
+   "department": 4,
+   "age_days": 83,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00323",
+   "department": 0,
+   "age_days": 179.1,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00324",
+   "department": 2,
+   "age_days": 7.9,
+   "degree": 0,
+   "state": "excluded"
+  },
+  {
+   "id": "doc:instrument-530-00325",
+   "department": 2,
+   "age_days": 10.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00326",
+   "department": 5,
+   "age_days": 116.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00327",
+   "department": 7,
+   "age_days": 395.1,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00328",
+   "department": 2,
+   "age_days": 82.7,
+   "degree": 0,
+   "state": "excluded"
+  },
+  {
+   "id": "doc:instrument-530-00329",
+   "department": 4,
+   "age_days": 386.8,
+   "degree": 8,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00330",
+   "department": 5,
+   "age_days": 105.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00331",
+   "department": 0,
+   "age_days": 97.9,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00332",
+   "department": 2,
+   "age_days": 377.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00333",
+   "department": 1,
+   "age_days": 9.7,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00334",
+   "department": 7,
+   "age_days": 313.3,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00335",
+   "department": 5,
+   "age_days": 10.4,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00336",
+   "department": 4,
+   "age_days": 349.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00337",
+   "department": 5,
+   "age_days": 348.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00338",
+   "department": 4,
+   "age_days": 378.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00339",
+   "department": 3,
+   "age_days": 113.6,
+   "degree": 6,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00340",
+   "department": 5,
+   "age_days": 360.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00341",
+   "department": 5,
+   "age_days": 59,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00342",
+   "department": 1,
+   "age_days": 467.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00343",
+   "department": 4,
+   "age_days": 230.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00344",
+   "department": 3,
+   "age_days": 31.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00345",
+   "department": 6,
+   "age_days": 75.1,
+   "degree": 0,
+   "state": "failed"
+  },
+  {
+   "id": "doc:instrument-530-00346",
+   "department": 3,
+   "age_days": 189.1,
+   "degree": 10,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00347",
+   "department": 2,
+   "age_days": 316.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00348",
+   "department": 3,
+   "age_days": 277,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00349",
+   "department": 1,
+   "age_days": 180.7,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00350",
+   "department": 4,
+   "age_days": 233.1,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00351",
+   "department": 0,
+   "age_days": 57.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00352",
+   "department": 1,
+   "age_days": 100.5,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00353",
+   "department": 2,
+   "age_days": 17.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00354",
+   "department": 4,
+   "age_days": 172.6,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00355",
+   "department": null,
+   "age_days": 509.1,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00356",
+   "department": 5,
+   "age_days": 10.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00357",
+   "department": 3,
+   "age_days": 2.3,
+   "degree": 4,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00358",
+   "department": 3,
+   "age_days": 265.7,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00359",
+   "department": 1,
+   "age_days": 328.8,
+   "degree": 53,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00360",
+   "department": 3,
+   "age_days": 23,
+   "degree": 10,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00361",
+   "department": 5,
+   "age_days": 102.5,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00362",
+   "department": 5,
+   "age_days": 252,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00363",
+   "department": 3,
+   "age_days": 2.2,
+   "degree": 4,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00364",
+   "department": 3,
+   "age_days": 0.9,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00365",
+   "department": 2,
+   "age_days": 487.8,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00366",
+   "department": 3,
+   "age_days": 114.2,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00367",
+   "department": 4,
+   "age_days": 50.7,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00368",
+   "department": 0,
+   "age_days": 58.2,
+   "degree": 7,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00369",
+   "department": 7,
+   "age_days": 82,
+   "degree": 7,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00370",
+   "department": 5,
+   "age_days": 428.4,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00371",
+   "department": 5,
+   "age_days": 17.6,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00372",
+   "department": 3,
+   "age_days": 389.9,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00373",
+   "department": 4,
+   "age_days": 83.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00374",
+   "department": 4,
+   "age_days": 10.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00375",
+   "department": 4,
+   "age_days": 31.2,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00376",
+   "department": 5,
+   "age_days": 237.3,
+   "degree": 3,
+   "state": "excluded"
+  },
+  {
+   "id": "doc:instrument-530-00377",
+   "department": 2,
+   "age_days": 0.6,
+   "degree": 5,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00378",
+   "department": 5,
+   "age_days": 57.5,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00379",
+   "department": 0,
+   "age_days": 32.1,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00380",
+   "department": 7,
+   "age_days": 0.4,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00381",
+   "department": 5,
+   "age_days": 36.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00382",
+   "department": 1,
+   "age_days": 167.5,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00383",
+   "department": 0,
+   "age_days": 8.1,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00384",
+   "department": 0,
+   "age_days": 277.2,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00385",
+   "department": 4,
+   "age_days": 13.8,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00386",
+   "department": 3,
+   "age_days": 95.6,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00387",
+   "department": 5,
+   "age_days": 1.7,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00388",
+   "department": 4,
+   "age_days": 273.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00389",
+   "department": 7,
+   "age_days": 8.9,
+   "degree": 7,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00390",
+   "department": 6,
+   "age_days": 26.8,
+   "degree": 7,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00391",
+   "department": 7,
+   "age_days": 145.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00392",
+   "department": null,
+   "age_days": 40.8,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00393",
+   "department": 1,
+   "age_days": 3.4,
+   "degree": 4,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00394",
+   "department": 3,
+   "age_days": 26.1,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00395",
+   "department": 3,
+   "age_days": 271.4,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00396",
+   "department": 3,
+   "age_days": 493.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00397",
+   "department": 6,
+   "age_days": 458.7,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00398",
+   "department": 4,
+   "age_days": 323.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00399",
+   "department": 6,
+   "age_days": 219,
+   "degree": 93,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00400",
+   "department": 3,
+   "age_days": 4.7,
+   "degree": 1,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00401",
+   "department": 4,
+   "age_days": 3.7,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00402",
+   "department": 2,
+   "age_days": 176.4,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00403",
+   "department": 6,
+   "age_days": 330.9,
+   "degree": 3,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00404",
+   "department": 6,
+   "age_days": 0,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00405",
+   "department": 4,
+   "age_days": 228.1,
+   "degree": 3,
+   "state": "failed"
+  },
+  {
+   "id": "doc:instrument-530-00406",
+   "department": 4,
+   "age_days": 301.9,
+   "degree": 8,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00407",
+   "department": 5,
+   "age_days": 315.4,
+   "degree": 5,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00408",
+   "department": 5,
+   "age_days": 509.6,
+   "degree": 4,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00409",
+   "department": 2,
+   "age_days": 42.4,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00410",
+   "department": 3,
+   "age_days": 195.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00411",
+   "department": 3,
+   "age_days": 341.5,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00412",
+   "department": 7,
+   "age_days": 6.3,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00413",
+   "department": 3,
+   "age_days": 93.6,
+   "degree": 4,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00414",
+   "department": 0,
+   "age_days": 392.8,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00415",
+   "department": 1,
+   "age_days": 0,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00416",
+   "department": 1,
+   "age_days": 225.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00417",
+   "department": 3,
+   "age_days": 36.7,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00418",
+   "department": 1,
+   "age_days": 114.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00419",
+   "department": 3,
+   "age_days": 5.6,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00420",
+   "department": 7,
+   "age_days": 1.1,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00421",
+   "department": 5,
+   "age_days": 119.6,
+   "degree": 3,
+   "state": "excluded"
+  },
+  {
+   "id": "doc:instrument-530-00422",
+   "department": 7,
+   "age_days": 148.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00423",
+   "department": 3,
+   "age_days": 190.8,
+   "degree": 1,
+   "state": "excluded"
+  },
+  {
+   "id": "doc:instrument-530-00424",
+   "department": 2,
+   "age_days": 439.6,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00425",
+   "department": 3,
+   "age_days": 5.9,
+   "degree": 0,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00426",
+   "department": 2,
+   "age_days": 513.9,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00427",
+   "department": 4,
+   "age_days": 62,
+   "degree": 143,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00428",
+   "department": 6,
+   "age_days": 296.5,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00429",
+   "department": 6,
+   "age_days": 457.7,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00430",
+   "department": 5,
+   "age_days": 7.2,
+   "degree": 8,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00431",
+   "department": 4,
+   "age_days": 216.8,
+   "degree": 18,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00432",
+   "department": 6,
+   "age_days": 384.4,
+   "degree": 5,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00433",
+   "department": 4,
+   "age_days": 13.7,
+   "degree": 2,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00434",
+   "department": 1,
+   "age_days": 76.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00435",
+   "department": 4,
+   "age_days": 35.3,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00436",
+   "department": 4,
+   "age_days": 60.2,
+   "degree": 46,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00437",
+   "department": 4,
+   "age_days": 368.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00438",
+   "department": 1,
+   "age_days": 19.9,
+   "degree": 1,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00439",
+   "department": 4,
+   "age_days": 52,
+   "degree": 25,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00440",
+   "department": 5,
+   "age_days": 40.6,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00441",
+   "department": 1,
+   "age_days": 3,
+   "degree": 1,
+   "state": "written"
+  },
+  {
+   "id": "doc:instrument-530-00442",
+   "department": 4,
+   "age_days": 240.7,
+   "degree": 36,
+   "state": "excluded"
+  },
+  {
+   "id": "doc:instrument-530-00443",
+   "department": 1,
+   "age_days": 0,
+   "degree": 1,
+   "state": "ingesting",
+   "progress": 0.4
+  },
+  {
+   "id": "doc:instrument-530-00444",
+   "department": 5,
+   "age_days": 116.9,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00445",
+   "department": 3,
+   "age_days": 54.1,
+   "degree": 0,
+   "state": "indexed"
+  },
+  {
+   "id": "doc:instrument-530-00446",
+   "department": 7,
+   "age_days": 82.8,
+   "degree": 3,
+   "state": "indexed"
+  }
+ ]
+}

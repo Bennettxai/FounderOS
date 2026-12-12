@@ -1,0 +1,41 @@
+{
+  "doc": "docs/security/THREAT-MODEL.md",
+  "docs": [
+    "SECURITY.md",
+    "docs/security/THREAT-MODEL.md",
+    "docs/security/INCIDENT-RUNBOOK.md",
+    "docs/security/KEYS.md",
+    "docs/security/DATA-MAP.md",
+    "docs/security/PENTEST-SCOPE.md"
+  ],
+  "map": [
+    { "glob": "desktop/backend-go/internal/founderos/firewall/**", "items": ["SEC-01a", "SEC-01b"] },
+    { "glob": "desktop/backend-go/cmd/server/{listen,firewall,dbroles,access_log}*.go", "items": ["SEC-01a", "SEC-02a", "SEC-02d", "SEC-03a", "SEC-11c"] },
+    { "glob": "desktop/backend-go/internal/database/migrations/22[0-9]_fos_*.sql", "items": ["W01 migrations 220 to 229"] },
+    { "glob": "desktop/backend-go/internal/founderos/security/**/*.go", "items": ["SEC-02b", "SEC-03a", "SEC-05g", "SEC-06", "SEC-07a", "SEC-16"] },
+    { "glob": "desktop/backend-go/internal/founderos/platform/{tx,workspace,authgate,egress,secrets,approvals,redact,routes}.go", "items": ["SEC-03", "SEC-06b", "SEC-06e", "SEC-09d", "SEC-10", "SEC-11a", "SEC-16a"] },
+    { "glob": "desktop/backend-go/internal/founderos/agents/{gate,egress,tools}.go", "items": ["SEC-09"] },
+    { "glob": "desktop/backend-go/internal/middleware/{auth,redis_auth,auth_limiter,csrf,security_headers,rate_limiter}.go", "items": ["SEC-02d", "SEC-06a", "SEC-06c"] },
+    { "glob": "desktop/backend-go/internal/handlers/{auth_email,auth_google,auth_password_reset,routes_auth,fos_auth_hooks,host_shell,routes_infra,terminal,mobile_chat}.go", "items": ["SEC-02b", "SEC-05g", "SEC-06", "SEC-07a", "MOB-01"] },
+    { "glob": "desktop/backend-go/internal/terminal/{websocket,sanitizer,pty_host,pty_hosted}.go", "items": ["LOG-01", "LOG-03", "SEC-07b", "SEC-07d"] },
+    { "glob": "desktop/backend-go/internal/container/network.go", "items": ["SEC-07g"] },
+    { "glob": "desktop/src/main/{permissions,app-protocol,window-options}.ts", "items": ["SEC-05b", "SEC-05c", "SEC-05d"] },
+    { "glob": "desktop/src/main/ipc/{sender,open-external,registry}.ts", "items": ["SEC-05a", "SEC-05e", "SEC-05f"] },
+    { "glob": "desktop/src/main/auth/**", "items": ["SEC-05g"] },
+    { "glob": "desktop/src/preload/**", "items": ["SEC-05a"] },
+    { "glob": "desktop/forge.config.ts", "items": ["SEC-05h"] },
+    { "glob": "web/csp.ts", "items": ["SEC-05c"] },
+    { "glob": "docker-compose*.yml", "items": ["SEC-02c"] },
+    { "glob": "scripts/fos/db-roles", "items": ["SEC-03a"] },
+    { "glob": "desktop/src/main/pty-daemon/**", "items": ["2.2 H10", "2.2 H11", "S-H-15", "S-H-16"], "from": "P2", "except": ["**/*.test.ts"] },
+    { "glob": "desktop/src/main/terminals/{supervisor,client,env,ipc,presets}.ts", "items": ["2.2 H1", "2.2 H2", "2.2 H3", "2.2 H6", "2.2 H10", "S-H-01", "S-H-02", "S-H-03", "S-H-04", "S-H-08"], "from": "P2" },
+    { "glob": "desktop/src/main/terminals/harness/**", "items": ["2.2 H3", "2.2 H4", "2.2 H5", "2.2 H9", "S-H-04", "S-H-06", "S-H-07", "S-H-13"], "from": "P2", "except": ["**/*.test.ts"] },
+    { "glob": "desktop/src/main/terminals/importer/**", "items": ["2.2 I1 to I10", "S-I-01", "S-I-03", "S-I-04", "S-I-05", "S-I-06", "S-I-07", "S-I-08"], "from": "P2", "except": ["**/*.test.ts"] },
+    { "glob": "desktop/backend-go/internal/founderos/share/**", "items": ["2.2 SH1 to SH14", "S-SH-02", "S-SH-03", "S-SH-05", "S-SH-09", "S-SH-10", "S-SH-19"], "from": "P4", "except": ["**/*_test.go", "**/testdata/**"] },
+    { "glob": "desktop/backend-go/internal/founderos/rooms/**", "items": ["2.2 SH5", "2.2 SH8", "2.2 SH10", "2.2 SH14", "S-SH-16", "S-SH-18"], "from": "P4", "except": ["**/*_test.go", "**/testdata/**"] },
+    { "glob": "desktop/backend-go/internal/founderos/canvassync/**", "items": ["2.2 SH3", "2.2 SH5", "S-SH-03", "S-SH-04"], "from": "P1", "except": ["**/*_test.go", "**/testdata/**"] },
+    { "glob": "desktop/src/main/browser-view/**", "items": ["2.2 E1 to E3", "S-E-01", "S-E-02", "S-E-03"], "from": "P1", "except": ["**/*.test.ts"] },
+    { "glob": "desktop/src/main/security/**", "items": ["2.2 H1 to H5", "2.2 I1 to I10", "2.2 E1 to E3", "S-H-03", "S-H-04", "S-H-07", "S-I-01", "S-I-02", "S-E-01"], "from": "P1", "except": ["**/*.test.ts"] },
+    { "glob": "desktop/backend-go/internal/database/migrations/35[0-4]_fos_*.sql", "items": ["S migrations 350 to 354", "2.2 H5", "2.2 H11", "2.2 SH4"], "from": "P2" }
+  ]
+}

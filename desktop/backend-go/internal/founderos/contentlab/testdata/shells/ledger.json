@@ -1,0 +1,61 @@
+{
+ "as_of": "2026-11-20T12:00:00Z",
+ "calibration": "Not configured",
+ "calibration_figure": null,
+ "calibration_note": null,
+ "context": {
+  "ids": [],
+  "route": "/lab/ledger",
+  "summary": "Content Lab is not configured, so this page has no data."
+ },
+ "forecasts": [],
+ "frame": {
+  "active_run": null,
+  "checklist_done": false,
+  "dry": false,
+  "graded_month": null,
+  "mode": {
+   "banner": "Content Lab is not set up",
+   "body": "The Content Lab service is not running or its key is not set.",
+   "provider": "contentlab",
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "open_ideas": null,
+  "open_windows": 0,
+  "synced_at": null,
+  "synced_text": "Not synced yet"
+ },
+ "page": "ledger",
+ "predictions": [],
+ "predictors": [],
+ "reliability": [],
+ "sample": false,
+ "sections": {
+  "calibration": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "forecasts": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "predictions": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "predictors": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "reliability": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "tests": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  }
+ },
+ "tests": []
+}

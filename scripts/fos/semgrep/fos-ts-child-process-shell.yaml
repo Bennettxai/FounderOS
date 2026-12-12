@@ -1,0 +1,51 @@
+rules:
+  - id: fos-ts-child-process-shell
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      A child process started through a shell (shell option set, or
+      child_process.exec/execSync with a built string). Shell metacharacters
+      in any value it carries run as commands on the user's Mac. Use
+      spawn/execFile with an argument array and no shell (research 06 §3.2,
+      SEC-15c).
+    metadata:
+      spec: W01-SEC-15c
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: '$F(..., {..., shell: $S, ...}, ...)'
+              - pattern: '$O.$F(..., {..., shell: $S, ...}, ...)'
+          - metavariable-regex:
+              metavariable: $F
+              regex: ^(spawn|spawnSync|execFile|execFileSync|fork|exec|execSync)$
+          - pattern-not: '$F(..., {..., shell: false, ...}, ...)'
+          - pattern-not: '$O.$F(..., {..., shell: false, ...}, ...)'
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  import { ..., exec, ... } from "=~/^(node:)?child_process$/";
+                  ...
+              - pattern-inside: |
+                  import { ..., execSync, ... } from "=~/^(node:)?child_process$/";
+                  ...
+          - pattern-either:
+              - pattern: exec($CMD, ...)
+              - pattern: execSync($CMD, ...)
+          - pattern-not: exec("...", ...)
+          - pattern-not: execSync("...", ...)
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  import * as $CP from "=~/^(node:)?child_process$/";
+                  ...
+              - pattern-inside: |
+                  import $CP from "=~/^(node:)?child_process$/";
+                  ...
+              - pattern-inside: |
+                  $CP = require("=~/^(node:)?child_process$/");
+                  ...
+          - pattern-either:
+              - pattern: $CP.exec($CMD, ...)
+              - pattern: $CP.execSync($CMD, ...)
+          - pattern-not: $CP.exec("...", ...)
+          - pattern-not: $CP.execSync("...", ...)

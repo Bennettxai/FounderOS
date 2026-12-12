@@ -1,0 +1,468 @@
+{
+ "state": "ready",
+ "cards": {
+  "touches": {
+   "meta": {
+    "state": "ready",
+    "setup": null,
+    "error": null
+   },
+   "series": "touches",
+   "grain": "weekly",
+   "recorded": false,
+   "points": [
+    {
+     "at": "2026-05-18",
+     "count": 0
+    },
+    {
+     "at": "2026-05-25",
+     "count": 0
+    },
+    {
+     "at": "2026-06-01",
+     "count": 0
+    },
+    {
+     "at": "2026-06-08",
+     "count": 0
+    },
+    {
+     "at": "2026-06-15",
+     "count": 0
+    },
+    {
+     "at": "2026-06-22",
+     "count": 0
+    },
+    {
+     "at": "2026-06-29",
+     "count": 1
+    },
+    {
+     "at": "2026-07-06",
+     "count": 0
+    },
+    {
+     "at": "2026-07-13",
+     "count": 1
+    },
+    {
+     "at": "2026-07-20",
+     "count": 0
+    },
+    {
+     "at": "2026-07-27",
+     "count": 4
+    },
+    {
+     "at": "2026-08-03",
+     "count": 0
+    },
+    {
+     "at": "2026-08-10",
+     "count": 0
+    },
+    {
+     "at": "2026-08-17",
+     "count": 0
+    },
+    {
+     "at": "2026-08-24",
+     "count": 0
+    },
+    {
+     "at": "2026-08-31",
+     "count": 0
+    },
+    {
+     "at": "2026-09-07",
+     "count": 0
+    },
+    {
+     "at": "2026-09-14",
+     "count": 0
+    },
+    {
+     "at": "2026-09-21",
+     "count": 0
+    },
+    {
+     "at": "2026-09-28",
+     "count": 12
+    },
+    {
+     "at": "2026-10-05",
+     "count": 0
+    },
+    {
+     "at": "2026-10-12",
+     "count": 0
+    },
+    {
+     "at": "2026-10-19",
+     "count": 1
+    },
+    {
+     "at": "2026-10-26",
+     "count": 4
+    },
+    {
+     "at": "2026-11-02",
+     "count": 3
+    },
+    {
+     "at": "2026-11-09",
+     "count": 4
+    },
+    {
+     "at": "2026-11-16",
+     "count": 7
+    },
+    {
+     "at": "2026-11-23",
+     "count": 0
+    }
+   ],
+   "stage_points": []
+  },
+  "new_leads": {
+   "meta": {
+    "state": "ready",
+    "setup": null,
+    "error": null
+   },
+   "count": 13,
+   "by_weekday": [
+    0,
+    1,
+    1,
+    5,
+    2,
+    2,
+    2
+   ],
+   "peak": {
+    "weekday": 3,
+    "count": 5
+   },
+   "vs_previous": {
+    "value": null,
+    "recorded": false
+   }
+  },
+  "converted": {
+   "meta": {
+    "state": "ready",
+    "setup": null,
+    "error": null
+   },
+   "count": 2,
+   "by_weekday": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "peak": {
+    "weekday": 2,
+    "count": 1
+   },
+   "vs_previous": {
+    "value": null,
+    "recorded": false
+   },
+   "median_days_to_convert": 70
+  },
+  "revenue": {
+   "meta": {
+    "state": "ready",
+    "setup": null,
+    "error": null
+   },
+   "total": {
+    "amount_cents": 2899700,
+    "currency": "USD"
+   },
+   "other_currencies": [],
+   "delta": null,
+   "lanes": {
+    "organic": 0,
+    "ads": 0,
+    "crm_inbound": 2899700
+   },
+   "closed_count": 2
+  },
+  "pipeline": {
+   "meta": {
+    "state": "ready",
+    "setup": null,
+    "error": null
+   },
+   "lane": "all",
+   "active": 10,
+   "stalled": 4,
+   "stages": [
+    {
+     "stage": "first_touch",
+     "label": "First touch",
+     "count": 12,
+     "conv_from_prev": null
+    },
+    {
+     "stage": "engaged",
+     "label": "Engaged",
+     "count": 9,
+     "conv_from_prev": 75
+    },
+    {
+     "stage": "nurtured",
+     "label": "Nurtured",
+     "count": 8,
+     "conv_from_prev": 88.9
+    },
+    {
+     "stage": "opted_in",
+     "label": "Opted in",
+     "count": 4,
+     "conv_from_prev": 50
+    },
+    {
+     "stage": "converted",
+     "label": "Converted",
+     "count": 2,
+     "conv_from_prev": 50
+    }
+   ],
+   "leak_stage": "opted_in",
+   "closed_lost": 3
+  },
+  "insight": {
+   "meta": {
+    "state": "ready",
+    "setup": null,
+    "error": null
+   },
+   "converted_pct": 0.167,
+   "leak_text": "The leak is Nurtured → Opted in: 50% convert. 4 journeys are waiting there.",
+   "push_total": 1,
+   "save_total": 1
+  },
+  "links": {
+   "meta": {
+    "state": "not_configured",
+    "setup": "/connections#trakyo",
+    "error": null
+   },
+   "period": null,
+   "items": []
+  },
+  "channels": {
+   "meta": {
+    "state": "partial",
+    "setup": "/connections#trakyo",
+    "error": null
+   },
+   "source": "crm",
+   "period": null,
+   "items": [
+    {
+     "channel": "CRM",
+     "leads": 13,
+     "bookings": null,
+     "revenue_cents": null
+    }
+   ]
+  }
+ },
+ "sample": false,
+ "empty": false,
+ "period": "all",
+ "grain": "weekly",
+ "compare": "previous",
+ "lane": "all",
+ "stages": [
+  {
+   "stage": "first_touch",
+   "label": "First touch",
+   "count": 12,
+   "organic": 0,
+   "ads": 0,
+   "crm": 12,
+   "conv_from_prev": null
+  },
+  {
+   "stage": "engaged",
+   "label": "Engaged",
+   "count": 9,
+   "organic": 0,
+   "ads": 0,
+   "crm": 9,
+   "conv_from_prev": 75
+  },
+  {
+   "stage": "nurtured",
+   "label": "Nurtured",
+   "count": 8,
+   "organic": 0,
+   "ads": 0,
+   "crm": 8,
+   "conv_from_prev": 88.9
+  },
+  {
+   "stage": "opted_in",
+   "label": "Opted in",
+   "count": 4,
+   "organic": 0,
+   "ads": 0,
+   "crm": 4,
+   "conv_from_prev": 50
+  },
+  {
+   "stage": "converted",
+   "label": "Converted",
+   "count": 2,
+   "organic": 0,
+   "ads": 0,
+   "crm": 2,
+   "conv_from_prev": 50
+  }
+ ],
+ "stats": {
+  "active": 10,
+  "converted": 2,
+  "stalled": 4,
+  "median_days_to_convert": 70,
+  "deltas": {
+   "active": {
+    "value": null,
+    "recorded": false
+   },
+   "converted": {
+    "value": null,
+    "recorded": false
+   }
+  }
+ },
+ "trend": {
+  "grain": "weekly",
+  "recorded": false,
+  "points": []
+ },
+ "attention": {
+  "push_now": [
+   {
+    "id": "attio:rec_a1",
+    "name": "Northwind retainer",
+    "source": "attio",
+    "stage": "opted_in",
+    "days_quiet": 3,
+    "likelihood": 100,
+    "decay": 0,
+    "reason": "likelihood 100, 3 days quiet",
+    "crm_url": "https://app.attio.com/acme/deals/rec_a1"
+   }
+  ],
+  "save_now": [
+   {
+    "id": "gohighlevel:op4",
+    "name": "Casey",
+    "source": "gohighlevel",
+    "stage": "opted_in",
+    "days_quiet": 34,
+    "likelihood": null,
+    "decay": 0.188,
+    "reason": "not scored, 34 days quiet",
+    "crm_url": null
+   }
+  ]
+ },
+ "decay_map": {
+  "buckets": [
+   "0 to 7 days",
+   "8 to 21 days",
+   "22 to 45 days",
+   "46 to 90 days"
+  ],
+  "rows": [
+   {
+    "stage": "first_touch",
+    "label": "First touch",
+    "cells": [
+     3,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "stage": "engaged",
+    "label": "Engaged",
+    "cells": [
+     1,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "stage": "nurtured",
+    "label": "Nurtured",
+    "cells": [
+     1,
+     3,
+     0,
+     0
+    ]
+   },
+   {
+    "stage": "opted_in",
+    "label": "Opted in",
+    "cells": [
+     1,
+     0,
+     1,
+     0
+    ]
+   }
+  ]
+ },
+ "closed_lost": 3,
+ "sources": [
+  {
+   "slug": "attio",
+   "name": "Attio",
+   "state": "key_saved",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#attio",
+   "usable": true,
+   "truncated": false
+  },
+  {
+   "slug": "gohighlevel",
+   "name": "GoHighLevel",
+   "state": "key_saved",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#gohighlevel",
+   "usable": true,
+   "truncated": false
+  },
+  {
+   "slug": "trakyo",
+   "name": "Trakyo",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#trakyo",
+   "usable": false,
+   "truncated": false
+  }
+ ],
+ "partial": [],
+ "trakyo_merged": false
+}

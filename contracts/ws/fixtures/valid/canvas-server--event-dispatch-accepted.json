@@ -1,0 +1,11 @@
+{
+  "t": "event",
+  "type": "dispatch.accepted",
+  "data": {
+    "type": "dispatch.accepted",
+    "at": 1765447200000,
+    "dispatch_id": "0193a1b2-c3d4-7e5f-8a6b-000000000820",
+    "receipt_id": "0193a1b2-c3d4-7e5f-8a6b-000000000821",
+    "window_id": "0193a1b2-c3d4-7e5f-8a6b-000000000800"
+  }
+}

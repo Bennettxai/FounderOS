@@ -1,0 +1,10 @@
+{
+  "t": "event",
+  "type": "approval.requested",
+  "data": {
+    "type": "approval.requested",
+    "approval_id": "0193a1b2-c3d4-7e5f-8a6b-000000000830",
+    "agent_id": "5f0c6d2e-8b1a-4c3d-9e7f-000000000200",
+    "summary": "Send 40 emails"
+  }
+}

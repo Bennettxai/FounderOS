@@ -1,0 +1,29 @@
+rules:
+  - id: fos-ts-nest-route-without-guard
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      A Content Lab route with no guard on the method or its controller. It
+      answers anyone who can reach the port. Put @UseGuards(...) on the
+      controller (ServiceRoleGuard for the Go API's internal calls,
+      AuthGuard or WorkspaceAuthGuard for the legacy routes) or on the
+      method; a route that is public on purpose is listed in SEMGREP_IGNORE
+      with why (SEC-15c, missing auth on new routes).
+    metadata:
+      spec: W01-SEC-15c
+    patterns:
+      - pattern-inside: |
+          @Controller(...)
+          class $CLS { ... }
+      - pattern-not-inside: |
+          @UseGuards(...)
+          class $CLS { ... }
+      - pattern: |
+          @$VERB(...)
+          $M(...) { ... }
+      - metavariable-regex:
+          metavariable: $VERB
+          regex: ^(Get|Post|Put|Patch|Delete|All|Head|Options|Sse)$
+      - pattern-not: |
+          @UseGuards(...)
+          $M(...) { ... }

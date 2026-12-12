@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Recorded 2026-11-23 from the live endpoint (no key), trimmed to the fields the fetcher reads. -->
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+ <channel>
+  <atom:link href="https://huggingface.co/blog/feed.xml" rel="self" type="application/rss+xml"/>
+  <title>Hugging Face - Blog</title>
+  <link>https://huggingface.co/blog</link>
+  <description>The Hugging Face blog</description>
+  <language>en-US</language>
+  <item>
+   <title>RoboTrack: Point tracking for real-world robotic manipulation</title>
+   <pubDate>Mon, 23 Nov 2026 17:20:37 GMT</pubDate>
+   <link>https://huggingface.co/blog/allenai/robotrack</link>
+   <guid isPermaLink="false">https://huggingface.co/blog/allenai/robotrack</guid>
+  </item><item>
+   <title>How to build and maintain an agentic evaluation</title>
+   <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
+   <link>https://huggingface.co/blog/agentic-evals</link>
+   <guid isPermaLink="true">https://huggingface.co/blog/agentic-evals</guid>
+  </item><item>
+   <title>Welcome Inkling 2 Mini, Cutting-edge Performance for your Local Setup</title>
+   <pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate>
+   <link>https://huggingface.co/blog/inkling2mini</link>
+   <guid isPermaLink="true">https://huggingface.co/blog/inkling2mini</guid>
+  </item><item>
+   <title>Introducing harness adapters: adapt your favorite model to your harness to improve performance and cost</title>
+   <pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate>
+   <link>https://huggingface.co/blog/harness-adapters-at-scale</link>
+   <guid isPermaLink="true">https://huggingface.co/blog/harness-adapters-at-scale</guid>
+  </item>
+ </channel>
+</rss>

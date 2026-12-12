@@ -1,0 +1,101 @@
+{
+ "kind": "push",
+ "items": [
+  {
+   "id": "attio:d01",
+   "name": "Northwind retainer",
+   "source": "attio",
+   "stage": "opted_in",
+   "days_quiet": 1,
+   "likelihood": 100,
+   "decay": 0,
+   "reason": "likelihood 100, 1 day quiet",
+   "crm_url": "https://app.attio.com/sample/deals/d01"
+  },
+  {
+   "id": "attio:d02",
+   "name": "Halcyon AI pilot",
+   "source": "attio",
+   "stage": "opted_in",
+   "days_quiet": 2,
+   "likelihood": 90,
+   "decay": 0,
+   "reason": "likelihood 90, 2 days quiet",
+   "crm_url": "https://app.attio.com/sample/deals/d02"
+  },
+  {
+   "id": "attio:d03",
+   "name": "Brightline ops build",
+   "source": "attio",
+   "stage": "opted_in",
+   "days_quiet": 3,
+   "likelihood": 85,
+   "decay": 0,
+   "reason": "likelihood 85, 3 days quiet",
+   "crm_url": "https://app.attio.com/sample/deals/d03"
+  },
+  {
+   "id": "attio:d04",
+   "name": "Mara Okafor coaching",
+   "source": "attio",
+   "stage": "engaged",
+   "days_quiet": 4,
+   "likelihood": 75,
+   "decay": 0,
+   "reason": "likelihood 75, 4 days quiet",
+   "crm_url": "https://app.attio.com/sample/deals/d04"
+  },
+  {
+   "id": "attio:d05",
+   "name": "Lumen Dental automation",
+   "source": "attio",
+   "stage": "opted_in",
+   "days_quiet": 6,
+   "likelihood": 85,
+   "decay": 0,
+   "reason": "likelihood 85, 6 days quiet",
+   "crm_url": "https://app.attio.com/sample/deals/d05"
+  }
+ ],
+ "next_cursor": null,
+ "total": 5,
+ "meta": {
+  "state": "ready",
+  "setup": null,
+  "error": null
+ },
+ "sample": true,
+ "sources": [
+  {
+   "slug": "attio",
+   "name": "Attio",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#attio",
+   "usable": false,
+   "truncated": false
+  },
+  {
+   "slug": "gohighlevel",
+   "name": "GoHighLevel",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#gohighlevel",
+   "usable": false,
+   "truncated": false
+  },
+  {
+   "slug": "trakyo",
+   "name": "Trakyo",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#trakyo",
+   "usable": false,
+   "truncated": false
+  }
+ ],
+ "partial": []
+}

@@ -1,0 +1,21 @@
+{
+  "_fixture": {
+    "source": "synthetic: the service answers after the check's time limit",
+    "verified_live": false,
+    "recorded": "2026-11-22"
+  },
+  "status": 200,
+  "body": {
+    "data": [
+      {
+        "type": "model",
+        "id": "claude-haiku-5-5",
+        "display_name": "Claude Haiku 5.5"
+      }
+    ],
+    "has_more": true,
+    "first_id": "claude-haiku-5-5",
+    "last_id": "claude-haiku-5-5"
+  },
+  "delay_ms": 1500
+}

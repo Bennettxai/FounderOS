@@ -1,0 +1,37 @@
+-- Sprint 06: pg_cron to pg-boss migration status
+--
+-- STATUS LEGEND:
+--   PROXY      = Edge function delegates to backend, falls back to legacy
+--   DEPRECATED = Still active via pg_cron, ported to backend, delete in Sprint 07
+--   ACTIVE     = Stays in edge functions (auth-adjacent, lightweight)
+--   DELETED    = Removed this sprint
+--
+-- FUNCTION                    STATUS       BACKEND REPLACEMENT
+-- ========================== ============ =================================
+-- fetch-rss                   PROXY        POST /api/v1/feeds/fetch
+-- daily-report                PROXY        POST /api/v1/ai/report
+-- scrape-trigger              PROXY        POST /api/v1/scrape
+-- analyze-post                DEPRECATED   AnalysisWorker (pg-boss)
+-- enrich-post                 DEPRECATED   EnrichmentWorker (pg-boss)
+-- fetch-transcript            DEPRECATED   TranscriptWorker (pg-boss)
+-- fetch-youtube-rss           DEPRECATED   FeedWorker (pg-boss)
+-- calculate-signal-scores     DEPRECATED   ScoringWorker (pg-boss)
+-- score-bundle                DEPRECATED   ScoringService endpoint
+-- generate-insights           DEPRECATED   InsightsWorker (pg-boss)
+-- import-rss-feed             DEPRECATED   RssController.triggerFetch()
+-- process-captured-post       DEPRECATED   Backend webhook endpoint
+-- test-youtube-scraper        DELETED      Backend test suite
+--
+-- FUNCTIONS STAYING IN EDGE FUNCTIONS:
+-- create-checkout, stripe-webhook, create-signal, chat-agent,
+-- feed-coordinator, generate-export, fuzzy-match-creators,
+-- suggest-next-action, ai-parse-import, archive-old-posts,
+-- generate-content-drop, analyze-file
+--
+-- SPRINT 07 PLAN:
+-- 1. Validate 48h of dual-run (pg_cron + pg-boss) logs
+-- 2. Unschedule pg_cron jobs for DEPRECATED functions
+-- 3. Delete DEPRECATED edge functions
+-- 4. Update PROXY functions to remove legacy fallback
+
+SELECT 1; -- No-op migration (documentation only)

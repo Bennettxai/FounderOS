@@ -1,0 +1,297 @@
+# The phone (spec/v2/workstreams/W14-mobile.md §6). Owner: W14.
+# Two FounderOS reads (the Home glance and a notification's target), and the upstream notification and Web Push
+# writes the phone and the notifications page call. The upstream routes are BusinessOS's own handlers
+# (routes_notifications.go), unchanged; they are listed here so the route firewall's allow-list (generated from this
+# contract) keeps them mounted (W14 §4.8, SEC-01). The push routes mount only when VAPID keys are set.
+tags:
+  - name: Phone
+    description: 'W14: the phone glance and notification targets'
+paths:
+  /api/v1/fos/phone/glance:
+    get:
+      tags:
+        - Phone
+      operationId: phoneGlance
+      summary: Home at a glance on a phone, in one lean read
+      description: >-
+        Revenue today and this month, usage today with a 7-day strip, what needs you (pending approvals, edits
+        waiting for review, failed agent runs today) and Compute's running count and burn. Every number is null, never
+        guessed, when its source isn't set up (master rule 6); each card carries its own state. Typically under 4 KB.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Glance'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/notifications/{id}/target:
+    get:
+      tags:
+        - Phone
+      operationId: notificationTarget
+      summary: Where a notification goes, and mark it read
+      description: >-
+        The caller's own notification only (upstream's owner-scoped read); anyone else's, or an unknown id, is 404.
+        href is always a same-origin path (it starts with one slash, never two); a stored link that isn't is answered
+        as "/". Reading it marks the notification read. The service worker opens /n/{id}, which calls this, because
+        upstream's push payload names "/" for every FounderOS notification.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationTarget'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/notifications/{id}/read:
+    post:
+      tags:
+        - Notifications
+      operationId: notificationMarkRead
+      summary: Mark one notification read (upstream)
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          $ref: '#/components/responses/UpstreamOK'
+        '400':
+          $ref: '#/components/responses/UpstreamBadRequest'
+        '401':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/notifications/read-all:
+    post:
+      tags:
+        - Notifications
+      operationId: notificationMarkAllRead
+      summary: Mark every notification read (upstream)
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      responses:
+        '200':
+          $ref: '#/components/responses/UpstreamOK'
+        '401':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/notifications/push/subscribe:
+    post:
+      tags:
+        - Notifications
+      operationId: pushSubscribe
+      summary: Save this browser's push subscription (upstream; mounted only with VAPID keys)
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushSubscriptionInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/UpstreamOK'
+        '400':
+          $ref: '#/components/responses/UpstreamBadRequest'
+        '401':
+          $ref: '#/components/responses/UpstreamError'
+        '503':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/notifications/push/unsubscribe:
+    post:
+      tags:
+        - Notifications
+      operationId: pushUnsubscribe
+      summary: Remove this browser's push subscription (upstream; mounted only with VAPID keys)
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - endpoint
+              properties:
+                endpoint:
+                  type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/UpstreamOK'
+        '400':
+          $ref: '#/components/responses/UpstreamBadRequest'
+        '401':
+          $ref: '#/components/responses/UpstreamError'
+components:
+  schemas:
+    GlanceState:
+      type: string
+      enum:
+        - ok
+        - not_set_up
+        - error
+    Glance:
+      type: object
+      additionalProperties: false
+      required:
+        - as_of
+        - revenue
+        - usage
+        - needs_you
+        - compute
+      properties:
+        as_of:
+          type: string
+          format: date-time
+        revenue:
+          type: object
+          additionalProperties: false
+          required:
+            - state
+            - today_cents
+            - month_cents
+            - currency
+          properties:
+            state:
+              $ref: '#/components/schemas/GlanceState'
+            today_cents:
+              type:
+                - integer
+                - 'null'
+            month_cents:
+              type:
+                - integer
+                - 'null'
+            currency:
+              type:
+                - string
+                - 'null'
+        usage:
+          type: object
+          additionalProperties: false
+          required:
+            - state
+            - today_cost_cents
+            - today_tokens
+            - week
+          properties:
+            state:
+              $ref: '#/components/schemas/GlanceState'
+            today_cost_cents:
+              type:
+                - integer
+                - 'null'
+            today_tokens:
+              type:
+                - integer
+                - 'null'
+            week:
+              type: array
+              description: Tokens per day for the last 7 days, oldest first, today last; null where nothing was read
+              minItems: 7
+              maxItems: 7
+              items:
+                type:
+                  - integer
+                  - 'null'
+        needs_you:
+          type: object
+          additionalProperties: false
+          required:
+            - approvals
+            - reviews
+            - failed_runs
+          properties:
+            approvals:
+              type: integer
+              description: Pending approvals this caller may decide
+            reviews:
+              type:
+                - integer
+                - 'null'
+              description: Edits waiting for review; null when Studio can't answer
+            failed_runs:
+              type:
+                - integer
+                - 'null'
+              description: Agent runs that failed today; null when Agents can't answer
+        compute:
+          type: object
+          additionalProperties: false
+          required:
+            - state
+            - running
+            - burn_cents_per_hour
+            - unknown_rate_count
+          properties:
+            state:
+              $ref: '#/components/schemas/GlanceState'
+            running:
+              type: integer
+            burn_cents_per_hour:
+              type:
+                - integer
+                - 'null'
+            unknown_rate_count:
+              type: integer
+              description: Running machines whose rate isn't given (left out of the burn)
+    NotificationTarget:
+      type: object
+      additionalProperties: false
+      required:
+        - href
+      properties:
+        href:
+          type: string
+          description: A same-origin path, e.g. /approvals/0b1c...
+    PushSubscriptionInput:
+      type: object
+      required:
+        - endpoint
+        - p256dh
+        - auth
+      properties:
+        endpoint:
+          type: string
+        p256dh:
+          type: string
+        auth:
+          type: string
+        user_agent:
+          type: string

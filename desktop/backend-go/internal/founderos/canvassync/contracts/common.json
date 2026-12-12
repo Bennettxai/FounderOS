@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/common.json",
+  "title": "FounderOS 2.2 contracts: shared definitions",
+  "$comment": "CONTRACTS.md v1.2, Rules and Encoding. The $id host uses the reserved .invalid TLD on purpose: these ids name schemas, they are never fetched. Four FounderOS keywords extend JSON Schema 2020-12 where it can't express a rule. A validator that doesn't implement them treats them as annotations, so a conforming server implements all four: x-fos-maxBytes (integer): the instance serialized as compact JSON in UTF-8 is at most this many bytes. x-fos-lte (array of [a, b] property-name pairs): when both properties are numbers, a <= b. x-fos-lt (same shape): when both are numbers, a < b. x-fos-maxTotal ({array, field, max}): the lengths of instance[array][*][field] add up to at most max.",
+  "$defs": {
+    "uuid": {
+      "$comment": "Any UUID. Used for references to rows that predate 2.2 or that other systems own (workspaces, agents, threads, runs, departments, machines).",
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "uuid7": {
+      "$comment": "A UUID v7. The ids of entities these contracts define (Encoding: ids are UUID v7 unless stated otherwise).",
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "member_id": {
+      "$comment": "A member's user id. Upstream user ids are text (VARCHAR 255), not UUIDs.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "int64": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "time_http": {
+      "$comment": "RFC 3339 UTC, as used in HTTP bodies.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(Z|z|\\+00:00)$"
+    },
+    "time_ms": {
+      "$comment": "Integer milliseconds since the epoch, as used on sockets.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "time": {
+      "$comment": "For shapes that travel over both HTTP and a socket: RFC 3339 UTC in HTTP bodies, integer milliseconds on sockets.",
+      "anyOf": [
+        { "$ref": "#/$defs/time_http" },
+        { "$ref": "#/$defs/time_ms" }
+      ]
+    },
+    "coord": {
+      "$comment": "A finite double in world units, within +-1,000,000.",
+      "type": "number",
+      "minimum": -1000000,
+      "maximum": 1000000
+    },
+    "extent": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1000000
+    },
+    "rect": {
+      "type": "object",
+      "required": ["x", "y", "w", "h"],
+      "properties": {
+        "x": { "$ref": "#/$defs/coord" },
+        "y": { "$ref": "#/$defs/coord" },
+        "w": { "$ref": "#/$defs/extent" },
+        "h": { "$ref": "#/$defs/extent" }
+      }
+    },
+    "wh": {
+      "type": "object",
+      "required": ["w", "h"],
+      "properties": {
+        "w": { "$ref": "#/$defs/extent" },
+        "h": { "$ref": "#/$defs/extent" }
+      }
+    },
+    "actor_ref": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "enum": ["member", "guest", "agent", "system"] },
+        "id": { "type": "string", "minLength": 1, "maxLength": 255 }
+      }
+    },
+    "window_kind": {
+      "$comment": "K2: the 18 window kinds of 2.2.",
+      "enum": [
+        "agent_chat", "conductor", "terminal_local", "terminal_cloud", "browser_embed", "browser_local",
+        "browser_cloud", "computer", "canvas_board", "video", "notes", "table", "module", "widget",
+        "brain", "agents", "whatsapp", "user_module"
+      ]
+    },
+    "live_cost": {
+      "enum": ["none", "iframe", "webgl", "video", "stream", "native"]
+    },
+    "guest_role": {
+      "$comment": "K5.1. control is reserved: minting it is rejected with invalid.",
+      "enum": ["view", "comment", "edit"]
+    },
+    "error_code": {
+      "enum": ["not_found", "forbidden", "unauthenticated", "conflict", "invalid", "rate_limited", "gone", "unavailable"]
+    },
+    "reason": {
+      "$comment": "A machine-readable detail within a code, for example share_reach, spend_cap or space_full.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 64
+    },
+    "error": {
+      "$comment": "The HTTP error body (CP-M-9). A resource outside the caller's scope answers not_found, never forbidden.",
+      "type": "object",
+      "required": ["error"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "$ref": "#/$defs/error_code" },
+            "message": { "type": "string", "maxLength": 2000 },
+            "reason": { "$ref": "#/$defs/reason" }
+          }
+        }
+      }
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 200
+    }
+  }
+}

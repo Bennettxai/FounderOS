@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "source": "paradev-v2",
+      "found": { "projects": 18, "workspaces": 98, "presets": 6 },
+      "skipped": [
+        { "reason": "deleted" },
+        { "reason": "archived" },
+        { "reason": "bypass_flag" }
+      ]
+    },
+    {
+      "source": "orca",
+      "found": { "projects": 0, "workspaces": 0, "presets": 0 },
+      "skipped": [
+        { "reason": "cli_unavailable" }
+      ]
+    },
+    {
+      "source": "detector",
+      "found": { "projects": 3, "workspaces": 0, "presets": 0 },
+      "skipped": [
+        { "reason": "never_read" },
+        { "reason": "outside_home" }
+      ]
+    }
+  ]
+}

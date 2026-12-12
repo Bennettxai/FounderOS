@@ -1,0 +1,24 @@
+{
+  "t": "snap",
+  "part": 2,
+  "of": 3,
+  "windows": [
+    {
+      "id": "0193a1b2-c3d4-7e5f-8a6b-00000000051d",
+      "space_id": "0193a1b2-c3d4-7e5f-8a6b-000000000100",
+      "kind": "notes",
+      "ref": { "type": "notes_doc", "id": "0193a1b2-c3d4-7e5f-8a6b-000000000307" },
+      "rect": { "x": 120.5, "y": -340, "w": 400, "h": 480 },
+      "z": "a0",
+      "state": "normal",
+      "group_id": null,
+      "title": "Notes",
+      "locked": false,
+      "props": {},
+      "version": 41,
+      "created_by": { "kind": "member", "id": "usr_brody_01" },
+      "updated_by": { "kind": "member", "id": "usr_brody_01" },
+      "updated_at": 1765447200000
+    }
+  ]
+}

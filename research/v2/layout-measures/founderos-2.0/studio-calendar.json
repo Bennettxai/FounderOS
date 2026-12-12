@@ -1,0 +1,115 @@
+{
+ "screen": "studio-calendar",
+ "founderos_tag": "fos-p10",
+ "founderos_sha": "35558191031ee004e40d44183018fec13d19e044",
+ "measured": "2026-11-25",
+ "tool": "scripts/fos/parity/capture-founderos-2.0.mjs",
+ "selectors": "scripts/fos/parity/founderos-2.0-regions.json",
+ "captures": {
+  "studio-calendar": {
+   "state": "ready",
+   "at": 1440,
+   "url": "/studio/calendar?month=2026-11",
+   "regions": [
+    "studio-calendar.calendar",
+    "studio-calendar.toolbar",
+    "studio-calendar.month",
+    "studio-calendar.list"
+   ],
+   "measurement": {
+    "url": "/studio/calendar?month=2026-11",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 232,
+     "y": 0,
+     "w": 1208,
+     "h": 1120.05
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 0,
+     "w": 1208,
+     "h": 1120.05
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 1120,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [],
+    "regions": {
+     "studio-calendar.calendar": {
+      "id": "studio-calendar.calendar",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 272,
+       "y": 210.8,
+       "w": 1128,
+       "h": 869.25
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1128
+     },
+     "studio-calendar.toolbar": {
+      "id": "studio-calendar.toolbar",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 272,
+       "y": 210.8,
+       "w": 1128,
+       "h": 39
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 6
+     },
+     "studio-calendar.month": {
+      "id": "studio-calendar.month",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 272,
+       "y": 265.8,
+       "w": 1128,
+       "h": 728.5
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": null
+     },
+     "studio-calendar.list": {
+      "id": "studio-calendar.list",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 272,
+       "y": 1010.3,
+       "w": 1128,
+       "h": 69.75
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  }
+ }
+}

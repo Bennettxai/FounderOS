@@ -1,0 +1,20 @@
+{
+  "id": "desktop",
+  "name": "Desktop",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "monitor",
+  "group": "Workforce",
+  "order": 90,
+  "launch": "desktop",
+  "routes": [],
+  "windows": [],
+  "permissions": [],
+  "data": [],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "desktop",
+    "setup": [],
+    "private": false
+  }
+}

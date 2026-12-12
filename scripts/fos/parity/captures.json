@@ -1,0 +1,75 @@
+{
+  "about": "The GladOS capture manifest (W16 §3.7): every file in research/v2/captures/gladOS, how it is made, read by capture-gladOS.mjs. {copy} is the archive copy, {work} the run's scratch folder, {thread} the Studio thread the setup writes. Viewports are [w, h] at device scale 1; page is first (the first screen), tall (the viewport grown to the page, so fixed layers paint the whole length) or full (a full-page screenshot).",
+  "look": { "colorScheme": "dark", "appearance": "glass.ice.auto", "brand": "glados", "deviceScaleFactor": 1 },
+  "instances": {
+    "film": {
+      "port": 6131,
+      "about": "GladOS's own film mode: the demo world restored from filming/demo-data, GLADOS_DB on a scratch copy of its glados.db, Studio filled by scripts/glassjaw-fixture.ts, one thread written by setup/seed-chat.ts, and --live for the Queue.",
+      "env": {
+        "DEMO_MODE": "1",
+        "GLADOS_DB": "{work}/db/film.db",
+        "GLASSJAW_WORKER_TOKEN": "dev",
+        "GLASSJAW_MEDIA_ROOT": "{work}/media",
+        "LAB_FIXTURE_SCENARIO": "full"
+      },
+      "setup": ["film-db", "fixture", "seed-chat"]
+    },
+    "empty": {
+      "port": 6132,
+      "about": "A fresh database and data folder: Funnel not set up and Usage. The heatmap uses synthetic usage_daily rows from the app's own sample generator (setup/seed-usage.ts).",
+      "env": {
+        "DEMO_MODE": "0",
+        "GLADOS_DATA_DIR": "{work}/emptydata",
+        "GLADOS_DB": "{work}/db/empty.db",
+        "GLADOS_USAGE_MACHINE": "sample-mac"
+      },
+      "setup": ["seed-usage"]
+    }
+  },
+  "captures": [
+    { "id": "home", "file": "home.png", "instance": "film", "route": "/", "viewport": [1440, 900], "page": "first" },
+    { "id": "home--full", "file": "home--full.png", "instance": "film", "route": "/", "viewport": [1440, 900], "page": "tall" },
+    { "id": "home@390", "file": "home@390.png", "instance": "film", "route": "/", "viewport": [390, 844], "page": "tall", "maxH": 5200 },
+    { "id": "studio", "file": "studio.png", "instance": "film", "route": "/studio", "viewport": [1440, 900], "page": "first" },
+    { "id": "studio@390", "file": "studio@390.png", "instance": "film", "route": "/studio", "viewport": [390, 844], "page": "first" },
+    { "id": "studio--thread", "file": "studio--thread.png", "instance": "film", "route": "/studio?t={thread}", "viewport": [1440, 900], "page": "first", "wait": 3500 },
+    { "id": "studio--thread-full", "file": "studio--thread-full.png", "instance": "film", "route": "/studio?t={thread}", "viewport": [1440, 900], "page": "tall", "wait": 3500 },
+    { "id": "studio--thread@390", "file": "studio--thread@390.png", "instance": "film", "route": "/studio?t={thread}", "viewport": [390, 844], "page": "first", "wait": 3500 },
+    { "id": "studio--chats-open", "file": "studio--chats-open.png", "instance": "film", "route": "/studio?t={thread}", "viewport": [1440, 900], "page": "first", "wait": 3000, "steps": [{ "click": "button[aria-label='Show chats']" }] },
+    { "id": "content-calendar", "file": "content-calendar.png", "instance": "film", "route": "/content-calendar", "viewport": [1440, 900], "page": "tall" },
+    { "id": "content-calendar--new-idea", "file": "content-calendar--new-idea.png", "instance": "film", "route": "/content-calendar", "viewport": [1440, 900], "page": "first", "steps": [{ "click": "text=New idea", "wait": 1500 }] },
+    { "id": "media-tracker", "file": "media-tracker.png", "instance": "film", "route": "/media-tracker", "viewport": [1440, 900], "page": "first" },
+    { "id": "studio-board", "file": "studio-board.png", "instance": "film", "route": "/studio/board", "viewport": [1440, 900], "page": "tall" },
+    { "id": "studio-library", "file": "studio-library.png", "instance": "film", "route": "/studio/library", "viewport": [1440, 900], "page": "first" },
+    { "id": "studio-library--assets", "file": "studio-library--assets.png", "instance": "film", "route": "/studio/library?tab=assets", "viewport": [1440, 900], "page": "first" },
+    { "id": "studio-library--rules", "file": "studio-library--rules.png", "instance": "film", "route": "/studio/library?tab=rules", "viewport": [1440, 900], "page": "first" },
+    { "id": "studio-library-styles-talking-head-reel", "file": "studio-library-styles-talking-head-reel.png", "instance": "film", "route": "/studio/library/styles/talking-head-reel", "viewport": [1440, 900], "page": "first" },
+    { "id": "studio-edit-DEMO-H2B1", "file": "studio-edit-DEMO-H2B1.png", "instance": "film", "route": "/studio/edit/DEMO-H2B1", "viewport": [1440, 900], "page": "tall" },
+    { "id": "studio-edit-DEMO-H2B1@390", "file": "studio-edit-DEMO-H2B1@390.png", "instance": "film", "route": "/studio/edit/DEMO-H2B1", "viewport": [390, 844], "page": "tall", "maxH": 3000 },
+    { "id": "footage", "file": "footage.png", "instance": "film", "route": "/footage", "viewport": [1440, 900], "page": "first" },
+    { "id": "lab", "file": "lab.png", "instance": "film", "route": "/lab", "viewport": [1440, 900], "page": "first", "wait": 4000 },
+    { "id": "lab--full", "file": "lab--full.png", "instance": "film", "route": "/lab", "viewport": [1440, 900], "page": "tall", "wait": 4000 },
+    { "id": "lab-breakouts", "file": "lab-breakouts.png", "instance": "film", "route": "/lab/breakouts", "viewport": [1440, 900], "page": "first", "wait": 4000 },
+    { "id": "lab-creatorverse", "file": "lab-creatorverse.png", "instance": "film", "route": "/lab/creatorverse", "viewport": [1440, 900], "page": "first", "wait": 5000 },
+    { "id": "funnel", "file": "funnel.png", "instance": "film", "route": "/funnel", "viewport": [1440, 900], "page": "first" },
+    { "id": "funnel--full", "file": "funnel--full.png", "instance": "film", "route": "/funnel", "viewport": [1440, 900], "page": "tall" },
+    { "id": "blueprint", "file": "blueprint.png", "instance": "film", "route": "/blueprint", "viewport": [1440, 900], "page": "first", "wait": 4000 },
+    { "id": "blueprint--everything", "file": "blueprint--everything.png", "instance": "film", "route": "/blueprint", "viewport": [1440, 900], "page": "first", "wait": 3000, "steps": [{ "click": "text=Everything", "wait": 3000 }] },
+    { "id": "skills", "file": "skills.png", "instance": "film", "route": "/skills", "viewport": [1440, 900], "page": "first", "wait": 4000 },
+    { "id": "skills--full", "file": "skills--full.png", "instance": "film", "route": "/skills", "viewport": [1440, 900], "page": "tall", "wait": 4000 },
+    { "id": "skills--empty", "file": "skills--empty.png", "instance": "empty", "route": "/skills", "viewport": [1440, 900], "page": "first", "wait": 4000 },
+    { "id": "brain", "file": "brain.png", "instance": "film", "route": "/brain", "viewport": [1440, 900], "page": "first", "wait": 4500 },
+    { "id": "brain--full", "file": "brain--full.png", "instance": "film", "route": "/brain", "viewport": [1440, 900], "page": "full", "wait": 4500 },
+    { "id": "knowledge", "file": "knowledge.png", "instance": "film", "route": "/knowledge", "viewport": [1440, 900], "page": "first", "wait": 5000 },
+    { "id": "knowledge--full", "file": "knowledge--full.png", "instance": "film", "route": "/knowledge", "viewport": [1440, 900], "page": "full", "wait": 5000 },
+    { "id": "compute", "file": "compute.png", "instance": "film", "route": "/compute", "viewport": [1440, 900], "page": "first" },
+    { "id": "chats", "file": "chats.png", "instance": "film", "route": "/chats", "viewport": [1440, 900], "page": "first" },
+    { "id": "chats@390", "file": "chats@390.png", "instance": "film", "route": "/chats", "viewport": [390, 844], "page": "first" },
+    { "id": "studio-queue", "file": "studio-queue.png", "instance": "film", "route": "/studio/queue", "viewport": [1440, 900], "page": "first", "wait": 3000, "live": true, "steps": [{ "waitFor": ".hub-film", "wait": 500 }] },
+    { "id": "studio-queue--editor", "file": "studio-queue--editor.png", "instance": "film", "route": "/studio/queue", "viewport": [1440, 900], "page": "first", "live": true, "steps": [{ "waitFor": ".hub-film", "wait": 500 }, { "click": ".gjq-tile", "wait": 1500 }] },
+    { "id": "funnel--not-set-up", "file": "funnel--not-set-up.png", "instance": "empty", "route": "/funnel", "viewport": [1440, 900], "page": "tall" },
+    { "id": "usage--empty", "file": "usage--empty.png", "instance": "empty", "route": "/usage", "viewport": [1440, 900], "page": "first" },
+    { "id": "usage--sample", "file": "usage--sample.png", "instance": "empty", "route": "/usage?sample=1", "viewport": [1440, 900], "page": "tall" },
+    { "id": "home--usage-heatmap", "file": "home--usage-heatmap.png", "instance": "empty", "route": "/", "viewport": [1440, 900], "page": "tall" }
+  ]
+}

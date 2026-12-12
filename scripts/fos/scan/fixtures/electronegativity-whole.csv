@@ -1,0 +1,4 @@
+issue, severity, confidence, filename, location, sample, description, url
+CSP_GLOBAL_CHECK,"MEDIUM","CERTAIN","N/A","0:0",N/A,"No CSP has been detected in the target application",https://github.com/doyensec/electronegativity/wiki/CSP_GLOBAL_CHECK
+PROTOCOL_HANDLER_JS_CHECK,"MEDIUM","TENTATIVE","main/index.ts","793:4","app.setAsDefaultProtocolClient(""founderos"", process.execPath, [","Review the use of custom protocol handlers",https://github.com/doyensec/electronegativity/wiki/PROTOCOL_HANDLER_JS_CHECK
+PROTOCOL_HANDLER_JS_CHECK,"MEDIUM","TENTATIVE","main/index.ts","798:2","app.setAsDefaultProtocolClient(""founderos"");","Review the use of custom protocol handlers",https://github.com/doyensec/electronegativity/wiki/PROTOCOL_HANDLER_JS_CHECK

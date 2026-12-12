@@ -1,0 +1,3029 @@
+# Usage routes (spec/modules/M11-usage.md §5): budgets, the ledger views, credits, the owner view and billing. Owner: M11. Generated from a script, then kept by hand.
+tags:
+  - name: Usage
+    description: 'M11: budgets behind the spend gate, the ledger views, models, credits, the owner view and billing'
+  - name: Usage worker
+    description: 'W04: other machines push their folded Claude Code and Codex readings with a reporter or Studio worker token'
+paths:
+  /api/v1/fos/usage/budgets:
+    get:
+      tags:
+        - Usage
+      operationId: usageListBudgets
+      summary: Budgets with their month usage
+      description: >-
+        Managers and up see every budget; a member sees only budgets on themselves. Unknown costs stay null ("Not
+        reported"), never 0.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/UsageBudgetStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Usage
+      operationId: usageCreateBudget
+      summary: Add a monthly budget
+      description: >-
+        cap_cents is at least 100 ($1.00); alert_pct 1 to 99 (default 80); hard_stop default true: at the cap paid
+        actions are refused. 404 when the target (module, agent, computer, person or kind) does not exist; 409
+        budget_exists.
+      x-action-class: write
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsageBudgetInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageBudgetStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/usage/budgets/{id}:
+    patch:
+      tags:
+        - Usage
+      operationId: usageUpdateBudget
+      summary: Change a budget
+      x-action-class: write
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsageBudgetPatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageBudgetStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+        - Usage
+      operationId: usageDeleteBudget
+      summary: Remove a budget
+      x-action-class: write
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Removed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/usage/summary:
+    get:
+      tags:
+        - Usage
+      operationId: usageSummary
+      summary: Spend this period against the previous one
+      description: >-
+        The total, the previous period of the same kind, the split by kind and the budgets at or over their alert
+        level. A member sees their own spend (scope you). A period with no events has cents null and unknown_count 0.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: 'period'
+          in: query
+          required: false
+          description: 'day, week (from Monday) or month; default month'
+          schema:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+        - name: 'at'
+          in: query
+          required: false
+          description: 'A date in the period, YYYY-MM-DD in the workspace timezone; default today'
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/usage/breakdown:
+    get:
+      tags:
+        - Usage
+      operationId: usageBreakdown
+      summary: Spend by one dimension
+      description: >-
+        Rows by agent, computer, module, person, kind, provider or model, with share (null when the total is unknown),
+        the trend per bucket (hours for a day, days otherwise; null where every event is unknown) and the not-reported
+        count. Deleted agents and computers read "Deleted agent" and "Deleted computer".
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: 'period'
+          in: query
+          required: false
+          description: 'day, week (from Monday) or month; default month'
+          schema:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+        - name: 'at'
+          in: query
+          required: false
+          description: 'A date in the period, YYYY-MM-DD in the workspace timezone; default today'
+          schema:
+            type: string
+        - name: 'by'
+          in: query
+          required: false
+          description: 'default agent'
+          schema:
+            type: string
+            enum:
+              - agent
+              - computer
+              - module
+              - person
+              - kind
+              - provider
+              - model
+        - name: 'filter[agent]'
+          in: query
+          required: false
+          description: 'Only this agent (empty: no agent)'
+          schema:
+            type: string
+        - name: 'filter[computer]'
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: 'filter[module]'
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: 'filter[person]'
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: 'filter[kind]'
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: 'filter[provider]'
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: 'filter[model]'
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageBreakdown'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/usage/series:
+    get:
+      tags:
+        - Usage
+      operationId: usageSeries
+      summary: Spend per bucket
+      description: >-
+        Cents per bucket by kind or module; a key is null where every event is unknown and absent where there are
+        none.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: 'period'
+          in: query
+          required: false
+          description: 'day, week (from Monday) or month; default month'
+          schema:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+        - name: 'at'
+          in: query
+          required: false
+          description: 'A date in the period, YYYY-MM-DD in the workspace timezone; default today'
+          schema:
+            type: string
+        - name: 'by'
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - kind
+              - module
+        - name: 'bucket'
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - hour
+              - day
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageSeries'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/usage/events:
+    get:
+      tags:
+        - Usage
+      operationId: usageEvents
+      summary: The events behind a view, newest first
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: 'period'
+          in: query
+          required: false
+          description: 'day, week (from Monday) or month; default month'
+          schema:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+        - name: 'at'
+          in: query
+          required: false
+          description: 'A date in the period, YYYY-MM-DD in the workspace timezone; default today'
+          schema:
+            type: string
+        - name: 'filter[agent]'
+          in: query
+          required: false
+          description: 'Only this agent (empty: no agent)'
+          schema:
+            type: string
+        - name: 'filter[computer]'
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: 'filter[module]'
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: 'filter[person]'
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: 'filter[kind]'
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: 'filter[provider]'
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: 'filter[model]'
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageEventPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/usage/llm:
+    get:
+      tags:
+        - Usage
+      operationId: usageLLM
+      summary: Model tokens and cost
+      description: >-
+        Calls, tokens in, out and cached, and cost by model, agent, module or person; unpriced_models lists models
+        with no price ("Price not set"). Studio workers run on a Claude subscription and are not counted.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: 'period'
+          in: query
+          required: false
+          description: 'day, week (from Monday) or month; default month'
+          schema:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+        - name: 'at'
+          in: query
+          required: false
+          description: 'A date in the period, YYYY-MM-DD in the workspace timezone; default today'
+          schema:
+            type: string
+        - name: 'by'
+          in: query
+          required: false
+          description: 'default model'
+          schema:
+            type: string
+            enum:
+              - model
+              - agent
+              - module
+              - person
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageLLM'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/usage/export:
+    get:
+      tags:
+        - Usage
+      operationId: usageExport
+      summary: The period as CSV, one line per event
+      description: >-
+        An unknown cost is an empty cell, never 0.
+      x-action-class: read
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: 'period'
+          in: query
+          required: false
+          description: 'day, week (from Monday) or month; default month'
+          schema:
+            type: string
+            enum:
+              - day
+              - week
+              - month
+        - name: 'at'
+          in: query
+          required: false
+          description: 'A date in the period, YYYY-MM-DD in the workspace timezone; default today'
+          schema:
+            type: string
+        - name: 'format'
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - csv
+      responses:
+        '200':
+          description: One line per event
+          content:
+            text/csv:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/ReauthRequired'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/usage/credits:
+    get:
+      tags:
+        - Usage
+      operationId: usageCredits
+      summary: FounderOS Compute credits
+      description: >-
+        The balance this install shares across workspaces (shared: true), this period's use, hours left at the current
+        known burn (null when unknown), credits per machine, and unmapped credits (owner only). A fake reads fake,
+        never live. Not set up carries setup.
+      x-action-class: read
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageCredits'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/usage/credits/refresh:
+    post:
+      tags:
+        - Usage
+      operationId: usageRefreshCredits
+      summary: Read the credits now
+      description: >-
+        429 within 60 s of the last refresh; 503 not_configured.
+      x-action-class: write
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '202':
+          description: Read and filed
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          description: Refreshed under a minute ago
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/usage/owner:
+    get:
+      tags:
+        - Usage
+      operationId: usageOwner
+      summary: The owner view Home reads
+      description: >-
+        Month spend against last month to the same day, the top three agents, computers, people and modules, budgets
+        at alert or over, credits, and the plan (null below admin).
+      x-action-class: read
+      x-min-role: manager
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageOwner'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/usage/billing:
+    get:
+      tags:
+        - Usage
+      operationId: usageBilling
+      summary: The FounderOS plan
+      description: >-
+        State live, fake, error or not_set_up (no STRIPE_SECRET_KEY; setup /connections#stripe). Read from Stripe when
+        the last read is over a minute old. test_mode for a test key.
+      x-action-class: read
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageBilling'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/usage/billing/invoices:
+    get:
+      tags:
+        - Usage
+      operationId: usageInvoices
+      summary: Invoices, newest first
+      x-action-class: read
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageInvoicePage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/usage/billing/portal:
+    post:
+      tags:
+        - Usage
+      operationId: usageBillingPortal
+      summary: A Stripe billing portal link
+      description: >-
+        Opened in the system browser. 409 no_customer before any plan.
+      x-action-class: write
+      x-min-role: owner
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsagePortalBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageURL'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '502':
+          description: Stripe failed, in its own words
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/usage/billing/checkout:
+    post:
+      tags:
+        - Usage
+      operationId: usageCheckout
+      summary: Choose a plan (Stripe Checkout)
+      description: >-
+        Confirm-with-cost: without a valid confirm_token, 412 confirm_required states the plan's price and gives a
+        token bound to the plan and price; the confirmed call passes the spend gate, needs an Idempotency-Key, and
+        returns the Checkout link. The payment is confirmed on Stripe's page. 409 already_subscribed, live_spend_off
+        (a live key without FOS_LIVE_SPEND_OK).
+      x-action-class: write
+      x-min-role: owner
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsageCheckoutBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageURL'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          description: 'confirm_required: the plan''s price and a confirm token'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageCheckoutConfirmError'
+        '502':
+          description: Stripe failed, in its own words
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos-hooks/stripe:
+    post:
+      tags:
+        - Usage
+      operationId: usageStripeHook
+      summary: Stripe webhook events
+      description: >-
+        Signature auth (Stripe-Signature, STRIPE_WEBHOOK_SECRET). Missing or bad signature is 400; with no Stripe
+        client or webhook secret, 503. Applies customer.subscription.created, updated and deleted, invoice.paid and
+        invoice.payment_failed to the cache; deduplicated by event id in fos_idempotency. The workspace comes from
+        metadata.fos_workspace_id, else the account holding the customer.
+      x-action-class: write
+      parameters:
+        - name: Stripe-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '204':
+          description: Filed (or a repeat, acknowledged)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/usage/burn:
+    get:
+      tags:
+        - Usage
+      operationId: usageBurn
+      summary: Token burn over 7 or 30 days
+      description: >-
+        W04: Claude Code and Codex burn (input + output + cache writes; cache reads are never counted) from this
+        Mac's transcripts and other machines' pushes. Burn is not spend. A plan no source reported is null (Not
+        reported), never 0. Limits are official gauges only. Owner and admin (W04 §3.6).
+      x-action-class: read
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: window
+          in: query
+          schema:
+            type: string
+            enum:
+              - 7d
+              - 30d
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BurnSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/usage/burn/year:
+    get:
+      tags:
+        - Usage
+      operationId: usageBurnYear
+      summary: The year grid, 53 weeks by 7 days
+      description: >-
+        Monday-first weeks ending this week; days after today are left out. A day before any machine's record is
+        null (drawn hollow), a recorded quiet day is 0 at level 0, levels 1 to 4 are the active days' quartiles.
+      x-action-class: read
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: end
+          in: query
+          schema:
+            type: string
+            format: date
+          description: The last day (default today in the workspace timezone)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BurnYear'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/usage/burn/raw:
+    get:
+      tags:
+        - Usage
+      operationId: usageBurnRaw
+      summary: The per-day table behind the burn (Raw reading)
+      description: Every stored row of the last 1 to 35 days. A row never holds a path or any transcript text.
+      x-action-class: read
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: days
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 35
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - rows
+                properties:
+                  rows:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BurnRow'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/usage/burn/sources:
+    get:
+      tags:
+        - Usage
+      operationId: usageBurnSources
+      summary: Sources checked
+      description: >-
+        Whether this Mac's Claude Code and Codex folders exist (never their paths), every machine with its last read
+        and a stale badge after an hour, and the reporter tokens.
+      x-action-class: read
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BurnSources'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos/usage/burn/reporters:
+    get:
+      tags:
+        - Usage
+      operationId: usageBurnReporters
+      summary: Reporter tokens
+      x-action-class: read
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BurnReporter'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+    post:
+      tags:
+        - Usage
+      operationId: usageBurnReporterMint
+      summary: Mint a reporter token (shown once)
+      description: >-
+        A machine token with the usage_reporter role, for fos-usage-push on another machine. The token is in this
+        response only. 503 not_configured until the machine registry has the role (CR11).
+      x-action-class: write
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+      responses:
+        '201':
+          description: Created; the token is shown once
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - reporter
+                  - token
+                properties:
+                  reporter:
+                    $ref: '#/components/schemas/BurnReporter'
+                  token:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/usage/burn/reporters/{id}:
+    delete:
+      tags:
+        - Usage
+      operationId: usageBurnReporterRevoke
+      summary: Revoke a reporter token
+      x-action-class: destroy
+      x-min-role: admin
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Revoked
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos-worker/usage/config:
+    get:
+      tags:
+        - Usage worker
+      operationId: usageWorkerConfig
+      summary: What a pusher needs to fold its readings
+      x-action-class: read
+      security:
+        - machineToken: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BurnPushConfig'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/fos-worker/usage/readings:
+    post:
+      tags:
+        - Usage worker
+      operationId: usageWorkerReadings
+      summary: Push a machine's folded readings
+      description: >-
+        A usage_reporter or studio_worker token. Readings already folded on that machine by fos-usage-push (burn/parse):
+        numbers, a model, a day and a lane only. At most 5,000 readings and 1 MB; days within the last 400 and not
+        after tomorrow; counts at most 10^12; one push per machine per 60 s (429 with Retry-After). A push named like
+        this server's own local machine is refused (409 machine_is_local) so a day isn't counted twice.
+      x-action-class: write
+      security:
+        - machineToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BurnPushBody'
+      responses:
+        '200':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BurnPushResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          description: Over 1 MB
+        '429':
+          description: Pushed under a minute ago; Retry-After says when to try again
+  /api/v1/fos-worker/usage/push:
+    post:
+      tags:
+        - Usage worker
+      operationId: usageWorkerPushGladOS
+      summary: Push in GladOS's shape
+      description: >-
+        GladOS's /api/usage/push body, so a machine that pushed to GladOS needs only a new URL and token. No lane
+        (stored as not split) and no cache reads; Ollama rows are dropped and counted.
+      x-action-class: write
+      security:
+        - machineToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - machine
+                - readings
+              properties:
+                machine:
+                  type: string
+                readings:
+                  type: array
+                  maxItems: 5000
+                  items:
+                    type: object
+                    required:
+                      - plan
+                      - day
+                      - model
+                      - input
+                      - output
+                      - cacheWrite
+                    properties:
+                      plan:
+                        type: string
+                      day:
+                        type: string
+                        format: date
+                      model:
+                        type: string
+                      input:
+                        type: integer
+                      output:
+                        type: integer
+                      cacheWrite:
+                        type: integer
+      responses:
+        '200':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BurnPushResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          description: Over 1 MB
+        '429':
+          description: Pushed under a minute ago
+components:
+  schemas:
+    UsageMoney:
+      type: object
+      description: cents is null only when every event in it is unknown; unknown_count travels with every figure.
+      required:
+        - cents
+        - known_cents
+        - unknown_count
+        - credits
+      properties:
+        cents:
+          type:
+            - number
+            - 'null'
+        known_cents:
+          type: number
+        unknown_count:
+          type: integer
+        credits:
+          type:
+            - number
+            - 'null'
+    UsageCalibration:
+      type: object
+      required:
+        - key
+        - ratio
+        - samples
+      properties:
+        key:
+          type: string
+        ratio:
+          type: number
+        samples:
+          type: integer
+    UsageBudgetStatus:
+      type: object
+      required:
+        - id
+        - scope_kind
+        - scope_id
+        - label
+        - cap_cents
+        - alert_pct
+        - hard_stop
+        - period_start
+        - spent
+        - held_cents
+        - pct
+        - level
+        - last_alert_at
+        - calibration
+      properties:
+        id:
+          type: string
+          format: uuid
+        scope_kind:
+          type: string
+          enum:
+            - workspace
+            - module
+            - agent
+            - computer
+            - person
+            - kind
+        scope_id:
+          type:
+            - string
+            - 'null'
+        label:
+          type: string
+          description: Workspace budget, Studio budget, Budget for <name>, LLM budget
+        cap_cents:
+          type: integer
+        alert_pct:
+          type: integer
+        hard_stop:
+          type: boolean
+        period_start:
+          type: string
+          format: date
+          description: The calendar month in the workspace timezone (UTC until set)
+        spent:
+          $ref: '#/components/schemas/UsageMoney'
+        held_cents:
+          type: number
+        pct:
+          type:
+            - number
+            - 'null'
+        level:
+          type: string
+          enum:
+            - ok
+            - alert
+            - over
+        last_alert_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        calibration:
+          oneOf:
+            - $ref: '#/components/schemas/UsageCalibration'
+            - type: 'null'
+          description: Shown once the estimate key has 5 samples
+    UsageBudgetInput:
+      type: object
+      required:
+        - scope_kind
+        - cap_cents
+      properties:
+        scope_kind:
+          type: string
+          enum:
+            - workspace
+            - module
+            - agent
+            - computer
+            - person
+            - kind
+        scope_id:
+          type:
+            - string
+            - 'null'
+        cap_cents:
+          type: integer
+          minimum: 100
+        alert_pct:
+          type: integer
+          minimum: 1
+          maximum: 99
+          default: 80
+        hard_stop:
+          type: boolean
+          default: true
+    UsageBudgetPatch:
+      type: object
+      properties:
+        cap_cents:
+          type: integer
+          minimum: 100
+        alert_pct:
+          type: integer
+          minimum: 1
+          maximum: 99
+        hard_stop:
+          type: boolean
+    UsageEvents:
+      description: >-
+        Event data on the workspace stream, topic usage (M11 §5.8): usage.recorded {kinds[], at} at most one per 2 s per
+        workspace; budget.alert {budget_id, level, spent_cents, cap_cents}; budget.changed {budget_id}; credits.updated
+        {state, balance_credits, polled_at}; billing.updated {status}.
+      oneOf:
+        - title: usage.recorded
+          type: object
+          required:
+            - kinds
+            - at
+          properties:
+            kinds:
+              type: array
+              items:
+                type: string
+            at:
+              type: string
+              format: date-time
+        - title: budget.alert
+          type: object
+          required:
+            - budget_id
+            - level
+            - spent_cents
+            - cap_cents
+          properties:
+            budget_id:
+              type: string
+              format: uuid
+            level:
+              type: string
+              enum:
+                - alert
+                - cap
+            spent_cents:
+              type: number
+            cap_cents:
+              type: integer
+        - title: budget.changed
+          type: object
+          required:
+            - budget_id
+          properties:
+            budget_id:
+              type: string
+              format: uuid
+        - title: credits.updated
+          type: object
+          required:
+            - state
+            - balance_credits
+            - polled_at
+          properties:
+            state:
+              type: string
+              enum:
+                - live
+                - fake
+                - error
+                - not_set_up
+            balance_credits:
+              type:
+                - number
+                - 'null'
+            polled_at:
+              type: string
+              format: date-time
+        - title: billing.updated
+          type: object
+          required:
+            - status
+          properties:
+            status:
+              type: string
+    UsagePeriod:
+      type: object
+      required:
+        - kind
+        - at
+        - start
+        - end
+        - tz
+        - label
+      properties:
+        kind:
+          type: string
+          enum:
+            - day
+            - week
+            - month
+        at:
+          type: string
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        tz:
+          type: string
+        label:
+          type: string
+    UsageKindRow:
+      type: object
+      required:
+        - kind
+        - label
+        - cents
+        - known_cents
+        - unknown_count
+        - credits
+        - quantity
+        - unit
+      properties:
+        kind:
+          type: string
+        label:
+          type: string
+        cents:
+          type:
+            - number
+            - 'null'
+        known_cents:
+          type: number
+        unknown_count:
+          type: integer
+        credits:
+          type:
+            - number
+            - 'null'
+        quantity:
+          type:
+            - number
+            - 'null'
+        unit:
+          type:
+            - string
+            - 'null'
+    UsageSummary:
+      type: object
+      required:
+        - period
+        - scope
+        - total
+        - previous
+        - by_kind
+        - budgets_at_risk
+      properties:
+        period:
+          $ref: '#/components/schemas/UsagePeriod'
+        scope:
+          type: string
+          enum:
+            - workspace
+            - you
+        total:
+          $ref: '#/components/schemas/UsageMoney'
+        previous:
+          $ref: '#/components/schemas/UsageMoney'
+        by_kind:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageKindRow'
+        budgets_at_risk:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageBudgetStatus'
+    UsageBreakdownRow:
+      type: object
+      required:
+        - key
+        - label
+        - deleted
+        - cents
+        - known_cents
+        - unknown_count
+        - credits
+        - share_pct
+        - quantity
+        - unit
+        - daily
+      properties:
+        key:
+          type:
+            - string
+            - 'null'
+        label:
+          type: string
+        deleted:
+          type: boolean
+        cents:
+          type:
+            - number
+            - 'null'
+        known_cents:
+          type: number
+        unknown_count:
+          type: integer
+        credits:
+          type:
+            - number
+            - 'null'
+        share_pct:
+          type:
+            - number
+            - 'null'
+        quantity:
+          type:
+            - number
+            - 'null'
+        unit:
+          type:
+            - string
+            - 'null'
+        daily:
+          type: array
+          items:
+            type:
+              - number
+              - 'null'
+    UsageBreakdown:
+      type: object
+      required:
+        - period
+        - scope
+        - by
+        - bucket
+        - rows
+        - total
+      properties:
+        period:
+          $ref: '#/components/schemas/UsagePeriod'
+        scope:
+          type: string
+          enum:
+            - workspace
+            - you
+        by:
+          type: string
+        bucket:
+          type: string
+          enum:
+            - hour
+            - day
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageBreakdownRow'
+        total:
+          $ref: '#/components/schemas/UsageMoney'
+    UsageSeriesKey:
+      type: object
+      required:
+        - key
+        - label
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+    UsageSeriesBucket:
+      type: object
+      required:
+        - start
+        - values
+      properties:
+        start:
+          type: string
+          format: date-time
+        values:
+          type: object
+          additionalProperties:
+            type:
+              - number
+              - 'null'
+    UsageSeries:
+      type: object
+      required:
+        - period
+        - scope
+        - by
+        - bucket
+        - keys
+        - buckets
+      properties:
+        period:
+          $ref: '#/components/schemas/UsagePeriod'
+        scope:
+          type: string
+          enum:
+            - workspace
+            - you
+        by:
+          type: string
+          enum:
+            - kind
+            - module
+        bucket:
+          type: string
+          enum:
+            - hour
+            - day
+        keys:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageSeriesKey'
+        buckets:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageSeriesBucket'
+    UsageEventLabels:
+      type: object
+      required:
+        - agent
+        - computer
+        - person
+        - module
+      properties:
+        agent:
+          type:
+            - string
+            - 'null'
+        computer:
+          type:
+            - string
+            - 'null'
+        person:
+          type:
+            - string
+            - 'null'
+        module:
+          type:
+            - string
+            - 'null'
+    UsageEvent:
+      type: object
+      required:
+        - id
+        - at
+        - kind
+        - quantity
+        - unit
+        - cost_cents
+        - credits
+        - agent_id
+        - computer_id
+        - module
+        - user_id
+        - job_id
+        - provider
+        - provider_ref
+        - model
+        - tokens_in
+        - tokens_out
+        - tokens_cached
+        - labels
+        - source_href
+      properties:
+        id:
+          type: string
+        at:
+          type: string
+          format: date-time
+        kind:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        cost_cents:
+          type:
+            - number
+            - 'null'
+        credits:
+          type:
+            - number
+            - 'null'
+        agent_id:
+          type:
+            - string
+            - 'null'
+        computer_id:
+          type:
+            - string
+            - 'null'
+        module:
+          type:
+            - string
+            - 'null'
+        user_id:
+          type:
+            - string
+            - 'null'
+        job_id:
+          type:
+            - string
+            - 'null'
+        provider:
+          type:
+            - string
+            - 'null'
+        provider_ref:
+          type:
+            - string
+            - 'null'
+        model:
+          type:
+            - string
+            - 'null'
+        tokens_in:
+          type:
+            - integer
+            - 'null'
+        tokens_out:
+          type:
+            - integer
+            - 'null'
+        tokens_cached:
+          type:
+            - integer
+            - 'null'
+        labels:
+          $ref: '#/components/schemas/UsageEventLabels'
+        source_href:
+          type:
+            - string
+            - 'null'
+    UsageEventPage:
+      type: object
+      required:
+        - items
+        - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageEvent'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+    UsageLLMRow:
+      type: object
+      required:
+        - key
+        - label
+        - calls
+        - tokens_in
+        - tokens_out
+        - tokens_cached
+        - cents
+        - known_cents
+        - unknown_count
+        - share_pct
+      properties:
+        key:
+          type:
+            - string
+            - 'null'
+        label:
+          type: string
+        calls:
+          type: integer
+        tokens_in:
+          type:
+            - integer
+            - 'null'
+        tokens_out:
+          type:
+            - integer
+            - 'null'
+        tokens_cached:
+          type:
+            - integer
+            - 'null'
+        cents:
+          type:
+            - number
+            - 'null'
+        known_cents:
+          type: number
+        unknown_count:
+          type: integer
+        share_pct:
+          type:
+            - number
+            - 'null'
+    UsageTokenBucket:
+      type: object
+      required:
+        - start
+        - tokens_in
+        - tokens_out
+        - tokens_cached
+      properties:
+        start:
+          type: string
+          format: date-time
+        tokens_in:
+          type:
+            - integer
+            - 'null'
+        tokens_out:
+          type:
+            - integer
+            - 'null'
+        tokens_cached:
+          type:
+            - integer
+            - 'null'
+    UsageLLM:
+      type: object
+      required:
+        - period
+        - scope
+        - by
+        - bucket
+        - rows
+        - total
+        - unpriced_models
+        - buckets
+        - note
+      properties:
+        period:
+          $ref: '#/components/schemas/UsagePeriod'
+        scope:
+          type: string
+          enum:
+            - workspace
+            - you
+        by:
+          type: string
+        bucket:
+          type: string
+          enum:
+            - hour
+            - day
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageLLMRow'
+        total:
+          $ref: '#/components/schemas/UsageMoney'
+        unpriced_models:
+          type: array
+          items:
+            type: string
+        buckets:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageTokenBucket'
+        note:
+          type: string
+    UsageCreditPeriod:
+      type: object
+      required:
+        - start
+        - end
+        - compute_credits
+        - ai_credits
+        - total_credits
+      properties:
+        start:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        end:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        compute_credits:
+          type:
+            - number
+            - 'null'
+        ai_credits:
+          type:
+            - number
+            - 'null'
+        total_credits:
+          type:
+            - number
+            - 'null'
+    UsageComputerCredits:
+      type: object
+      required:
+        - computer_id
+        - label
+        - deleted
+        - credits
+      properties:
+        computer_id:
+          type:
+            - string
+            - 'null'
+        label:
+          type: string
+        deleted:
+          type: boolean
+        credits:
+          type: number
+    UsageCreditError:
+      type: object
+      required:
+        - message
+        - request_id
+      properties:
+        message:
+          type: string
+        request_id:
+          type:
+            - string
+            - 'null'
+    UsageCredits:
+      type: object
+      required:
+        - state
+        - balance_credits
+        - approx_cents
+        - expires_at
+        - period
+        - hours_left
+        - burn_cents_per_hour
+        - by_computer
+        - unmapped_credits
+        - cents_per_credit
+        - cents_per_credit_source
+        - polled_at
+        - stale
+        - shared
+        - error
+        - setup
+      properties:
+        state:
+          type: string
+          enum:
+            - live
+            - fake
+            - error
+            - not_set_up
+        balance_credits:
+          type:
+            - number
+            - 'null'
+        approx_cents:
+          type:
+            - number
+            - 'null'
+        expires_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        period:
+          $ref: '#/components/schemas/UsageCreditPeriod'
+        hours_left:
+          type:
+            - number
+            - 'null'
+        burn_cents_per_hour:
+          type:
+            - number
+            - 'null'
+        by_computer:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageComputerCredits'
+        unmapped_credits:
+          type:
+            - number
+            - 'null'
+        cents_per_credit:
+          type: number
+        cents_per_credit_source:
+          type: string
+        polled_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        stale:
+          type: boolean
+        shared:
+          type: boolean
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/UsageCreditError'
+            - type: 'null'
+        setup:
+          type:
+            - string
+            - 'null'
+    UsageOwnerRow:
+      type: object
+      required:
+        - id
+        - label
+        - deleted
+        - cents
+        - known_cents
+        - unknown_count
+        - credits
+      properties:
+        id:
+          type:
+            - string
+            - 'null'
+        label:
+          type: string
+        deleted:
+          type: boolean
+        cents:
+          type:
+            - number
+            - 'null'
+        known_cents:
+          type: number
+        unknown_count:
+          type: integer
+        credits:
+          type:
+            - number
+            - 'null'
+    UsageOwnerMonth:
+      type: object
+      required:
+        - start
+        - end
+        - tz
+        - spent
+        - last_month_to_date
+      properties:
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        tz:
+          type: string
+        spent:
+          $ref: '#/components/schemas/UsageMoney'
+        last_month_to_date:
+          $ref: '#/components/schemas/UsageMoney'
+    UsageOwnerTop:
+      type: object
+      required:
+        - agents
+        - computers
+        - people
+        - modules
+      properties:
+        agents:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageOwnerRow'
+        computers:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageOwnerRow'
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageOwnerRow'
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageOwnerRow'
+    UsageOwnerCredits:
+      type: object
+      required:
+        - state
+        - balance_credits
+        - hours_left
+        - expires_at
+      properties:
+        state:
+          type: string
+        balance_credits:
+          type:
+            - number
+            - 'null'
+        hours_left:
+          type:
+            - number
+            - 'null'
+        expires_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    UsageOwnerBilling:
+      type: object
+      required:
+        - state
+        - plan
+        - status
+        - current_period_end
+      properties:
+        state:
+          type: string
+        plan:
+          type:
+            - string
+            - 'null'
+        status:
+          type: string
+        current_period_end:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    UsageOwner:
+      type: object
+      required:
+        - month
+        - top
+        - budgets
+        - credits
+        - billing
+      properties:
+        month:
+          $ref: '#/components/schemas/UsageOwnerMonth'
+        top:
+          $ref: '#/components/schemas/UsageOwnerTop'
+        budgets:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageBudgetStatus'
+        credits:
+          $ref: '#/components/schemas/UsageOwnerCredits'
+        billing:
+          oneOf:
+            - $ref: '#/components/schemas/UsageOwnerBilling'
+            - type: 'null'
+    UsagePlanPrice:
+      type: object
+      required:
+        - plan
+        - label
+        - amount
+        - currency
+        - interval
+      properties:
+        plan:
+          type: string
+          enum:
+            - pro
+            - growth
+            - business
+        label:
+          type: string
+        amount:
+          type:
+            - integer
+            - 'null'
+        currency:
+          type:
+            - string
+            - 'null'
+        interval:
+          type:
+            - string
+            - 'null'
+    UsageBilling:
+      type: object
+      required:
+        - state
+        - livemode
+        - test_mode
+        - plan
+        - price
+        - status
+        - current_period_end
+        - cancel_at_period_end
+        - has_customer
+        - synced_at
+        - sync_error
+        - plans
+        - setup
+      properties:
+        state:
+          type: string
+          enum:
+            - live
+            - fake
+            - error
+            - not_set_up
+        livemode:
+          type: boolean
+        test_mode:
+          type: boolean
+        plan:
+          type:
+            - string
+            - 'null'
+        price:
+          oneOf:
+            - $ref: '#/components/schemas/UsagePlanPrice'
+            - type: 'null'
+        status:
+          type: string
+          enum:
+            - none
+            - trialing
+            - active
+            - past_due
+            - canceled
+            - unpaid
+            - incomplete
+        current_period_end:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        cancel_at_period_end:
+          type: boolean
+        has_customer:
+          type: boolean
+        synced_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        sync_error:
+          type:
+            - string
+            - 'null'
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsagePlanPrice'
+        setup:
+          type:
+            - string
+            - 'null'
+    UsageInvoice:
+      type: object
+      required:
+        - id
+        - number
+        - status
+        - amount_due
+        - amount_paid
+        - currency
+        - created_at
+        - hosted_invoice_url
+        - invoice_pdf
+      properties:
+        id:
+          type: string
+        number:
+          type:
+            - string
+            - 'null'
+        status:
+          type:
+            - string
+            - 'null'
+        amount_due:
+          type:
+            - integer
+            - 'null'
+        amount_paid:
+          type:
+            - integer
+            - 'null'
+        currency:
+          type:
+            - string
+            - 'null'
+        created_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        hosted_invoice_url:
+          type:
+            - string
+            - 'null'
+        invoice_pdf:
+          type:
+            - string
+            - 'null'
+    UsageInvoicePage:
+      type: object
+      required:
+        - items
+        - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/UsageInvoice'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+    UsageURL:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+    UsagePortalBody:
+      type: object
+      properties:
+        return_to:
+          type: string
+    UsageCheckoutBody:
+      type: object
+      required:
+        - plan
+      properties:
+        plan:
+          type: string
+          enum:
+            - pro
+            - growth
+            - business
+        confirm_token:
+          type: string
+    UsageCheckoutConfirm:
+      type: object
+      required:
+        - title
+        - lines
+        - confirm_label
+        - danger
+        - amount_cents
+        - confirm_token
+        - expires_at
+      properties:
+        title:
+          type: string
+        lines:
+          type: array
+          items:
+            type: string
+        confirm_label:
+          type: string
+        danger:
+          type: boolean
+        amount_cents:
+          type:
+            - integer
+            - 'null'
+        confirm_token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+    UsageCheckoutConfirmError:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+            - detail
+          properties:
+            code:
+              type: string
+              enum:
+                - confirm_required
+            message:
+              type: string
+            ref:
+              type: string
+            detail:
+              $ref: '#/components/schemas/UsageCheckoutConfirm'
+    BurnState:
+      type: string
+      enum:
+        - ready
+        - empty
+        - not_configured
+      description: not_configured when no machine has read, pushed or been imported; empty when they have and burned nothing
+    BurnPlan:
+      type: string
+      enum:
+        - claude
+        - codex
+    BurnLane:
+      type: string
+      enum:
+        - board
+        - sessions
+        - terminal
+        - automation
+        - unknown
+    BurnYearDay:
+      type: object
+      required:
+        - day
+        - burn
+        - level
+      properties:
+        day:
+          type: string
+          format: date
+        burn:
+          type:
+            - integer
+            - 'null'
+          format: int64
+          description: null when the day isn't recorded (drawn hollow), never 0
+        level:
+          type:
+            - integer
+            - 'null'
+          minimum: 0
+          maximum: 4
+    BurnYear:
+      type: object
+      required:
+        - end
+        - start
+        - week_start
+        - days
+        - thresholds
+        - stats
+        - machines
+        - plans
+        - read_at
+        - state
+        - footnote
+      properties:
+        end:
+          type: string
+          format: date
+        start:
+          type: string
+          format: date
+        week_start:
+          type: string
+          enum:
+            - monday
+        days:
+          type: array
+          description: 53 x 7 minus the days after end, oldest first
+          items:
+            $ref: '#/components/schemas/BurnYearDay'
+        thresholds:
+          type:
+            - array
+            - 'null'
+          items:
+            type: integer
+            format: int64
+          minItems: 3
+          maxItems: 3
+        stats:
+          type: object
+          required:
+            - last_year_tokens
+            - active_days
+            - current_streak
+            - longest_streak
+            - busiest
+          properties:
+            last_year_tokens:
+              type:
+                - integer
+                - 'null'
+              format: int64
+            active_days:
+              type: integer
+            current_streak:
+              type: integer
+            longest_streak:
+              type: integer
+            busiest:
+              type:
+                - object
+                - 'null'
+              required:
+                - day
+                - burn
+              properties:
+                day:
+                  type: string
+                  format: date
+                burn:
+                  type: integer
+                  format: int64
+        machines:
+          type: integer
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/BurnPlan'
+        read_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        state:
+          $ref: '#/components/schemas/BurnState'
+        footnote:
+          type: string
+          description: Built from real sources only; the client adds how long ago it was read
+    BurnSummary:
+      type: object
+      required:
+        - window
+        - from
+        - to
+        - total
+        - today
+        - series
+        - by_plan_daily
+        - by_lane
+        - by_model
+        - limits
+        - plans
+        - machines
+        - top_machine
+        - read_at
+        - state
+      properties:
+        window:
+          type: string
+          enum:
+            - 7d
+            - 30d
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        total:
+          type:
+            - integer
+            - 'null'
+          format: int64
+        today:
+          type:
+            - integer
+            - 'null'
+          format: int64
+        series:
+          type: array
+          items:
+            type: object
+            required:
+              - day
+              - burn
+            properties:
+              day:
+                type: string
+                format: date
+              burn:
+                type:
+                  - integer
+                  - 'null'
+                format: int64
+        by_plan_daily:
+          type: array
+          items:
+            type: object
+            required:
+              - day
+              - claude
+              - codex
+            properties:
+              day:
+                type: string
+                format: date
+              claude:
+                type:
+                  - integer
+                  - 'null'
+                format: int64
+              codex:
+                type:
+                  - integer
+                  - 'null'
+                format: int64
+        by_lane:
+          type: array
+          items:
+            type: object
+            required:
+              - lane
+              - label
+              - burn
+            properties:
+              lane:
+                $ref: '#/components/schemas/BurnLane'
+              label:
+                type: string
+              burn:
+                type: integer
+                format: int64
+        by_model:
+          type: array
+          items:
+            type: object
+            required:
+              - plan
+              - model
+              - burn
+              - share_pct
+            properties:
+              plan:
+                $ref: '#/components/schemas/BurnPlan'
+              model:
+                type: string
+              burn:
+                type: integer
+                format: int64
+              share_pct:
+                type:
+                  - number
+                  - 'null'
+        limits:
+          type: array
+          description: Official gauges only (Codex rate_limits); a reset window is dropped
+          items:
+            type: object
+            required:
+              - machine
+              - plan
+              - window
+              - used_pct
+              - window_minutes
+              - resets_at
+            properties:
+              machine:
+                type: string
+              plan:
+                $ref: '#/components/schemas/BurnPlan'
+              window:
+                type: string
+                enum:
+                  - session
+                  - weekly
+              used_pct:
+                type: number
+              window_minutes:
+                type: integer
+              resets_at:
+                type:
+                  - string
+                  - 'null'
+                format: date-time
+        plans:
+          type: array
+          items:
+            type: object
+            required:
+              - plan
+              - label
+              - reported
+              - burn
+              - today
+              - machines
+              - sparkline
+            properties:
+              plan:
+                $ref: '#/components/schemas/BurnPlan'
+              label:
+                type: string
+              reported:
+                type: boolean
+              burn:
+                type:
+                  - integer
+                  - 'null'
+                format: int64
+              today:
+                type:
+                  - integer
+                  - 'null'
+                format: int64
+              machines:
+                type: integer
+              sparkline:
+                type: array
+                items:
+                  type:
+                    - integer
+                    - 'null'
+                  format: int64
+        machines:
+          type: integer
+        top_machine:
+          type:
+            - string
+            - 'null'
+        read_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        state:
+          $ref: '#/components/schemas/BurnState'
+    BurnRow:
+      type: object
+      required:
+        - machine
+        - source
+        - plan
+        - day
+        - model
+        - lane
+        - input
+        - output
+        - cache_write
+        - cache_read
+        - burn
+      properties:
+        machine:
+          type: string
+        source:
+          type: string
+          enum:
+            - local
+            - push
+            - import
+        plan:
+          $ref: '#/components/schemas/BurnPlan'
+        day:
+          type: string
+          format: date
+        model:
+          type: string
+        lane:
+          $ref: '#/components/schemas/BurnLane'
+        input:
+          type:
+            - integer
+            - 'null'
+          format: int64
+        output:
+          type:
+            - integer
+            - 'null'
+          format: int64
+        cache_write:
+          type:
+            - integer
+            - 'null'
+          format: int64
+        cache_read:
+          type:
+            - integer
+            - 'null'
+          format: int64
+        burn:
+          type: integer
+          format: int64
+    BurnSourceFlags:
+      type: object
+      required:
+        - claude
+        - codex
+      properties:
+        claude:
+          type: boolean
+        codex:
+          type: boolean
+    BurnMachine:
+      type: object
+      required:
+        - id
+        - name
+        - source
+        - sources
+        - covered_from
+        - last_read_at
+        - stale
+        - last_error
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        source:
+          type: string
+          enum:
+            - local
+            - push
+            - import
+        sources:
+          $ref: '#/components/schemas/BurnSourceFlags'
+        covered_from:
+          type:
+            - string
+            - 'null'
+          format: date
+        last_read_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        stale:
+          type: boolean
+        last_error:
+          type:
+            - string
+            - 'null'
+    BurnReporter:
+      type: object
+      required:
+        - id
+        - name
+        - role
+        - created_at
+        - last_push_at
+        - stale
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        role:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        last_push_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        stale:
+          type: boolean
+    BurnSources:
+      type: object
+      required:
+        - local
+        - machines
+        - reporters
+        - reporters_state
+        - reporters_note
+      properties:
+        local:
+          type: object
+          required:
+            - enabled
+            - reason
+            - claude
+            - codex
+            - claude_files
+            - codex_files
+            - read_at
+            - last_line_understood
+            - unknown_lines
+          properties:
+            enabled:
+              type: boolean
+            reason:
+              type: string
+            claude:
+              type: string
+              enum:
+                - found
+                - not_found
+                - not_read
+                - 'off'
+            codex:
+              type: string
+              enum:
+                - found
+                - not_found
+                - not_read
+                - 'off'
+            claude_files:
+              type: integer
+            codex_files:
+              type: integer
+            read_at:
+              type:
+                - string
+                - 'null'
+              format: date-time
+            last_line_understood:
+              type:
+                - string
+                - 'null'
+              format: date
+            unknown_lines:
+              type: integer
+              format: int64
+        machines:
+          type: array
+          items:
+            $ref: '#/components/schemas/BurnMachine'
+        reporters:
+          type: array
+          items:
+            $ref: '#/components/schemas/BurnReporter'
+        reporters_state:
+          type: string
+          enum:
+            - ready
+            - not_configured
+        reporters_note:
+          type: string
+    BurnPushConfig:
+      type: object
+      required:
+        - timezone
+        - keep_days
+        - min_interval_s
+      properties:
+        timezone:
+          type: string
+        keep_days:
+          type: integer
+        min_interval_s:
+          type: integer
+    BurnPushBody:
+      type: object
+      required:
+        - machine
+        - sources
+        - read_at
+        - readings
+      properties:
+        machine:
+          type: string
+          minLength: 1
+          maxLength: 120
+        sources:
+          $ref: '#/components/schemas/BurnSourceFlags'
+        read_at:
+          type: string
+          format: date-time
+        readings:
+          type: array
+          maxItems: 5000
+          items:
+            type: object
+            required:
+              - plan
+              - day
+              - model
+              - lane
+              - input
+              - output
+              - cache_write
+            properties:
+              plan:
+                $ref: '#/components/schemas/BurnPlan'
+              day:
+                type: string
+                format: date
+              model:
+                type: string
+              lane:
+                $ref: '#/components/schemas/BurnLane'
+              input:
+                type: integer
+                format: int64
+              output:
+                type: integer
+                format: int64
+              cache_write:
+                type: integer
+                format: int64
+              cache_read:
+                type:
+                  - integer
+                  - 'null'
+                format: int64
+        limits:
+          type: array
+          items:
+            type: object
+            required:
+              - plan
+              - window
+              - used_pct
+              - window_minutes
+            properties:
+              plan:
+                $ref: '#/components/schemas/BurnPlan'
+              window:
+                type: string
+                enum:
+                  - session
+                  - weekly
+              used_pct:
+                type: number
+              window_minutes:
+                type: integer
+              resets_at:
+                type:
+                  - string
+                  - 'null'
+                format: date-time
+    BurnPushResult:
+      type: object
+      required:
+        - stored
+        - skipped
+        - dropped
+      properties:
+        stored:
+          type: integer
+        skipped:
+          type: integer
+        dropped:
+          type: integer
+          description: Ollama rows from a GladOS-shape push

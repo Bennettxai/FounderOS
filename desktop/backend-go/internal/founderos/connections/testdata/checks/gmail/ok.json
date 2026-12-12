@@ -1,0 +1,14 @@
+{
+  "_fixture": {
+    "source": "vendor docs, https://developers.google.com/gmail/api/reference/rest/v1/users/getProfile (read for the M10 spec; not called live yet)",
+    "verified_live": false,
+    "recorded": "2026-11-22"
+  },
+  "status": 200,
+  "body": {
+    "emailAddress": "founder@example.com",
+    "messagesTotal": 1,
+    "threadsTotal": 1,
+    "historyId": "1"
+  }
+}

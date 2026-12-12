@@ -1,0 +1,66 @@
+{
+ "as_of": "2026-11-20T12:00:00Z",
+ "cards": [],
+ "context": {
+  "ids": [],
+  "route": "/lab/breakouts",
+  "summary": "Content Lab is not configured, so this page has no data."
+ },
+ "creator": null,
+ "dual_high_gate": null,
+ "field": {
+  "bins": {
+   "counts": [],
+   "x_edges": [],
+   "y_edges": []
+  },
+  "n": 0,
+  "not_drawn_text": null,
+  "points": [],
+  "x_label": "Depth (likes, comments and saves per view, log)",
+  "x_split": null,
+  "y_label": "Breakout ratio (log)",
+  "y_split": null
+ },
+ "filters": {
+  "creator": null,
+  "days": 30,
+  "dual_high": false,
+  "format": null,
+  "mine": false,
+  "platform": null,
+  "quadrant": null
+ },
+ "formats": [],
+ "frame": {
+  "active_run": null,
+  "checklist_done": false,
+  "dry": false,
+  "graded_month": null,
+  "mode": {
+   "banner": "Content Lab is not set up",
+   "body": "The Content Lab service is not running or its key is not set.",
+   "provider": "contentlab",
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "open_ideas": null,
+  "open_windows": 0,
+  "synced_at": null,
+  "synced_text": "Not synced yet"
+ },
+ "next_cursor": null,
+ "page": "breakouts",
+ "platforms": [],
+ "sample": false,
+ "sections": {
+  "cards": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "field": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  }
+ }
+}

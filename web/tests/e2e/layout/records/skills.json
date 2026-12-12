@@ -1,0 +1,48 @@
+{
+  "$schema": "./records.schema.json",
+  "screen": "skills",
+  "owner": "W07",
+  "route": "/skills",
+  "phase": "P3",
+  "status": "enforced",
+  "source": {
+    "glados_sha": "35231b1b2",
+    "measured": "2026-11-25",
+    "captures": ["skills.png", "skills--full.png", "skills--empty.png"],
+    "measures": "research/v2/layout-measures/gladOS/skills.json"
+  },
+  "viewport": {"w": 1440, "h": 900},
+  "content": {"w": 1144},
+  "states": {
+    "ready": {"mock": "skillsMock:ready", "capture": "skills.png"},
+    "empty": {"mock": "skillsMock:empty", "capture": "skills--empty.png"},
+    "not_set_up": {"mock": "skillsMock:not_set_up"}
+  },
+  "regions": [
+    {"id": "skills.header", "gladOS": [0, 0, 1144, 93]},
+    {"id": "skills.search", "fixed": "w", "w": 520, "gladOS": [0, 117, 520, 46]},
+    {"id": "skills.tree", "fixed": "h", "pans": true, "w": 1144, "h": 540, "gladOS": [0, 187, 1144, 540]},
+    {"id": "skills.tabs", "gladOS": [0, 751, 785, 27]},
+    {
+      "id": "skills.grid",
+      "cols": 5,
+      "states": ["ready", "not_set_up"],
+      "note": "The first domain group's cards: 5 across at 1440 (W07 §6). The empty state has skills.grid-empty instead.",
+      "gladOS": [0, 828, 1144, 192]
+    },
+    {
+      "id": "skills.grid-empty",
+      "states": ["empty"],
+      "note": "W07-15: with no skills the grid area is one full-width empty card with New skill and Import (W07 §6 Empty row). GladOS's empty state is GEmpty inline in the grid's place (SkillsG.tsx), captured on the empty instance as skills--empty.png (2026-11-25).",
+      "gladOS": [0, 782, 1144, 55]
+    }
+  ],
+  "order": [["skills.header"], ["skills.search"], ["skills.tree"], ["skills.tabs"], ["skills.grid", "skills.grid-empty"]],
+  "children_order": {},
+  "gaps": {},
+  "scroll": {"page": true, "inner": []},
+  "tolerance": {"w_pts": 2.5, "h_pct": 6, "gap_px": 8, "align_px": 12, "fixed_px": 8, "keep_h_pct": 50},
+  "overrides": [],
+  "at390": null,
+  "note": "Search 520; the tree card at full width, 540 tall, panning; the domain tabs; a 5-column grid (~219) below (research 01 §12)."
+}

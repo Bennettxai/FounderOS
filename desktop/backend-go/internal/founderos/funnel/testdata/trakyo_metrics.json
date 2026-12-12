@@ -1,0 +1,5 @@
+{
+  "_fixture": {"source": "Trakyo API v1 openapi.json as GladOS read it 2026-10-12: GET /v1/metrics?period=30d&compare=previous", "verified": false},
+  "period": "30d", "totals": {"clicks": 1000, "visits": 800, "form_submissions": 60, "bookings": 4, "revenue": "5000.00"},
+  "comparison": {"previous_period": true, "deltas": {"clicks": {"pct": 12.5}, "visits": {"pct": -2}, "form_submissions": {"pct": null}, "bookings": {"pct": 100}, "revenue": {"pct": 30.1}}}
+}

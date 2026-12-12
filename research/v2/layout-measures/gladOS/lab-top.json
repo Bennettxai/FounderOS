@@ -1,0 +1,137 @@
+{
+ "screen": "lab-top",
+ "glados_sha": "35231b1b27a69103f6932a7d69dbbe8191375390",
+ "measured": "2026-11-24",
+ "tool": "scripts/fos/parity/capture-gladOS.mjs",
+ "selectors": "scripts/fos/parity/gladOS-regions.json",
+ "captures": {
+  "lab": {
+   "state": "ready",
+   "at": 1440,
+   "url": "/lab",
+   "regions": [
+    "lab-top.band",
+    "lab-top.heroes",
+    "lab-top.widgets",
+    "lab-top.network",
+    "lab-top.breakouts"
+   ],
+   "measurement": {
+    "url": "/lab",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 268,
+     "y": 256.39,
+     "w": 1136,
+     "h": 1644.06
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 268,
+     "y": 256.39,
+     "w": 1136,
+     "h": 1644.06
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 1964,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "lab-top.band": {
+      "id": "lab-top.band",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 268,
+       "y": 256.39,
+       "w": 1136,
+       "h": 444
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 2
+     },
+     "lab-top.heroes": {
+      "id": "lab-top.heroes",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 268,
+       "y": 353.39,
+       "w": 468,
+       "h": 274
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "lab-top.widgets": {
+      "id": "lab-top.widgets",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 784,
+       "y": 280.39,
+       "w": 620,
+       "h": 420
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 2
+     },
+     "lab-top.network": {
+      "id": "lab-top.network",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 784,
+       "y": 280.39,
+       "w": 302,
+       "h": 420
+      },
+      "clipped": true,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "lab-top.breakouts": {
+      "id": "lab-top.breakouts",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 1102,
+       "y": 280.39,
+       "w": 302,
+       "h": 420
+      },
+      "clipped": true,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  }
+ }
+}

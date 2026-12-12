@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/share/redeem.json",
+  "title": "K5.3 redeem and identity",
+  "$comment": "K5 v1. The root is the body of POST /api/v1/fos-share/redeem. Expired, revoked, unknown and used-up tokens all answer 404 not_found, with the same body and the same timing class [sec].",
+  "type": "object",
+  "required": ["token"],
+  "properties": {
+    "token": { "$ref": "link.json#/$defs/token" }
+  },
+  "$defs": {
+    "response": {
+      "$comment": "200 from redeem, with Set-Cookie fos_guest.",
+      "type": "object",
+      "required": ["session"],
+      "properties": {
+        "session": {
+          "type": "object",
+          "required": ["id", "needs_identity", "name_required"],
+          "properties": {
+            "id": { "$ref": "../common.json#/$defs/uuid7" },
+            "needs_identity": { "type": "boolean" },
+            "name_required": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "identity": {
+      "$comment": "POST /api/v1/fos-share/identity answers 202. At most 5 codes an hour per email.",
+      "type": "object",
+      "required": ["email"],
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 254 }
+      }
+    },
+    "verify": {
+      "$comment": "POST /api/v1/fos-share/identity/verify. Codes are 6 digits, valid for 10 minutes, with 5 tries.",
+      "type": "object",
+      "required": ["code"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[0-9]{6}$" }
+      }
+    },
+    "name": {
+      "$comment": "POST /api/v1/fos-share/name.",
+      "type": "object",
+      "required": ["display_name"],
+      "properties": {
+        "display_name": { "type": "string", "minLength": 1, "maxLength": 40 }
+      }
+    }
+  }
+}

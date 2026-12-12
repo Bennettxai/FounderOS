@@ -1,0 +1,209 @@
+{
+ "_fixture": "Recorded 2026-11-23 from the live endpoint (no key), trimmed to the fields the fetcher reads. GET hn.algolia.com/api/v1/search_by_date?tags=story&numericFilters=created_at_i>{now-36h},points>20",
+ "hits": [
+  {
+   "objectID": "50615520",
+   "title": "How should an LLM see a computer?",
+   "url": "https://www.greptile.com/blog/trex-computer-use",
+   "points": 28,
+   "num_comments": 18,
+   "created_at": "2026-11-23T17:19:25Z",
+   "created_at_i": 1795454365,
+   "author": "dakshgupta"
+  },
+  {
+   "objectID": "50614037",
+   "title": "Buckle Up the AI Bubble Is Popping",
+   "url": "https://mathbabe.org/2026/11/23/buckle-up-the-ai-bubble-is-popping/",
+   "points": 26,
+   "num_comments": 51,
+   "created_at": "2026-11-23T16:01:20Z",
+   "created_at_i": 1795449680,
+   "author": "only_in_america"
+  },
+  {
+   "objectID": "50610830",
+   "title": "Amodei reportedly suggested games could pacify masses after AI took their jobs (2015)",
+   "url": "https://www.theverge.com/ai-artificial-intelligence/1039745/dario-amodei-video-games-ai-joblessness",
+   "points": 71,
+   "num_comments": 81,
+   "created_at": "2026-11-23T12:41:14Z",
+   "created_at_i": 1795437674,
+   "author": "teekert"
+  },
+  {
+   "objectID": "50605445",
+   "title": "0rwx \u2013 A simple model of AI usage, inspired by Unix permissions",
+   "url": "https://0rwx.com/",
+   "points": 69,
+   "num_comments": 17,
+   "created_at": "2026-11-22T23:53:00Z",
+   "created_at_i": 1795391580,
+   "author": "misswaterfairy"
+  },
+  {
+   "objectID": "50604314",
+   "title": "Agent swarm trying to solve P vs. NP",
+   "url": "https://pequalnp.com/",
+   "points": 176,
+   "num_comments": 156,
+   "created_at": "2026-11-22T21:53:45Z",
+   "created_at_i": 1795384425,
+   "author": "bananaflag"
+  },
+  {
+   "objectID": "50603845",
+   "title": "A Beginner's Guide to Local AI with Inkling, Qwen, and Unsloth",
+   "url": "https://www.gpupartner.com/blog/beginners-guide-local-ai-inkling-qwen-unsloth",
+   "points": 722,
+   "num_comments": 291,
+   "created_at": "2026-11-22T21:01:16Z",
+   "created_at_i": 1795381276,
+   "author": "Retell15"
+  },
+  {
+   "objectID": "50603219",
+   "title": "What Happened in Fall 2026: AI and P vs. NP",
+   "url": "https://cacm.acm.org/blogcacm/what-happened-in-fall-2026-ai-and-p-vs-np",
+   "points": 30,
+   "num_comments": 5,
+   "created_at": "2026-11-22T19:50:36Z",
+   "created_at_i": 1795377036,
+   "author": "abelanger"
+  },
+  {
+   "objectID": "50602153",
+   "title": "Harvard CS 2881R AI Safety",
+   "url": "https://boazbk.github.io/mltheoryseminar/",
+   "points": 78,
+   "num_comments": 8,
+   "created_at": "2026-11-22T18:01:54Z",
+   "created_at_i": 1795370514,
+   "author": "enjoyyourlife"
+  },
+  {
+   "objectID": "50599762",
+   "title": "Show HN: I built a game where you are an LLM's subagent",
+   "url": "https://github.com/gulivan/worker755",
+   "points": 356,
+   "num_comments": 86,
+   "created_at": "2026-11-22T13:56:58Z",
+   "created_at_i": 1795355818,
+   "author": "ivantgam"
+  },
+  {
+   "objectID": "50598961",
+   "title": "AI is becoming a disaster for the climate",
+   "url": "https://www.bloodinthemachine.com/p/ai-is-becoming-a-disaster-for-the",
+   "points": 134,
+   "num_comments": 63,
+   "created_at": "2026-11-22T12:19:46Z",
+   "created_at_i": 1795349986,
+   "author": "Brajeshwar"
+  },
+  {
+   "objectID": "50598277",
+   "title": "AI People Are Extremely Rich",
+   "url": "https://www.noahpinion.blog/p/ai-people-are-very-very-very-very",
+   "points": 26,
+   "num_comments": 6,
+   "created_at": "2026-11-22T10:35:49Z",
+   "created_at_i": 1795343749,
+   "author": "A_D_E_P_T"
+  },
+  {
+   "objectID": "50597959",
+   "title": "Muru \u2013 AI-assisted Rust server for Python apps by mod_WSGI's creator",
+   "url": "https://simonwillison.net/2026/Nov/21/muru/",
+   "points": 78,
+   "num_comments": 11,
+   "created_at": "2026-11-22T09:57:01Z",
+   "created_at_i": 1795341421,
+   "author": "joshcsimmons"
+  },
+  {
+   "objectID": "50618490",
+   "title": "Congress shreds Nvidia's 'outrageous' return of Huang: 'Failure of character'",
+   "url": "https://www.cnbc.com/2026/11/23/nvidia-jensen-huang-congress-trump.html",
+   "points": 49,
+   "num_comments": 33,
+   "created_at": "2026-11-23T20:13:18Z",
+   "created_at_i": 1795464798,
+   "author": "MilnerRoute"
+  },
+  {
+   "objectID": "50617499",
+   "title": "Per Arm's request, this site will be discontinued on 4 December 2026 :(",
+   "url": "https://arm.jonpalmisc.com/",
+   "points": 538,
+   "num_comments": 109,
+   "created_at": "2026-11-23T19:17:55Z",
+   "created_at_i": 1795461475,
+   "author": "tech234a"
+  },
+  {
+   "objectID": "50616947",
+   "title": "Iranian authorities flog singer who performed without hijab, lawyers say",
+   "url": "https://www.bbc.com/news/articles/cq1j6585l5g6o",
+   "points": 41,
+   "num_comments": 17,
+   "created_at": "2026-11-23T18:48:38Z",
+   "created_at_i": 1795459718,
+   "author": "onemoresoop"
+  },
+  {
+   "objectID": "50616933",
+   "title": "Apple removed my open-source app from EU App Stores after 9 years",
+   "url": "https://github.com/glushchenko/fsnotes/discussions/2056",
+   "points": 322,
+   "num_comments": 60,
+   "created_at": "2026-11-23T18:48:10Z",
+   "created_at_i": 1795459690,
+   "author": "fluder"
+  },
+  {
+   "objectID": "50615481",
+   "title": "Kagi Mail (public beta)",
+   "url": "https://blog.kagi.com/kagi-mail-public-beta",
+   "points": 241,
+   "num_comments": 186,
+   "created_at": "2026-11-23T17:17:01Z",
+   "created_at_i": 1795454221,
+   "author": "rdmuser"
+  },
+  {
+   "objectID": "50615308",
+   "title": "Dario is hyping the dangers so OSS models are illegal and he stays in control",
+   "url": "https://twitter.com/ylecun/status/2124550037912920090",
+   "points": 555,
+   "num_comments": 303,
+   "created_at": "2026-11-23T17:07:26Z",
+   "created_at_i": 1795453646,
+   "author": "MrBuddyCasino"
+  },
+  {
+   "objectID": "50614249",
+   "title": "Ladybird is now in alpha",
+   "url": "https://ladybird.org/posts/alpha/",
+   "points": 972,
+   "num_comments": 257,
+   "created_at": "2026-11-23T16:13:12Z",
+   "created_at_i": 1795450392,
+   "author": "janvdberg"
+  },
+  {
+   "objectID": "50613465",
+   "title": "One man's quest to end daylight savings",
+   "url": "https://www.newyorker.com/magazine/2026/11/30/one-mans-quest-to-end-daylight-savings",
+   "points": 52,
+   "num_comments": 104,
+   "created_at": "2026-11-23T15:28:41Z",
+   "created_at_i": 1795447721,
+   "author": "Brajeshwar"
+  }
+ ],
+ "nbHits": 20,
+ "nbPages": 1,
+ "page": 0,
+ "hitsPerPage": 1000
+}

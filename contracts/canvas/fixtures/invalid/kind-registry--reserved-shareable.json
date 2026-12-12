@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "kinds": [
+    {
+      "kind": "whatsapp",
+      "label": "WhatsApp",
+      "ref_type": "chat_bridge",
+      "min": { "w": 320, "h": 360 },
+      "max": { "w": 1400, "h": 1600 },
+      "default": { "w": 440, "h": 600 },
+      "purpose": "talk",
+      "shareable": true,
+      "guest": { "view": false, "comment": false, "edit": [] },
+      "guest_props": [],
+      "live_cost": "none",
+      "available": "reserved",
+      "props_schema": "canvas/props/whatsapp.json"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "_fixture": {
+    "source": "research/05-services.md \u00a73 (@miosa/sdk 2.0.6 types and GladOS GP/lib/compute, read 2026-11-22)",
+    "verified": false,
+    "note": "GladOS saw {total, computers} on the live API on 2026-10-07 (GP/lib/compute/miosa.ts:11); the SDK 2.0.6 expects {data}. The client accepts both."
+  },
+  "total": 1,
+  "computers": [
+    {
+      "id": "cmp_01hfos0000000000000000",
+      "name": "fos-editor",
+      "slug": "fos-editor-7k2",
+      "status": "active",
+      "size": "small",
+      "template_type": "miosa-desktop",
+      "visibility": "tenant",
+      "metadata": {
+        "fos_workspace_id": "00000000-0000-0000-0000-000000000000"
+      },
+      "desktop_url": "https://fos-editor-7k2.computer.miosa.ai/desktop/",
+      "public_url": "https://fos-editor-7k2.computer.miosa.ai",
+      "created_at": "2026-11-22T10:00:00Z",
+      "updated_at": "2026-11-22T10:01:00Z"
+    }
+  ]
+}

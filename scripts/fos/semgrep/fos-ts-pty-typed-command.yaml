@@ -1,0 +1,34 @@
+rules:
+  - id: fos-ts-pty-typed-command
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      Launcher code types a command line into a PTY (a string built from a
+      command, binary, arguments or script, written as input). A shell runs
+      whatever it is typed, so $(...), backticks, ; and newlines in any part
+      of it become shell code. Launch a harness in S's H4 form instead: the
+      pane's program is `<shell> -l -c '"$@"; exec "$SHELL" -l' fos-harness
+      <abs-bin> <args...>`, so everything arrives as argv bytes (SPEC CR67,
+      S §3 H4, S-H-06). Only the stdin transport types text, and only the
+      prompt, into the harness itself.
+    metadata:
+      spec: S-X-04, S-H-06, CR67
+    paths:
+      include:
+        - "desktop/src/main/terminals/**"
+        - "desktop/src/main/terminal/**"
+        - "desktop/src/main/pty-daemon/**"
+        - "desktop/src/main/agents/**"
+    patterns:
+      - pattern-either:
+          - pattern: $O.input($ID, $S)
+          - pattern: $O.write($S)
+          - pattern: $O.write($ID, $S)
+          - pattern: '{..., typeWhenReady: $S, ...}'
+          - pattern: '{..., typeAfterQuiet: $S, ...}'
+          - pattern: typeWhenReady($R, $W, $S, ...)
+      # A string built (template or +) from something named like a command
+      # line: command, cmd, bin, binary, argv, args, script, exe, shell.
+      - metavariable-regex:
+          metavariable: $S
+          regex: (?s)^(`.*\$\{[^}]*\b(command|cmd|bin|binary|argv|args|script|scripts|exe|shell)\w*\b[^}]*\}.*|.*\b(command|cmd|bin|binary|argv|args|script|scripts|exe|shell)\w*\b[\w.()\[\]" ']*\+.*|.*\+\s*[\w.]*\b(command|cmd|bin|binary|argv|args|script|scripts|exe|shell)\w*\b.*)$

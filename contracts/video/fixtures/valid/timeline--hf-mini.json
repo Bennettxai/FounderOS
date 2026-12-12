@@ -1,0 +1,74 @@
+{
+  "v": 1,
+  "kit": { "id": "hyperframes", "version": "pinned" },
+  "fps": 30,
+  "duration_frames": 180,
+  "tracks": [
+    {
+      "id": "track-0",
+      "kind": "clip",
+      "name": "Track 0",
+      "items": [
+        {
+          "id": "intro",
+          "start": 0,
+          "end": 60,
+          "label": "intro",
+          "source": { "file": "index.html", "line": 12 },
+          "anchor": { "type": "frame" },
+          "edit": { "trim": true, "move": true, "delete": true }
+        },
+        {
+          "id": "title",
+          "start": 45,
+          "end": 105,
+          "label": "title (intro + 1.5)",
+          "source": { "file": "index.html", "line": 18 },
+          "anchor": { "type": "item", "item_id": "intro" },
+          "edit": { "trim": true, "move": true, "delete": true }
+        }
+      ]
+    },
+    {
+      "id": "track-1",
+      "kind": "clip",
+      "name": "Track 1",
+      "items": [
+        {
+          "id": "lower-third",
+          "start": 90,
+          "end": 180,
+          "label": "lower-third (lower-third.html)",
+          "source": { "file": "index.html", "line": 24 },
+          "anchor": { "type": "frame" },
+          "edit": { "trim": true, "move": false, "delete": true }
+        },
+        {
+          "id": "lower-third/name",
+          "start": 99,
+          "end": 165,
+          "label": "name",
+          "source": { "file": "lower-third.html", "line": 7 },
+          "anchor": { "type": "item", "item_id": "lower-third" },
+          "edit": { "trim": true, "move": true, "delete": true }
+        }
+      ]
+    },
+    {
+      "id": "audio",
+      "kind": "music",
+      "name": "Music",
+      "items": [
+        {
+          "id": "bed",
+          "start": 0,
+          "end": 180,
+          "label": "bed.mp3",
+          "source": { "file": "index.html", "line": 30 },
+          "anchor": { "type": "frame" },
+          "edit": { "trim": true, "move": true, "delete": true }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/canvas/kind-registry.json",
+  "title": "K2 window-kind registry",
+  "$comment": "K2 v1. Validates canvas/kinds.json, the registry itself, served at GET /api/v1/fos/canvas/kinds. Cross-entry rules (unique kinds, min <= default <= max, props_schema resolves) are checked by the conformance runner, since JSON Schema can't compare sibling objects.",
+  "type": "object",
+  "required": ["v", "kinds"],
+  "properties": {
+    "v": { "const": 1 },
+    "kinds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": [
+        "kind",
+        "label",
+        "ref_type",
+        "min",
+        "max",
+        "default",
+        "shareable",
+        "guest",
+        "guest_props",
+        "live_cost",
+        "available",
+        "props_schema"
+      ],
+      "properties": {
+        "kind": { "$ref": "../common.json#/$defs/window_kind" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "ref_type": {
+          "anyOf": [
+            { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 64 },
+            { "type": "null" }
+          ]
+        },
+        "min": { "$ref": "../common.json#/$defs/wh" },
+        "max": { "$ref": "../common.json#/$defs/wh" },
+        "default": { "$ref": "../common.json#/$defs/wh" },
+        "aspect": {
+          "anyOf": [
+            { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+            { "type": "null" }
+          ]
+        },
+        "purpose": {
+          "enum": ["talk", "build", "make", "see"]
+        },
+        "shareable": { "type": "boolean" },
+        "guest": {
+          "type": "object",
+          "required": ["view", "comment", "edit"],
+          "properties": {
+            "view": { "type": "boolean" },
+            "comment": { "type": "boolean" },
+            "edit": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": ["send", "navigate", "edit_block", "edit_cell", "draw", "play", "comment"]
+              }
+            }
+          }
+        },
+        "guest_props": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 32,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+        },
+        "live_cost": { "$ref": "../common.json#/$defs/live_cost" },
+        "available": {
+          "enum": ["yes", "needs_setup", "operator_only", "reserved"]
+        },
+        "props_schema": { "type": "string", "pattern": "^canvas/props/[a-z_]+\\.json$" }
+      },
+      "allOf": [
+        {
+          "$comment": "A kind that isn't shareable gives a guest nothing: no view, no comment, no edit, no props.",
+          "if": {
+            "properties": {
+              "shareable": { "const": false }
+            }
+          },
+          "then": {
+            "properties": {
+              "guest": {
+                "properties": {
+                  "view": { "const": false },
+                  "comment": { "const": false },
+                  "edit": { "maxItems": 0 }
+                }
+              },
+              "guest_props": { "maxItems": 0 }
+            }
+          }
+        },
+        {
+          "$comment": "Reserved and operator-only kinds are never shareable (D52, run rule 7).",
+          "if": {
+            "properties": {
+              "available": {
+                "enum": ["reserved", "operator_only"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "shareable": { "const": false }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

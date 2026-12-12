@@ -1,177 +1,286 @@
-# FounderOS
+# FounderOS 2.0
 
-## Your AI-powered command center for a one-person company
+This repo is FounderOS 2.0: a desktop app (Electron) where a business owner runs the company with agents, computers and one shared brain. It's a local fork of BusinessOS (fork base `upstream/main` `7b55da3`), with 12 modules on the BusinessOS Go backend, the bundled OptimalEngine, the Content Lab service (`services/content-lab/`) and MIOSA compute, drawn with the FounderOS Glass library. It has no hosted remote, and nothing here is pushed.
 
-FounderOS brings the moving parts of a small business into one place: clients,
-comms, social growth, finances, knowledge, and a roster of AI-assisted agents.
-You set the direction; your departments and team work from the same operating
-picture.
+- [`docs/founderos/SETUP.md`](docs/founderos/SETUP.md): prerequisites, first run, every env var, fakes and live spend, services, tests and gates, the desktop app, the component library, upstream merges, troubleshooting.
+- [`SPEC.md`](SPEC.md): the build spec (v1.2, 2026-11-22), with module specs in `spec/modules/`.
+- [`BUILD-LOG.md`](BUILD-LOG.md): every item's state, date and proof. [`BLOCKERS.md`](BLOCKERS.md): what's waiting, and on what.
 
-## Tech stack
+Quick start: `FOS_HEADLESS=1 make fos-dev`, then `scripts/fos/dev-verify`, then open `http://127.0.0.1:5300`. Stop with `make fos-stop`.
 
-FounderOS is a single Node.js app. There is no separate backend, database
-server, or Docker setup to run.
+Upstream's BusinessOS README follows, unchanged.
 
-| Layer | What it uses |
+---
+
+# BusinessOS
+
+**Give your business and its agents a place to work.**
+
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Go](https://img.shields.io/badge/Go-1.26-00ADD8.svg)](https://go.dev)
+[![SvelteKit](https://img.shields.io/badge/SvelteKit-2-FF3E00.svg)](https://kit.svelte.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg)](https://typescriptlang.org)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
+<p align="center">
+  <img src=".github/assets/businessos-desktop.jpeg" alt="BusinessOS desktop with draggable modules, local terminal, and workspace controls" width="100%">
+  <br>
+  <em>A local-first desktop for the work, knowledge, people, and agents inside a business.</em>
+</p>
+
+BusinessOS is an open-source operating layer for running a business.
+It gives each organization a place to model its work through isolated workspaces, purpose-built modules, apps, windows, roles, teams, and operational records.
+
+Optimal Engine supplies governed knowledge, memory, search, and context.
+BusinessOS supplies the interface where people and agents use that context to perform work.
+
+Follow verified updates in the [public commit history](https://github.com/Miosa-osa/BusinessOS/commits/main/).
+Read [how public development history works](docs/public-development.md) for the publication process and history baseline.
+
+## What You Get
+
+- A real desktop environment with draggable, resizable, and persistent module windows.
+- A local Go backend with PostgreSQL, Redis, authentication, workspace isolation, roles, and teams.
+- A bundled Optimal Engine for governed knowledge, memory, search, and agent context.
+- A real local terminal surface powered by a PTY, xterm.js, and your own shell environment.
+- A foundational module map for operations, knowledge, relationships, projects, tasks, communication, and integrations.
+- A custom-module builder for shaping the system around how your business actually works.
+- A clean first workspace with no sample company, fake clients, or private MIOSA data.
+
+BusinessOS is a foundation, not a pretend finished business.
+The shell and core primitives are present, but the meaning, records, workflows, policies, and specialized modules come from your organization.
+
+<p align="center">
+  <img src=".github/assets/businessos-3d.jpeg" alt="BusinessOS spatial desktop showing modules arranged in three dimensions" width="100%">
+  <br>
+  <em>The optional spatial desktop lets you arrange and navigate an operating system beyond a flat dashboard.</em>
+</p>
+
+## Start Here
+
+The supported source-development path is:
+
+```bash
+git clone https://github.com/Miosa-osa/BusinessOS.git
+cd BusinessOS
+make onboard
+```
+
+`make onboard` performs the complete first run:
+
+1. Checks every required tool and reports exact installation guidance.
+2. Creates local environment files without replacing existing configuration.
+3. Initializes an isolated PostgreSQL cluster under `.run/`.
+4. Creates the local BusinessOS database when it is absent.
+5. Starts isolated Redis and Optimal Engine services.
+6. Installs frontend and desktop dependencies.
+7. Builds and starts the Go backend, SvelteKit frontend, and Electron shell.
+8. Verifies database migrations, schema health, service readiness, and the desktop process.
+
+The first run downloads dependencies and Electron, so it takes longer than later starts.
+
+When verification finishes, open `http://localhost:5273/register` and create a local account.
+No Google credentials, hosted account, or MIOSA subscription is required.
+BusinessOS creates a clean local workspace with the foundational module map but no example company, client records, tasks, messages, calendar events, or private data.
+
+The empty workspace is intentional.
+Start with the business, decide what each module needs to mean, and add records or purpose-built modules as the operating model becomes explicit.
+
+### What the first run creates
+
+The onboarding flow creates only the infrastructure required to begin:
+
+- One local user account that you register yourself.
+- One organization and one workspace owned by that account.
+- Workspace roles, membership, settings, and the foundational module map.
+- Empty operational tables ready for your real data.
+- A clean local Optimal Engine data directory.
+
+It does not seed a CRM, calendar, inbox, projects, tasks, conversations, clients, or example knowledge.
+
+### Build modules from the business
+
+Open a foundational module to start defining that part of the organization.
+If a custom module has not been implemented yet, BusinessOS shows an intentional unshaped-module screen instead of a raw 404.
+
+A useful module starts with a real responsibility, workflow, or decision boundary:
+
+1. Name the business capability in the language your organization uses.
+2. Decide which people and agents work inside it.
+3. Define the records, states, policies, and outcomes it owns.
+4. Connect the existing tools that already participate in that work.
+5. Build only the interface and automation that capability requires.
+
+Use an existing foundational route as the implementation reference, then follow the repository standards in [Contributing](CONTRIBUTING.md).
+
+## Prerequisites
+
+Use the versions declared by the repository where possible.
+
+| Tool | Required version | Purpose |
+| --- | --- | --- |
+| Node.js | 22 or newer | Frontend and Electron |
+| pnpm | 9.15.4 | Frontend package manager |
+| Go | 1.26.2 | Backend |
+| PostgreSQL | 14 or newer | Operational database |
+| Redis | 7 or newer | Cache, sessions, and coordination |
+| Elixir and Mix | Current stable | Bundled Optimal Engine |
+| Python | 3 | Detached local process launcher |
+
+On macOS:
+
+```bash
+brew install node@22 go postgresql@16 redis elixir python
+corepack enable
+corepack prepare pnpm@9.15.4 --activate
+```
+
+Do not start global PostgreSQL or Redis services for BusinessOS.
+The launcher runs isolated instances on repository-specific ports.
+
+## Daily Development
+
+```bash
+make dev-local           # Start the stack
+make dev-local-verify    # Prove every required service is healthy
+make dev-local-status    # Show service state and ports
+make dev-local-logs      # Follow application logs
+make dev-local-restart   # Restart after pulling changes
+make dev-local-stop      # Stop services and preserve data
+```
+
+For a browser-only or headless development session, use `BUSINESSOS_HEADLESS=1 make dev-local`.
+
+Default local endpoints:
+
+| Service | URL |
 | --- | --- |
-| Runtime | [Node.js](https://nodejs.org/en/download) 22 LTS (what CI runs), [npm](https://docs.npmjs.com) |
-| Framework | [Next.js 14](https://nextjs.org/docs/14) (App Router), [React 18](https://react.dev), [TypeScript 5](https://www.typescriptlang.org) |
-| Styling | [Tailwind CSS 3](https://v3.tailwindcss.com), [PostCSS](https://postcss.org), [Geist and Geist Mono](https://vercel.com/font) (bundled locally), [lucide-react](https://lucide.dev), [simple-icons](https://simpleicons.org) |
-| Storage | [SQLite](https://sqlite.org) through [`better-sqlite3`](https://github.com/WiseLibs/better-sqlite3), kept in local files under `data/` (your workspace) and `demo-data/` (the demo company) |
-| Validation | [zod](https://zod.dev) |
-| Visuals | [d3-force](https://d3js.org/d3-force) for the knowledge graph |
-| AI | [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) (`AI_GATEWAY_API_KEY`) for agent chat; `LLM_PROVIDER=stub` runs offline |
-| Integrations | IMAP/SMTP ([imapflow](https://github.com/postalsys/imapflow), [nodemailer](https://nodemailer.com)), [Slack](https://docs.slack.dev), [Notion](https://developers.notion.com), [Stripe](https://docs.stripe.com), iCal ([node-ical](https://github.com/jens-maus/node-ical)), plus HTTP connectors for the rest |
-| Tests and tooling | [Vitest](https://vitest.dev), [`tsc --noEmit`](https://www.typescriptlang.org/docs/handbook/compiler-options.html), [tsx](https://tsx.is) for scripts, [GitHub Actions](https://docs.github.com/actions) CI (typecheck and tests on every push) |
+| Frontend | `http://localhost:5273` |
+| Backend | `http://localhost:8801` |
+| Optimal Engine | `http://localhost:4200` |
+| PostgreSQL | `127.0.0.1:25432` |
+| Redis | `127.0.0.1:26379` |
 
-### Tools it works with
+Edit `.env.dev` to change local ports.
+The launcher synchronizes those values into generated frontend and backend environment files.
 
-These are the services FounderOS is built around. Every one is optional: connect
-it from **Integrations**, and until you do it shows as not configured.
+## Local Data
 
-| Area | Tools |
-| --- | --- |
-| AI and agents | [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) (agent and Wizard chat, [Claude](https://claude.com) models by default), [Superset, now Paradev](https://paradev.com) (opens a coding or writing agent in its own workspace) |
-| Memory | [Optimal Engine](https://github.com/Miosa-osa/OptimalEngine) through the [G-Brain CLI](https://github.com/garrytan/gbrain) (searchable knowledge base), [Obsidian](https://obsidian.md) |
-| Inbox and calendar | Any IMAP/SMTP mailbox ([Gmail app passwords](https://support.google.com/accounts/answer/185833) work), [Google Calendar over CalDAV](https://developers.google.com/workspace/calendar/caldav/v2/guide), [Slack](https://slack.com), [WhatsApp](https://www.whatsapp.com) |
-| Clients | [Notion](https://www.notion.com) |
-| Money | [Stripe](https://stripe.com), [PayPal](https://www.paypal.com), [FanBasis, now Commas](https://commas.com), [Wise](https://wise.com) |
-| Audience and growth | [Zernio](https://zernio.com) (social accounts and posting), [Beehiiv](https://www.beehiiv.com) (newsletter), [ManyChat](https://manychat.com) (Instagram DMs), [Meta Ads](https://www.facebook.com/business/ads) |
-| Calls and voice | [Fathom](https://www.fathom.ai) (call notes), [Plaud](https://www.plaud.ai) (voice recorder), [Wispr Flow](https://wisprflow.ai) (dictation) |
+Local runtime state lives under `.run/`.
+It is ignored by Git and preserved across normal stops and restarts.
 
-WhatsApp and Wispr Flow read the apps' local data, so they need macOS.
+Do not delete `.run/pgdata` to fix a startup problem.
+That directory contains the local PostgreSQL database.
 
-### What you need to run and build it
+The backend owns the migration ledger.
+Do not manually apply individual migration files or replay `schema.sql` against an existing database.
 
-**Required**
-
-- **[Node.js 22 LTS](https://nodejs.org/en/download)** and **[npm](https://docs.npmjs.com)** (bundled with Node). CI runs on Node 22.
-  Newer releases can crash `better-sqlite3` inside the test runner (seen on
-  Node 24.20 as `Assertion failed: (env) != nullptr`), so use 22 if `npm test`
-  fails that way.
-- **[Git](https://git-scm.com)**, to clone the repo.
-- **A C/C++ toolchain**, only if `better-sqlite3` has no prebuilt binary for
-  your platform and has to compile during `npm ci` (see
-  [node-gyp's setup notes](https://github.com/nodejs/node-gyp#installation)):
-  - macOS: `xcode-select --install` ([Xcode Command Line Tools](https://developer.apple.com/xcode/resources/))
-  - Debian/Ubuntu: `sudo apt install build-essential python3`
-  - Windows: [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/) with the "Desktop development with C++"
-    workload
-
-That is all the demo needs. No API keys, accounts, or database server.
-
-**Optional**
-
-- **[Vercel AI Gateway](https://vercel.com/docs/ai-gateway) key** (`AI_GATEWAY_API_KEY`), to talk to agents.
-- **Credentials for the tools you connect** (email, Slack, Notion, Stripe, and
-  others). See [Connect your tools](#connect-your-tools) and
-  [`.env.example`](.env.example).
-- **[Bun](https://bun.sh) and the [G-Brain CLI](https://github.com/garrytan/gbrain)**, for local knowledge search. See
-  [Optional knowledge search](#optional-knowledge-search).
-
-## Getting started
-
-### Prerequisites
-
-- [Node.js 22 LTS](https://nodejs.org/en/download)
-- [npm](https://docs.npmjs.com)
-
-You do not need API keys or external accounts to try the demo. See
-[What you need to run and build it](#what-you-need-to-run-and-build-it) for the
-full list.
-
-### Clone the repo
+Use:
 
 ```bash
-git clone https://github.com/Bennettxai/FounderOS.git
-cd FounderOS
+make db-schema-check
+make check-schema
 ```
 
-### Install dependencies
+## Authentication and Team Access
+
+A clean local installation can create and use local accounts without shared secrets.
+
+Google sign-in and Google integrations require OAuth credentials supplied out-of-band.
+Never commit OAuth credentials, API keys, database credentials, or generated environment files.
+
+The canonical Google authentication callback is:
+
+```text
+http://localhost:8801/api/auth/google/callback
+```
+
+Tool integrations have their own exact callback URLs.
+See [Team Onboarding](docs/development/TEAM_ONBOARDING.md) before configuring them.
+
+## Connect Optimal Engine
+
+The launcher uses an engine already running on port `4200` when one is available.
+Otherwise, it starts the bundled engine with clean local data under `.run/optimal-engine-data`.
+
+Inside BusinessOS:
+
+1. Open **Settings**.
+2. Select **Optimal Engine**.
+3. Choose the built-in local engine or configure an existing engine URL.
+4. Test the connection.
+5. Select the engine workspace mapped to the BusinessOS workspace.
+
+BusinessOS must never bundle Roberto's private OptimalOS data.
+Each downloaded installation starts with its own clean local engine.
+
+## Architecture
+
+```text
+Electron desktop shell
+        |
+SvelteKit frontend :5273
+        |
+Go backend :8801
+   |             |
+PostgreSQL     Redis
+   |
+Optimal Engine :4200
+```
+
+Core directories:
+
+```text
+desktop/             Electron shell and Go backend
+frontend/            SvelteKit application
+optimal-engine/      Optimal Engine subtree and SDKs
+workspaces/          Workspace templates and private projections
+docs/                Architecture, development, deployment, and operations
+scripts/             Setup, verification, build, and release automation
+```
+
+## Tests
 
 ```bash
-npm ci
+make test-dev-local-launcher
+make test-backend
+make test-frontend
+make check-schema
 ```
 
-### Start FounderOS
+Before handing work to another developer, run:
 
 ```bash
-npm run dev
+make dev-local-verify
+make test
 ```
 
-Open [http://localhost:4100](http://localhost:4100). On first start, FounderOS
-opens in demo mode with a fictional company, sample departments, agents, tasks,
-brand deals, social accounts, campaigns, and knowledge. Demo content is built
-under `demo-data/`; it never writes into your `data/` directory.
+## Docker
 
-## What you can do
-
-- **Run your business:** use the command center, client funnel, inbox, finances,
-  and department workspaces to see what needs attention.
-- **Work with agents:** see the agent hierarchy, tasks and conversations, and
-  review the work your agents hand back on the Agents page.
-- **Grow your audience:** manage social accounts, campaigns, brand deals, and
-  content workflows.
-- **Keep company context close:** search your knowledge base and connect the
-  tools your business already uses.
-
-FounderOS is useful without integrations. Unconfigured connectors stay clearly
-marked until you add credentials; the app does not pretend they are connected.
-
-## Connect your tools
-
-Open **Integrations** to configure the services you want to use, such as email,
-[Slack](https://slack.com), [Notion](https://www.notion.com),
-[WhatsApp](https://www.whatsapp.com), [Stripe](https://stripe.com),
-[PayPal](https://www.paypal.com), [Beehiiv](https://www.beehiiv.com), or
-[Zernio](https://zernio.com). Keep keys in
-your local `.env.local` file; see [`.env.example`](.env.example) for supported
-environment variables. Never commit credentials.
-
-## Use your own business
-
-In **Settings**, turn **Filming mode** off to leave the fictional demo company
-and use your own workspace. Your `data/` directory starts blank. To have a fresh
-install start in this mode, set:
+Docker is an alternative deployment-shaped development path.
+It is not the primary Electron development workflow.
 
 ```bash
-GLADOS_DEFAULT_MODE=real
+make setup
+make status
+make logs
+make down
 ```
 
-## Keep it local or set a password
+## Documentation
 
-On first run, FounderOS has no login and binds to `127.0.0.1`, so it is only
-reachable from your computer. Before accessing it from another device, open
-**Settings → Security** and set an operator password. FounderOS will then
-require that password for app pages and API routes.
+- [Documentation Index](docs/README.md)
+- [Developer Quick Start](docs/development/DEVELOPER_QUICKSTART.md)
+- [Team Onboarding](docs/development/TEAM_ONBOARDING.md)
+- [Common Issues](docs/development/COMMON_ISSUES.md)
+- [Local Runtime SOP](docs/operations/businessos-local-runtime-sop.md)
+- [Workspace and Engine Routing](docs/WORKSPACE_ENGINE_ROUTING.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
 
-## Optional knowledge search
+## Repository Policy
 
-FounderOS can search a local markdown knowledge base with the
-[G-Brain CLI](https://github.com/garrytan/gbrain). It installs with
-[Bun](https://bun.sh):
+This is the public, open-source BusinessOS repository.
+It is generated from the product source through a governed projection that removes private workspace data, credentials, hosted billing controls, and internal administration surfaces.
 
-```bash
-bun install -g github:garrytan/gbrain
-gbrain init --pglite --no-embedding
-gbrain import /path/to/your/notes --no-embed
-```
-
-Set `GBRAIN_BIN` and `GBRAIN_STORE` in `.env.local`. The embedded store is
-single-writer: use the CLI or a long-running `gbrain serve`, not both at once.
-
-## Development
-
-```bash
-npm test
-npm run typecheck
-npm run build
-```
-
-Use `npm run preview` to build and serve a production-like review version. It
-uses a separate `.next-preview` build directory, leaving the development
-server's `.next` output alone.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+Licensing terms for redistributed components must be confirmed before publishing a release.

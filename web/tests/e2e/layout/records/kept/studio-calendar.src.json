@@ -1,0 +1,50 @@
+{
+  "screen": "studio-calendar",
+  "owner": "W09",
+  "route": "/studio/calendar?month=2026-11",
+  "phase": "P4",
+  "status": "enforced",
+  "note": "W09-09: the Calendar kept as 2.0 built it (Brody, NEXT-SPEC-NOTES §15: \"the new Calendar and Settings stay as they are\"). Measured on the 2.0 build at fos-p10 with the fixture library, November 2026 and the clock at 2026-11-20 (capture-founderos-2.0.mjs), and checked on 2.1 the same way with the same selectors (founderos-2.0-regions.json). The toolbar, the month and the Not placed list stay in that order inside the calendar card at 2.0's widths; the month keeps its height. W09-10's one addition, New idea, sits in the toolbar's action slot.",
+  "captures": [
+    "studio-calendar.png"
+  ],
+  "states": {
+    "ready": {
+      "mock": "studioCalendarMock:ready",
+      "capture": "studio-calendar.png"
+    }
+  },
+  "regions": [
+    {
+      "id": "studio-calendar.calendar",
+      "measure": ["w"]
+    },
+    {
+      "id": "studio-calendar.toolbar",
+      "parent": "studio-calendar.calendar",
+      "measure": ["w", "h"]
+    },
+    {
+      "id": "studio-calendar.month",
+      "parent": "studio-calendar.calendar",
+      "measure": ["w", "h"]
+    },
+    {
+      "id": "studio-calendar.list",
+      "parent": "studio-calendar.calendar",
+      "measure": ["w"]
+    }
+  ],
+  "order": [
+    ["studio-calendar.calendar"]
+  ],
+  "children_order": {
+    "studio-calendar.calendar": ["studio-calendar.toolbar", "studio-calendar.month", "studio-calendar.list"]
+  },
+  "gaps": {},
+  "scroll": {
+    "page": true,
+    "inner": []
+  },
+  "overrides": []
+}

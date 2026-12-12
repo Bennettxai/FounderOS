@@ -1,0 +1,339 @@
+{
+ "state": "not_configured",
+ "cards": {
+  "touches": {
+   "meta": {
+    "state": "not_configured",
+    "setup": "/connections#attio",
+    "error": null
+   },
+   "series": "touches",
+   "grain": "weekly",
+   "recorded": false,
+   "points": [
+    {
+     "at": "2026-05-18",
+     "count": null
+    },
+    {
+     "at": "2026-05-25",
+     "count": null
+    },
+    {
+     "at": "2026-06-01",
+     "count": null
+    },
+    {
+     "at": "2026-06-08",
+     "count": null
+    },
+    {
+     "at": "2026-06-15",
+     "count": null
+    },
+    {
+     "at": "2026-06-22",
+     "count": null
+    },
+    {
+     "at": "2026-06-29",
+     "count": null
+    },
+    {
+     "at": "2026-07-06",
+     "count": null
+    },
+    {
+     "at": "2026-07-13",
+     "count": null
+    },
+    {
+     "at": "2026-07-20",
+     "count": null
+    },
+    {
+     "at": "2026-07-27",
+     "count": null
+    },
+    {
+     "at": "2026-08-03",
+     "count": null
+    },
+    {
+     "at": "2026-08-10",
+     "count": null
+    },
+    {
+     "at": "2026-08-17",
+     "count": null
+    },
+    {
+     "at": "2026-08-24",
+     "count": null
+    },
+    {
+     "at": "2026-08-31",
+     "count": null
+    },
+    {
+     "at": "2026-09-07",
+     "count": null
+    },
+    {
+     "at": "2026-09-14",
+     "count": null
+    },
+    {
+     "at": "2026-09-21",
+     "count": null
+    },
+    {
+     "at": "2026-09-28",
+     "count": null
+    },
+    {
+     "at": "2026-10-05",
+     "count": null
+    },
+    {
+     "at": "2026-10-12",
+     "count": null
+    },
+    {
+     "at": "2026-10-19",
+     "count": null
+    },
+    {
+     "at": "2026-10-26",
+     "count": null
+    },
+    {
+     "at": "2026-11-02",
+     "count": null
+    },
+    {
+     "at": "2026-11-09",
+     "count": null
+    },
+    {
+     "at": "2026-11-16",
+     "count": null
+    },
+    {
+     "at": "2026-11-23",
+     "count": null
+    }
+   ],
+   "stage_points": []
+  },
+  "new_leads": {
+   "meta": {
+    "state": "not_configured",
+    "setup": "/connections#attio",
+    "error": null
+   },
+   "count": null,
+   "by_weekday": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "peak": null,
+   "vs_previous": {
+    "value": null,
+    "recorded": false
+   }
+  },
+  "converted": {
+   "meta": {
+    "state": "not_configured",
+    "setup": "/connections#attio",
+    "error": null
+   },
+   "count": null,
+   "by_weekday": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "peak": null,
+   "vs_previous": {
+    "value": null,
+    "recorded": false
+   },
+   "median_days_to_convert": null
+  },
+  "revenue": {
+   "meta": {
+    "state": "not_configured",
+    "setup": "/connections#attio",
+    "error": null
+   },
+   "total": {
+    "amount_cents": null,
+    "currency": "USD"
+   },
+   "other_currencies": [],
+   "delta": null,
+   "lanes": {
+    "organic": null,
+    "ads": null,
+    "crm_inbound": null
+   },
+   "closed_count": null
+  },
+  "pipeline": {
+   "meta": {
+    "state": "not_configured",
+    "setup": "/connections#attio",
+    "error": null
+   },
+   "lane": "all",
+   "active": null,
+   "stalled": null,
+   "stages": [
+    {
+     "stage": "first_touch",
+     "label": "First touch",
+     "count": null,
+     "conv_from_prev": null
+    },
+    {
+     "stage": "engaged",
+     "label": "Engaged",
+     "count": null,
+     "conv_from_prev": null
+    },
+    {
+     "stage": "nurtured",
+     "label": "Nurtured",
+     "count": null,
+     "conv_from_prev": null
+    },
+    {
+     "stage": "opted_in",
+     "label": "Opted in",
+     "count": null,
+     "conv_from_prev": null
+    },
+    {
+     "stage": "converted",
+     "label": "Converted",
+     "count": null,
+     "conv_from_prev": null
+    }
+   ],
+   "leak_stage": null,
+   "closed_lost": null
+  },
+  "insight": {
+   "meta": {
+    "state": "not_configured",
+    "setup": "/connections#attio",
+    "error": null
+   },
+   "converted_pct": null,
+   "leak_text": null,
+   "push_total": null,
+   "save_total": null
+  },
+  "links": {
+   "meta": {
+    "state": "not_configured",
+    "setup": "/connections#trakyo",
+    "error": null
+   },
+   "period": null,
+   "items": []
+  },
+  "channels": {
+   "meta": {
+    "state": "not_configured",
+    "setup": "/connections#trakyo",
+    "error": null
+   },
+   "source": null,
+   "period": null,
+   "items": []
+  }
+ },
+ "sample": false,
+ "empty": false,
+ "period": "90d",
+ "grain": "weekly",
+ "compare": "previous",
+ "lane": "all",
+ "stages": [],
+ "stats": {
+  "active": 0,
+  "converted": 0,
+  "stalled": 0,
+  "median_days_to_convert": null,
+  "deltas": {
+   "active": {
+    "value": null,
+    "recorded": false
+   },
+   "converted": {
+    "value": null,
+    "recorded": false
+   }
+  }
+ },
+ "trend": {
+  "grain": "weekly",
+  "recorded": false,
+  "points": []
+ },
+ "attention": {
+  "push_now": [],
+  "save_now": []
+ },
+ "decay_map": {
+  "buckets": [],
+  "rows": []
+ },
+ "closed_lost": 0,
+ "sources": [
+  {
+   "slug": "attio",
+   "name": "Attio",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#attio",
+   "usable": false,
+   "truncated": false
+  },
+  {
+   "slug": "gohighlevel",
+   "name": "GoHighLevel",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#gohighlevel",
+   "usable": false,
+   "truncated": false
+  },
+  {
+   "slug": "trakyo",
+   "name": "Trakyo",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#trakyo",
+   "usable": false,
+   "truncated": false
+  }
+ ],
+ "partial": [],
+ "trakyo_merged": false
+}

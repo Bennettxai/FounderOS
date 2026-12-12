@@ -1,0 +1,24 @@
+{
+  "_fixture": {
+    "source": "vendor docs, https://docs.stripe.com/api/balance/balance_retrieve (read for the M10 spec; not called live yet)",
+    "verified_live": false,
+    "recorded": "2026-11-22"
+  },
+  "status": 200,
+  "body": {
+    "object": "balance",
+    "available": [
+      {
+        "amount": 0,
+        "currency": "usd"
+      }
+    ],
+    "livemode": false,
+    "pending": [
+      {
+        "amount": 0,
+        "currency": "usd"
+      }
+    ]
+  }
+}

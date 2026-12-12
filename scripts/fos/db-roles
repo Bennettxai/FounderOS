@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# db-roles (W01-SEC-03a): split the server's single database login into three.
+#
+#   the migrator  the table owner (today's DATABASE_URL login): migrations at
+#                 boot, through MIGRATE_DATABASE_URL
+#   bos_app       upstream BusinessOS, through DATABASE_URL: LOGIN, NOINHERIT,
+#                 no superuser, no BYPASSRLS; grants on every non-fos_ table
+#   fos_app       FounderOS, through FOS_DATABASE_URL: LOGIN, NOINHERIT, a
+#                 member of no role, so RESET ROLE can't climb to the owner
+#
+# It creates or fixes the two roles, sets their passwords (generated once and
+# kept in the env file, so a rerun changes nothing), and writes the three
+# DSNs into the env file at mode 0600. Migration 220 applies the grants and
+# policies in each database the next time the server boots. Roles are
+# cluster-wide: every database on the cluster shares them.
+#
+# Usage: scripts/fos/db-roles [ENV_FILE]   (default desktop/backend-go/.env)
+#        scripts/fos/db-roles --print [ENV_FILE]   print each DSN's login role
+# Never prints a password. Needs psql (BUSINESSOS_PG_BIN or PATH).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+MODE=write
+if [ "${1:-}" = "--print" ]; then MODE=print; shift; fi
+ENV_FILE="${1:-$ROOT/desktop/backend-go/.env}"
+PG_BIN="${BUSINESSOS_PG_BIN:-/opt/homebrew/opt/postgresql@18/bin}"
+PSQL="$PG_BIN/psql"
+[ -x "$PSQL" ] || PSQL="$(command -v psql || true)"
+
+die() { echo "db-roles: $*" >&2; exit 1; }
+[ -n "$PSQL" ] || die "psql not found (set BUSINESSOS_PG_BIN)"
+[ -f "$ENV_FILE" ] || die "$ENV_FILE not found"
+
+read_env() {
+    local v
+    v=$(grep -E "^$1=" "$ENV_FILE" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '\r')
+    case "$v" in \"*\") v=${v#\"}; v=${v%\"} ;; \'*\') v=${v#\'}; v=${v%\'} ;; esac
+    printf '%s' "$v"
+}
+
+set_env() {
+    local key="$1" value="$2" tmp
+    tmp=$(mktemp "$ENV_FILE.XXXXXX")
+    chmod 600 "$tmp"
+    awk -v key="$key" -v value="$value" '
+        BEGIN { found = 0 }
+        $0 ~ "^" key "=" { if (!found) print key "=" value; found = 1; next }
+        { print }
+        END { if (!found) print key "=" value }
+    ' "$ENV_FILE" > "$tmp"
+    mv "$tmp" "$ENV_FILE"
+}
+
+# url_user prints a postgres URL's user; url_pass its password.
+url_user() { local s="${1#*://}"; s="${s%%@*}"; [ "$s" = "${1#*://}" ] && return 0; printf '%s' "${s%%:*}"; }
+url_pass() { local s="${1#*://}"; s="${s%%@*}"; case "$s" in *:*) printf '%s' "${s#*:}" ;; esac; }
+# with_login swaps a URL's credentials for user:password.
+with_login() {
+    local url="$1" user="$2" pass="$3" scheme rest
+    scheme="${url%%://*}"
+    rest="${url#*://}"
+    case "$rest" in *@*) rest="${rest#*@}" ;; esac
+    printf '%s://%s:%s@%s' "$scheme" "$user" "$pass" "$rest"
+}
+redact() { local u p; u=$(url_user "$1"); p=$(url_pass "$1"); if [ -n "$p" ]; then printf '%s' "${1/:$p@/:***@}"; else printf '%s' "$1"; fi; }
+
+login_of() { "$PSQL" "$1" -XAtqc 'SELECT session_user' 2>/dev/null || echo "(cannot connect)"; }
+
+if [ "$MODE" = print ]; then
+    for k in MIGRATE_DATABASE_URL DATABASE_URL FOS_DATABASE_URL; do
+        v=$(read_env "$k")
+        if [ -z "$v" ]; then printf '%-22s unset\n' "$k"; else printf '%-22s %s\n' "$k" "$(login_of "$v")"; fi
+    done
+    exit 0
+fi
+
+migrator=$(read_env MIGRATE_DATABASE_URL)
+[ -n "$migrator" ] || migrator=$(read_env DATABASE_URL)
+[ -n "$migrator" ] || die "no MIGRATE_DATABASE_URL or DATABASE_URL in $ENV_FILE"
+case "$(url_user "$migrator")" in
+    bos_app|fos_app) die "the migrator login is $(url_user "$migrator"); set MIGRATE_DATABASE_URL to the table owner's login" ;;
+esac
+who=$(login_of "$migrator")
+[ "$who" != "(cannot connect)" ] || die "cannot connect as the migrator ($(redact "$migrator")); is Postgres up?"
+
+# Reuse the passwords already in the env file, so a rerun keeps every DSN.
+fos_pw=""; bos_pw=""
+cur=$(read_env FOS_DATABASE_URL); [ "$(url_user "$cur")" = fos_app ] && fos_pw=$(url_pass "$cur")
+cur=$(read_env DATABASE_URL); [ "$(url_user "$cur")" = bos_app ] && bos_pw=$(url_pass "$cur")
+[ -n "$fos_pw" ] || fos_pw=$(openssl rand -hex 24)
+[ -n "$bos_pw" ] || bos_pw=$(openssl rand -hex 24)
+case "$fos_pw$bos_pw" in *[!0-9a-f]*) die "an existing app password has characters this script doesn't write; remove FOS_DATABASE_URL/DATABASE_URL to regenerate" ;; esac
+
+"$PSQL" "$migrator" -X -q -v ON_ERROR_STOP=1 -v fos_pw="$fos_pw" -v bos_pw="$bos_pw" >/dev/null <<'SQL'
+SELECT 'CREATE ROLE fos_app LOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION'
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'fos_app') \gexec
+SELECT 'CREATE ROLE bos_app LOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION'
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'bos_app') \gexec
+ALTER ROLE fos_app LOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD :'fos_pw';
+ALTER ROLE bos_app LOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD :'bos_pw';
+ALTER ROLE fos_app SET app.workspace_id = '';
+ALTER ROLE fos_app SET app.user_id = '';
+ALTER ROLE fos_app SET app.machine_id = '';
+SELECT format('REVOKE %I FROM %I', g.rolname, u.rolname)
+FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid JOIN pg_roles u ON u.oid = m.member
+WHERE u.rolname IN ('fos_app', 'bos_app') \gexec
+SELECT format('REVOKE fos_app FROM %I', current_user)
+WHERE EXISTS (SELECT 1 FROM pg_auth_members m WHERE m.roleid = 'fos_app'::regrole
+              AND m.member = (SELECT oid FROM pg_roles WHERE rolname = current_user)) \gexec
+SQL
+
+before=$(shasum "$ENV_FILE" | cut -d' ' -f1)
+set_env MIGRATE_DATABASE_URL "$migrator"
+set_env DATABASE_URL "$(with_login "$migrator" bos_app "$bos_pw")"
+set_env FOS_DATABASE_URL "$(with_login "$migrator" fos_app "$fos_pw")"
+chmod 600 "$ENV_FILE"
+after=$(shasum "$ENV_FILE" | cut -d' ' -f1)
+
+for k in MIGRATE_DATABASE_URL DATABASE_URL FOS_DATABASE_URL; do
+    v=$(read_env "$k")
+    printf 'db-roles: %-22s %s (logs in as %s)\n' "$k" "$(redact "$v")" "$(login_of "$v")"
+done
+[ "$before" = "$after" ] && echo "db-roles: $ENV_FILE unchanged" || echo "db-roles: wrote $ENV_FILE (mode 600)"

@@ -1,0 +1,9 @@
+{
+  "events--unknown-type.json": { "rule": "K6: the event types are knowledge.*, ingest.*, node.* and graph.changed", "path": "/type" },
+  "events--done-over-total.json": { "rule": "K6 (CP-B-1): ingest done never passes total", "path": "", "keyword": "x-fos-lte" },
+  "events--read-without-target.json": { "rule": "K6: knowledge.read names its target", "path": "" },
+  "events--no-agent-field.json": { "rule": "K6: every event carries agent_id and run_id, null when none", "path": "" },
+  "events.guest_knowledge_read--uri.json": { "rule": "K5.5 (CP-B-5) [sec]: a guest never gets the uri", "path": "/target" },
+  "events.guest_knowledge_write--run-id.json": { "rule": "K5.5 (CP-B-5) [sec]: a guest never gets run_id", "path": "" },
+  "events--node-department-missing.json": { "rule": "K6: node is {id, kind, department}", "path": "/node" }
+}

@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/modules/manifest.json",
+  "title": "K8 module manifest",
+  "$comment": "K8 v1.1 (CP-P1, CP-P2). The list is served at GET /api/v1/fos/modules as $defs/list. User modules (any publisher other than founderos) are reserved in 2.2 (D52). FounderOS's own files may carry an x_fos block, which the registry strips before serving.",
+  "type": "object",
+  "required": ["id", "name", "version", "publisher", "icon", "routes", "windows", "permissions", "data", "available"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 40 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "version": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "publisher": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]*$", "maxLength": 64 },
+    "icon": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$", "maxLength": 64 },
+    "group": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+    "launch": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$", "maxLength": 64 },
+    "routes": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["path", "title"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^/", "maxLength": 512 },
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 }
+        }
+      }
+    },
+    "windows": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": ["kind", "page", "title", "default", "shareable", "guest_edit"],
+        "properties": {
+          "kind": {
+            "anyOf": [
+              { "const": "module" },
+              { "$ref": "../common.json#/$defs/window_kind" }
+            ]
+          },
+          "page": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$", "maxLength": 64 },
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "default": { "$ref": "../common.json#/$defs/wh" },
+          "min": { "$ref": "../common.json#/$defs/wh" },
+          "live_cost": { "$ref": "../common.json#/$defs/live_cost" },
+          "shareable": { "type": "boolean" },
+          "guest_edit": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": ["send", "navigate", "edit_block", "edit_cell", "draw", "play", "comment"]
+            }
+          }
+        },
+        "$comment": "A page that isn't shareable grants a guest nothing.",
+        "if": {
+          "properties": {
+            "shareable": { "const": false }
+          },
+          "required": ["shareable"]
+        },
+        "then": {
+          "properties": {
+            "guest_edit": { "maxItems": 0 }
+          }
+        }
+      }
+    },
+    "widgets": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "default"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$", "maxLength": 80 },
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "default": { "$ref": "../common.json#/$defs/wh" }
+        }
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^((read|write):[a-z][a-z0-9_]*|net:https://[A-Za-z0-9.-]+(:[0-9]{1,5})?)$"
+      }
+    },
+    "data": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+    },
+    "available": {
+      "enum": ["yes", "needs_setup", "reserved"]
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "D52: a user module is reserved in 2.2.",
+      "if": {
+        "not": {
+          "properties": {
+            "publisher": { "const": "founderos" }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "available": { "const": "reserved" }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "list": {
+      "type": "object",
+      "required": ["v", "modules"],
+      "properties": {
+        "v": { "type": "number", "minimum": 1.1, "exclusiveMaximum": 2 },
+        "modules": {
+          "type": "array",
+          "maxItems": 200,
+          "items": { "$ref": "#" }
+        }
+      }
+    }
+  }
+}

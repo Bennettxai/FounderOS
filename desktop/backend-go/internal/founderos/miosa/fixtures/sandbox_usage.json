@@ -1,0 +1,12 @@
+{
+  "_fixture": {
+    "source": "research/05-services.md \u00a73 (@miosa/sdk 2.0.6 types and GladOS GP/lib/compute, read 2026-11-22)",
+    "verified": false,
+    "note": "GladOS reads billing_rate_cents_per_hour and paused_rate_cents_per_hour (GP/lib/compute/controls.ts:6-8). 1 credit = 1 cent."
+  },
+  "sandbox_id": "sbx_01hfos0000000000000000",
+  "status": "running",
+  "billing_rate_cents_per_hour": 12,
+  "paused_rate_cents_per_hour": 1,
+  "credits_used": 37
+}

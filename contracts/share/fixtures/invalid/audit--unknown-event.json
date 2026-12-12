@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-11T10:00:00Z",
+  "event": "guest.waved",
+  "space_id": "0193a1b2-c3d4-7e5f-8a6b-000000000100",
+  "link_id": "0193a1b2-c3d4-7e5f-8a6b-000000000a00",
+  "session_id": "0193a1b2-c3d4-7e5f-8a6b-000000000a10",
+  "identity": null,
+  "ip_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "user_agent": "Mozilla/5.0 (Macintosh)",
+  "detail": {}
+}

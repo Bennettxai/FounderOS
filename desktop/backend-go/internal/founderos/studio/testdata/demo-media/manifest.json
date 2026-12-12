@@ -1,0 +1,78 @@
+{
+ "world_version": 1,
+ "built_at": "2026-11-25T00:00:00Z",
+ "items": [
+  {
+   "id": "tour-home-16x9",
+   "kind": "tour_16x9",
+   "file": "home-16x9.mp4",
+   "title": "Home",
+   "duration_s": 2,
+   "width": 64,
+   "height": 36,
+   "bytes": 2306,
+   "sha256": "cfe2d1b43ea67c590c8ed6f41ea0b66bf11545e899014f7c72ab73d5f5c5eeb2"
+  },
+  {
+   "id": "tour-home-9x16",
+   "kind": "tour_9x16",
+   "file": "home-9x16.mp4",
+   "title": "Home",
+   "duration_s": 2,
+   "width": 36,
+   "height": 64,
+   "bytes": 2908,
+   "sha256": "44ae7db394fa7c5f49f8cad93ff1419aa9cebd6541900e61d451256f28b69703"
+  },
+  {
+   "id": "poster-home-16x9",
+   "kind": "poster",
+   "file": "home-16x9-poster.png",
+   "of": "tour-home-16x9",
+   "width": 64,
+   "height": 36,
+   "bytes": 3269,
+   "sha256": "47ca55b9b1ab3cbc721747b8504ecfa6997ceeba434e99e4f597cef9d1477bda"
+  },
+  {
+   "id": "poster-home-9x16",
+   "kind": "poster",
+   "file": "home-9x16-poster.png",
+   "of": "tour-home-9x16",
+   "width": 36,
+   "height": 64,
+   "bytes": 4155,
+   "sha256": "c1124f80493bd4679d68fb1c903fa2d0e753905f83db1fdd14d85a3c183ddae6"
+  },
+  {
+   "id": "thumb-home-16x9",
+   "kind": "thumbnail",
+   "file": "home-16x9-thumb.jpg",
+   "of": "tour-home-16x9",
+   "width": 32,
+   "height": 18,
+   "bytes": 663,
+   "sha256": "87a3a5a765721f5694437b670cf3c16e1fbac39c67a9abe451871d5bcbe7e735"
+  },
+  {
+   "id": "footage-01",
+   "kind": "footage",
+   "file": "footage-01.mp4",
+   "duration_s": 2,
+   "width": 36,
+   "height": 64,
+   "bytes": 2261,
+   "sha256": "17ae6c8234d51429fd86f8f02b5fc26f5c6e27cc9373788f555f6bab06c970a2"
+  },
+  {
+   "id": "poster-footage-01",
+   "kind": "poster",
+   "file": "footage-01-poster.png",
+   "of": "footage-01",
+   "width": 36,
+   "height": 64,
+   "bytes": 2641,
+   "sha256": "a4b1b104062a467cd72823bf4e4709524b00151b5b67c618c0ea8e725d2d894d"
+  }
+ ]
+}

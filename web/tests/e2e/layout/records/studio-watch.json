@@ -1,0 +1,53 @@
+{
+  "$schema": "./records.schema.json",
+  "screen": "studio-watch",
+  "owner": "W09",
+  "route": "/studio/videos/e-ready",
+  "phase": "P4",
+  "status": "enforced",
+  "source": {
+    "glados_sha": "35231b1b2",
+    "measured": "2026-11-24",
+    "captures": ["studio-edit-DEMO-H2B1.png", "studio-edit-DEMO-H2B1@390.png"],
+    "measures": "research/v2/layout-measures/gladOS/studio-watch.json"
+  },
+  "viewport": {"w": 1440, "h": 900},
+  "content": {"w": 1144},
+  "states": {"ready": {"mock": "studioMock:watch_review", "capture": "studio-edit-DEMO-H2B1.png"}},
+  "regions": [
+    {"id": "studio-watch.header", "gladOS": [0, 0, 1144, 142]},
+    {"id": "studio-watch.player", "row": "main", "w": 689, "gladOS": [0, 166, 689, 660]},
+    {"id": "studio-watch.notes", "row": "main", "w": 431, "gladOS": [713, 166, 431, 226]}
+  ],
+  "order": [["studio-watch.header"], ["studio-watch.player", "studio-watch.notes"]],
+  "children_order": {},
+  "gaps": {"main": 24},
+  "scroll": {"page": true, "inner": []},
+  "tolerance": {"w_pts": 2.5, "h_pct": 6, "gap_px": 8, "align_px": 12, "fixed_px": 8, "keep_h_pct": 50},
+  "overrides": [
+    {
+      "region": "studio-watch.player",
+      "check": "width",
+      "tolerance": 5,
+      "reason": "The app page body pads the page 40 px inside the 1208 content box; in px the player is 679 against GladOS's 689 and the notes 425 against 431, at 1.6 : 1"
+    },
+    {
+      "region": "studio-watch.notes",
+      "check": "width",
+      "tolerance": 5,
+      "reason": "The app page body pads the page 40 px inside the 1208 content box; in px the player is 679 against GladOS's 689 and the notes 425 against 431, at 1.6 : 1"
+    },
+    {
+      "check": "column@390",
+      "at": 390,
+      "skip": true,
+      "reason": "Phone gutters come from the app Page at 390 (W14 owns phone-first layouts); the order at 390 is checked"
+    }
+  ],
+  "at390": {
+    "states": ["ready"],
+    "order": ["studio-watch.header", "studio-watch.player", "studio-watch.notes"],
+    "captures": {"ready": "studio-edit-DEMO-H2B1@390.png"}
+  },
+  "note": "Watch and review: the player 689 | the Revisions card 431 (1.6fr | 1fr), gap 24; at 390 the video and its controls first, then the notes card (research 01 §7). The route is FounderOS's (/studio/videos/:id, on the mock's e-ready edit); W09's layoutStates can name another."
+}

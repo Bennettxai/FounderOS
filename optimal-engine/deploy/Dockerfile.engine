@@ -1,0 +1,268 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Stage 1 — builder
+# Compile deps and produce an OTP release via `mix release optimal`.
+#
+# Toolchain: Elixir 1.19.5 / OTP 28.5.0.5, the pair this release is developed
+# and tested on (the test-current job in .github/workflows/ci.yml names the
+# same pair). Elixir needs a newer runtime than the previous 1.17.3 pin.
+# Never OTP 28.0 to 28.2: their runtime (erts 16.0, 16.1) can crash the whole
+# VM when a process is killed during a long regular expression match, which a
+# classification time limit does (fixed in OTP 28.3).
+# RocksDB builds its NIF through CMake, so the builder carries cmake and a
+# C++ toolchain as well as gcc/make and the SQLite headers.
+# ─────────────────────────────────────────────────────────────────────────────
+# BUILDER_IMAGE must be Debian bookworm based. A build host without Docker Hub access can
+# point it at an image it already has, for example elixir:1.19.5-otp-28, as long
+# as its OTP is 28.3 or later.
+ARG BUILDER_IMAGE=hexpm/elixir:1.19.5-erlang-28.5.0.5-debian-bookworm-20260824-slim
+FROM ${BUILDER_IMAGE} AS builder
+
+# Build-time tools. build-essential + cmake build the RocksDB and SQLite NIFs,
+# libsnappy-dev is the Snappy codec RocksDB links against, libsqlite3-dev is
+# the exqlite C header, git satisfies the rebar3 pre-hook of :rocksdb.
+RUN apt-get update -qq && \
+    apt-get install -y --no-install-recommends \
+        build-essential \
+        cmake \
+        git \
+        libssl-dev \
+        zlib1g-dev \
+        libzstd-dev \
+        liblz4-dev \
+        libbz2-dev \
+        libsnappy-dev \
+        libsqlite3-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Release identity baked into the build. The release reports these through
+# /api/version, so an operator can compare a running Engine with the image
+# that was published. Pass them from CI:
+#   docker build -f deploy/Dockerfile.engine \
+#     --build-arg OPTIMAL_ENGINE_GIT_SHA=$(git rev-parse HEAD) \
+#     --build-arg OPTIMAL_ENGINE_BUILD_TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
+#     --build-arg OPTIMAL_RELEASE_CHANNEL=stable -t optimal-engine .
+# Unset values fall back to the checkout's commit and the build clock.
+ARG OPTIMAL_ENGINE_GIT_SHA=
+ARG OPTIMAL_ENGINE_BUILD_TIMESTAMP=
+ARG OPTIMAL_RELEASE_CHANNEL=dev
+
+# The rebar3 pre-hook of :rocksdb shells out to git inside /app; the build
+# context copies only mix.exs/lib/config/priv, so .git never arrives and the
+# hook dies with "fatal: not a git repository". An empty repo satisfies it.
+RUN git init -q . && git config user.email build@container && git config user.name build
+
+ENV MIX_ENV=prod \
+    HEX_HTTP_CONCURRENCY=8 \
+    HEX_HTTP_TIMEOUT=120
+
+# Install Hex + Rebar once; cached as long as this layer is unchanged
+RUN mix local.hex --force && mix local.rebar --force
+
+# Fetch deps — layer is only invalidated when lock file changes
+COPY mix.exs mix.lock ./
+RUN --mount=type=cache,target=/root/.hex \
+    --mount=type=cache,target=/root/.mix \
+    mix deps.get --only prod
+
+# Compile deps separately so app-code changes don't bust this layer
+RUN --mount=type=cache,target=/root/.hex \
+    --mount=type=cache,target=/root/.mix \
+    mix deps.compile
+
+# Copy application source
+COPY lib/       ./lib/
+COPY config/    ./config/
+COPY priv/      ./priv/
+# rel/env.sh.eex adds `bin/optimal maintenance <task>` to the release.
+COPY rel/       ./rel/
+COPY README.md  ./README.md
+# Compile-time release identity (OptimalEngine.Version reads it). There is no .git in the
+# build context, so the commit comes in as a build argument.
+COPY engine-contract.json ./engine-contract.json
+ARG OPTIMAL_ENGINE_GIT_SHA=unknown
+ENV OPTIMAL_ENGINE_GIT_SHA=${OPTIMAL_ENGINE_GIT_SHA}
+ARG OPTIMAL_RELEASE_CHANNEL=dev
+# Empty for every real release (deploy/miosa-template/build-release.sh passes it
+# empty). Only scripts/build-failing-migration-release.sh sets it, to 1 or 2, to
+# build a test release of the upgrade rollback drill, whose last migration fails
+# on purpose and whose version ends in -failing-migration or
+# -passing-then-failing-migration.
+ARG OPTIMAL_BUILD_FAILING_MIGRATION=
+
+# Build release — named `optimal` (matches releases() in mix.exs).
+# The empty build args are treated as absent by OptimalEngine.Version, so an
+# image built without them reports the compilation time instead of a blank.
+#
+# The release identity is compiled in, and Mix decides staleness by source
+# mtime, cache contents, and the compiler version rather than by the values in
+# the environment. A warm _build would therefore bake the previous commit and
+# build time into a new image. Compiling the project with the build arguments in
+# the environment, and then assembling the release, always reports the commit
+# this image was built from.
+RUN export OPTIMAL_ENGINE_GIT_SHA="${OPTIMAL_ENGINE_GIT_SHA}" \
+           OPTIMAL_ENGINE_BUILD_TIMESTAMP="${OPTIMAL_ENGINE_BUILD_TIMESTAMP}" \
+           OPTIMAL_RELEASE_CHANNEL="${OPTIMAL_RELEASE_CHANNEL}" \
+           OPTIMAL_BUILD_FAILING_MIGRATION="${OPTIMAL_BUILD_FAILING_MIGRATION}" \
+    && mix compile --force \
+    && mix release optimal --overwrite
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Stage 1b — release tarball for MIOSA sandbox templates
+# `docker build --target release -o type=local,dest=out -f deploy/Dockerfile.engine .`
+# writes out/optimal-engine.tgz: the OTP release (it carries its own ERTS) plus the
+# few shared libraries a MIOSA base sandbox does not have, and a start script that
+# points the loader at them. No registry is involved; see deploy/miosa-template/.
+# ─────────────────────────────────────────────────────────────────────────────
+FROM builder AS packager
+
+# Every file in the archive carries the release's own build time, so the same
+# commit, timestamp and channel pack to the same bytes on any host.
+ARG OPTIMAL_ENGINE_BUILD_TIMESTAMP=""
+
+# The start script, kept as one file so every archive runs the same one.
+COPY deploy/miosa-template/start-engine /pkg/optimal-engine/start-engine
+
+RUN set -eux; \
+    mkdir -p /pkg/optimal-engine/libextra; \
+    cp -a /app/_build/prod/rel/optimal/. /pkg/optimal-engine/; \
+    for lib in libsnappy.so.1 libzstd.so.1 liblz4.so.1 libbz2.so.1.0; do \
+      path="$(ldconfig -p | awk -v l="$lib" '$1 == l {print $NF; exit}')"; \
+      test -n "$path"; \
+      cp -L "$path" /pkg/optimal-engine/libextra/; \
+    done; \
+    chmod +x /pkg/optimal-engine/start-engine; \
+    epoch="$(date -u -d "${OPTIMAL_ENGINE_BUILD_TIMESTAMP:-1970-01-01T00:00:00Z}" +%s)"; \
+    tar --sort=name --mtime="@${epoch}" --owner=0 --group=0 --numeric-owner \
+      -C /pkg -cf - optimal-engine | gzip -n > /pkg/optimal-engine.tgz
+
+FROM scratch AS release
+COPY --from=packager /pkg/optimal-engine.tgz /optimal-engine.tgz
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Stage 1c — the duckdb command line client
+# The analytics provider (OptimalEngine.Storage.DuckDB) drives the `duckdb`
+# executable, one process per query, so the image carries the same pinned
+# release the MIOSA guest image ships. Each architecture's asset is checked
+# against its SHA-256 (the digest GitHub publishes for the release asset);
+# a mismatch fails the build.
+# ─────────────────────────────────────────────────────────────────────────────
+FROM debian:bookworm-slim AS duckdb
+
+ARG DUCKDB_VERSION=1.3.2
+ARG DUCKDB_SHA256_AMD64=6156fb4e80828f04f0dde5c33d343ba230fddae0c4bc8f376e3590d255ffb999
+ARG DUCKDB_SHA256_ARM64=e00a784bfaee039cfc61e9aec13f3d008489521db96ff51f0b6404c8d3fcaa18
+ARG TARGETARCH
+
+RUN apt-get update -qq && \
+    apt-get install -y --no-install-recommends ca-certificates wget && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN set -eux; \
+    arch="${TARGETARCH:-$(dpkg --print-architecture)}"; \
+    case "$arch" in \
+      amd64) sha="$DUCKDB_SHA256_AMD64" ;; \
+      arm64) sha="$DUCKDB_SHA256_ARM64" ;; \
+      *) echo "no duckdb release for $arch" >&2; exit 1 ;; \
+    esac; \
+    wget -q --tries=5 --waitretry=5 --retry-connrefused --retry-on-http-error=502,503,504 \
+      -O /tmp/duckdb.gz \
+      "https://github.com/duckdb/duckdb/releases/download/v${DUCKDB_VERSION}/duckdb_cli-linux-${arch}.gz"; \
+    echo "${sha}  /tmp/duckdb.gz" | sha256sum -c -; \
+    gunzip -c /tmp/duckdb.gz > /usr/local/bin/duckdb; \
+    chmod 0755 /usr/local/bin/duckdb; \
+    rm /tmp/duckdb.gz; \
+    /usr/local/bin/duckdb --version
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Stage 2 — runtime
+# Minimal Debian image with only Erlang runtime deps; no Elixir/Mix/build tools
+# ─────────────────────────────────────────────────────────────────────────────
+FROM debian:bookworm-slim AS runtime
+
+# Erlang runtime needs: openssl/libssl, ncurses, libstdc++; exqlite needs
+# libsqlite3, and the RocksDB NIF needs Snappy at run time, not only to build.
+RUN apt-get update -qq && \
+    apt-get install -y --no-install-recommends \
+        ca-certificates \
+        libsnappy1v5 \
+        libzstd1 \
+        liblz4-1 \
+        libbz2-1.0 \
+        libsqlite3-0 \
+        libssl3 \
+        libstdc++6 \
+        ncurses-bin \
+        wget \
+    && rm -rf /var/lib/apt/lists/*
+
+# Non-root user — UID 1000 to match common Docker conventions
+RUN groupadd -g 1000 optimal && \
+    useradd -u 1000 -g optimal -s /bin/sh -m optimal
+
+WORKDIR /app
+
+# Copy the release from builder
+COPY --from=builder --chown=optimal:optimal /app/_build/prod/rel/optimal ./
+
+# The analytics executable (Stage 1c). Analytics stay off until
+# OPTIMAL_ANALYTICS_PATH names a writable directory, for example
+# /data/analytics on the volume below.
+COPY --from=duckdb /usr/local/bin/duckdb /usr/local/bin/duckdb
+
+# /data is the single writable volume:
+#   /data/.optimal/     — SQLite DB + cache
+#   /data/<workspaces>/ — Markdown signal files
+# Create it owned by the runtime user so a fresh named volume is writable,
+# and so data written by one container survives a restart or an image swap.
+RUN mkdir -p /data/.optimal && chown -R optimal:optimal /data
+VOLUME ["/data"]
+
+USER optimal
+
+EXPOSE 4200
+
+# The engine needs:
+#   OPTIMAL_ENGINE_ROOT  — workspace root (mounted volume)
+#   OPTIMAL_ENGINE_DB    — SQLite path under the volume
+#   OPTIMAL_ENGINE_CACHE — cache dir under the volume
+#   OLLAMA_HOST          — optional, for embeddings
+# API must be enabled + bound to 0.0.0.0 inside the container so the
+# compose network can reach it, so authentication is required by default
+# (OPTIMAL_AUTH_REQUIRED=true); TLS termination is handled by the Caddy
+# reverse proxy in production.
+# ERL_CRASH_DUMP_SECONDS=0 writes no crash dump: one holds ETS tables and
+# process heaps, which is customer data, in the working directory.
+ENV OPTIMAL_ENGINE_ROOT=/data \
+    OPTIMAL_ENGINE_DB=/data/.optimal/index.db \
+    OPTIMAL_ENGINE_CACHE=/data/.optimal/cache \
+    OPTIMAL_ENGINE_TOPOLOGY=/data/.optimal/config.yaml \
+    OPTIMAL_ENGINE_TOPOLOGY_FULL=/data/topology.yaml \
+    OLLAMA_HOST=http://host.docker.internal:11434 \
+    OPTIMAL_API_ENABLED=true \
+    OPTIMAL_API_PORT=4200 \
+    OPTIMAL_API_INTERFACE=0.0.0.0 \
+    OPTIMAL_AUTH_REQUIRED=true \
+    OPTIMAL_RELEASE_CHANNEL=dev \
+    ERL_CRASH_DUMP_SECONDS=0
+
+# Secrets are environment-only and carry no value in the image:
+#   OPTIMAL_AUTHORITY_KEY   wraps the authority signing keys
+#   CONNECTOR_KEY           encrypts connector credentials
+#   RELEASE_COOKIE          Erlang distribution cookie; the release writes a
+#                           random one at build time, shared only when set
+#   OPTIMAL_ENGINE_API_KEY  an Engine API key, used by the health check below
+# The health check reads /api/health, which is authenticated whenever
+# OPTIMAL_AUTH_REQUIRED is true. Set OPTIMAL_ENGINE_API_KEY to a key scoped to
+# the workspaces the probe should see; without it the probe is anonymous and
+# the container reports unhealthy while authentication is enforced.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD if [ -n "$OPTIMAL_ENGINE_API_KEY" ]; then \
+          wget -qO- --header="Authorization: Bearer $OPTIMAL_ENGINE_API_KEY" \
+            "http://127.0.0.1:${OPTIMAL_API_PORT}/api/health" > /dev/null; \
+        else \
+          wget -qO- "http://127.0.0.1:${OPTIMAL_API_PORT}/api/health" > /dev/null; \
+        fi
+
+CMD ["/app/bin/optimal", "start"]

@@ -1,0 +1,18 @@
+{
+  "contract_version": 1,
+  "repository": "Miosa-osa/OptimalEngine",
+  "version": "0.3.14",
+  "api_version": "v1",
+  "expected_migration": 89,
+  "capabilities": [
+    "workspace_mix_tasks",
+    "governed_claim_review",
+    "scoped_memory_retrieval",
+    "chat_session_commit",
+    "org_policy_flow_down",
+    "connector_registry_api",
+    "boot_generate_option",
+    "bundle_jobs_v1",
+    "maintenance_jobs_v1"
+  ]
+}

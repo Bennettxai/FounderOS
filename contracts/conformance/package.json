@@ -1,0 +1,29 @@
+{
+  "name": "fos-conformance",
+  "version": "0.1.0",
+  "description": "Black-box conformance suite for the FounderOS 2.2 portable contracts (CONTRACTS.md K0 to K10).",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "fos-conformance": "fos-conformance.js"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node test/run.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "offline": "node src/cli.ts --offline"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/ws": "8.18.1",
+    "typescript": "5.9.3"
+  }
+}

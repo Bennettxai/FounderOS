@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/share/link.json",
+  "title": "K5.1 share link",
+  "$comment": "K5 v1. The root is a link as POST and GET /api/v1/fos/share/links return it. The role control is reserved: minting it is rejected with invalid. expires_at is at most 30 days after created_at, which the conformance runner checks. The token is never part of the link record: it is shown once, in $defs/created.",
+  "type": "object",
+  "required": [
+    "id",
+    "space_id",
+    "window_id",
+    "scope",
+    "role",
+    "max_guests",
+    "expires_at",
+    "max_uses",
+    "use_count",
+    "require_identity",
+    "allowed_emails",
+    "allow_prompting",
+    "spend_cap_usd",
+    "created_by",
+    "created_at",
+    "revoked_at",
+    "last_used_at"
+  ],
+  "properties": {
+    "id": { "$ref": "../common.json#/$defs/uuid7" },
+    "space_id": { "$ref": "../common.json#/$defs/uuid7" },
+    "window_id": {
+      "anyOf": [
+        { "$ref": "../common.json#/$defs/uuid7" },
+        { "type": "null" }
+      ]
+    },
+    "scope": {
+      "enum": ["space", "window"]
+    },
+    "role": { "$ref": "../common.json#/$defs/guest_role" },
+    "label": { "type": "string", "maxLength": 60 },
+    "max_guests": { "type": "integer", "minimum": 1, "maximum": 25 },
+    "expires_at": { "$ref": "../common.json#/$defs/time_http" },
+    "max_uses": {
+      "anyOf": [
+        { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        { "type": "null" }
+      ]
+    },
+    "require_identity": { "type": "boolean" },
+    "allowed_emails": {
+      "type": "array",
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": { "type": "string", "format": "email", "maxLength": 254 }
+    },
+    "allow_prompting": { "type": "boolean" },
+    "spend_cap_usd": { "type": "number", "minimum": 0, "maximum": 25 },
+    "use_count": { "type": "integer", "minimum": 0 },
+    "created_by": { "$ref": "../common.json#/$defs/actor_ref" },
+    "created_at": { "$ref": "../common.json#/$defs/time_http" },
+    "revoked_at": {
+      "anyOf": [
+        { "$ref": "../common.json#/$defs/time_http" },
+        { "type": "null" }
+      ]
+    },
+    "last_used_at": {
+      "anyOf": [
+        { "$ref": "../common.json#/$defs/time_http" },
+        { "type": "null" }
+      ]
+    }
+  },
+  "not": {
+    "required": ["token"]
+  },
+  "allOf": [
+    {
+      "$comment": "A window link names its window; a space link names none.",
+      "if": {
+        "properties": {
+          "scope": { "const": "window" }
+        },
+        "required": ["scope"]
+      },
+      "then": {
+        "required": ["window_id"],
+        "properties": {
+          "window_id": { "$ref": "../common.json#/$defs/uuid7" }
+        }
+      },
+      "else": {
+        "properties": {
+          "window_id": { "type": "null" }
+        }
+      }
+    },
+    {
+      "$comment": "A link that allows prompting carries a spend cap above 0 (M 311: 1 to 2,500 cents).",
+      "if": {
+        "properties": {
+          "allow_prompting": { "const": true }
+        },
+        "required": ["allow_prompting"]
+      },
+      "then": {
+        "required": ["spend_cap_usd"],
+        "properties": {
+          "spend_cap_usd": { "minimum": 0.01 }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "create": {
+      "$comment": "The body of POST /api/v1/fos/share/links. The server applies the K5.1 defaults to fields left out.",
+      "type": "object",
+      "required": ["space_id", "scope", "role"],
+      "properties": {
+        "space_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "window_id": {
+          "anyOf": [
+            { "$ref": "../common.json#/$defs/uuid7" },
+            { "type": "null" }
+          ]
+        },
+        "scope": {
+          "enum": ["space", "window"]
+        },
+        "role": { "$ref": "../common.json#/$defs/guest_role" },
+        "label": { "type": "string", "maxLength": 60 },
+        "max_guests": { "type": "integer", "minimum": 1, "maximum": 25 },
+        "expires_at": { "$ref": "../common.json#/$defs/time_http" },
+        "max_uses": {
+          "anyOf": [
+            { "type": "integer", "minimum": 1, "maximum": 1000000 },
+            { "type": "null" }
+          ]
+        },
+        "require_identity": { "type": "boolean" },
+        "allowed_emails": {
+          "type": "array",
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": { "type": "string", "format": "email", "maxLength": 254 }
+        },
+        "allow_prompting": { "type": "boolean" },
+        "spend_cap_usd": { "type": "number", "minimum": 0, "maximum": 25 }
+      },
+      "allOf": [
+        {
+          "$comment": "A window link names its window; a space link names none.",
+          "if": {
+            "properties": {
+              "scope": { "const": "window" }
+            },
+            "required": ["scope"]
+          },
+          "then": {
+            "required": ["window_id"],
+            "properties": {
+              "window_id": { "$ref": "../common.json#/$defs/uuid7" }
+            }
+          },
+          "else": {
+            "properties": {
+              "window_id": { "type": "null" }
+            }
+          }
+        },
+        {
+          "$comment": "A link that allows prompting carries a spend cap above 0 (M 311: 1 to 2,500 cents).",
+          "if": {
+            "properties": {
+              "allow_prompting": { "const": true }
+            },
+            "required": ["allow_prompting"]
+          },
+          "then": {
+            "required": ["spend_cap_usd"],
+            "properties": {
+              "spend_cap_usd": { "minimum": 0.01 }
+            }
+          }
+        }
+      ]
+    },
+    "created": {
+      "$comment": "The answer to a create: the link, plus its token and URL, shown this once.",
+      "type": "object",
+      "required": ["link", "token", "url"],
+      "properties": {
+        "link": { "$ref": "#" },
+        "token": { "$ref": "#/$defs/token" },
+        "url": { "type": "string", "maxLength": 2048, "pattern": "^https?://[^#\\s]+/s#fos_sh_[A-Za-z0-9_-]{43}$" }
+      }
+    },
+    "token": {
+      "$comment": "K5.2: fos_sh_ then 32 random bytes in base64url without padding. The server stores only its SHA-256.",
+      "type": "string",
+      "pattern": "^fos_sh_[A-Za-z0-9_-]{43}$"
+    }
+  }
+}

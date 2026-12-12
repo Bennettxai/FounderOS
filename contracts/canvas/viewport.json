@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/canvas/viewport.json",
+  "title": "K1 viewport",
+  "$comment": "K1 v1 (CP-C-7). Personal and never an op. Read and written with GET and PUT /api/v1/fos/canvas/{space_id}/viewport.",
+  "type": "object",
+  "required": ["space_id", "user_id", "x", "y", "zoom"],
+  "properties": {
+    "space_id": { "$ref": "../common.json#/$defs/uuid7" },
+    "user_id": { "$ref": "../common.json#/$defs/member_id" },
+    "x": { "$ref": "../common.json#/$defs/coord" },
+    "y": { "$ref": "../common.json#/$defs/coord" },
+    "zoom": { "type": "number", "minimum": 0.1, "maximum": 2 }
+  }
+}

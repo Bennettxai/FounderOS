@@ -1,0 +1,676 @@
+{
+  "run_id": "00000000-0000-0000-0000-000000000000",
+  "mode": "dry",
+  "source_sha256": "fixture",
+  "options": {
+    "media": "copy",
+    "only": [
+      "skills",
+      "styles",
+      "assets",
+      "rules",
+      "ideas",
+      "usage"
+    ],
+    "with": [
+      "edits"
+    ],
+    "prefer": "founderos",
+    "library": true
+  },
+  "started_at": "0001-01-01T00:00:00Z",
+  "finished_at": "0001-01-01T00:00:00Z",
+  "order": [
+    "skills",
+    "skill_versions",
+    "demo_edits",
+    "styles",
+    "demo_versions",
+    "style_versions",
+    "edits",
+    "versions",
+    "sources",
+    "rules",
+    "rule_events",
+    "assets",
+    "ideas",
+    "angle_runs",
+    "entries",
+    "notes",
+    "idea_edits",
+    "asset_uses",
+    "usage"
+  ],
+  "entities": {
+    "angle_runs": {
+      "new": 1,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {
+        "idea_not_imported": 1
+      },
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [],
+      "notes": []
+    },
+    "asset_uses": {
+      "new": 1,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {
+        "edit_not_imported": 1
+      },
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [],
+      "notes": []
+    },
+    "assets": {
+      "new": 5,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {
+        "missing_file": 1
+      },
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [
+        {
+          "row": "a2",
+          "field": "drive_path",
+          "code": "remapped",
+          "path": "08 Assets/SFX/whoosh.wav",
+          "tried": [
+            "07 Assets/SFX/whoosh.wav",
+            "08 Assets/SFX/whoosh.wav"
+          ]
+        },
+        {
+          "row": "a2",
+          "field": "preview",
+          "code": "missing_optional",
+          "path": "-",
+          "tried": [
+            "08 Assets/SFX/_previews/a2.png",
+            "08 Assets/SFX/_previews/a2.mp4",
+            "08 Assets/SFX/_previews/a2.jpg"
+          ]
+        },
+        {
+          "row": "a3",
+          "field": "preview",
+          "code": "missing_optional",
+          "path": "-",
+          "tried": [
+            "08 Assets/Overlays/_previews/a3.png",
+            "08 Assets/Overlays/_previews/a3.mp4",
+            "08 Assets/Overlays/_previews/a3.jpg"
+          ]
+        },
+        {
+          "row": "a4",
+          "field": "drive_path",
+          "code": "missing_file",
+          "path": "08 Assets/SFX/lost.wav",
+          "tried": [
+            "08 Assets/SFX/lost.wav"
+          ]
+        },
+        {
+          "row": "a5",
+          "field": "preview",
+          "code": "missing_optional",
+          "path": "-",
+          "tried": [
+            "08 Assets/Images/_previews/a5.png",
+            "08 Assets/Images/_previews/a5.mp4",
+            "08 Assets/Images/_previews/a5.jpg"
+          ]
+        },
+        {
+          "row": "a6",
+          "field": "preview",
+          "code": "missing_optional",
+          "path": "08 Assets/Fonts/_previews/a6.png",
+          "tried": [
+            "08 Assets/Fonts/_previews/a6.png"
+          ]
+        }
+      ],
+      "notes": [
+        "a1: size 999 in GladOS, 11 on disk; the disk wins"
+      ]
+    },
+    "demo_edits": {
+      "new": 2,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {},
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [],
+      "notes": []
+    },
+    "demo_versions": {
+      "new": 2,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {
+        "missing_file": 1
+      },
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [
+        {
+          "row": "demo-th@v1",
+          "field": "video_path",
+          "code": "found_by_convention",
+          "path": "01 Brands/Brody Automates/Styles/talking-head-reel/v1/demo.mp4",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/talking-head-reel/v1/demo.mp4"
+          ]
+        },
+        {
+          "row": "demo-th@v1",
+          "field": "poster_path",
+          "code": "found_by_convention",
+          "path": "01 Brands/Brody Automates/Styles/talking-head-reel/v1/poster.jpg",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/talking-head-reel/v1/poster.jpg"
+          ]
+        },
+        {
+          "row": "demo-thp@v1",
+          "field": "video_path",
+          "code": "missing_file",
+          "path": "01 Brands/Brody Automates/Styles/talking-head-punchy/v1/demo.mp4",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/talking-head-punchy/v1/demo.mp4",
+            "Styles/talking-head-punchy/v1/demo.mp4"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    "edits": {
+      "new": 3,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {},
+      "limits": [],
+      "enums": [],
+      "dropped": [
+        {
+          "row": "e-old",
+          "what": "video",
+          "reason": "FounderOS has no column for it (kept in the import map)"
+        },
+        {
+          "row": "e-posted",
+          "what": "video",
+          "reason": "FounderOS has no column for it (kept in the import map)"
+        },
+        {
+          "row": "e-reel",
+          "what": "brand",
+          "reason": "FounderOS has no column for it (kept in the import map)"
+        },
+        {
+          "row": "e-reel",
+          "what": "video",
+          "reason": "FounderOS has no column for it (kept in the import map)"
+        }
+      ],
+      "files": [],
+      "notes": [
+        "e-old: format was empty; short-form used"
+      ]
+    },
+    "entries": {
+      "new": 3,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {},
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [],
+      "notes": []
+    },
+    "idea_edits": {
+      "new": 1,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {},
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [],
+      "notes": []
+    },
+    "ideas": {
+      "new": 5,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {
+        "invalid": 1
+      },
+      "limits": [
+        {
+          "row": "2",
+          "field": "body",
+          "length": 9000,
+          "limit": 8000
+        }
+      ],
+      "enums": [
+        {
+          "row": "6",
+          "field": "type",
+          "value": "weird",
+          "used": "other"
+        }
+      ],
+      "dropped": [
+        {
+          "row": "*",
+          "what": "1 idea shoot links",
+          "reason": "shoots need the Footage import, which is out of scope"
+        },
+        {
+          "row": "1",
+          "what": "platform myspace",
+          "reason": "not one of FounderOS's six"
+        },
+        {
+          "row": "6",
+          "what": "shoot sh-1",
+          "reason": "shoots need the Footage import"
+        }
+      ],
+      "files": [],
+      "notes": []
+    },
+    "notes": {
+      "new": 3,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {},
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [],
+      "notes": [
+        "2: can't do without a reason; one was written",
+        "3: no version; v1 used"
+      ]
+    },
+    "rule_events": {
+      "new": 4,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {},
+      "limits": [],
+      "enums": [
+        {
+          "row": "3",
+          "field": "action",
+          "value": "shuffle",
+          "used": "edited"
+        }
+      ],
+      "dropped": [],
+      "files": [],
+      "notes": []
+    },
+    "rules": {
+      "new": 7,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {},
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [],
+      "notes": [
+        "4: has skill \"brody-dialogue-cut\", so it imports scoped to that skill",
+        "6: a check rule without its check (imported; FounderOS needs one before it runs)"
+      ]
+    },
+    "skill_versions": {
+      "new": 3,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {},
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [],
+      "notes": []
+    },
+    "skills": {
+      "new": 2,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {},
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [],
+      "notes": []
+    },
+    "sources": {
+      "new": 3,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {
+        "missing_file": 1
+      },
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [
+        {
+          "row": "1",
+          "field": "measures_path",
+          "code": "missing_optional",
+          "path": "07 Skill Training/talking-head-reel/sources/missing.measures.json",
+          "tried": [
+            "07 Skill Training/talking-head-reel/sources/missing.measures.json"
+          ]
+        },
+        {
+          "row": "3",
+          "field": "path",
+          "code": "missing_optional",
+          "path": "07 Skill Training/talking-head-reel/sources/gone.mp4",
+          "tried": [
+            "07 Skill Training/talking-head-reel/sources/gone.mp4"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    "style_versions": {
+      "new": 3,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {},
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [
+        {
+          "row": "talking-head-reel@v1",
+          "field": "poster",
+          "code": "found_by_convention",
+          "path": "01 Brands/Brody Automates/Styles/talking-head-reel/v1/poster.jpg",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/talking-head-reel/v1/poster.jpg"
+          ]
+        },
+        {
+          "row": "talking-head-reel@v1",
+          "field": "loop",
+          "code": "missing_optional",
+          "path": "-",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/talking-head-reel/v1/preview.mp4",
+            "Styles/talking-head-reel/v1/preview.mp4"
+          ]
+        },
+        {
+          "row": "talking-head-reel@v1",
+          "field": "picker",
+          "code": "missing_optional",
+          "path": "-",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/talking-head-reel/v1/picker.mp4",
+            "Styles/talking-head-reel/v1/picker.mp4"
+          ]
+        },
+        {
+          "row": "talking-head-reel@v2",
+          "field": "poster",
+          "code": "found_by_convention",
+          "path": "01 Brands/Brody Automates/Styles/talking-head-reel/v2/poster.jpg",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/talking-head-reel/v2/poster.jpg"
+          ]
+        },
+        {
+          "row": "talking-head-reel@v2",
+          "field": "loop",
+          "code": "found_by_convention",
+          "path": "01 Brands/Brody Automates/Styles/talking-head-reel/v2/preview.mp4",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/talking-head-reel/v2/preview.mp4"
+          ]
+        },
+        {
+          "row": "talking-head-reel@v2",
+          "field": "picker",
+          "code": "found_by_convention",
+          "path": "01 Brands/Brody Automates/Styles/talking-head-reel/v2/picker.mp4",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/talking-head-reel/v2/picker.mp4"
+          ]
+        },
+        {
+          "row": "talking-head-punchy@v1",
+          "field": "poster",
+          "code": "missing_optional",
+          "path": "-",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/talking-head-punchy/v1/poster.jpg",
+            "Styles/talking-head-punchy/v1/poster.jpg"
+          ]
+        },
+        {
+          "row": "talking-head-punchy@v1",
+          "field": "loop",
+          "code": "missing_optional",
+          "path": "-",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/talking-head-punchy/v1/preview.mp4",
+            "Styles/talking-head-punchy/v1/preview.mp4"
+          ]
+        },
+        {
+          "row": "talking-head-punchy@v1",
+          "field": "picker",
+          "code": "missing_optional",
+          "path": "-",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/talking-head-punchy/v1/picker.mp4",
+            "Styles/talking-head-punchy/v1/picker.mp4"
+          ]
+        }
+      ],
+      "notes": []
+    },
+    "styles": {
+      "new": 3,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {
+        "invalid": 1
+      },
+      "limits": [
+        {
+          "row": "long-name",
+          "field": "name",
+          "length": 70,
+          "limit": 60
+        }
+      ],
+      "enums": [
+        {
+          "row": "Bad Slug!",
+          "field": "id",
+          "value": "Bad Slug!"
+        }
+      ],
+      "dropped": [
+        {
+          "row": "talking-head-reel",
+          "what": "machine macbook",
+          "reason": "GladOS editors have no FounderOS worker; set to none"
+        },
+        {
+          "row": "vlog",
+          "what": "skill brody-vlog-edit",
+          "reason": "not in the skills mirror, so there's no version to pin"
+        }
+      ],
+      "files": [
+        {
+          "row": "long-name",
+          "field": "thumb_path",
+          "code": "missing_optional",
+          "path": "-",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/long-name/poster.jpg",
+            "Styles/long-name/poster.jpg"
+          ]
+        },
+        {
+          "row": "long-name",
+          "field": "preview_path",
+          "code": "missing_optional",
+          "path": "-",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/long-name/preview.mp4",
+            "Styles/long-name/preview.mp4"
+          ]
+        },
+        {
+          "row": "talking-head-punchy",
+          "field": "thumb_path",
+          "code": "missing_optional",
+          "path": "01 Brands/Brody Automates/Styles/talking-head-punchy/v1/poster.jpg",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/talking-head-punchy/v1/poster.jpg"
+          ]
+        },
+        {
+          "row": "talking-head-punchy",
+          "field": "preview_path",
+          "code": "missing_optional",
+          "path": "-",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/talking-head-punchy/preview.mp4",
+            "Styles/talking-head-punchy/preview.mp4"
+          ]
+        },
+        {
+          "row": "vlog",
+          "field": "thumb_path",
+          "code": "found_by_convention",
+          "path": "01 Brands/Brody Automates/Styles/vlog/poster.jpg",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/vlog/poster.jpg"
+          ]
+        },
+        {
+          "row": "vlog",
+          "field": "preview_path",
+          "code": "found_by_convention",
+          "path": "01 Brands/Brody Automates/Styles/vlog/preview.mp4",
+          "tried": [
+            "01 Brands/Brody Automates/Styles/vlog/preview.mp4"
+          ]
+        }
+      ],
+      "notes": [
+        "long-name: version 0 became 1 (FounderOS counts from 1)",
+        "vlog: version 0 became 1 (FounderOS counts from 1)"
+      ]
+    },
+    "usage": {
+      "new": 0,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {},
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [],
+      "notes": [
+        "The snapshot has no usage_daily table.",
+        "0 machines' usage history."
+      ]
+    },
+    "versions": {
+      "new": 1,
+      "update": 0,
+      "same": 0,
+      "conflict": 0,
+      "skipped": {
+        "missing_file": 1
+      },
+      "limits": [],
+      "enums": [],
+      "dropped": [],
+      "files": [
+        {
+          "row": "e-old@v1",
+          "field": "video_path",
+          "code": "missing_file",
+          "path": "04 Finals/Old/old-v1.mp4",
+          "reason": "no_drive_id"
+        }
+      ],
+      "notes": []
+    }
+  },
+  "media": {
+    "files_to_copy": 21,
+    "bytes_to_copy": 219,
+    "files_same": 0,
+    "files_to_link": 2,
+    "drive_ids_found": 2,
+    "drive_ids_missing": 1,
+    "copied": 0,
+    "bytes_copied": 0
+  },
+  "edits": {
+    "imported": 3,
+    "needs_you": 1,
+    "set_aside": 1,
+    "set_aside_older_than_days": 14
+  },
+  "missing_tables": [],
+  "plugins": {
+    "usage": "ran"
+  },
+  "blocking": [
+    "styles Bad Slug!: the slug doesn't fit FounderOS's ^[a-z0-9-]{1,48}$",
+    "styles long-name: name is 70 characters, over the 60 limit",
+    "ideas 2: body is 9000 characters, over the 8000 limit"
+  ]
+}

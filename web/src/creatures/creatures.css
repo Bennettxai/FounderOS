@@ -1,0 +1,68 @@
+/* Baked DOM creatures (spec/v3/workstreams/B-brain.md §6.9, B-48).
+   FounderOS code, one of run rule 5's exceptions: it draws only frames the
+   creature shader baked from tokens, and steps them with CSS, so no React
+   render happens per frame. Each state's cells run rightward in the atlas;
+   --crt-x0 is frame 0's x and --crt-cell one cell, both at the drawn size.
+   Frame 0 is the still pose: reduced motion, a held slot (past 40), an
+   off-screen creature and a hidden tab all show it. */
+
+.crt-sprite {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-position-x: var(--crt-x0);
+  pointer-events: none;
+}
+
+.crt[data-loop='on'] .crt-sprite {
+  animation-duration: var(--crt-ms, 4200ms);
+  animation-timing-function: step-end;
+  animation-iteration-count: infinite;
+  animation-delay: var(--crt-delay, 0ms);
+}
+.crt[data-loop='on'][data-state='idle'] .crt-sprite { animation-name: crt-idle; --crt-ms: 4200ms; }
+.crt[data-loop='on'][data-state='asleep'] .crt-sprite { animation-name: crt-even; --crt-ms: 7000ms; }
+.crt[data-loop='on'][data-state='talking'] .crt-sprite { animation-name: crt-even; --crt-ms: 600ms; }
+.crt[data-loop='on'][data-state='working'] .crt-sprite { animation-name: crt-even; --crt-ms: 1200ms; }
+.crt[data-loop='on'][data-state='needs_you'] .crt-sprite { animation-name: crt-hop; --crt-ms: 2400ms; }
+.crt[data-loop='on'][data-state='done'] .crt-sprite { animation-name: crt-once; --crt-ms: 240ms; animation-iteration-count: 1; animation-delay: 0ms; animation-fill-mode: forwards; }
+
+/* Idle: breathe in, blink (90 ms of 4.2 s), breathe out. */
+@keyframes crt-idle {
+  0% { background-position-x: var(--crt-x0); }
+  40% { background-position-x: calc(var(--crt-x0) - var(--crt-cell)); }
+  48% { background-position-x: calc(var(--crt-x0) - 2 * var(--crt-cell)); }
+  50% { background-position-x: calc(var(--crt-x0) - 3 * var(--crt-cell)); }
+  58% { background-position-x: var(--crt-x0); }
+}
+@keyframes crt-even {
+  0% { background-position-x: var(--crt-x0); }
+  25% { background-position-x: calc(var(--crt-x0) - var(--crt-cell)); }
+  50% { background-position-x: calc(var(--crt-x0) - 2 * var(--crt-cell)); }
+  75% { background-position-x: calc(var(--crt-x0) - 3 * var(--crt-cell)); }
+}
+/* Needs you: a 4 px hop (300 ms) every 2.4 s. */
+@keyframes crt-hop {
+  0% { background-position-x: var(--crt-x0); }
+  87.5% { background-position-x: calc(var(--crt-x0) - var(--crt-cell)); }
+  90.6% { background-position-x: calc(var(--crt-x0) - 2 * var(--crt-cell)); }
+  93.75% { background-position-x: calc(var(--crt-x0) - 3 * var(--crt-cell)); }
+  96.9% { background-position-x: var(--crt-x0); }
+}
+/* Done: one hop, then the deep ^^ at rest. */
+@keyframes crt-once {
+  0% { background-position-x: calc(var(--crt-x0) - var(--crt-cell)); }
+  33% { background-position-x: calc(var(--crt-x0) - 2 * var(--crt-cell)); }
+  66% { background-position-x: calc(var(--crt-x0) - 3 * var(--crt-cell)); }
+  100% { background-position-x: var(--crt-x0); }
+}
+
+:root[data-crt-hidden] .crt .crt-sprite,
+.crt[data-offscreen] .crt-sprite {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .crt .crt-sprite {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,795 @@
+# Platform routes (SPEC §6, X06 to X16). Owner: platform.
+paths:
+  /api/v1/fos/auth/desktop/exchange:
+    post:
+      tags:
+        - Platform
+      operationId: platformDesktopAuthExchange
+      summary: Trade a desktop sign-in code and its PKCE verifier for a session
+      description: >-
+        W01-SEC-05g. The packaged app starts Google sign-in with its own state and an S256 code_challenge
+        (GET /api/v1/auth/google?redirect=founderos://auth/callback&desktop_state=&code_challenge=&code_challenge_method=S256);
+        the callback returns founderos://auth/callback?code=&state= with a one-time code (60 s, stored hashed, bound to the
+        challenge). The app's main process posts the code with its verifier here and gets the session cookie. No
+        session, workspace header or CSRF header: JSON only, and the verifier is the proof. The code burns on first use;
+        every refusal (unknown, used, expired, wrong verifier, not JSON, a foreign browser origin) is the same 404.
+        Rate limited per IP.
+      x-action-class: write
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - code
+                - code_verifier
+              properties:
+                code:
+                  type: string
+                  pattern: '^[A-Za-z0-9_-]{43}$'
+                code_verifier:
+                  type: string
+                  pattern: '^[A-Za-z0-9._~-]{43,128}$'
+      responses:
+        '204':
+          description: Signed in; the response sets the session cookie
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          description: Too many attempts from this address
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/auth/mfa/verify:
+    post:
+      tags:
+        - Platform
+      operationId: platformMfaVerify
+      summary: Complete a sign-in challenge with a TOTP or recovery code (sets the session cookie)
+      description: >-
+        W01-SEC-06b. Sign-in (email, Google, the desktop exchange) for an account with a verified factor answers a
+        challenge instead of a session. Send it with a 6-digit TOTP code or an unused recovery code. A code works once
+        (each time step once, each recovery code once). 400 invalid_code for a wrong code on a live challenge; the
+        fifth wrong code burns the challenge. 404 challenge_expired once it is unknown, used, expired (5 minutes) or
+        burned: sign in again. Rate limited with the sign-in limits (429 with Retry-After).
+      x-action-class: write
+      security:
+        - csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - challenge
+                - code
+              properties:
+                challenge:
+                  type: string
+                code:
+                  type: string
+      responses:
+        '204':
+          description: Signed in; the response sets the session cookie
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          description: Too many attempts; Retry-After says when to try again
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/account/mfa:
+    get:
+      tags:
+        - Platform
+      operationId: platformMfaStatus
+      summary: The caller's MFA state
+      description: W01-SEC-06b. A session, no workspace. Never the secret.
+      x-action-class: read
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: The state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MFAStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/fos/account/mfa/totp:
+    post:
+      tags:
+        - Platform
+      operationId: platformMfaTotpBegin
+      summary: Start TOTP enrolment (the otpauth URI and setup key, shown once)
+      description: >-
+        W01-SEC-06b. Stores a new, unverified secret (sealed with TOKEN_ENCRYPTION_KEY and bound to the user) and
+        returns it once, as an otpauth:// URI and the base32 setup key. Nothing is on until a first code is confirmed.
+        409 mfa_enabled while a verified factor is on (remove it first).
+      x-action-class: write
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      responses:
+        '200':
+          description: The secret, once
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - otpauth_uri
+                  - secret
+                  - issuer
+                  - account
+                  - digits
+                  - period
+                properties:
+                  otpauth_uri:
+                    type: string
+                  secret:
+                    type: string
+                    description: Base32, no padding
+                  issuer:
+                    type: string
+                  account:
+                    type: string
+                  digits:
+                    type: integer
+                  period:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+    delete:
+      tags:
+        - Platform
+      operationId: platformMfaTotpRemove
+      summary: Turn MFA off (removes the factor and the recovery codes)
+      description: W01-SEC-06b, FreshAuth (06e). An owner or admin is sent back to set one up by mfa_required.
+      x-action-class: destroy
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      responses:
+        '204':
+          description: Removed
+        '401':
+          $ref: '#/components/responses/ReauthRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/account/mfa/totp/confirm:
+    post:
+      tags:
+        - Platform
+      operationId: platformMfaTotpConfirm
+      summary: Confirm enrolment with a first code; returns the ten recovery codes once
+      description: >-
+        W01-SEC-06b. A right code turns the factor on and makes this session fresh (06e). 400 invalid_code otherwise;
+        409 when no enrolment is pending.
+      x-action-class: write
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+      responses:
+        '200':
+          description: On, with the recovery codes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryCodes'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          description: Too many attempts; Retry-After says when to try again
+  /api/v1/fos/account/mfa/recovery-codes:
+    post:
+      tags:
+        - Platform
+      operationId: platformMfaRecoveryCodes
+      summary: Replace the recovery codes with ten new ones (shown once)
+      description: W01-SEC-06b, FreshAuth (06e). The old codes stop working.
+      x-action-class: write
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      responses:
+        '200':
+          description: The new codes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryCodes'
+        '401':
+          $ref: '#/components/responses/ReauthRequired'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/account/reauth:
+    post:
+      tags:
+        - Platform
+      operationId: platformReauth
+      summary: Confirm it's you (password, and a code when MFA is on) for the next 10 minutes
+      description: >-
+        W01-SEC-06e. Marks this session fresh for the FreshAuth routes (owner transfer, workspace delete, role changes,
+        connection secrets, exports, MFA removal). One 400 reauth_failed for any wrong part; 409 reauth_sign_in for a
+        Google-only account with no factor (sign out and in again instead). Rate limited.
+      x-action-class: write
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+                code:
+                  type: string
+      responses:
+        '204':
+          description: Fresh for 10 minutes
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          description: Too many attempts; Retry-After says when to try again
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/events:
+    get:
+      tags:
+        - Platform
+      operationId: fosEvents
+      summary: Workspace event stream (SSE)
+      description: |
+        One stream per tab (§6.5). The SSE `event` name is the topic; `id` is the fos_activity
+        row id. Browsers' EventSource can't send headers, so the workspace and resume point are
+        also accepted as query parameters (`workspace_id`, `last_event_id`), with the same
+        membership check; a header wins when both are present. A heartbeat comes every 15 s.
+        `reset` means a resume wasn't possible (unknown id, or more than 1,000 events behind):
+        refetch everything.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeaderOptional'
+        - $ref: '#/components/parameters/WorkspaceQuery'
+        - $ref: '#/components/parameters/LastEventIDHeader'
+        - $ref: '#/components/parameters/LastEventIDQuery'
+      x-sse-events:
+        - event: agents
+          schema:
+            $ref: '#/components/schemas/Event'
+        - event: threads
+          schema:
+            $ref: '#/components/schemas/Event'
+        - event: approvals
+          schema:
+            $ref: '#/components/schemas/Event'
+        - event: studio
+          schema:
+            $ref: '#/components/schemas/Event'
+        - event: compute
+          schema:
+            $ref: '#/components/schemas/Event'
+        - event: brain
+          description: >-
+            Brain changes. An Event with `type: brain.learned` (W06-20) carries `data` shaped as BrainLearnedEvent:
+            at most 20 newly learned items, newest first, and total_new.
+          schema:
+            $ref: '#/components/schemas/Event'
+        - event: skills
+          schema:
+            $ref: '#/components/schemas/Event'
+        - event: usage
+          schema:
+            $ref: '#/components/schemas/Event'
+        - event: connections
+          schema:
+            $ref: '#/components/schemas/Event'
+        - event: contentlab
+          schema:
+            $ref: '#/components/schemas/Event'
+        - event: funnel
+          schema:
+            $ref: '#/components/schemas/Event'
+        - event: settings
+          schema:
+            $ref: '#/components/schemas/Event'
+        - event: activity
+          schema:
+            $ref: '#/components/schemas/Event'
+        - event: canvas
+          schema:
+            $ref: '#/components/schemas/CanvasEvent'
+        - event: terminals
+          description: >-
+            2.2 T (K7, P-T-2, CR73): the terminals topic. Its one event type, terminal.status, says a terminal
+            session's status changed. Members only; the guest projection drops it.
+          schema:
+            $ref: '#/components/schemas/TerminalStatusEvent'
+        - event: heartbeat
+          schema:
+            $ref: '#/components/schemas/Heartbeat'
+        - event: reset
+          schema:
+            $ref: '#/components/schemas/StreamReset'
+      responses:
+        '200':
+          description: The event stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/approvals:
+    get:
+      tags:
+        - Approvals
+      operationId: fosListApprovals
+      summary: List approvals the viewer can decide, plus their own requests
+      description: Newest first. Pending rows past their expiry are marked expired before listing.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - pending
+              - approved
+              - rejected
+              - expired
+              - cancelled
+              - all
+            default: pending
+        - name: kind
+          in: query
+          schema:
+            type: string
+        - name: thread_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: subject_kind
+          in: query
+          schema:
+            type: string
+        - name: subject_id
+          in: query
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: A page of approvals
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/approvals/{id}:
+    get:
+      tags:
+        - Approvals
+      operationId: fosGetApproval
+      summary: One approval
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: The approval
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/approvals/{id}/approve:
+    post:
+      tags:
+        - Approvals
+      operationId: fosApproveApproval
+      summary: Approve and run the action exactly once
+      description: |
+        Needs the approval's `min_role`. The action runs once (in-flight lock plus write-once
+        `executed_at`); the response carries `executed_at`, `result` or `exec_error`. An expired
+        or already decided approval is a 409 with the row in `error.detail.approval`.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecideBody'
+      responses:
+        '200':
+          description: The approval after it ran
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/approvals/{id}/reject:
+    post:
+      tags:
+        - Approvals
+      operationId: fosRejectApproval
+      summary: Reject
+      description: >-
+        A reason is required only when the kind sets `reason_required` (deliverable reviews); a chat proposal declines
+        with no body.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecideBody'
+      responses:
+        '200':
+          description: The rejected approval
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/approvals/{id}/cancel:
+    post:
+      tags:
+        - Approvals
+      operationId: fosCancelApproval
+      summary: Withdraw a pending approval (its requester, or anyone who can decide it)
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecideBody'
+      responses:
+        '200':
+          description: The cancelled approval
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/media/{token}:
+    get:
+      tags:
+        - Media
+      operationId: fosGetMedia
+      summary: Stream media through a signed link
+      description: |
+        The token is a signed capability (HMAC with SECRET_KEY) for one object, valid at most
+        15 minutes, so the route needs no session or workspace header (a `<video>` element can
+        send neither). Supports a single byte range. HTML, SVG, XML and script content is served
+        as an attachment, never rendered.
+      x-action-class: read
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/MediaToken'
+        - name: Range
+          in: header
+          schema:
+            type: string
+            example: bytes=0-1048575
+      responses:
+        '200':
+          $ref: '#/components/responses/Media'
+        '206':
+          $ref: '#/components/responses/MediaPartial'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '416':
+          $ref: '#/components/responses/RangeNotSatisfiable'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+    head:
+      tags:
+        - Media
+      operationId: fosHeadMedia
+      summary: Media headers only
+      x-action-class: read
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/MediaToken'
+        - name: Range
+          in: header
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Headers for the whole object
+        '206':
+          description: Headers for the range
+        '403':
+          description: Expired or invalid link
+        '404':
+          description: No such object
+        '416':
+          description: Range outside the object
+  /api/v1/fos-worker/session:
+    get:
+      tags:
+        - Worker
+      operationId: fosWorkerSession
+      summary: Which workspace and role a machine token belongs to
+      x-action-class: read
+      security:
+        - machineToken: []
+      responses:
+        '200':
+          description: The machine's scope
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - workspace_id
+                  - machine_id
+                  - role
+                properties:
+                  workspace_id:
+                    type: string
+                    format: uuid
+                  machine_id:
+                    type: string
+                    format: uuid
+                  role:
+                    type: string
+                    example: studio_worker
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/v1/fos/system:
+    get:
+      tags:
+        - Platform
+      operationId: fosSystem
+      summary: Which fakes are on, the live spend guard, and each service's honest state
+      description: |
+        The shell shows a "Fakes on" badge whenever `fakes_on` is true (§6.13). Each service
+        reports one of the §6.7 states: `live` (verified just now), `key_saved` (present but not
+        verified, or a fake is answering in its place), `error` or `not_set_up`. A fake never
+        reports `live`. Checks are cached for 30 s; `?fresh=1` re-runs them.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: fresh
+          in: query
+          schema:
+            type: string
+            enum:
+              - '1'
+      responses:
+        '200':
+          description: The install's status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  schemas:
+    ServiceState:
+      type: string
+      description: The §6.7 connection state. Shown as Live, Key saved, Error, Not set up.
+      enum:
+        - live
+        - key_saved
+        - error
+        - not_set_up
+    ServiceHealth:
+      type: object
+      required:
+        - service
+        - label
+        - state
+        - fake
+        - checked_at
+      properties:
+        service:
+          type: string
+          example: oe
+        label:
+          type: string
+          example: OptimalEngine
+        state:
+          $ref: '#/components/schemas/ServiceState'
+        fake:
+          type: boolean
+          description: A Go fake answers in place of the real service (FOS_FAKES).
+        scenario:
+          type: string
+          enum:
+            - ok
+            - slow
+            - error
+            - not_configured
+          description: The fake's scenario, when `fake` is true.
+        detail:
+          type: string
+          description: One plain sentence on why the service is in this state.
+        setup:
+          type: string
+          description: The Set up href, when the state isn't live.
+          example: /connections#oe
+        checked_at:
+          type: string
+          format: date-time
+    LiveSpendStatus:
+      type: object
+      required:
+        - allowed
+        - cap_usd
+        - used_usd
+      properties:
+        allowed:
+          type: boolean
+          description: FOS_LIVE_SPEND_OK=1 and a cap above 0. When false only fakes may spend.
+        cap_usd:
+          type: number
+        used_usd:
+          type: number
+          description: Live spend counted by this server process.
+    SystemStatus:
+      type: object
+      required:
+        - fakes_on
+        - fakes
+        - live_spend
+        - services
+        - install_operator
+      properties:
+        fakes_on:
+          type: boolean
+        fakes:
+          type: array
+          items:
+            type: string
+            enum:
+              - llm
+              - miosa
+              - cintel
+              - zernio
+              - apify
+              - oe
+              - stripe
+              - worker
+              - drive
+        live_spend:
+          $ref: '#/components/schemas/LiveSpendStatus'
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceHealth'
+        install_operator:
+          type: boolean
+          description: Whether the caller is an owner of this workspace and the install operator (W01-SEC-12c), the check the MIOSA import makes. The web shows Import only when it is true.

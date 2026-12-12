@@ -1,0 +1,205 @@
+#!/usr/bin/env bash
+# canopy-verify (W13-21, W13-22, W13-26): checks the vendored Canopy, and
+# optionally a running one.
+#
+# Static checks (always):
+#   - services/canopy/UPSTREAM names the pinned commit (40 hex characters,
+#     the SHA below) and Apache-2.0
+#   - LICENSE, NOTICE and upstream's NOTICE.md are present, and LICENSE is the
+#     Apache License 2.0
+#   - every file PATCHES.md lists under a patch exists and carries that
+#     patch's "FounderOS patch (x)" marker
+#   - no hardcoded backend address (localhost:9190, 127.0.0.1:9190) in the
+#     SPA source, nor in its build when one exists (desktop/build)
+#
+# Live checks:
+#   --live <canopy base>   e.g. http://127.0.0.1:9190. Bound to loopback only
+#                          (every listener on its port is 127.0.0.1 or ::1, and
+#                          this Mac's LAN address refuses), 401 without the
+#                          secret and with a wrong one, the socket refuses an
+#                          upgrade without it, and /api/v1/health answers 200
+#                          with CANOPY_SHARED_SECRET (from the environment, or
+#                          .env.fos at the repo root). The secret is never
+#                          printed.
+#   --proxy <go base>      e.g. http://127.0.0.1:8801. A request with no
+#                          FounderOS session gets 401 at /canopy/api/v1/health
+#                          (never Canopy's answer). With CANOPY_VERIFY_COOKIE
+#                          (a Cookie header for a signed-in operator) and the
+#                          operator secret (FOS_OPERATOR_SECRET or
+#                          .run/operator-secret), the same path answers 200
+#                          through the proxy.
+#
+# Usage: scripts/fos/canopy-verify [--live URL] [--proxy URL] [--no-build]
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+CANOPY="$ROOT/services/canopy"
+PINNED_SHA=dfc4ec5fd495e2875b2d89be18a1d389b01ca4f0
+LIVE=""
+PROXY=""
+CHECK_BUILD=1
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --live) LIVE="${2:?--live needs a URL}"; shift 2 ;;
+        --proxy) PROXY="${2:?--proxy needs a URL}"; shift 2 ;;
+        --no-build) CHECK_BUILD=0; shift ;;
+        -h|--help) sed -n '2,32p' "$0"; exit 0 ;;
+        *) echo "canopy-verify: unknown option $1" >&2; exit 2 ;;
+    esac
+done
+
+FAILS=0
+ok() { echo "ok    $*"; }
+bad() { echo "FAIL  $*"; FAILS=$((FAILS + 1)); }
+note() { echo "note  $*"; }
+
+# ---- static ----
+[ -d "$CANOPY" ] || { echo "FAIL  services/canopy is missing"; exit 1; }
+
+up_val() { grep -E "^$1=" "$CANOPY/UPSTREAM" 2>/dev/null | tail -1 | cut -d= -f2-; }
+sha=$(up_val sha)
+if [[ "$sha" =~ ^[0-9a-f]{40}$ ]] && [ "$sha" = "$PINNED_SHA" ]; then
+    ok "UPSTREAM pins $sha"
+else
+    bad "UPSTREAM sha is '${sha:-missing}', want $PINNED_SHA"
+fi
+[ "$(up_val licence)" = "Apache-2.0" ] && ok "UPSTREAM licence Apache-2.0" || bad "UPSTREAM licence is not Apache-2.0"
+
+for f in LICENSE NOTICE NOTICE.md PATCHES.md; do
+    [ -s "$CANOPY/$f" ] && ok "$f present" || bad "$f missing"
+done
+grep -q "Apache License" "$CANOPY/LICENSE" 2>/dev/null && grep -q "Version 2.0" "$CANOPY/LICENSE" &&
+    ok "LICENSE is the Apache License 2.0" || bad "LICENSE is not the Apache License 2.0"
+
+# PATCHES.md: "## Patch (x): ..." headings, then "- `path`" lines.
+patch=""
+listed=0
+while IFS= read -r line; do
+    if [[ "$line" =~ ^##\ Patch\ \(([a-z])\) ]]; then
+        patch="${BASH_REMATCH[1]}"
+        continue
+    fi
+    if [ -n "$patch" ] && [[ "$line" =~ ^-\ \`([^\`]+)\`$ ]]; then
+        f="${BASH_REMATCH[1]}"
+        listed=$((listed + 1))
+        if [ ! -f "$CANOPY/$f" ]; then
+            bad "patch ($patch): $f is missing"
+        elif grep -q "FounderOS patch ($patch)" "$CANOPY/$f"; then
+            :
+        else
+            bad "patch ($patch): $f has no 'FounderOS patch ($patch)' marker"
+        fi
+    fi
+done < "$CANOPY/PATCHES.md"
+for p in a b c d e; do
+    grep -q "^## Patch ($p)" "$CANOPY/PATCHES.md" || bad "PATCHES.md has no patch ($p)"
+done
+[ "$listed" -gt 0 ] && ok "PATCHES.md: $listed patched files, each with its marker" || bad "PATCHES.md lists no files"
+# Patch (e): no permission-bypass flag anywhere in the vendored tree (master rule 7).
+# Built from parts so this file doesn't match its own check (or x30_policy_test's).
+bypass_re="--dangerously-""skip-permissions|--dangerously-""bypass-approvals|danger-""full-access|bypass""Permissions|dangerously""SkipPermissions"
+if git -C "$ROOT" ls-files -z services/canopy | (cd "$ROOT" && xargs -0 grep -lE -- "$bypass_re" 2>/dev/null) | grep -q .; then
+    bad "patch (e): a permission-bypass flag is back in services/canopy"
+else
+    ok "patch (e): no permission-bypass flag in services/canopy"
+fi
+
+# Patch (b) and (c) content, not just markers.
+grep -q "Plug.Crypto.secure_compare" "$CANOPY/backend/lib/canopy_web/plugs/require_shared_secret.ex" 2>/dev/null &&
+    ok "patch (b): constant-time compare" || bad "patch (b): RequireSharedSecret doesn't use Plug.Crypto.secure_compare"
+grep -q "plug CanopyWeb.Plugs.RequireSharedSecret" "$CANOPY/backend/lib/canopy_web/endpoint.ex" 2>/dev/null &&
+    ok "patch (b): plug installed in the endpoint" || bad "patch (b): plug not installed in CanopyWeb.Endpoint"
+if grep -Eq "check_origin:[[:space:]]*false" "$CANOPY/backend/config/dev.exs"; then
+    bad "patch (c): config/dev.exs still sets check_origin: false"
+else
+    ok "patch (c): dev checks origins"
+fi
+grep -q "paths: { base: basePath }" "$CANOPY/desktop/svelte.config.js" &&
+    ok "patch (a): paths.base set" || bad "patch (a): svelte.config.js sets no paths.base"
+
+# Test files name the forbidden address to look for it, so they are skipped.
+hard=$(grep -rlE --exclude="*.test.ts" "localhost:9190|127\.0\.0\.1:9190" "$CANOPY/desktop/src" 2>/dev/null || true)
+[ -z "$hard" ] && ok "SPA source: no hardcoded backend address" || bad "SPA source still hardcodes the backend: $hard"
+if [ "$CHECK_BUILD" = 1 ]; then
+    if [ -f "$CANOPY/desktop/build/index.html" ]; then
+        hard=$(grep -rlE "localhost:9190|127\.0\.0\.1:9190" "$CANOPY/desktop/build" 2>/dev/null || true)
+        [ -z "$hard" ] && ok "SPA build: no hardcoded backend address" || bad "SPA build hardcodes the backend: $hard"
+        grep -q '"/canopy/_app/' "$CANOPY/desktop/build/index.html" &&
+            ok "SPA build: assets under /canopy/" || bad "SPA build: index.html doesn't load /canopy/_app/"
+    else
+        note "no SPA build at services/canopy/desktop/build (pnpm --dir services/canopy/desktop build)"
+    fi
+fi
+
+# ---- live ----
+secret_value() {
+    if [ -n "${CANOPY_SHARED_SECRET:-}" ]; then printf '%s' "$CANOPY_SHARED_SECRET"; return; fi
+    if [ -f "$ROOT/.env.fos" ]; then
+        grep -E '^CANOPY_SHARED_SECRET=' "$ROOT/.env.fos" | tail -1 | cut -d= -f2- | tr -d '\r"'"'"
+    fi
+}
+code() { curl -s -o /dev/null -m 5 -w '%{http_code}' "$@" || true; }
+
+if [ -n "$LIVE" ]; then
+    LIVE="${LIVE%/}"
+    hostport="${LIVE#*://}"; hostport="${hostport%%/*}"
+    port="${hostport##*:}"
+    if [[ "$port" =~ ^[0-9]+$ ]] && command -v lsof >/dev/null; then
+        addrs=$(lsof -nP -iTCP:"$port" -sTCP:LISTEN 2>/dev/null | awk 'NR>1 {print $9}' | sort -u)
+        if [ -z "$addrs" ]; then
+            bad "live: nothing listens on port $port"
+        elif echo "$addrs" | grep -Evq '^(127\.0\.0\.1|\[::1\]):'; then
+            bad "live: port $port listens beyond loopback: $(echo $addrs)"
+        else
+            ok "live: bound to loopback only ($(echo $addrs))"
+        fi
+        lan=$(ipconfig getifaddr en0 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}' || true)
+        if [ -n "$lan" ]; then
+            c=$(code "http://$lan:$port/api/v1/health")
+            [ "$c" = 000 ] && ok "live: the LAN address $lan refuses" || bad "live: the LAN address $lan answered $c"
+        fi
+    else
+        note "live: can't read the listening addresses (no port in $LIVE or no lsof)"
+    fi
+    c=$(code "$LIVE/api/v1/health")
+    [ "$c" = 401 ] && ok "live: 401 without the secret" || bad "live: $c without the secret, want 401"
+    c=$(code -H 'x-canopy-secret: not-the-secret' "$LIVE/api/v1/health")
+    [ "$c" = 401 ] && ok "live: 401 with a wrong secret" || bad "live: $c with a wrong secret, want 401"
+    c=$(code -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
+        -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "$LIVE/socket/websocket?vsn=2.0.0")
+    [ "$c" != 101 ] && ok "live: the socket refuses an upgrade without the secret ($c)" || bad "live: the socket upgraded without the secret"
+    s=$(secret_value)
+    if [ -n "$s" ]; then
+        c=$(curl -s -o /dev/null -m 5 -w '%{http_code}' -K - "$LIVE/api/v1/health" <<<"header = \"x-canopy-secret: $s\"" || true)
+        [ "$c" = 200 ] && ok "live: healthy with the secret" || bad "live: $c with the secret, want 200"
+    else
+        note "live: no CANOPY_SHARED_SECRET (environment or .env.fos), so the healthy check was skipped"
+    fi
+fi
+
+if [ -n "$PROXY" ]; then
+    PROXY="${PROXY%/}"
+    c=$(code "$PROXY/canopy/api/v1/health")
+    [ "$c" = 401 ] && ok "proxy: 401 without a FounderOS session" || bad "proxy: $c without a session, want 401"
+    op="${FOS_OPERATOR_SECRET:-}"
+    [ -z "$op" ] && [ -r "$ROOT/.run/operator-secret" ] && op=$(cat "$ROOT/.run/operator-secret")
+    if [ -n "${CANOPY_VERIFY_COOKIE:-}" ] && [ -n "$op" ]; then
+        origin="${PROXY}"
+        c=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -K - "$PROXY/canopy/api/v1/health" <<EOF || true
+header = "Cookie: $CANOPY_VERIFY_COOKIE"
+header = "X-FOS-Operator: $op"
+header = "Origin: $origin"
+header = "Sec-Fetch-Site: same-origin"
+EOF
+)
+        [ "$c" = 200 ] && ok "proxy: healthy through /canopy for the operator" || bad "proxy: $c through /canopy for the operator, want 200"
+    else
+        note "proxy: set CANOPY_VERIFY_COOKIE and the operator secret for the healthy-through-the-proxy check"
+    fi
+fi
+
+if [ "$FAILS" -gt 0 ]; then
+    echo "canopy-verify: $FAILS check(s) failed"
+    exit 1
+fi
+echo "canopy-verify: all checks passed"

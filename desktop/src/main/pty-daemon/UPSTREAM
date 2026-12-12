@@ -1,0 +1,11 @@
+# The PTY daemon, ported for FounderOS 2.2 (T-01, D46). Read by T-51's notices test.
+repo=https://github.com/ParadevAI/Paradev
+sha=0d1dedacf7b6bb03b37b7a34ee093bf7a2f2d701
+commit_date=2026-12-10
+fetched=2026-12-11
+licence=MIT
+copyright=Copyright (c) 2025-2026 Superset Inc.
+path=packages/pty-daemon/src
+how=git clone https://github.com/ParadevAI/Paradev, git checkout 0d1dedac, files read one by one and ported by hand (no .git, no build files)
+ported=protocol/messages.ts protocol/framing.ts protocol/version.ts protocol/handoff.ts SessionStore/SessionStore.ts SessionStore/snapshot.ts Pty/Pty.ts process-tree.ts handlers.ts Server.ts main.ts
+not_ported=TerminalModes/ SessionStore/TerminalColors/ trustd-probe.ts (FounderOS keeps the screen in a headless xterm instead; colors messages are accepted and ignored)

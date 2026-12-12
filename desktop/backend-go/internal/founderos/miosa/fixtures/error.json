@@ -1,0 +1,12 @@
+{
+  "_fixture": {
+    "source": "research/05-services.md \u00a73 (@miosa/sdk 2.0.6 types and GladOS GP/lib/compute, read 2026-11-22)",
+    "verified": false,
+    "note": "SDK errors.ts surfaces a code, a message and a request id; the exact envelope is not verified."
+  },
+  "error": {
+    "code": "insufficient_credits",
+    "message": "Not enough credits."
+  },
+  "request_id": "req_fake"
+}

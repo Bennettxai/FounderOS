@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+// no-raw-setup-href (spec/modules/M10-connections.md §5.6, M10-U05): every Set up
+// link is built by setupHrefFor / <SetupLink> from web/src/modules/connections/public.ts.
+// Fails on a "/connections#" or a quoted "/connections" literal (as a whole string, or
+// followed by ? or #) anywhere in web/src outside web/src/modules/connections/, the
+// /connections route files, the sidebar's own entry (src/app/nav.ts) and generated files.
+// Usage: scripts/fos/no-raw-setup-href [paths...]
+import { readFileSync } from 'node:fs';
+import { WEB, findAll, libraryFiles, posix, rel, rootsFromArgs, walk } from './_scan.mjs';
+
+const RAW = /\/connections#|(["'`])\/connections(?:\1|[?#])/g;
+const src = posix(WEB) + '/src/';
+const OWNED = [src + 'modules/connections/', src + 'app/routes/connections/'];
+const ALLOWED = new Set([src + 'app/nav.ts']); // the sidebar item, not a Set up link
+const GENERATED = [/\/src\/api\/schema\.d\.ts$/, /\.gen\.ts$/];
+
+const lib = libraryFiles();
+const exempt = (f) => {
+  const p = posix(f);
+  return lib.has(f) || p.startsWith(src + 'components/ui/') || OWNED.some((o) => p.startsWith(o)) || ALLOWED.has(p) || GENERATED.some((g) => g.test(p));
+};
+
+const files = walk(rootsFromArgs(process.argv.slice(2))).filter((f) => !exempt(f));
+let bad = 0;
+for (const f of files) {
+  for (const h of findAll(readFileSync(f, 'utf8'), RAW)) {
+    bad++;
+    console.error(`${rel(f)}:${h.line}:${h.col}  raw Set up href ${JSON.stringify(h.match)}: use setupHrefFor or <SetupLink> from @/modules/connections/public`);
+  }
+}
+if (bad) {
+  console.error(`no-raw-setup-href: ${bad} raw /connections link${bad === 1 ? '' : 's'} found`);
+  process.exit(1);
+}
+console.log(`no-raw-setup-href: ok (${files.length} files)`);

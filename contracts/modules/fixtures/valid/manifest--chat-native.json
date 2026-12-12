@@ -1,0 +1,23 @@
+{
+  "id": "chat",
+  "name": "Chat",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "message-square",
+  "routes": [
+    { "path": "/chat", "title": "Chat" }
+  ],
+  "windows": [
+    {
+      "kind": "agent_chat",
+      "page": "chat",
+      "title": "Chat",
+      "default": { "w": 440, "h": 600 },
+      "shareable": true,
+      "guest_edit": ["send"]
+    }
+  ],
+  "permissions": ["read:chat", "write:chat"],
+  "data": ["chat"],
+  "available": "yes"
+}

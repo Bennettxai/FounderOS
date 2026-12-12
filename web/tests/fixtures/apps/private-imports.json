@@ -1,0 +1,15 @@
+{
+  "$comment": "P-23 (P-apps.md §4.3, D53): every public file that imports a private path (the private_paths of the Studio and Content Lab manifests). The list may shrink and never grow, so the later publish step has an honest map of what breaks. Measured 2026-12-11: 9 Go files (the spec's list of 8 was stale: components.go and links/ no longer import Studio or Content Lab; burn and cmd/fos-import-glados do) and 1 web file, the route tree the router plugin generates (it drops private routes itself once their files are gone).",
+  "files": [
+    "desktop/backend-go/cmd/fos-import-glados/main.go",
+    "desktop/backend-go/internal/founderos/burn/import.go",
+    "desktop/backend-go/internal/founderos/burn/import_test.go",
+    "desktop/backend-go/internal/founderos/burn/service.go",
+    "desktop/backend-go/internal/founderos/demo/render_test.go",
+    "desktop/backend-go/internal/founderos/demo/seeders.go",
+    "desktop/backend-go/internal/founderos/founderos.go",
+    "desktop/backend-go/internal/founderos/home/providers.go",
+    "desktop/backend-go/internal/founderos/phone/glance.go",
+    "web/src/app/routeTree.gen.ts"
+  ]
+}

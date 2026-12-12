@@ -1,0 +1,8 @@
+{
+  "manifest--user-module-available.json": { "rule": "K8 (D52): user modules are reserved in 2.2", "path": "/available" },
+  "manifest--unshareable-guest-edit.json": { "rule": "K8: a page that isn't shareable grants a guest nothing", "path": "/windows/1/guest_edit" },
+  "manifest--permission-shape.json": { "rule": "K8: permissions are read:<area>, write:<area> or net:<origin>", "path": "/permissions/0" },
+  "manifest--window-kind.json": { "rule": "K8: windows[].kind is module or a K2 kind", "path": "/windows/0/kind" },
+  "manifest--no-routes.json": { "rule": "K8: routes is required (empty for a launcher)", "path": "" },
+  "manifest.list--major-2.json": { "rule": "K8: the list is v1.x", "path": "/v" }
+}

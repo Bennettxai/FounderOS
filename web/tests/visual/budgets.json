@@ -1,0 +1,100 @@
+{
+  "about": "Per-route budgets (W03 \u00a75.4). Defaults apply to every route; a route entry overrides one value and says who named it. Changes go in the gate's BUILD-LOG.md row.",
+  "defaults": {
+    "frostedAtRest": 3,
+    "checkerboardFrames": 8,
+    "idleFrames": 1
+  },
+  "routes": {
+    "/brain": {
+      "frostedAtRest": 6,
+      "by": "W06 \u00a75 and CR14: the ask pill and the OE chip over the stage (the orb's face is the kit orb's, L-W06-1), the top bar, the sidebar and the docked pill; the chat dock's bar stands down while the stage is on screen. Allowed surfaces (CR14's overlays): the orb, the ask pill and its docked copy, the OE chip, the hover chip and the detail card; the section cards drop theirs",
+      "frostAllowed": [
+        "[data-kg-part=orb]",
+        "[data-kg-part=pill]",
+        "[data-kg-part=docked]",
+        "[data-kg-part=chip]",
+        "[data-kg-part=hover]",
+        "[data-kg-part=card]"
+      ]
+    },
+    "/brain/files": {
+      "frostedAtRest": 6,
+      "frostAllowed": [
+        "[data-kg-part=orb]",
+        "[data-kg-part=pill]",
+        "[data-kg-part=docked]",
+        "[data-kg-part=chip]",
+        "[data-kg-part=hover]",
+        "[data-kg-part=card]"
+      ],
+      "by": "W06-24: the Brain page itself, opened at its Files or Ask section, so /brain's budget and surfaces (CR14)"
+    },
+    "/brain/ask": {
+      "frostedAtRest": 6,
+      "frostAllowed": [
+        "[data-kg-part=orb]",
+        "[data-kg-part=pill]",
+        "[data-kg-part=docked]",
+        "[data-kg-part=chip]",
+        "[data-kg-part=hover]",
+        "[data-kg-part=card]"
+      ],
+      "by": "W06-24: the Brain page itself, opened at its Files or Ask section, so /brain's budget and surfaces (CR14)"
+    }
+  },
+  "stages": {
+    "about": "Routes whose named stage may draw idle frames (CR12, W03 \u00a75.4): every idle frame's damage must lie inside the stage's box plus 2 px, or (CR24) inside the union of that box and each frosted chrome box whose blur reach (3 sigma) overlaps it, whose own pixels must not change; whole-viewport damage outside that union fails (probes/idle.ts). Each workstream names its stage element when it lands; none exists in P1.",
+    "/brain": {
+      "selector": "[data-testid=kg-stage]",
+      "by": "CR12: the Brain graph (W06's engine stage, P2)"
+    },
+    "/skills": {
+      "selector": "[data-testid=skills-tree-card]",
+      "by": "CR12: the Skills tree card (W07's engine stage, P3)"
+    },
+    "/lab": {
+      "selector": "[data-testid=network-card]",
+      "by": "CR12, CR8: the Content Lab creator network card (W10-04), drawn by W06's engine until the kit's network-3d lands; it turns about once a minute and stops when paused, offscreen or hidden"
+    },
+    "/work": {
+      "selector": "[data-canvas-stage]",
+      "by": "C-88, 2.1 CR12: Work's canvas stage (the plane, its windows and their iframes); CR24: the frosted chrome beside it joins the allowance"
+    },
+    "/work/$spaceId": {
+      "selector": "[data-canvas-stage]",
+      "by": "C-88: the same stage, on a space opened by id"
+    }
+  },
+  "motion": {
+    "about": "Compositor gates (W03 \u00a75.3), headless, 1400 x 900 at scale 2. Gate on counts; milliseconds are reported. Provisional rows become measured x 1.25 after the first P1 run with W03-01 in, never looser.",
+    "connectionsScroll": {
+      "passesPerFrame": 4.9,
+      "dropped": 7,
+      "rafMedianMs": 16.8
+    },
+    "homeScroll": {
+      "passesPerFrame": 4.7,
+      "dropped": 18
+    },
+    "connectionsResize": {
+      "passesPerFrame": 5.3,
+      "dropped": 75
+    },
+    "connectionsHover": {
+      "passesPerFrame": 4.0,
+      "dropped": 2,
+      "provisional": true
+    },
+    "connectionsSheet": {
+      "passesPerFrame": 5.0,
+      "dropped": 11,
+      "provisional": true
+    }
+  },
+  "resize": {
+    "about": "Every route's resize pass (W03-18) uses the Connections resize row until a route has its own.",
+    "passesPerFrame": 5.3,
+    "dropped": 75
+  }
+}

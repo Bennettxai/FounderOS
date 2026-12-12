@@ -1,0 +1,10 @@
+{
+  "_note": "The ported footage vocabulary (spec/modules/M02-studio.md §4 186) minus person. The activity list stands in for the footage spec §4's 21 values, which this build could not read; replace it when that spec is at hand.",
+  "time_of_day": ["sunrise", "morning", "midday", "afternoon", "golden hour", "sunset", "blue hour", "night"],
+  "setting": ["indoor", "outdoor", "vehicle", "on water", "underwater", "aerial"],
+  "activity": ["walking", "running", "driving", "cycling", "flying", "swimming", "surfing", "hiking", "eating", "drinking", "cooking", "working", "talking", "presenting", "filming", "shopping", "partying", "relaxing", "training", "travelling", "playing"],
+  "shot_type": ["drone", "wide", "medium", "close-up", "selfie", "POV", "timelapse", "slow motion", "talking head", "screen recording", "establishing"],
+  "energy": ["calm", "upbeat", "hype"],
+  "quality": ["good", "blurry", "shaky", "over/underexposed", "unusable"],
+  "kind": ["raw", "B-roll", "graded", "final", "screen recording"]
+}

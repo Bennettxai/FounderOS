@@ -1,0 +1,16 @@
+{
+  "timeline--end-before-start.json": { "rule": "K9: an item ends at or after its start", "path": "/tracks/0/items/0", "keyword": "x-fos-lte" },
+  "timeline--word-t1-before-t0.json": { "rule": "K9: a word ends at or after its start (t1 >= t0)", "path": "/words/1", "keyword": "x-fos-lte" },
+  "timeline--unknown-track-kind.json": { "rule": "K9: track kinds are camera, object, screen, label, voice, music, sfx, caption, segment and clip", "path": "/tracks/2/kind" },
+  "timeline--5001-items.json": { "rule": "V-08: at most 5,000 items across all tracks", "path": "", "keyword": "x-fos-maxTotal" },
+  "timeline--source-pointer-and-line.json": { "rule": "K9: source is {file, pointer} or {file, line}, not both", "path": "/tracks/0/items/0/source" },
+  "timeline--anchor-words-reversed.json": { "rule": "K9: a word anchor runs i0 to i1, with i0 <= i1", "path": "/tracks/1/items/0/anchor", "keyword": "x-fos-lte" },
+  "timeline--version-2.json": { "rule": "K9 is v1", "path": "/v" },
+  "edit-op--empty-range.json": { "rule": "K9 and V 342: from_ms < to_ms", "path": "/range", "keyword": "x-fos-lt" },
+  "edit-op--args-over-2kb.json": { "rule": "V 342: args are at most 2 KB", "path": "/args", "keyword": "x-fos-maxBytes" },
+  "edit-op--status-fixing.json": { "rule": "K9: op status is open, sent, applied or cant_do", "path": "/status" },
+  "edit-op--range-seconds.json": { "rule": "K9 Units (CP-V-2): op ranges are integer milliseconds", "path": "/range/from_ms" },
+  "edit-op.conflict--no-clashes.json": { "rule": "K9: a 409 names the clashing op ids", "path": "/clashing_op_ids" },
+  "edit-op.conflict--wrong-code.json": { "rule": "K9: a clash answers conflict", "path": "/error/code" },
+  "edit-op.snap--effect-unknown.json": { "rule": "K9 (CR70): effects are removed, shortened or anchor_lost", "path": "/affects/0/effect" }
+}

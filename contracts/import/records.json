@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/import/records.json",
+  "title": "K10 import records",
+  "$comment": "K10 v1. The importer is local-only (T), but its records are portable. Never present and never accepted [sec]: env values; tokens, cookies, emails or account data; proxy URLs or SSH targets; anything read from a file on T's never-read list. So every record is closed (no field outside this schema), and every free string refuses emails, NAME=value assignments, URLs and known token shapes. A git remote is https without credentials; an SSH remote is left out. A preset carrying a permission-bypass flag is skipped with bypass_flag. Re-import is idempotent on (machine_id, source, source_id).",
+  "anyOf": [
+    { "$ref": "#/$defs/project" },
+    { "$ref": "#/$defs/workspace" },
+    { "$ref": "#/$defs/preset" },
+    { "$ref": "#/$defs/preview" }
+  ],
+  "$defs": {
+    "safe_string": {
+      "type": "string",
+      "not": {
+        "anyOf": [
+          { "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}" },
+          { "pattern": "^[A-Za-z_][A-Za-z0-9_]*=" },
+          { "pattern": "[A-Za-z][A-Za-z0-9+.-]*://" },
+          {
+            "pattern": "(sk-[A-Za-z0-9_-]{8,}|sk_(live|test)_|gh[pousr]_[A-Za-z0-9]{8,}|github_pat_|xox[abprs]-|AKIA[0-9A-Z]{12}|fos_sh_|[Bb]earer\\s|eyJ[A-Za-z0-9_-]{10,}\\.)"
+          }
+        ]
+      }
+    },
+    "path": {
+      "$comment": "An absolute path on the importing machine. Never shown to a guest or another machine.",
+      "allOf": [
+        { "$ref": "#/$defs/safe_string" }
+      ],
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(/|[A-Za-z]:\\\\)"
+    },
+    "source": {
+      "enum": ["paradev-v2", "paradev-v1", "orca", "detector", "disk"]
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "machine_id", "source", "source_id", "name", "repo_path"],
+      "properties": {
+        "id": { "$ref": "../common.json#/$defs/uuid7" },
+        "machine_id": { "$ref": "../common.json#/$defs/uuid" },
+        "source": {
+          "enum": ["paradev-v2", "paradev-v1", "orca", "detector", "disk"]
+        },
+        "source_id": { "$ref": "#/$defs/safe_string", "maxLength": 256 },
+        "tool": {
+          "$comment": "Detector records name the tool they came from (P-T-1).",
+          "allOf": [
+            { "$ref": "#/$defs/safe_string", "maxLength": 64 }
+          ],
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+        },
+        "name": { "$ref": "#/$defs/safe_string", "maxLength": 200 },
+        "color": {
+          "allOf": [
+            { "$ref": "#/$defs/safe_string", "maxLength": 32 }
+          ],
+          "pattern": "^#?[A-Za-z0-9]{1,31}$"
+        },
+        "repo_path": { "$ref": "#/$defs/path" },
+        "remote_url": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?/[^\\s@?#]*$"
+        },
+        "default_branch": { "$ref": "#/$defs/safe_string", "maxLength": 255 }
+      }
+    },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "project_id", "source", "source_id", "kind", "path", "archived"],
+      "properties": {
+        "id": { "$ref": "../common.json#/$defs/uuid7" },
+        "project_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "source": {
+          "enum": ["paradev-v2", "paradev-v1", "orca", "detector", "disk"]
+        },
+        "source_id": { "$ref": "#/$defs/safe_string", "maxLength": 256 },
+        "kind": {
+          "enum": ["worktree", "session", "local"]
+        },
+        "path": { "$ref": "#/$defs/path" },
+        "branch": { "$ref": "#/$defs/safe_string", "maxLength": 255 },
+        "archived": { "type": "boolean" }
+      }
+    },
+    "preset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "label", "command", "args", "prompt_transport"],
+      "properties": {
+        "id": { "$ref": "../common.json#/$defs/uuid7" },
+        "source": {
+          "enum": ["paradev-v2", "paradev-v1", "orca", "detector", "disk"]
+        },
+        "label": { "$ref": "#/$defs/safe_string", "maxLength": 80 },
+        "command": {
+          "allOf": [
+            { "$ref": "#/$defs/safe_string", "maxLength": 512 }
+          ],
+          "minLength": 1
+        },
+        "args": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/safe_string", "maxLength": 1024 }
+        },
+        "prompt_transport": {
+          "enum": ["argument", "stdin"]
+        },
+        "prompt_args": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/safe_string", "maxLength": 1024 }
+        },
+        "session_id_args": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/safe_string", "maxLength": 1024 }
+        },
+        "resume_args": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/safe_string", "maxLength": 1024 }
+        },
+        "fork_args": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/safe_string", "maxLength": 1024 }
+        }
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources"],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "found", "skipped"],
+            "properties": {
+              "source": {
+                "enum": ["paradev-v2", "paradev-v1", "orca", "detector", "disk"]
+              },
+              "found": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["projects", "workspaces", "presets"],
+                "properties": {
+                  "projects": { "type": "integer", "minimum": 0 },
+                  "workspaces": { "type": "integer", "minimum": 0 },
+                  "presets": { "type": "integer", "minimum": 0 }
+                }
+              },
+              "skipped": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["reason"],
+                  "properties": {
+                    "reason": {
+                      "enum": [
+                        "deleted",
+                        "archived",
+                        "detached",
+                        "outside_home",
+                        "not_git",
+                        "bypass_flag",
+                        "never_read",
+                        "parse_error",
+                        "cli_unavailable",
+                        "locked",
+                        "unreadable"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

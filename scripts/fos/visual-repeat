@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+// visual-repeat (W03-24): the flicker harness's repeatability. Builds web once,
+// serves it, runs `npm --prefix web run test:visual` twice on that build, and
+// diffs the two report.json files:
+//   - DOM verdicts (frost scope and change, bounce, layout shift, clip, fit,
+//     mode timing) identical trigger by trigger, and the same triggers covered;
+//   - pixel verdicts identical; scores within +/- 0.1 percentage points while
+//     pixels are report only (all of P1, CR20), +/- 0.05 once they gate
+//     (FOS_VISUAL_PIXELS_GATE=1);
+//   - checkerboard counts within budget in both runs (they're noisy in
+//     software raster, so they're budgeted, not compared);
+//   - idle verdicts identical;
+//   - CR33: a known-failures entry marked flaky may pass in one run and fail
+//     in the other; it is never a difference, and both runs' results are
+//     printed on their own lines (flakyNotes).
+// Exit 0 when they agree. A BUILD-LOG.md row records each P1 run and every run
+// after a change under web/tests/visual/probes/.
+//
+//   scripts/fos/visual-repeat [--out <dir>] [-- <extra playwright args>]
+//   scripts/fos/visual-repeat --diff <run1/report.json> <run2/report.json>
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '../..');
+const web = path.join(root, 'web');
+
+const DOM = new Set(['frost-scope', 'frost-change', 'bounce', 'layout-shift', 'clip', 'fit', 'mode', 'overlay', 'idle', 'resize', 'motion']);
+
+/** Verdict keys of a report: every finding of a gated probe, and every covered trigger. */
+function verdicts(report) {
+  const fails = new Map();
+  const covered = new Set();
+  const pixels = new Map();
+  const scroll = [];
+  const flaky = new Map();
+  for (const p of report.parts) for (const f of p.flaky ?? []) flaky.set(f.key, f.result);
+  for (const p of report.parts) {
+    const known = new Set(p.known ?? []);
+    for (const f of p.findings) {
+      const k = `${f.probe}|${f.route}|${f.mode}|${f.trigger}`;
+      // pixel scores come from measures.scores below (a flag's own data repeats them)
+      if (f.probe === 'pixels') continue;
+      // checkerboarding is budgeted, not compared; over budget counts only when the ratchet doesn't list it
+      if (f.probe === 'scroll') {
+        if (!known.has(f.trigger) && !known.has(`${f.probe}|${f.trigger}`)) scroll.push(k);
+      } else if (DOM.has(f.probe) && !flaky.has(k)) fails.set(k, f.detail);
+    }
+    for (const s of p.measures?.scores ?? []) pixels.set(`pixels|${p.route}|${p.mode}|${s.key}`, s.score);
+    if (p.coverage) {
+      for (const s of p.coverage.skipped) covered.add(`${p.route}|${p.mode}|skip|${s.key}|${s.reason}`);
+      covered.add(`${p.route}|${p.mode}|${p.probes.join(',')}|enumerated=${p.coverage.enumerated}|exercised=${p.coverage.exercised}`);
+    }
+  }
+  return { fails, covered, pixels, scroll, flaky };
+}
+
+/** CR33: each flaky row's result in both runs; information, never a difference. */
+export function flakyNotes(a, b) {
+  const fa = verdicts(a).flaky;
+  const fb = verdicts(b).flaky;
+  const keys = [...new Set([...fa.keys(), ...fb.keys()])].sort();
+  return keys.map((k) => `flaky (CR33, not compared): ${k}: run 1 ${fa.get(k) ?? 'not run'}, run 2 ${fb.get(k) ?? 'not run'}`);
+}
+
+/** CR20: report-only pixel scores may move 0.1 points between runs; 0.05 once pixels gate. */
+export const PIXEL_TOLERANCE = process.env.FOS_VISUAL_PIXELS_GATE === '1' ? 0.05 : 0.1;
+
+export function diffReports(a, b) {
+  const va = verdicts(a);
+  const vb = verdicts(b);
+  const out = [];
+  // a row listed flaky in either run is never compared (CR33)
+  const flaky = new Set([...va.flaky.keys(), ...vb.flaky.keys()]);
+  for (const k of va.fails.keys()) if (!vb.fails.has(k) && !flaky.has(k)) out.push(`only run 1 fails: ${k}`);
+  for (const k of vb.fails.keys()) if (!va.fails.has(k) && !flaky.has(k)) out.push(`only run 2 fails: ${k}`);
+  for (const k of va.covered) if (!vb.covered.has(k)) out.push(`coverage differs: ${k} (run 1)`);
+  for (const k of vb.covered) if (!va.covered.has(k)) out.push(`coverage differs: ${k} (run 2)`);
+  for (const [k, s] of va.pixels) {
+    if (!vb.pixels.has(k)) {
+      out.push(`pixel verdict only in run 1: ${k}`);
+      continue;
+    }
+    const t = vb.pixels.get(k);
+    if (typeof s === 'number' && typeof t === 'number' && Math.abs(s - t) > PIXEL_TOLERANCE) out.push(`pixel score moved ${s} -> ${t} pp: ${k}`);
+  }
+  for (const k of vb.pixels.keys()) if (!va.pixels.has(k)) out.push(`pixel verdict only in run 2: ${k}`);
+  for (const k of [...va.scroll, ...vb.scroll]) out.push(`checkerboard over budget: ${k}`);
+  return out;
+}
+
+function run(cmd, args, env, cwd = web) {
+  return new Promise((resolve) => {
+    const p = spawn(cmd, args, { cwd, stdio: 'inherit', env: { ...process.env, ...env } });
+    p.on('exit', (code) => resolve(code ?? 1));
+  });
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  if (argv[0] === '--diff') {
+    const [a, b] = argv.slice(1).map((f) => JSON.parse(readFileSync(f, 'utf8')));
+    const d = diffReports(a, b);
+    for (const l of flakyNotes(a, b)) console.log(l);
+    for (const l of d) console.log(l);
+    console.log(d.length ? `visual-repeat: ${d.length} difference(s)` : 'visual-repeat: the two runs agree');
+    process.exit(d.length ? 1 : 0);
+  }
+  const outIdx = argv.indexOf('--out');
+  const out = path.resolve(outIdx >= 0 ? argv[outIdx + 1] : path.join(web, 'test-results/visual-repeat'));
+  const extra = argv.includes('--') ? argv.slice(argv.indexOf('--') + 1) : [];
+  const port = process.env.FOS_VISUAL_PORT || '5390';
+  const api = process.env.FOS_E2E_API_URL || 'http://127.0.0.1:8899';
+  mkdirSync(out, { recursive: true });
+
+  console.log('visual-repeat: one build for both runs');
+  const built = await run('npx', ['vite', 'build', '--outDir', 'dist-visual', '--emptyOutDir', '--logLevel', 'warn'], { VITE_FOS_API_URL: api });
+  if (built !== 0) process.exit(built);
+  const preview = spawn('npx', ['vite', 'preview', '--outDir', 'dist-visual', '--port', port, '--strictPort', '--host', '127.0.0.1'], { cwd: web, stdio: 'ignore', env: { ...process.env, VITE_FOS_API_URL: api, FOS_WEB_PORT: port } });
+  const stop = () => preview.kill('SIGTERM');
+  process.on('exit', stop);
+  for (let i = 0; i < 120; i++) {
+    try {
+      const r = await fetch(`http://127.0.0.1:${port}/`);
+      if (r.ok) break;
+    } catch {
+      /* not up yet */
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+
+  const codes = [];
+  for (const n of [1, 2]) {
+    const results = path.join(out, `run${n}`);
+    console.log(`visual-repeat: run ${n} -> ${results}`);
+    codes.push(await run('npm', ['--prefix', web, 'run', 'test:visual', '--', `--output=${path.join(results, 'playwright')}`, ...extra], { FOS_VISUAL_REUSE: '1', FOS_VISUAL_RESULTS: results, FOS_VISUAL_PORT: port }));
+  }
+  stop();
+  const files = [1, 2].map((n) => path.join(out, `run${n}`, 'report.json'));
+  if (!files.every(existsSync)) {
+    console.error('visual-repeat: a run wrote no report.json');
+    process.exit(1);
+  }
+  const [a, b] = files.map((f) => JSON.parse(readFileSync(f, 'utf8')));
+  const d = diffReports(a, b);
+  const notes = flakyNotes(a, b);
+  writeFileSync(path.join(out, 'visual-repeat.json'), JSON.stringify({ at: new Date().toISOString(), runs: [a.summary, b.summary], exit: codes, differences: d, flaky: notes }, null, 1));
+  for (const l of notes) console.log(l);
+  for (const l of d) console.log(l);
+  console.log(`visual-repeat: run 1 exit ${codes[0]}, run 2 exit ${codes[1]}; ${d.length ? `${d.length} difference(s)` : 'the two runs agree'}`);
+  process.exit(d.length ? 1 : 0);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) void main();

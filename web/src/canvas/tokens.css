@@ -1,0 +1,22 @@
+/*
+ * Canvas tokens (spec/v3/workstreams/C-canvas.md §5, L-C-1). Until the kit
+ * ships them, each is an alias of a kit token, never a raw value, in both
+ * modes (the kit's tokens already switch with the ground). tokens.test.ts
+ * checks every one resolves to a kit token.
+ */
+:root {
+  --canvas-ground: var(--g-bg);
+  --canvas-dot: var(--ground-dot);
+  --canvas-guide: var(--g-accent);
+  --canvas-selection: var(--g-accent);
+  --canvas-selection-fill: var(--g-accent-soft);
+  --window-chrome: var(--gl-layer);
+  --window-chrome-focused: var(--gl-layer-2);
+  --window-shadow: var(--g-shadow-sm);
+  --window-shadow-focused: var(--g-shadow);
+  --window-ring: var(--g-focus);
+  --window-line: var(--g-line);
+  /* Motion (§3.13): one curve. */
+  --canvas-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --canvas-dur-arrange: 240ms;
+}

@@ -1,0 +1,572 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/canvas/window.json",
+  "title": "K1 window",
+  "$comment": "K1 v1. The root is a window as the server stores and serves it; $defs/create is the window a client sends in win.create. shareable is never on the wire (the server derives it from K2). created_by and origin are read-only: a client that sends them is ignored. updated_at is RFC 3339 in HTTP bodies and integer ms on sockets. The per-kind rules in $defs/kind_rules mirror canvas/kinds.json, and the conformance runner fails if the two drift.",
+  "type": "object",
+  "required": [
+    "id",
+    "space_id",
+    "kind",
+    "ref",
+    "rect",
+    "z",
+    "state",
+    "group_id",
+    "title",
+    "locked",
+    "props",
+    "version",
+    "created_by",
+    "updated_by",
+    "updated_at"
+  ],
+  "properties": {
+    "id": { "$ref": "../common.json#/$defs/uuid7" },
+    "space_id": { "$ref": "../common.json#/$defs/uuid7" },
+    "kind": { "$ref": "../common.json#/$defs/window_kind" },
+    "ref": { "$ref": "#/$defs/ref" },
+    "rect": { "$ref": "../common.json#/$defs/rect" },
+    "z": { "$ref": "#/$defs/z" },
+    "state": {
+      "enum": ["normal", "minimized", "docked"]
+    },
+    "group_id": {
+      "anyOf": [
+        { "$ref": "../common.json#/$defs/uuid7" },
+        { "type": "null" }
+      ]
+    },
+    "title": { "type": "string", "maxLength": 200 },
+    "locked": { "type": "boolean" },
+    "props": { "$ref": "props/base.json" },
+    "version": { "$ref": "../common.json#/$defs/int64" },
+    "created_by": { "$ref": "../common.json#/$defs/actor_ref" },
+    "origin": {
+      "type": "object",
+      "required": ["dispatch_id", "agent_id"],
+      "properties": {
+        "dispatch_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "agent_id": { "$ref": "../common.json#/$defs/uuid" }
+      }
+    },
+    "updated_by": { "$ref": "../common.json#/$defs/actor_ref" },
+    "updated_at": { "$ref": "../common.json#/$defs/time" }
+  },
+  "allOf": [
+    { "$ref": "#/$defs/kind_rules" }
+  ],
+  "$defs": {
+    "ref": {
+      "$comment": "The resource the window shows. Set at create and immutable: a win.set that changes it is rejected with invalid.",
+      "anyOf": [
+        {
+          "type": "object",
+          "required": ["type", "id"],
+          "properties": {
+            "type": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 64 },
+            "id": { "type": "string", "minLength": 1, "maxLength": 200 }
+          }
+        },
+        { "type": "null" }
+      ]
+    },
+    "z": {
+      "$comment": "A fractional index, compared bytewise.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "create": {
+      "$comment": "The window in a win.create op. The server sets space_id from the socket or route when it is absent, and fills version, created_by, origin, updated_by and updated_at.",
+      "type": "object",
+      "required": ["id", "kind", "ref", "rect", "props"],
+      "properties": {
+        "id": { "$ref": "../common.json#/$defs/uuid7" },
+        "space_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "kind": { "$ref": "../common.json#/$defs/window_kind" },
+        "ref": { "$ref": "#/$defs/ref" },
+        "rect": { "$ref": "../common.json#/$defs/rect" },
+        "z": { "$ref": "#/$defs/z" },
+        "state": {
+          "enum": ["normal", "minimized", "docked"]
+        },
+        "group_id": {
+          "anyOf": [
+            { "$ref": "../common.json#/$defs/uuid7" },
+            { "type": "null" }
+          ]
+        },
+        "title": { "type": "string", "maxLength": 200 },
+        "locked": { "type": "boolean" },
+        "props": { "$ref": "props/base.json" },
+        "version": { "$ref": "../common.json#/$defs/int64" },
+        "created_by": { "$ref": "../common.json#/$defs/actor_ref" },
+        "origin": {
+          "type": "object",
+          "required": ["dispatch_id", "agent_id"],
+          "properties": {
+            "dispatch_id": { "$ref": "../common.json#/$defs/uuid7" },
+            "agent_id": { "$ref": "../common.json#/$defs/uuid" }
+          }
+        },
+        "updated_by": { "$ref": "../common.json#/$defs/actor_ref" },
+        "updated_at": { "$ref": "../common.json#/$defs/time" }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/kind_rules" }
+      ]
+    },
+    "kind_rules": {
+      "$comment": "Per kind: the rect within the kind's min and max, ref.type equal to the kind's ref_type (no ref when it is null), and props valid against the kind's props schema. Mirrors canvas/kinds.json.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "agent_chat" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 320, "maximum": 1400 },
+                  "h": { "minimum": 360, "maximum": 1600 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "thread" }
+                }
+              },
+              "props": { "$ref": "props/agent_chat.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "conductor" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 320, "maximum": 1400 },
+                  "h": { "minimum": 360, "maximum": 1600 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "thread" }
+                }
+              },
+              "props": { "$ref": "props/conductor.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "terminal_local" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 360, "maximum": 2400 },
+                  "h": { "minimum": 200, "maximum": 1600 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "pty_session" }
+                }
+              },
+              "props": { "$ref": "props/terminal.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "terminal_cloud" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 360, "maximum": 2400 },
+                  "h": { "minimum": 200, "maximum": 1600 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "exec_session" }
+                }
+              },
+              "props": { "$ref": "props/terminal.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "browser_embed" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 400, "maximum": 2560 },
+                  "h": { "minimum": 300, "maximum": 1600 }
+                }
+              },
+              "ref": { "type": "null" },
+              "props": { "$ref": "props/browser_embed.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "browser_local" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 400, "maximum": 2560 },
+                  "h": { "minimum": 300, "maximum": 1600 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "webcontents" }
+                }
+              },
+              "props": { "$ref": "props/browser_local.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "browser_cloud" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 400, "maximum": 2560 },
+                  "h": { "minimum": 300, "maximum": 1600 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "miosa_browser" }
+                }
+              },
+              "props": { "$ref": "props/browser_cloud.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "computer" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 480, "maximum": 2560 },
+                  "h": { "minimum": 270, "maximum": 1440 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "miosa_computer" }
+                }
+              },
+              "props": { "$ref": "props/computer.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "canvas_board" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 320, "maximum": 4000 },
+                  "h": { "minimum": 240, "maximum": 4000 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "board" }
+                }
+              },
+              "props": { "$ref": "props/canvas_board.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "video" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 360, "maximum": 4000 },
+                  "h": { "minimum": 300, "maximum": 3000 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "media_edit" }
+                }
+              },
+              "props": { "$ref": "props/video.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "notes" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 240, "maximum": 1200 },
+                  "h": { "minimum": 200, "maximum": 2000 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "notes_doc" }
+                }
+              },
+              "props": { "$ref": "props/notes.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "table" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 400, "maximum": 2400 },
+                  "h": { "minimum": 240, "maximum": 1600 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "table_view" }
+                }
+              },
+              "props": { "$ref": "props/table.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "module" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 480, "maximum": 2560 },
+                  "h": { "minimum": 360, "maximum": 1600 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "module_page" },
+                  "id": { "pattern": "^[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*$" }
+                }
+              },
+              "props": { "$ref": "props/module.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "widget" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 200, "maximum": 1200 },
+                  "h": { "minimum": 120, "maximum": 900 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "widget" }
+                }
+              },
+              "props": { "$ref": "props/widget.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "brain" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 480, "maximum": 2000 },
+                  "h": { "minimum": 480, "maximum": 2000 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "brain" }
+                }
+              },
+              "props": { "$ref": "props/brain.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "agents" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 480, "maximum": 2000 },
+                  "h": { "minimum": 480, "maximum": 2000 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "agents" }
+                }
+              },
+              "props": { "$ref": "props/agents.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "whatsapp" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 320, "maximum": 1400 },
+                  "h": { "minimum": 360, "maximum": 1600 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "chat_bridge" }
+                }
+              },
+              "props": { "$ref": "props/whatsapp.json" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "user_module" }
+            },
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "rect": {
+                "properties": {
+                  "w": { "minimum": 480, "maximum": 2560 },
+                  "h": { "minimum": 360, "maximum": 1600 }
+                }
+              },
+              "ref": {
+                "type": "object",
+                "properties": {
+                  "type": { "const": "module_page" }
+                }
+              },
+              "props": { "$ref": "props/user_module.json" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

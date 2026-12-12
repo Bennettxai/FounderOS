@@ -1,0 +1,11 @@
+{
+  "t": "event",
+  "type": "knowledge.read",
+  "data": {
+    "type": "knowledge.read",
+    "at": 1765447200000,
+    "target": { "node": "doc:pricing" },
+    "op": "search",
+    "count": 3
+  }
+}

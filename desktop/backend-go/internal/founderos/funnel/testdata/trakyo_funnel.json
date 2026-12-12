@@ -1,0 +1,11 @@
+{
+  "_fixture": {"source": "Trakyo API v1 openapi.json as GladOS read it 2026-10-12: GET /v1/funnel?period=30d (scope metrics:read)", "verified": false},
+  "period": "30d", "currency": "USD",
+  "counts": {"clicks": 1000, "visits": 800, "form_submissions": 60, "bookings": 4, "closes": 2},
+  "revenue": "5000.00",
+  "stages": {"click_to_optin": {"value": 0.06, "low_sample": false}, "optin_to_booking": {"value": null, "low_sample": true},
+             "booking_to_close": {"value": null, "low_sample": true}, "click_to_close": {"value": null, "low_sample": true}},
+  "click_to_cash": {"value": 5.0, "low_sample": false},
+  "timing": {"time_to_book_days": {"value": 6.5, "low_sample": false}, "time_to_close_days": {"value": null, "low_sample": true}},
+  "a_new_field": {"nested": true}
+}

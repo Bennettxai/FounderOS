@@ -1,0 +1,676 @@
+{
+  "version": 1,
+  "name": "sweep",
+  "seed": 3003,
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "cell": {
+    "w": 400,
+    "h": 280
+  },
+  "world": {
+    "w": 2384,
+    "h": 1664
+  },
+  "counts": {
+    "browser_embed": 12,
+    "terminal_local": 16,
+    "video": 4,
+    "computer": 3,
+    "notes": 1
+  },
+  "bench": {
+    "camera": {
+      "zoom": "fit"
+    },
+    "drag": "sweep-n001",
+    "drag_world_dx": 1600,
+    "resize": "sweep-t003"
+  },
+  "windows": [
+    {
+      "id": "sweep-i001",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 1",
+      "rect": {
+        "x": 400,
+        "y": 0,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=1"
+      },
+      "z": "a00"
+    },
+    {
+      "id": "sweep-i002",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 2",
+      "rect": {
+        "x": 800,
+        "y": 0,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=2"
+      },
+      "z": "a01"
+    },
+    {
+      "id": "sweep-i003",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 3",
+      "rect": {
+        "x": 1200,
+        "y": 0,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=3"
+      },
+      "z": "a02"
+    },
+    {
+      "id": "sweep-i004",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 4",
+      "rect": {
+        "x": 400,
+        "y": 280,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=4"
+      },
+      "z": "a03"
+    },
+    {
+      "id": "sweep-i005",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 5",
+      "rect": {
+        "x": 1600,
+        "y": 280,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=5"
+      },
+      "z": "a04"
+    },
+    {
+      "id": "sweep-i006",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 6",
+      "rect": {
+        "x": 0,
+        "y": 560,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=6"
+      },
+      "z": "a05"
+    },
+    {
+      "id": "sweep-i007",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 7",
+      "rect": {
+        "x": 1600,
+        "y": 560,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=7"
+      },
+      "z": "a06"
+    },
+    {
+      "id": "sweep-i008",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 8",
+      "rect": {
+        "x": 400,
+        "y": 840,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=8"
+      },
+      "z": "a07"
+    },
+    {
+      "id": "sweep-i009",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 9",
+      "rect": {
+        "x": 2000,
+        "y": 840,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=9"
+      },
+      "z": "a08"
+    },
+    {
+      "id": "sweep-i010",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 10",
+      "rect": {
+        "x": 800,
+        "y": 1120,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=10"
+      },
+      "z": "a09"
+    },
+    {
+      "id": "sweep-i011",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 11",
+      "rect": {
+        "x": 0,
+        "y": 1400,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=11"
+      },
+      "z": "a0A"
+    },
+    {
+      "id": "sweep-i012",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 12",
+      "rect": {
+        "x": 1600,
+        "y": 1400,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=12"
+      },
+      "z": "a0B"
+    },
+    {
+      "id": "sweep-t001",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 1",
+      "rect": {
+        "x": 1600,
+        "y": 0,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=1"
+      },
+      "z": "a0C"
+    },
+    {
+      "id": "sweep-t002",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 2",
+      "rect": {
+        "x": 0,
+        "y": 280,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=2"
+      },
+      "z": "a0D"
+    },
+    {
+      "id": "sweep-t003",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 3",
+      "rect": {
+        "x": 800,
+        "y": 280,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=3"
+      },
+      "z": "a0E"
+    },
+    {
+      "id": "sweep-t004",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 4",
+      "rect": {
+        "x": 2000,
+        "y": 280,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=4"
+      },
+      "z": "a0F"
+    },
+    {
+      "id": "sweep-t005",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 5",
+      "rect": {
+        "x": 400,
+        "y": 560,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=5"
+      },
+      "z": "a0G"
+    },
+    {
+      "id": "sweep-t006",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 6",
+      "rect": {
+        "x": 1200,
+        "y": 560,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=6"
+      },
+      "z": "a0H"
+    },
+    {
+      "id": "sweep-t007",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 7",
+      "rect": {
+        "x": 2000,
+        "y": 560,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=7"
+      },
+      "z": "a0I"
+    },
+    {
+      "id": "sweep-t008",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 8",
+      "rect": {
+        "x": 0,
+        "y": 840,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=8"
+      },
+      "z": "a0J"
+    },
+    {
+      "id": "sweep-t009",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 9",
+      "rect": {
+        "x": 1200,
+        "y": 840,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=9"
+      },
+      "z": "a0K"
+    },
+    {
+      "id": "sweep-t010",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 10",
+      "rect": {
+        "x": 0,
+        "y": 1120,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=10"
+      },
+      "z": "a0L"
+    },
+    {
+      "id": "sweep-t011",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 11",
+      "rect": {
+        "x": 400,
+        "y": 1120,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=11"
+      },
+      "z": "a0M"
+    },
+    {
+      "id": "sweep-t012",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 12",
+      "rect": {
+        "x": 1200,
+        "y": 1120,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=12"
+      },
+      "z": "a0N"
+    },
+    {
+      "id": "sweep-t013",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 13",
+      "rect": {
+        "x": 2000,
+        "y": 1120,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=13"
+      },
+      "z": "a0O"
+    },
+    {
+      "id": "sweep-t014",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 14",
+      "rect": {
+        "x": 400,
+        "y": 1400,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=14"
+      },
+      "z": "a0P"
+    },
+    {
+      "id": "sweep-t015",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 15",
+      "rect": {
+        "x": 1200,
+        "y": 1400,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=15"
+      },
+      "z": "a0Q"
+    },
+    {
+      "id": "sweep-t016",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 16",
+      "rect": {
+        "x": 2000,
+        "y": 1400,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=16"
+      },
+      "z": "a0R"
+    },
+    {
+      "id": "sweep-v001",
+      "kind": "video",
+      "live_cost": "video",
+      "title": "Video 1",
+      "rect": {
+        "x": 2000,
+        "y": 0,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "src": "clip-1.mp4"
+      },
+      "z": "a0S"
+    },
+    {
+      "id": "sweep-v002",
+      "kind": "video",
+      "live_cost": "video",
+      "title": "Video 2",
+      "rect": {
+        "x": 800,
+        "y": 560,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "src": "clip-2.mp4"
+      },
+      "z": "a0T"
+    },
+    {
+      "id": "sweep-v003",
+      "kind": "video",
+      "live_cost": "video",
+      "title": "Video 3",
+      "rect": {
+        "x": 1600,
+        "y": 840,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "src": "clip-1.mp4"
+      },
+      "z": "a0U"
+    },
+    {
+      "id": "sweep-v004",
+      "kind": "video",
+      "live_cost": "video",
+      "title": "Video 4",
+      "rect": {
+        "x": 800,
+        "y": 1400,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "src": "clip-2.mp4"
+      },
+      "z": "a0V"
+    },
+    {
+      "id": "sweep-s001",
+      "kind": "computer",
+      "live_cost": "stream",
+      "title": "Desktop 1",
+      "rect": {
+        "x": 1200,
+        "y": 280,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/desktop?seed=1"
+      },
+      "z": "a0W"
+    },
+    {
+      "id": "sweep-s002",
+      "kind": "computer",
+      "live_cost": "stream",
+      "title": "Desktop 2",
+      "rect": {
+        "x": 800,
+        "y": 840,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/desktop?seed=2"
+      },
+      "z": "a0X"
+    },
+    {
+      "id": "sweep-s003",
+      "kind": "computer",
+      "live_cost": "stream",
+      "title": "Desktop 3",
+      "rect": {
+        "x": 1600,
+        "y": 1120,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/desktop?seed=3"
+      },
+      "z": "a0Y"
+    },
+    {
+      "id": "sweep-n001",
+      "kind": "notes",
+      "live_cost": "none",
+      "title": "Notes 1",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "blocks": [
+          {
+            "kind": "h1",
+            "text": "Draft close sync."
+          },
+          {
+            "kind": "p",
+            "text": "Build open pass resize idea agent team update terminal video build launch.",
+            "checked": true
+          },
+          {
+            "kind": "p",
+            "text": "Fix close ready terminal test window data next review plan build done.",
+            "checked": false
+          },
+          {
+            "kind": "p",
+            "text": "Ship check lead open status update notes.",
+            "checked": false
+          },
+          {
+            "kind": "todo",
+            "text": "Terminal branch post terminal terminal edit metric window.",
+            "checked": false
+          },
+          {
+            "kind": "p",
+            "text": "Close blocked plan lead ship close status deploy.",
+            "checked": false
+          }
+        ]
+      },
+      "z": "a0Z"
+    }
+  ]
+}

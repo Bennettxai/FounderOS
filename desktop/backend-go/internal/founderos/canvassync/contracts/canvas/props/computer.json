@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/canvas/props/computer.json",
+  "title": "Window props: computer (placeholder)",
+  "$comment": "Placeholder owned by C, which tightens it through the coordinator (run rule 3). C plans {}. Until then it is permissive but capped: the K1 base, at most 32 keys, at most 8 KB.",
+  "allOf": [
+    { "$ref": "base.json" }
+  ],
+  "type": "object",
+  "maxProperties": 32
+}

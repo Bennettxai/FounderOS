@@ -1,0 +1,139 @@
+{
+  "screen": "studio-chat",
+  "owner": "W09",
+  "route": "/studio",
+  "phase": "P4",
+  "note": "One 760 column, centred; the history closed (0), opening to 248; the empty block above vertical centre; the composer sticky in the column (research 01 §3). Videos play inline under their card: that is behaviour, checked by W09's own specs.",
+  "captures": [
+    "studio.png",
+    "studio--chats-open.png",
+    "studio--thread.png",
+    "studio--thread-full.png",
+    "studio@390.png",
+    "studio--thread@390.png"
+  ],
+  "states": {
+    "empty": {
+      "mock": "studioMock:chat_empty",
+      "capture": "studio.png"
+    },
+    "history_open": {
+      "mock": "studioMock:chat_history_open",
+      "capture": "studio--chats-open.png"
+    },
+    "thread": {
+      "mock": "studioMock:chat_thread",
+      "capture": "studio--thread.png"
+    }
+  },
+  "regions": [
+    {
+      "id": "studio-chat.tabs"
+    },
+    {
+      "id": "studio-chat.history",
+      "fixed": "w",
+      "measure": [
+        "w"
+      ],
+      "row": "app",
+      "states": [
+        "history_open"
+      ]
+    },
+    {
+      "id": "studio-chat.main",
+      "row": "app"
+    },
+    {
+      "id": "studio-chat.prompt",
+      "parent": "studio-chat.main",
+      "fixed": "w",
+      "measure": [
+        "w"
+      ],
+      "align": "center",
+      "valign": "above-center",
+      "states": [
+        "empty"
+      ]
+    },
+    {
+      "id": "studio-chat.messages",
+      "parent": "studio-chat.main",
+      "fixed": "w",
+      "measure": [
+        "w"
+      ],
+      "align": "center",
+      "states": [
+        "thread",
+        "history_open"
+      ]
+    },
+    {
+      "id": "studio-chat.composer",
+      "parent": "studio-chat.main",
+      "fixed": "w",
+      "measure": [
+        "w"
+      ],
+      "align": "center",
+      "sticky": true,
+      "floats": true,
+      "states": [
+        "thread",
+        "history_open"
+      ]
+    }
+  ],
+  "order": [
+    [
+      "studio-chat.tabs"
+    ],
+    [
+      "studio-chat.history",
+      "studio-chat.main"
+    ]
+  ],
+  "children_order": {
+    "studio-chat.main": [
+      "studio-chat.messages",
+      "studio-chat.composer"
+    ]
+  },
+  "gaps": {
+    "app": "measure"
+  },
+  "scroll": {
+    "page": true,
+    "inner": [
+      "studio-chat.history"
+    ]
+  },
+  "overrides": [
+    {
+      "check": "column@390",
+      "at": 390,
+      "skip": true,
+      "reason": "Phone gutters come from the app Page at 390 (W14 owns phone-first layouts); the order at 390 is checked"
+    }
+  ],
+  "at390": {
+    "states": [
+      "empty",
+      "thread"
+    ],
+    "order": [
+      "studio-chat.tabs",
+      "studio-chat.prompt",
+      "studio-chat.messages",
+      "studio-chat.composer"
+    ],
+    "captures": {
+      "empty": "studio@390.png",
+      "thread": "studio--thread@390.png"
+    }
+  },
+  "status": "enforced"
+}

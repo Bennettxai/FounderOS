@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/video/timeline.json",
+  "title": "K9 timeline",
+  "$comment": "K9 v1, aligned with OpenTimelineIO; written by each project kit next to its output (CP-V-2, CP-V-3). Units: word times in seconds of output time, item start and end in frames at fps. Limits from V-08: at most 200 tracks, 5,000 items across all tracks, 30,000 words; the file is at most 2 MB.",
+  "type": "object",
+  "required": ["v", "fps", "duration_frames", "tracks"],
+  "properties": {
+    "v": { "const": 1 },
+    "rev": { "$ref": "../common.json#/$defs/int64" },
+    "kit": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "fps": { "type": "number", "exclusiveMinimum": 0, "maximum": 240 },
+    "duration_frames": { "type": "integer", "minimum": 0, "maximum": 100000000 },
+    "words": {
+      "type": "array",
+      "maxItems": 30000,
+      "items": { "$ref": "#/$defs/word" }
+    },
+    "tracks": {
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/track" }
+    }
+  },
+  "x-fos-maxTotal": { "array": "tracks", "field": "items", "max": 5000 },
+  "x-fos-maxBytes": 2097152,
+  "$defs": {
+    "word": {
+      "type": "object",
+      "required": ["w", "t0", "t1"],
+      "properties": {
+        "id": {
+          "$comment": "A stable word id, its index at first transcription, kept through splices (K-8).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "w": { "type": "string", "maxLength": 200 },
+        "t0": { "type": "number", "minimum": 0, "maximum": 86400 },
+        "t1": { "type": "number", "minimum": 0, "maximum": 86400 }
+      },
+      "x-fos-lte": [
+        ["t0", "t1"]
+      ]
+    },
+    "track": {
+      "type": "object",
+      "required": ["id", "kind", "name", "items"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "kind": {
+          "enum": ["camera", "object", "screen", "label", "voice", "music", "sfx", "caption", "segment", "clip"]
+        },
+        "name": { "type": "string", "maxLength": 200 },
+        "items": {
+          "type": "array",
+          "maxItems": 5000,
+          "items": { "$ref": "#/$defs/item" }
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["id", "start", "end", "label", "anchor", "edit"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "start": { "type": "integer", "minimum": 0, "maximum": 100000000 },
+        "end": { "type": "integer", "minimum": 0, "maximum": 100000000 },
+        "label": { "type": "string", "maxLength": 500 },
+        "source": {
+          "$comment": "Where the item comes from in the project. Stripped before a timeline reaches a guest (K5.5).",
+          "type": "object",
+          "required": ["file"],
+          "properties": {
+            "file": { "type": "string", "minLength": 1, "maxLength": 512 },
+            "pointer": { "type": "string", "minLength": 1, "maxLength": 512 },
+            "line": { "type": "integer", "minimum": 1 }
+          },
+          "not": {
+            "required": ["pointer", "line"]
+          }
+        },
+        "anchor": { "$ref": "#/$defs/anchor" },
+        "edit": {
+          "type": "object",
+          "required": ["trim", "move", "delete"],
+          "properties": {
+            "trim": { "type": "boolean" },
+            "move": { "type": "boolean" },
+            "delete": { "type": "boolean" }
+          }
+        }
+      },
+      "x-fos-lte": [
+        ["start", "end"]
+      ]
+    },
+    "anchor": {
+      "$comment": "What an item or an op hangs on: a word range (indexes into words), a shot, another item, or a bare frame.",
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": ["words", "shot", "item", "frame"]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "words" }
+            }
+          },
+          "then": {
+            "required": ["i0", "i1"],
+            "properties": {
+              "i0": { "type": "integer", "minimum": 0 },
+              "i1": { "type": "integer", "minimum": 0 }
+            },
+            "x-fos-lte": [
+              ["i0", "i1"]
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "shot" }
+            }
+          },
+          "then": {
+            "required": ["shot_id"],
+            "properties": {
+              "shot_id": { "type": "string", "minLength": 1, "maxLength": 128 }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "item" }
+            }
+          },
+          "then": {
+            "required": ["item_id"],
+            "properties": {
+              "item_id": { "type": "string", "minLength": 1, "maxLength": 128 }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

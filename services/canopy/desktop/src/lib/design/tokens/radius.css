@@ -1,0 +1,16 @@
+/* Canopy v2 — Radius Tokens
+ * Base: 0.625rem (10px) — Multica's canonical --radius value.
+ * Scale multipliers match Multica tokens.css exactly.
+ * Previously 8px; stepped up to Multica's 10px for visual alignment.
+ */
+
+:root {
+  --radius: 0.625rem;                          /* 10px — Multica baseline */
+  --radius-sm:  calc(var(--radius) * 0.6);     /* 6px  — Multica --radius-sm  */
+  --radius-md:  calc(var(--radius) * 0.8);     /* 8px  — Multica --radius-md  */
+  --radius-lg:  var(--radius);                 /* 10px — Multica --radius-lg  */
+  --radius-xl:  calc(var(--radius) * 1.4);     /* 14px — Multica --radius-xl  */
+  --radius-2xl: calc(var(--radius) * 1.8);     /* 18px — Multica --radius-2xl */
+  --radius-3xl: calc(var(--radius) * 2.2);     /* 22px — Multica --radius-3xl */
+  --radius-4xl: calc(var(--radius) * 2.6);     /* 26px — Multica --radius-4xl */
+}

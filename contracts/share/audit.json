@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/share/audit.json",
+  "title": "K5.8 share audit row",
+  "$comment": "K5 v1. One row per event, readable by owners. K5.8 lists the row's fields and the event names; the event name rides in event. guest.prompted carries its spend in detail.spent_usd.",
+  "type": "object",
+  "required": ["at", "event", "space_id", "link_id", "session_id", "identity", "ip_hash", "user_agent", "detail"],
+  "properties": {
+    "at": { "$ref": "../common.json#/$defs/time_http" },
+    "event": {
+      "enum": [
+        "link.created",
+        "link.redeemed",
+        "link.denied",
+        "link.revoked",
+        "link.expired",
+        "guest.joined",
+        "guest.left",
+        "guest.kicked",
+        "guest.prompted",
+        "guest.edited"
+      ]
+    },
+    "space_id": { "$ref": "../common.json#/$defs/uuid7" },
+    "link_id": {
+      "anyOf": [
+        { "$ref": "../common.json#/$defs/uuid7" },
+        { "type": "null" }
+      ]
+    },
+    "session_id": {
+      "anyOf": [
+        { "$ref": "../common.json#/$defs/uuid7" },
+        { "type": "null" }
+      ]
+    },
+    "identity": {
+      "anyOf": [
+        { "type": "string", "format": "email", "maxLength": 254 },
+        { "type": "null" }
+      ]
+    },
+    "ip_hash": {
+      "anyOf": [
+        { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        { "type": "null" }
+      ]
+    },
+    "user_agent": {
+      "anyOf": [
+        { "type": "string", "maxLength": 512 },
+        { "type": "null" }
+      ]
+    },
+    "detail": { "type": "object", "x-fos-maxBytes": 4096 }
+  },
+  "not": {
+    "required": ["token"]
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event": { "const": "guest.prompted" }
+        },
+        "required": ["event"]
+      },
+      "then": {
+        "properties": {
+          "detail": {
+            "required": ["spent_usd"],
+            "properties": {
+              "spent_usd": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

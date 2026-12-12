@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# make fos-phone-check (W14-32): see phone-check.mjs and docs/founderos/PHONE.md.
+exec node "$(dirname "${BASH_SOURCE[0]}")/phone-check.mjs" "$@"

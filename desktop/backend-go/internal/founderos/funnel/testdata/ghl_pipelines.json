@@ -1,0 +1,10 @@
+{
+  "_fixture": {"source": "GoHighLevel API v2 reference: GET /opportunities/pipelines?locationId= (Version 2021-07-28), shape as GladOS lib/funnel-ghl.ts reads it", "verified": false},
+  "pipelines": [
+    {"id": "pl_main", "name": "Main Pipeline", "locationId": "loc_1", "stages": [
+      {"id": "st1", "name": "New Opt-in", "position": 0}, {"id": "st2", "name": "Contacted", "position": 1},
+      {"id": "st3", "name": "Call Booked", "position": 2}, {"id": "st4", "name": "Call Showed", "position": 3},
+      {"id": "st5", "name": "Nurture 2 Weeks", "position": 4}]},
+    {"id": "pl_one", "name": "Single", "stages": [{"id": "only", "name": "Inbox", "position": 0}]}
+  ]
+}

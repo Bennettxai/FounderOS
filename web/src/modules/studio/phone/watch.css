@@ -1,0 +1,55 @@
+/*
+ * Watch on a phone (W14-11; spec/v2/workstreams/W14-mobile.md §4.3): W09's
+ * Watch screen (modules/studio/watch.tsx) already stacks the video, the note
+ * composer and the notes on a narrow window. On a phone, top to bottom:
+ *   1. the video, sticky at the top, 16:9, with the scrubber and its note dots;
+ *   2. the note input, pinned directly under the video, at the playhead time;
+ *   3. the notes, scrolling beneath;
+ * and Approve and Send revisions in a bottom action row. Notes win over R01 §7
+ * (W14 §11.1 conflict 1). Tokens only.
+ */
+:root[data-fos-phone] [data-testid='watch'] {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 132px);
+}
+:root[data-fos-phone] [data-testid='watch'] [data-region='studio.watch.player'] {
+  position: sticky;
+  top: calc(56px + env(safe-area-inset-top));
+  z-index: 10;
+  margin-inline: -16px;
+  padding: 8px 16px 10px;
+  background: var(--g-bg);
+  box-shadow: 0 1px 0 var(--gl-groove);
+}
+/* Keyboard hints mean nothing on a phone. */
+:root[data-fos-phone] [data-testid='watch-composer'] [data-slot='kbd'] {
+  display: none;
+}
+:root[data-fos-phone] [data-testid='watch-composer'] :has(> [data-slot='kbd']) {
+  display: none;
+}
+/* The action row sits at the bottom of the screen, above the safe area. */
+:root[data-fos-phone] [data-testid='watch'] [data-testid='request-bar'] {
+  position: fixed;
+  inset-inline: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  z-index: 25;
+  max-height: 120px;
+  overflow-y: auto;
+}
+:root[data-fos-phone] [data-testid='watch'] [data-region='studio.watch.notes'] [data-slot='scroll-area'] {
+  max-height: none;
+}
+/* The video box is 16:9 on a phone, whatever the cut's own shape: a vertical
+   short is letterboxed rather than filling the screen, so the input and the
+   notes stay in reach. */
+:root[data-fos-phone] [data-testid='watch'] [data-region='studio.watch.player'] [data-slot='video-player'] {
+  width: 100%;
+  max-width: none;
+}
+:root[data-fos-phone] [data-testid='watch'] [data-region='studio.watch.player'] [data-slot='video-frame'] {
+  aspect-ratio: 16 / 9 !important;
+}
+:root[data-fos-phone] [data-testid='watch'] [data-region='studio.watch.player'] [data-slot='video-frame'] video {
+  max-height: 100%;
+  object-fit: contain;
+}

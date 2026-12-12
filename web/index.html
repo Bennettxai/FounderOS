@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>FounderOS</title>
+    <!--
+      Appearance before first paint (SPEC §6.6). Keep this first in <head>.
+      Reads the `fos-appearance` cookie mirror of the user's settings, then
+      localStorage, and sets data-ground, data-mode (+ .dark), data-accent,
+      data-transparency and data-motion on <html>. FounderOS stores the ground
+      `system`, the library calls it `auto`: both resolve to white on a light OS
+      and grey on a dark one. src/app/appearance.ts holds the same rules in
+      TypeScript; tests/unit/appearance.test.ts runs this script. It also sets
+      data-shell="desktop-<platform>" when the Electron shell's preload exposes
+      window.fos.platform (W02-06), so shell.css lays out the window chrome
+      before first paint; a browser gets no attribute. Its CSP hash is computed
+      from this file, never typed (web/csp.ts, W01-SEC-05c).
+    -->
+    <script id="fos-appearance-init">
+      (function () {
+        try {
+          var K = 'fos-appearance';
+          var p = null;
+          var c = document.cookie.match(/(?:^|; )fos-appearance=([^;]*)/);
+          if (c) {
+            try { p = JSON.parse(decodeURIComponent(c[1])); } catch (e) { p = null; }
+          }
+          if (!p || typeof p !== 'object') {
+            try { p = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { p = null; }
+          }
+          if (!p || typeof p !== 'object') p = {};
+          var mq = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); };
+          var G = ['white', 'grey', 'black', 'dots'];
+          var A = ['ice', 'lime', 'ember', 'mint'];
+          var P = ['auto', 'full', 'reduced'];
+          var g = p.ground === 'system' ? 'auto' : p.ground;
+          if (g !== 'auto' && G.indexOf(g) < 0) g = 'auto';
+          if (g === 'auto') g = mq('(prefers-color-scheme: light)') ? 'white' : 'grey';
+          var a = A.indexOf(p.accent) >= 0 ? p.accent : 'ice';
+          var t = P.indexOf(p.transparency) >= 0 ? p.transparency : 'auto';
+          if (t === 'auto') t = mq('(prefers-reduced-transparency: reduce)') ? 'reduced' : 'full';
+          var m = P.indexOf(p.motion) >= 0 ? p.motion : 'auto';
+          if (m === 'auto') m = mq('(prefers-reduced-motion: reduce)') ? 'reduced' : 'full';
+          var h = document.documentElement;
+          h.setAttribute('data-ground', g);
+          h.setAttribute('data-mode', g === 'white' ? 'light' : 'dark');
+          h.classList.toggle('dark', g !== 'white');
+          h.setAttribute('data-accent', a);
+          h.setAttribute('data-transparency', t);
+          h.setAttribute('data-motion', m);
+          var f = window.fos;
+          if (f && typeof f.platform === 'string' && /^[a-z0-9]+$/.test(f.platform)) h.setAttribute('data-shell', 'desktop-' + f.platform);
+        } catch (e) {}
+      })();
+    </script>
+    <!-- The app icon from Brody's asset (W02-02, W02-04). The manifest link and theme-color metas are added at build from the kit's tokens (W14-17, src/pwa/manifest.ts). -->
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

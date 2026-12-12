@@ -1,0 +1,74 @@
+{
+  "screen": "lab-top",
+  "owner": "W10",
+  "route": "/lab",
+  "phase": "P4",
+  "status": "enforced",
+  "note": "Content Lab Today, the top band only: the hero pair 468 | the widgets 620; the creator network and breakouts cards side by side, 302 x 420 each (research 01 §9). The rest of the page is D2's redesign and isn't checked.",
+  "captures": [
+    "lab.png",
+    "lab--full.png"
+  ],
+  "states": {
+    "ready": {
+      "mock": "labMock:today",
+      "capture": "lab.png"
+    }
+  },
+  "regions": [
+    {
+      "id": "lab-top.band"
+    },
+    {
+      "id": "lab-top.heroes",
+      "parent": "lab-top.band",
+      "row": "top",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "lab-top.widgets",
+      "parent": "lab-top.band",
+      "row": "top",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "lab-top.network",
+      "parent": "lab-top.widgets",
+      "row": "cards",
+      "fixed": true,
+      "measure": [
+        "w",
+        "h"
+      ]
+    },
+    {
+      "id": "lab-top.breakouts",
+      "parent": "lab-top.widgets",
+      "row": "cards",
+      "fixed": true,
+      "measure": [
+        "w",
+        "h"
+      ]
+    }
+  ],
+  "order": [],
+  "children_order": {},
+  "gaps": {
+    "top": "measure",
+    "cards": "measure"
+  },
+  "row_align": {
+    "top": "center"
+  },
+  "scroll": {
+    "page": true,
+    "inner": []
+  },
+  "overrides": [],
+  "at390": null
+}

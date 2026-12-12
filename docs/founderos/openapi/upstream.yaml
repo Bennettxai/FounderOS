@@ -1,0 +1,776 @@
+# Upstream BusinessOS routes the web app uses. Owner: platform.
+paths:
+  /api/v1/auth/sign-up/email:
+    post:
+      tags:
+        - Auth
+      operationId: authSignUp
+      summary: Create an account and sign in (sets the session cookie)
+      security:
+        - csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+                - name
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                name:
+                  type: string
+                invite:
+                  type: string
+                  maxLength: 200
+                  description: >-
+                    An invite link token (<workspace_id>.<secret>). After the install's first account,
+                    sign-up needs a live one whose email, when the invite names one, matches (FOS_SIGNUP=invite,
+                    W01-SEC-02b). Sign-up only checks it; POST /api/v1/fos/invites/redeem consumes it.
+      responses:
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResult'
+        '400':
+          $ref: '#/components/responses/UpstreamBadRequest'
+        '403':
+          description: >-
+            cannot_sign_up: this install takes new accounts by invite only (or not at all). One body, status and
+            bcrypt cost for "needs an invite", "invite not valid", "sign-up closed" and "an account with this email
+            exists" (W01-SEC-06f), so sign-up never says whether an email has an account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpstreamError'
+        '429':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/auth/sign-in/email:
+    post:
+      tags:
+        - Auth
+      operationId: authSignIn
+      summary: Sign in with email and password (sets the session cookie, or answers an MFA challenge)
+      description: >-
+        W01-SEC-06a: limited per address, per account and install-wide; past a limit the answer is 429 with
+        Retry-After (a wait that always ends, never a lockout). A wrong email and a wrong password are the same 401.
+        W01-SEC-06b: for an account with a verified MFA factor the 200 is an MFAChallenge and no session is set.
+      security:
+        - csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Signed in, or the MFA challenge
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthResult'
+                  - $ref: '#/components/schemas/MFAChallenge'
+        '400':
+          $ref: '#/components/responses/UpstreamBadRequest'
+        '401':
+          $ref: '#/components/responses/UpstreamError'
+        '429':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/auth/sign-out:
+    post:
+      tags:
+        - Auth
+      operationId: authSignOut
+      summary: Sign out (clears the session)
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      responses:
+        '200':
+          description: Signed out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Logged out
+  /api/v1/auth/session:
+    get:
+      tags:
+        - Auth
+      operationId: authSession
+      summary: The current session; user and session are null when signed out
+      security:
+        - sessionCookie: []
+        - {}
+      responses:
+        '200':
+          description: Session state
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - user
+                  - session
+                properties:
+                  user:
+                    oneOf:
+                      - type: 'null'
+                      - type: object
+                        required:
+                          - id
+                          - email
+                        properties:
+                          id:
+                            type: string
+                          name:
+                            type:
+                              - string
+                              - 'null'
+                          email:
+                            type: string
+                          emailVerified:
+                            type: boolean
+                          image:
+                            type:
+                              - string
+                              - 'null'
+                          createdAt:
+                            type: string
+                            format: date-time
+                          platform_role:
+                            type: string
+                            enum:
+                              - superadmin
+                              - admin
+                              - user
+                  session:
+                    oneOf:
+                      - type: 'null'
+                      - type: object
+                        required:
+                          - id
+                          - userId
+                          - expiresAt
+                        properties:
+                          id:
+                            type: string
+                          userId:
+                            type: string
+                          expiresAt:
+                            type: string
+                            format: date-time
+  /api/v1/auth/csrf:
+    get:
+      tags:
+        - Auth
+      operationId: authCsrf
+      summary: The CSRF token to send as X-CSRF-Token on unsafe methods
+      security: []
+      responses:
+        '200':
+          description: Token (also set as the csrf_token cookie)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - csrf_token
+                properties:
+                  csrf_token:
+                    type: string
+  /api/v1/workspaces:
+    get:
+      tags:
+        - Workspaces
+      operationId: listWorkspaces
+      summary: Workspaces the user belongs to
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Workspaces
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - workspaces
+                properties:
+                  workspaces:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Workspace'
+        '401':
+          $ref: '#/components/responses/UpstreamError'
+    post:
+      tags:
+        - Workspaces
+      operationId: createWorkspace
+      summary: Create a workspace (the caller becomes its owner)
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                slug:
+                  type: string
+                description:
+                  type:
+                    - string
+                    - 'null'
+                logo_url:
+                  type:
+                    - string
+                    - 'null'
+                plan_type:
+                  type: string
+                settings:
+                  type: object
+                  additionalProperties: true
+      responses:
+        '201':
+          description: The new workspace
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workspace'
+        '400':
+          $ref: '#/components/responses/UpstreamBadRequest'
+        '401':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/workspaces/{id}/members:
+    get:
+      tags:
+        - Workspaces
+      operationId: listWorkspaceMembers
+      summary: Members of a workspace
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: Members
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - members
+                properties:
+                  members:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WorkspaceMember'
+        '403':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/workspaces/{id}/members/{userId}:
+    put:
+      tags:
+        - Workspaces
+      operationId: updateWorkspaceMemberRole
+      summary: Change a member's role (owner or admin)
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - role
+              properties:
+                role:
+                  type: string
+                  enum:
+                    - owner
+                    - admin
+                    - manager
+                    - member
+                    - viewer
+                    - guest
+      responses:
+        '200':
+          $ref: '#/components/responses/UpstreamOK'
+        '403':
+          $ref: '#/components/responses/UpstreamError'
+    delete:
+      tags:
+        - Workspaces
+      operationId: removeWorkspaceMember
+      summary: Remove a member (owner or admin)
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/UpstreamOK'
+        '403':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/workspaces/{id}/invites:
+    get:
+      tags:
+        - Workspaces
+      operationId: listWorkspaceInvites
+      summary: Pending invites (owner or admin)
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: Invites
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - invites
+                properties:
+                  invites:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WorkspaceInvite'
+        '403':
+          $ref: '#/components/responses/UpstreamError'
+    post:
+      tags:
+        - Workspaces
+      operationId: createWorkspaceInvite
+      summary: Invite someone by email (manager and up)
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - role
+              properties:
+                email:
+                  type: string
+                  format: email
+                role:
+                  type: string
+                  enum:
+                    - owner
+                    - admin
+                    - manager
+                    - member
+                    - viewer
+                    - guest
+      responses:
+        '201':
+          description: The invite
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceInvite'
+        '400':
+          $ref: '#/components/responses/UpstreamBadRequest'
+        '403':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/workspaces/{id}/invites/{inviteId}:
+    delete:
+      tags:
+        - Workspaces
+      operationId: revokeWorkspaceInvite
+      summary: Revoke an invite (owner or admin)
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+        - name: inviteId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          $ref: '#/components/responses/UpstreamOK'
+        '403':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/workspaces/invites/accept:
+    post:
+      tags:
+        - Workspaces
+      operationId: acceptWorkspaceInvite
+      summary: Accept an invite as the signed-in user
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - token
+              properties:
+                token:
+                  type: string
+      responses:
+        '200':
+          description: Joined
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  workspace_id:
+                    type: string
+                    format: uuid
+                  role:
+                    type: string
+        '400':
+          $ref: '#/components/responses/UpstreamBadRequest'
+        '403':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/workspaces/invites/validate:
+    post:
+      tags:
+        - Workspaces
+      operationId: validateWorkspaceInvite
+      summary: Check an invite token before sign-in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - token
+              properties:
+                token:
+                  type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/UpstreamOK'
+        '400':
+          $ref: '#/components/responses/UpstreamBadRequest'
+  /api/v1/integrations/providers:
+    get:
+      tags:
+        - Integrations
+      operationId: listIntegrationProviders
+      summary: The provider catalog
+      security: []
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: module
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Providers
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  providers:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  count:
+                    type: integer
+  /api/v1/integrations/status:
+    get:
+      tags:
+        - Integrations
+      operationId: listIntegrationStatus
+      summary: Every integration with its real connection state
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Integration states
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  integrations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/IntegrationStatus'
+                  by_category:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/IntegrationStatus'
+                  connected_count:
+                    type: integer
+                  total_count:
+                    type: integer
+  /api/v1/integrations/connected:
+    get:
+      tags:
+        - Integrations
+      operationId: listConnectedIntegrations
+      summary: The user's connected integrations
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Connected integrations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  integrations:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  count:
+                    type: integer
+  /api/v1/notifications:
+    get:
+      tags:
+        - Notifications
+      operationId: listNotifications
+      summary: The user's notifications, paginated
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: A page of notifications
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - pagination
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Notification'
+                  pagination:
+                    $ref: '#/components/schemas/UpstreamPagination'
+  /api/v1/notifications/unread-count:
+    get:
+      tags:
+        - Notifications
+      operationId: notificationsUnreadCount
+      summary: Unread notification count
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Count
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - count
+                properties:
+                  count:
+                    type: integer
+  /api/v1/notifications/stream:
+    get:
+      tags:
+        - Notifications
+      operationId: notificationsStream
+      summary: The user's notification stream (SSE)
+      security:
+        - sessionCookie: []
+      x-sse-events:
+        - event: connected
+          schema:
+            type: object
+            properties:
+              user_id:
+                type: string
+        - event: notification
+          schema:
+            $ref: '#/components/schemas/Notification'
+        - event: read_sync
+          schema:
+            type: object
+            additionalProperties: true
+        - event: task
+          schema:
+            type: object
+            additionalProperties: true
+        - event: project
+          schema:
+            type: object
+            additionalProperties: true
+        - event: system
+          schema:
+            type: object
+            additionalProperties: true
+      responses:
+        '200':
+          description: The stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '429':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/onboarding/status:
+    get:
+      tags:
+        - Onboarding
+      operationId: onboardingStatus
+      summary: Whether the user still needs onboarding
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Status
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - needs_onboarding
+                  - has_session
+                  - workspace_count
+                properties:
+                  needs_onboarding:
+                    type: boolean
+                  has_session:
+                    type: boolean
+                  session:
+                    $ref: '#/components/schemas/OnboardingSession'
+                  workspace_count:
+                    type: integer
+  /api/v1/onboarding/sessions:
+    post:
+      tags:
+        - Onboarding
+      operationId: onboardingCreateSession
+      summary: Start an onboarding session
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+      responses:
+        '201':
+          description: The session and its opening messages
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session:
+                    $ref: '#/components/schemas/OnboardingSession'
+                  messages:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+  /api/v1/onboarding/sessions/{id}:
+    get:
+      tags:
+        - Onboarding
+      operationId: onboardingGetSession
+      summary: One onboarding session
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: The session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingSession'
+        '404':
+          $ref: '#/components/responses/UpstreamError'

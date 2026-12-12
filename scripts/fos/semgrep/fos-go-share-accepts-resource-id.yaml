@@ -1,0 +1,35 @@
+rules:
+  - id: fos-go-share-accepts-resource-id
+    languages: [go]
+    severity: ERROR
+    message: >-
+      A fos-share handler reads a resource id (thread_id, ref_id, table_id or
+      computer_id) from the request. A guest names a window id and nothing
+      else; the server resolves what the window shows from the window's own
+      ref (resolve, never accept), so a guest can't point a window at a
+      sibling thread, table or machine (S §5, M §5, S-SH-05).
+    metadata:
+      spec: S-X-04, S-SH-05
+    paths:
+      include:
+        - "**/internal/founderos/share/**"
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: $C.Param("$K")
+              - pattern: $C.Query("$K")
+              - pattern: $C.DefaultQuery("$K", ...)
+              - pattern: $C.GetQuery("$K")
+              - pattern: $C.QueryArray("$K")
+              - pattern: $C.PostForm("$K")
+              - pattern: $C.DefaultPostForm("$K", ...)
+              - pattern: $C.GetPostForm("$K")
+              - pattern: $C.FormValue("$K")
+              - pattern: $C.GetHeader("$K")
+              - pattern: $C.Request.URL.Query().Get("$K")
+              - pattern: $Q.Get("$K")
+          - metavariable-regex:
+              metavariable: $K
+              regex: ^(?i)(thread|ref|table|computer)[_-]?id$
+      # A body or query struct with such a field (json, form, uri or header tag).
+      - pattern-regex: (json|form|uri|header):"(?i)(thread|ref|table|computer)_?id[",]

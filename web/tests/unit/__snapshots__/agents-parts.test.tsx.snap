@@ -1,0 +1,385 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the parts > context meter: absent for an unknown model, unknown until a turn reports 1`] = `
+<span
+  class="inline-flex"
+  data-testid="context-meter"
+>
+  <button
+    aria-expanded="false"
+    aria-haspopup="dialog"
+    aria-label="Context: 25 % of 1M tokens"
+    class="inline-flex h-7 items-center gap-1.5 rounded-pill px-2 text-faint tabular-nums text-g-muted outline-none glass-transition hover:text-g-ink focus-visible:glass-focus"
+    data-base-ui-click-trigger=""
+    data-slot="context"
+    id="base-ui-_r_a_"
+    tabindex="0"
+    type="button"
+  >
+    <svg
+      aria-hidden="true"
+      class="size-4 -rotate-90"
+      viewBox="0 0 18 18"
+    >
+      <circle
+        cx="9"
+        cy="9"
+        fill="none"
+        r="7"
+        stroke="var(--g-well)"
+        stroke-width="2.5"
+      />
+      <circle
+        class="stroke-g-accent transition-[stroke-dasharray] duration-[var(--dur-overlay)]"
+        cx="9"
+        cy="9"
+        fill="none"
+        r="7"
+        stroke-dasharray="10.995574287564276 43.982297150257104"
+        stroke-linecap="round"
+        stroke-width="2.5"
+      />
+    </svg>
+    25 %
+  </button>
+</span>
+`;
+
+exports[`the parts > model selector 1`] = `
+<button
+  aria-expanded="false"
+  aria-haspopup="listbox"
+  aria-label="Model"
+  class="glass-sunk glass-transition inline-flex min-w-0 items-center justify-between gap-2 rounded-input font-[inherit] text-g-ink outline-none focus-visible:glass-sunk-focus data-[popup-open]:glass-sunk-focus aria-[invalid=true]:glass-sunk-invalid data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45 h-9 px-3 text-body w-64"
+  data-slot="model-selector"
+  id="base-ui-_r_6_"
+  role="combobox"
+  tabindex="0"
+  type="button"
+>
+  <span
+    class="truncate data-[placeholder]:text-g-muted"
+    data-slot="select-value"
+  >
+    agent default (claude-sonnet-5-5)
+  </span>
+  <span
+    aria-hidden="true"
+    class="flex text-g-muted"
+  >
+    <svg
+      aria-hidden="true"
+      class="lucide lucide-chevrons-up-down size-3.5"
+      fill="none"
+      height="24"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="2"
+      viewBox="0 0 24 24"
+      width="24"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="m7 15 5 5 5-5"
+      />
+      <path
+        d="m7 9 5-5 5 5"
+      />
+    </svg>
+  </span>
+</button>
+`;
+
+exports[`the parts > sources and inline citations 1`] = `
+<div
+  class="flex flex-col gap-2"
+  data-testid="cited-reply"
+>
+  <span>
+    It is $49 
+    <button
+      aria-label="Source 1: Pricing notes"
+      class="glass-convex mx-0.5 inline-flex h-[17px] min-w-[17px] translate-y-[-1px] items-center justify-center rounded-full bg-g-card-2 px-1 align-middle text-[10px] tabular-nums text-g-ink outline-none glass-transition hover:glass-hl focus-visible:glass-focus"
+      data-slot="inline-citation"
+      id="base-ui-_r_1_"
+      type="button"
+    >
+      1
+    </button>
+    , live Friday 
+    <button
+      aria-label="Source 2: Launch plan"
+      class="glass-convex mx-0.5 inline-flex h-[17px] min-w-[17px] translate-y-[-1px] items-center justify-center rounded-full bg-g-card-2 px-1 align-middle text-[10px] tabular-nums text-g-ink outline-none glass-transition hover:glass-hl focus-visible:glass-focus"
+      data-slot="inline-citation"
+      id="base-ui-_r_3_"
+      type="button"
+    >
+      2
+    </button>
+    .
+  </span>
+  <section
+    aria-label="From the brain"
+    class="flex flex-col gap-2"
+    data-slot="sources"
+  >
+    <p
+      class="m-0 text-faint uppercase tracking-wider text-g-muted"
+    >
+      From the brain
+       · 
+      2
+    </p>
+    <ol
+      class="m-0 grid list-none gap-2 p-0 sm:grid-cols-2"
+      id="_r_4_"
+    >
+      <li
+        class="glass-arrive"
+        style="--i: 0;"
+      >
+        <button
+          class="glass-face glass-raised glass-interactive flex w-full items-start gap-2.5 rounded-input p-3 text-start outline-none focus-visible:glass-focus disabled:cursor-default"
+          type="button"
+        >
+          <span
+            class="glass-convex flex size-5 flex-none items-center justify-center rounded-full bg-g-card-2 text-[10.5px] tabular-nums text-g-ink"
+          >
+            1
+          </span>
+          <span
+            class="flex min-w-0 flex-1 flex-col gap-0.5"
+          >
+            <span
+              class="truncate text-[13px] text-g-ink"
+            >
+              Pricing notes
+            </span>
+            <span
+              class="flex items-center gap-1 truncate text-faint text-g-muted"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-file-text size-3 flex-none"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+                />
+                <path
+                  d="M14 2v5a1 1 0 0 0 1 1h5"
+                />
+                <path
+                  d="M10 9H8"
+                />
+                <path
+                  d="M16 13H8"
+                />
+                <path
+                  d="M16 17H8"
+                />
+              </svg>
+              pricing.md
+            </span>
+          </span>
+        </button>
+      </li>
+      <li
+        class="glass-arrive"
+        style="--i: 1;"
+      >
+        <button
+          class="glass-face glass-raised glass-interactive flex w-full items-start gap-2.5 rounded-input p-3 text-start outline-none focus-visible:glass-focus disabled:cursor-default"
+          type="button"
+        >
+          <span
+            class="glass-convex flex size-5 flex-none items-center justify-center rounded-full bg-g-card-2 text-[10.5px] tabular-nums text-g-ink"
+          >
+            2
+          </span>
+          <span
+            class="flex min-w-0 flex-1 flex-col gap-0.5"
+          >
+            <span
+              class="truncate text-[13px] text-g-ink"
+            >
+              Launch plan
+            </span>
+            <span
+              class="flex items-center gap-1 truncate text-faint text-g-muted"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-file-text size-3 flex-none"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+                />
+                <path
+                  d="M14 2v5a1 1 0 0 0 1 1h5"
+                />
+                <path
+                  d="M10 9H8"
+                />
+                <path
+                  d="M16 13H8"
+                />
+                <path
+                  d="M16 17H8"
+                />
+              </svg>
+              launch.md
+            </span>
+          </span>
+        </button>
+      </li>
+    </ol>
+  </section>
+</div>
+`;
+
+exports[`the parts > subagent 1`] = `
+<div
+  class="glass-face glass-raised w-full rounded-nested text-[13px]"
+  data-glass="page"
+  data-slot="subagent"
+  data-status="done"
+>
+  <div
+    data-closed=""
+  >
+    <div
+      class="flex items-center gap-2.5 px-3.5 pt-3"
+    >
+      <span
+        class="relative inline-flex flex-none select-none items-center justify-center bg-g-card-2 align-middle shadow-[var(--g-shadow-sm)] rounded-full size-8 text-faint"
+        data-size="sm"
+        data-slot="avatar"
+      >
+        <span
+          class="font-medium uppercase text-g-muted"
+          data-slot="avatar-fallback"
+        >
+          B
+        </span>
+      </span>
+      <span
+        class="flex min-w-0 flex-1 flex-col"
+      >
+        <span
+          class="truncate text-g-ink"
+        >
+          Delegated to 
+          Bo
+        </span>
+      </span>
+      <span
+        class="flex flex-none items-center gap-1.5 text-faint text-g-muted"
+      >
+        <svg
+          aria-hidden="true"
+          class="size-4 text-g-ok"
+          viewBox="0 0 16 16"
+        >
+          <circle
+            cx="8"
+            cy="8"
+            fill="none"
+            r="7"
+            stroke="currentColor"
+            stroke-opacity=".35"
+            stroke-width="1.5"
+          />
+          <path
+            class="glass-draw [--dur-draw:300ms]"
+            d="M4.8 8.3 7 10.5 11.2 5.8"
+            fill="none"
+            pathLength="1"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.8"
+          />
+        </svg>
+        Done
+      </span>
+    </div>
+    <p
+      class="m-0 flex gap-1.5 px-3.5 pt-2 text-g-muted"
+    >
+      <svg
+        aria-hidden="true"
+        class="lucide lucide-corner-down-right mt-0.5 size-3.5 flex-none"
+        fill="none"
+        height="24"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="m15 10 5 5-5 5"
+        />
+        <path
+          d="M4 4v7a4 4 0 0 0 4 4h12"
+        />
+      </svg>
+      <span
+        class="line-clamp-2"
+      >
+        Write the FAQ
+      </span>
+    </p>
+    <div
+      class="flex items-center gap-2 px-2 pt-1 pb-2"
+    >
+      <button
+        aria-expanded="false"
+        class="group/sa inline-flex items-center gap-1 rounded-pill px-2 py-1 text-faint text-g-muted outline-none glass-transition hover:text-g-ink focus-visible:glass-focus"
+        tabindex="0"
+        type="button"
+      >
+        Reply
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-chevron-down size-3 transition-[rotate] duration-[var(--dur-overlay)] group-data-[panel-open]/sa:rotate-180"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="m6 9 6 6 6-6"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+`;

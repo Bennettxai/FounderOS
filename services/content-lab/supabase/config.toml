@@ -1,0 +1,41 @@
+# FounderOS Content Lab local stack (M03 §6.2, W18). No remote link: the
+# project id is local only (CINTEL's was the cloud project ref). Ports are
+# offset from Supabase's defaults (54321 to 54324) so another local project
+# cannot collide. Auth stays on (RLS and workspaces.owner_id need auth.users).
+project_id = "founderos-content-lab"
+
+[api]
+enabled = true
+port = 54421
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54422
+shadow_port = 54420
+major_version = 15
+
+[studio]
+enabled = true
+port = 54423
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3001"
+enable_signup = false
+
+[inbucket]
+enabled = false
+
+[realtime]
+enabled = false
+
+[storage]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false

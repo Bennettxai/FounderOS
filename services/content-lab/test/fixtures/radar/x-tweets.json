@@ -1,0 +1,59 @@
+{
+ "_fixture": "Shape from GladOS 05 \u00a73 (verified there 2026-10-11); values built for the test, not recorded (this source needs a contact URL or a priced Apify run). apidojo/tweet-scraper output fields.",
+ "items": [
+  {
+   "id": "1990000000000000001",
+   "url": "https://x.com/OpenAI/status/1990000000000000001",
+   "text": "Introducing GPT-6 Astra: our smartest model yet. Rolling out today in ChatGPT and the API.",
+   "createdAt": "Fri Nov 20 08:05:00 +0000 2026",
+   "likeCount": 52000,
+   "retweetCount": 9000,
+   "replyCount": 4000,
+   "quoteCount": 2100,
+   "author": {
+    "userName": "OpenAI",
+    "name": "OpenAI",
+    "followers": 4000000
+   }
+  },
+  {
+   "id": "1990000000000000002",
+   "url": "https://x.com/creator_a/status/1990000000000000002",
+   "text": "gpt 6 astra is wild, first look thread",
+   "createdAt": "Fri Nov 20 09:00:00 +0000 2026",
+   "likeCount": 800,
+   "author": {
+    "userName": "creator_a"
+   }
+  },
+  {
+   "id": "1990000000000000003",
+   "url": "https://x.com/creator_b/status/1990000000000000003",
+   "text": "Testing GPT-6 Astra on real client work",
+   "createdAt": "Fri Nov 20 09:30:00 +0000 2026",
+   "likeCount": 500,
+   "author": {
+    "userName": "creator_b"
+   }
+  },
+  {
+   "id": "1990000000000000004",
+   "url": "https://x.com/creator_c/status/1990000000000000004",
+   "text": "GPT-6 Astra vs Claude, round one",
+   "createdAt": "Fri Nov 20 10:10:00 +0000 2026",
+   "likeCount": 300,
+   "author": {
+    "userName": "creator_c"
+   }
+  },
+  {
+   "id": "1990000000000000002",
+   "url": "https://x.com/creator_a/status/1990000000000000002",
+   "text": "duplicate row",
+   "createdAt": "Fri Nov 20 09:00:00 +0000 2026",
+   "author": {
+    "userName": "creator_a"
+   }
+  }
+ ]
+}

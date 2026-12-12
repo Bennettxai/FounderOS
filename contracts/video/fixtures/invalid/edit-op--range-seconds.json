@@ -1,0 +1,12 @@
+{
+  "id": "0193a1b2-c3d4-7e5f-8a6b-000000000e01",
+  "version_id": "0193a1b2-c3d4-7e5f-8a6b-000000000e00",
+  "base_timeline_rev": 3,
+  "kind": "cut",
+  "range": { "from_ms": 3.3, "to_ms": 4.8 },
+  "anchor": { "type": "words", "i0": 10, "i1": 14 },
+  "args": {},
+  "status": "open",
+  "job_id": null,
+  "author": { "kind": "member", "id": "usr_brody_01" }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "0193a1b2-c3d4-7e5f-8a6b-000000000a01",
+  "space_id": "0193a1b2-c3d4-7e5f-8a6b-000000000100",
+  "window_id": null,
+  "scope": "space",
+  "role": "edit",
+  "label": "Workshop",
+  "max_guests": 5,
+  "expires_at": "2026-12-12T10:00:00Z",
+  "max_uses": 5,
+  "use_count": 2,
+  "require_identity": true,
+  "allowed_emails": ["sam@example.com"],
+  "allow_prompting": true,
+  "spend_cap_usd": 0,
+  "created_by": { "kind": "member", "id": "usr_brody_01" },
+  "created_at": "2026-12-11T10:00:00Z",
+  "revoked_at": null,
+  "last_used_at": null
+}

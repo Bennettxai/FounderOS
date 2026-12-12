@@ -1,0 +1,17 @@
+{
+  "note": "W01-SEC-05c parity: web/csp.ts (tests/unit/csp-parity.test.ts) and webserve/csp.go (TestCSPMatchesWebPolicy) must both turn each input into its policy line.",
+  "cases": [
+    {
+      "api": "",
+      "scriptHashes": ["'sha256-AAAA'"],
+      "frameSrc": "https://viewer.miosa.example, http://127.0.0.1:9000 javascript:alert(1)",
+      "policy": "default-src 'self'; script-src 'self' 'sha256-AAAA'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' https://viewer.miosa.example http://127.0.0.1:9000; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    },
+    {
+      "api": "http://127.0.0.1:8801",
+      "scriptHashes": ["'sha256-AAAA'", "'sha256-BBBB'"],
+      "frameSrc": "https://viewer.miosa.example:443",
+      "policy": "default-src 'self'; script-src 'self' 'sha256-AAAA' 'sha256-BBBB'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://127.0.0.1:8801; media-src 'self' blob: http://127.0.0.1:8801; font-src 'self' data:; connect-src 'self' http://127.0.0.1:8801 ws://127.0.0.1:8801; frame-src 'self' http://127.0.0.1:8801 https://viewer.miosa.example; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    }
+  ]
+}

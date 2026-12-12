@@ -1,0 +1,1474 @@
+{
+ "meta": {
+  "state": "ready",
+  "setup": null,
+  "error": null
+ },
+ "decay_map": {
+  "buckets": [
+   "0 to 7 days",
+   "8 to 21 days",
+   "22 to 45 days",
+   "46 to 90 days"
+  ],
+  "rows": [
+   {
+    "stage": "first_touch",
+    "label": "First touch",
+    "cells": [
+     2,
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "stage": "engaged",
+    "label": "Engaged",
+    "cells": [
+     2,
+     1,
+     1,
+     0
+    ]
+   },
+   {
+    "stage": "nurtured",
+    "label": "Nurtured",
+    "cells": [
+     1,
+     2,
+     2,
+     0
+    ]
+   },
+   {
+    "stage": "opted_in",
+    "label": "Opted in",
+    "cells": [
+     4,
+     2,
+     3,
+     0
+    ]
+   }
+  ]
+ },
+ "items": [
+  {
+   "id": "attio:d01",
+   "source": "attio",
+   "name": "Northwind retainer",
+   "stage": "opted_in",
+   "external_stage": "Proposal Sent",
+   "state": "active",
+   "days_quiet": 1,
+   "decay": 0,
+   "likelihood": 100,
+   "relationship": "hot",
+   "value": {
+    "amount": 12000,
+    "currency": "USD"
+   },
+   "person": "Dana Whitfield",
+   "company": "Northwind Group",
+   "role": "COO",
+   "email": "dana@northwind.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/dana-whitfield",
+   "crm_url": "https://app.attio.com/sample/deals/d01",
+   "created_at": "2026-10-14",
+   "lane": "organic",
+   "first_touch_channel": "organic",
+   "last_touch_at": "2026-11-22",
+   "trakyo_lead_id": "ld_01",
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "organic",
+     "label": "YouTube: How I built an AI agency in 90 days",
+     "source": "trakyo",
+     "at": "2026-10-10"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "attio",
+     "at": "2026-10-14"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Progressed to Nurtured",
+     "source": "attio",
+     "at": "2026-10-14"
+    },
+    {
+     "seq": 4,
+     "stage": "opted_in",
+     "channel": "crm",
+     "label": "Attio stage: Proposal Sent",
+     "source": "attio",
+     "at": "2026-11-22"
+    }
+   ]
+  },
+  {
+   "id": "attio:d02",
+   "source": "attio",
+   "name": "Halcyon AI pilot",
+   "stage": "opted_in",
+   "external_stage": "Discovery",
+   "state": "active",
+   "days_quiet": 2,
+   "decay": 0,
+   "likelihood": 90,
+   "relationship": "hot",
+   "value": {
+    "amount": 8000,
+    "currency": "USD"
+   },
+   "person": "Marco Ruiz",
+   "company": "Halcyon Group",
+   "role": "Founder",
+   "email": "marco@halcyon.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/marco-ruiz",
+   "crm_url": "https://app.attio.com/sample/deals/d02",
+   "created_at": "2026-10-29",
+   "lane": "organic",
+   "first_touch_channel": "organic",
+   "last_touch_at": "2026-11-21",
+   "trakyo_lead_id": "ld_02",
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "organic",
+     "label": "Instagram: 3 AI offers that sell themselves",
+     "source": "trakyo",
+     "at": "2026-10-27"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "attio",
+     "at": "2026-10-29"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Progressed to Nurtured",
+     "source": "attio",
+     "at": "2026-10-29"
+    },
+    {
+     "seq": 4,
+     "stage": "opted_in",
+     "channel": "crm",
+     "label": "Attio stage: Discovery",
+     "source": "attio",
+     "at": "2026-11-21"
+    }
+   ]
+  },
+  {
+   "id": "gohighlevel:o01",
+   "source": "gohighlevel",
+   "name": "Jamie Fox",
+   "stage": "first_touch",
+   "external_stage": "New Lead",
+   "state": "active",
+   "days_quiet": 2,
+   "decay": 0,
+   "likelihood": null,
+   "relationship": null,
+   "value": null,
+   "person": "Jamie Fox",
+   "company": null,
+   "role": null,
+   "email": "jamie@fox.example",
+   "phone": "+1 555 0101",
+   "linkedin": null,
+   "crm_url": "https://app.gohighlevel.com/v2/location/sample-location/contacts/detail/ct_o01",
+   "created_at": "2026-11-21",
+   "lane": "organic",
+   "first_touch_channel": "organic",
+   "last_touch_at": "2026-11-21",
+   "trakyo_lead_id": "ld_08",
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "organic",
+     "label": "Instagram: 3 AI offers that sell themselves",
+     "source": "trakyo",
+     "at": "2026-11-21"
+    }
+   ]
+  },
+  {
+   "id": "attio:d03",
+   "source": "attio",
+   "name": "Brightline ops build",
+   "stage": "opted_in",
+   "external_stage": "Technical Scoping",
+   "state": "active",
+   "days_quiet": 3,
+   "decay": 0,
+   "likelihood": 85,
+   "relationship": "hot",
+   "value": null,
+   "person": "Priya Nair",
+   "company": "Brightline Group",
+   "role": "Head of Ops",
+   "email": "priya@brightline.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/priya-nair",
+   "crm_url": "https://app.attio.com/sample/deals/d03",
+   "created_at": "2026-10-21",
+   "lane": "organic",
+   "first_touch_channel": "organic",
+   "last_touch_at": "2026-11-20",
+   "trakyo_lead_id": "ld_04",
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "organic",
+     "label": "YouTube: Claude Code for founders",
+     "source": "trakyo",
+     "at": "2026-10-19"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "attio",
+     "at": "2026-10-21"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Progressed to Nurtured",
+     "source": "attio",
+     "at": "2026-10-21"
+    },
+    {
+     "seq": 4,
+     "stage": "opted_in",
+     "channel": "crm",
+     "label": "Attio stage: Technical Scoping",
+     "source": "attio",
+     "at": "2026-11-20"
+    }
+   ]
+  },
+  {
+   "id": "attio:d10",
+   "source": "attio",
+   "name": "Orbit Studio site",
+   "stage": "first_touch",
+   "external_stage": "New Lead",
+   "state": "active",
+   "days_quiet": 3,
+   "decay": 0,
+   "likelihood": 20,
+   "relationship": "cold",
+   "value": null,
+   "person": "Nia Brooks",
+   "company": "Orbit Co",
+   "role": "Designer",
+   "email": "nia@orbit.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/nia-brooks",
+   "crm_url": "https://app.attio.com/sample/deals/d10",
+   "created_at": "2026-11-20",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-11-20",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio; Attio stage: New Lead",
+     "source": "attio",
+     "at": "2026-11-20"
+    }
+   ]
+  },
+  {
+   "id": "gohighlevel:o03",
+   "source": "gohighlevel",
+   "name": "Morgan Lee",
+   "stage": "nurtured",
+   "external_stage": "Call Booked",
+   "state": "active",
+   "days_quiet": 3,
+   "decay": 0,
+   "likelihood": null,
+   "relationship": null,
+   "value": {
+    "amount": 997,
+    "currency": "USD"
+   },
+   "person": "Morgan Lee",
+   "company": null,
+   "role": null,
+   "email": "morgan@lee.example",
+   "phone": "+1 555 0103",
+   "linkedin": null,
+   "crm_url": "https://app.gohighlevel.com/v2/location/sample-location/contacts/detail/ct_o03",
+   "created_at": "2026-11-08",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-11-20",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Opportunity created in GoHighLevel, via YouTube",
+     "source": "gohighlevel",
+     "at": "2026-11-08"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "gohighlevel",
+     "at": "2026-11-08"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "GoHighLevel stage: Call Booked",
+     "source": "gohighlevel",
+     "at": "2026-11-20"
+    }
+   ]
+  },
+  {
+   "id": "attio:d04",
+   "source": "attio",
+   "name": "Mara Okafor coaching",
+   "stage": "engaged",
+   "external_stage": "Contacted",
+   "state": "active",
+   "days_quiet": 4,
+   "decay": 0,
+   "likelihood": 75,
+   "relationship": "hot",
+   "value": {
+    "amount": 4500,
+    "currency": "USD"
+   },
+   "person": "Mara Okafor",
+   "company": null,
+   "role": "Owner",
+   "email": "mara@okafor.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/mara-okafor",
+   "crm_url": "https://app.attio.com/sample/deals/d04",
+   "created_at": "2026-11-14",
+   "lane": "ads",
+   "first_touch_channel": "ads",
+   "last_touch_at": "2026-11-19",
+   "trakyo_lead_id": "ld_03",
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "ads",
+     "label": "Meta ads: Meta ad 4: the audit offer",
+     "source": "trakyo",
+     "at": "2026-11-12"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Attio stage: Contacted",
+     "source": "attio",
+     "at": "2026-11-19"
+    }
+   ]
+  },
+  {
+   "id": "attio:d14",
+   "source": "attio",
+   "name": "Harbor Accounting bot",
+   "stage": "converted",
+   "external_stage": "Onboarding",
+   "state": "converted",
+   "days_quiet": 5,
+   "decay": 0,
+   "likelihood": 100,
+   "relationship": "hot",
+   "value": {
+    "amount": 14000,
+    "currency": "USD"
+   },
+   "person": "Grace Mills",
+   "company": "Harbor Co",
+   "role": "Partner",
+   "email": "grace@harboracct.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/grace-mills",
+   "crm_url": "https://app.attio.com/sample/deals/d14",
+   "created_at": "2026-10-09",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-11-18",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio",
+     "source": "attio",
+     "at": "2026-10-09"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "attio",
+     "at": "2026-10-09"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Progressed to Nurtured",
+     "source": "attio",
+     "at": "2026-10-09"
+    },
+    {
+     "seq": 4,
+     "stage": "opted_in",
+     "channel": "crm",
+     "label": "Progressed to Opted in",
+     "source": "attio",
+     "at": "2026-10-09"
+    },
+    {
+     "seq": 5,
+     "stage": "converted",
+     "channel": "checkout",
+     "label": "Attio stage: Onboarding",
+     "source": "attio",
+     "at": "2026-11-18"
+    }
+   ]
+  },
+  {
+   "id": "gohighlevel:o02",
+   "source": "gohighlevel",
+   "name": "Riley Stone",
+   "stage": "engaged",
+   "external_stage": "Contacted",
+   "state": "active",
+   "days_quiet": 5,
+   "decay": 0,
+   "likelihood": null,
+   "relationship": null,
+   "value": null,
+   "person": "Riley Stone",
+   "company": null,
+   "role": null,
+   "email": "riley@stone.example",
+   "phone": "+1 555 0102",
+   "linkedin": null,
+   "crm_url": "https://app.gohighlevel.com/v2/location/sample-location/contacts/detail/ct_o02",
+   "created_at": "2026-11-13",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-11-18",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Opportunity created in GoHighLevel, via LC - Opt In",
+     "source": "gohighlevel",
+     "at": "2026-11-13"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "GoHighLevel stage: Contacted",
+     "source": "gohighlevel",
+     "at": "2026-11-18"
+    }
+   ]
+  },
+  {
+   "id": "attio:d05",
+   "source": "attio",
+   "name": "Lumen Dental automation",
+   "stage": "opted_in",
+   "external_stage": "Generating Proposal",
+   "state": "active",
+   "days_quiet": 6,
+   "decay": 0,
+   "likelihood": 85,
+   "relationship": "hot",
+   "value": {
+    "amount": 15000,
+    "currency": "USD"
+   },
+   "person": "Tom Becker",
+   "company": "Lumen Co",
+   "role": "Practice Manager",
+   "email": "tom@lumendental.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/tom-becker",
+   "crm_url": "https://app.attio.com/sample/deals/d05",
+   "created_at": "2026-11-03",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-11-17",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio",
+     "source": "attio",
+     "at": "2026-11-03"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "attio",
+     "at": "2026-11-03"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Progressed to Nurtured",
+     "source": "attio",
+     "at": "2026-11-03"
+    },
+    {
+     "seq": 4,
+     "stage": "opted_in",
+     "channel": "crm",
+     "label": "Attio stage: Generating Proposal",
+     "source": "attio",
+     "at": "2026-11-17"
+    }
+   ]
+  },
+  {
+   "id": "gohighlevel:o06",
+   "source": "gohighlevel",
+   "name": "Alex Moreno",
+   "stage": "converted",
+   "external_stage": "Call Showed",
+   "state": "converted",
+   "days_quiet": 6,
+   "decay": 0,
+   "likelihood": null,
+   "relationship": null,
+   "value": {
+    "amount": 2997,
+    "currency": "USD"
+   },
+   "person": "Alex Moreno",
+   "company": null,
+   "role": null,
+   "email": "alex@moreno.example",
+   "phone": "+1 555 0106",
+   "linkedin": null,
+   "crm_url": "https://app.gohighlevel.com/v2/location/sample-location/contacts/detail/ct_o06",
+   "created_at": "2026-10-19",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-11-17",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Opportunity created in GoHighLevel, via YouTube",
+     "source": "gohighlevel",
+     "at": "2026-10-19"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "gohighlevel",
+     "at": "2026-10-19"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Progressed to Nurtured",
+     "source": "gohighlevel",
+     "at": "2026-10-19"
+    },
+    {
+     "seq": 4,
+     "stage": "opted_in",
+     "channel": "crm",
+     "label": "Progressed to Opted in",
+     "source": "gohighlevel",
+     "at": "2026-10-19"
+    },
+    {
+     "seq": 5,
+     "stage": "converted",
+     "channel": "checkout",
+     "label": "GoHighLevel stage: Call Showed (won)",
+     "source": "gohighlevel",
+     "at": "2026-11-17"
+    }
+   ]
+  },
+  {
+   "id": "gohighlevel:o09",
+   "source": "gohighlevel",
+   "name": "Skyler Hart",
+   "stage": "nurtured",
+   "external_stage": "Call Booked",
+   "state": "stalled",
+   "days_quiet": 8,
+   "decay": 0,
+   "likelihood": null,
+   "relationship": null,
+   "value": null,
+   "person": "Skyler Hart",
+   "company": null,
+   "role": null,
+   "email": "skyler@hart.example",
+   "phone": "+1 555 0109",
+   "linkedin": null,
+   "crm_url": "https://app.gohighlevel.com/v2/location/sample-location/contacts/detail/ct_o09",
+   "created_at": "2026-11-15",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-11-15",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Opportunity created in GoHighLevel, via Meta ad",
+     "source": "gohighlevel",
+     "at": "2026-11-15"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "gohighlevel",
+     "at": "2026-11-15"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "GoHighLevel stage: Call Booked",
+     "source": "gohighlevel",
+     "at": "2026-11-15"
+    }
+   ]
+  },
+  {
+   "id": "attio:d18",
+   "source": "attio",
+   "name": "Tidewater Group",
+   "stage": "opted_in",
+   "external_stage": "Discovery",
+   "state": "stalled",
+   "days_quiet": 9,
+   "decay": 0,
+   "likelihood": 55,
+   "relationship": "warm",
+   "value": {
+    "amount": 6000,
+    "currency": "USD"
+   },
+   "person": "Rosa Tide",
+   "company": "Tidewater Co",
+   "role": "VP Sales",
+   "email": "rosa@tidewater.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/rosa-tide",
+   "crm_url": "https://app.attio.com/sample/deals/d18",
+   "created_at": "2026-11-09",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-11-14",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio",
+     "source": "attio",
+     "at": "2026-11-09"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "attio",
+     "at": "2026-11-09"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Progressed to Nurtured",
+     "source": "attio",
+     "at": "2026-11-09"
+    },
+    {
+     "seq": 4,
+     "stage": "opted_in",
+     "channel": "crm",
+     "label": "Attio stage: Discovery",
+     "source": "attio",
+     "at": "2026-11-14"
+    }
+   ]
+  },
+  {
+   "id": "attio:d13",
+   "source": "attio",
+   "name": "Pioneer Clinic agent",
+   "stage": "opted_in",
+   "external_stage": "Technical Scoping",
+   "state": "stalled",
+   "days_quiet": 11,
+   "decay": 0,
+   "likelihood": 70,
+   "relationship": "hot",
+   "value": {
+    "amount": 18000,
+    "currency": "USD"
+   },
+   "person": "Dr. Elena Park",
+   "company": "Pioneer Group",
+   "role": "Director",
+   "email": "elena@pioneerclinic.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/dr.-elena-park",
+   "crm_url": "https://app.attio.com/sample/deals/d13",
+   "created_at": "2026-10-24",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-11-12",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio",
+     "source": "attio",
+     "at": "2026-10-24"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "attio",
+     "at": "2026-10-24"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Progressed to Nurtured",
+     "source": "attio",
+     "at": "2026-10-24"
+    },
+    {
+     "seq": 4,
+     "stage": "opted_in",
+     "channel": "crm",
+     "label": "Attio stage: Technical Scoping",
+     "source": "attio",
+     "at": "2026-11-12"
+    }
+   ]
+  },
+  {
+   "id": "attio:d11",
+   "source": "attio",
+   "name": "Kestrel Capital deck",
+   "stage": "first_touch",
+   "external_stage": "New Lead",
+   "state": "active",
+   "days_quiet": 12,
+   "decay": 0,
+   "likelihood": 40,
+   "relationship": "warm",
+   "value": null,
+   "person": "Oscar Lind",
+   "company": "Kestrel Group",
+   "role": "Analyst",
+   "email": "oscar@kestrel.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/oscar-lind",
+   "crm_url": "https://app.attio.com/sample/deals/d11",
+   "created_at": "2026-11-11",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-11-11",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio; Attio stage: New Lead",
+     "source": "attio",
+     "at": "2026-11-11"
+    }
+   ]
+  },
+  {
+   "id": "attio:d12",
+   "source": "attio",
+   "name": "Fable Media sprint",
+   "stage": "engaged",
+   "external_stage": "Contacted",
+   "state": "stalled",
+   "days_quiet": 12,
+   "decay": 0,
+   "likelihood": 35,
+   "relationship": "cold",
+   "value": {
+    "amount": 2500,
+    "currency": "USD"
+   },
+   "person": "Ava Chen",
+   "company": "Fable Group",
+   "role": "Producer",
+   "email": "ava@fable.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/ava-chen",
+   "crm_url": "https://app.attio.com/sample/deals/d12",
+   "created_at": "2026-11-05",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-11-11",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio",
+     "source": "attio",
+     "at": "2026-11-05"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Attio stage: Contacted",
+     "source": "attio",
+     "at": "2026-11-11"
+    }
+   ]
+  },
+  {
+   "id": "attio:d17",
+   "source": "attio",
+   "name": "Quill Agency ops",
+   "stage": "nurtured",
+   "external_stage": "Nurture",
+   "state": "stalled",
+   "days_quiet": 19,
+   "decay": 0,
+   "likelihood": 55,
+   "relationship": "warm",
+   "value": null,
+   "person": "Felix Quill",
+   "company": "Quill Group",
+   "role": "Founder",
+   "email": "felix@quill.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/felix-quill",
+   "crm_url": "https://app.attio.com/sample/deals/d17",
+   "created_at": "2026-10-14",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-11-04",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio",
+     "source": "attio",
+     "at": "2026-10-14"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "attio",
+     "at": "2026-10-14"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Attio stage: Nurture",
+     "source": "attio",
+     "at": "2026-11-04"
+    }
+   ]
+  },
+  {
+   "id": "attio:d15",
+   "source": "attio",
+   "name": "Vela Systems audit",
+   "stage": "converted",
+   "external_stage": "Closed Won",
+   "state": "converted",
+   "days_quiet": 20,
+   "decay": 0,
+   "likelihood": 90,
+   "relationship": "hot",
+   "value": {
+    "amount": 26000,
+    "currency": "USD"
+   },
+   "person": "Hugo Vela",
+   "company": "Vela Group",
+   "role": "CTO",
+   "email": "hugo@velasystems.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/hugo-vela",
+   "crm_url": "https://app.attio.com/sample/deals/d15",
+   "created_at": "2026-09-09",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-11-03",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio",
+     "source": "attio",
+     "at": "2026-09-09"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "attio",
+     "at": "2026-09-09"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Progressed to Nurtured",
+     "source": "attio",
+     "at": "2026-09-09"
+    },
+    {
+     "seq": 4,
+     "stage": "opted_in",
+     "channel": "crm",
+     "label": "Progressed to Opted in",
+     "source": "attio",
+     "at": "2026-09-09"
+    },
+    {
+     "seq": 5,
+     "stage": "converted",
+     "channel": "checkout",
+     "label": "Attio stage: Closed Won",
+     "source": "attio",
+     "at": "2026-11-03"
+    }
+   ]
+  },
+  {
+   "id": "attio:d09",
+   "source": "attio",
+   "name": "Atlas Roofing leads",
+   "stage": "engaged",
+   "external_stage": "Contacted",
+   "state": "stalled",
+   "days_quiet": 26,
+   "decay": 0.072,
+   "likelihood": 55,
+   "relationship": "warm",
+   "value": {
+    "amount": 3000,
+    "currency": "USD"
+   },
+   "person": "Ray Atlas",
+   "company": "Atlas Co",
+   "role": "Owner",
+   "email": "ray@atlasroofing.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/ray-atlas",
+   "crm_url": "https://app.attio.com/sample/deals/d09",
+   "created_at": "2026-10-02",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-10-28",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio",
+     "source": "attio",
+     "at": "2026-10-02"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Attio stage: Contacted",
+     "source": "attio",
+     "at": "2026-10-28"
+    }
+   ]
+  },
+  {
+   "id": "gohighlevel:o04",
+   "source": "gohighlevel",
+   "name": "Casey Wren",
+   "stage": "opted_in",
+   "external_stage": "Call Showed",
+   "state": "stalled",
+   "days_quiet": 26,
+   "decay": 0.072,
+   "likelihood": null,
+   "relationship": null,
+   "value": {
+    "amount": 1997,
+    "currency": "USD"
+   },
+   "person": "Casey Wren",
+   "company": null,
+   "role": null,
+   "email": "casey@wren.example",
+   "phone": "+1 555 0104",
+   "linkedin": null,
+   "crm_url": "https://app.gohighlevel.com/v2/location/sample-location/contacts/detail/ct_o04",
+   "created_at": "2026-10-26",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-10-28",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Opportunity created in GoHighLevel, via Webinar",
+     "source": "gohighlevel",
+     "at": "2026-10-26"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "gohighlevel",
+     "at": "2026-10-26"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Progressed to Nurtured",
+     "source": "gohighlevel",
+     "at": "2026-10-26"
+    },
+    {
+     "seq": 4,
+     "stage": "opted_in",
+     "channel": "crm",
+     "label": "GoHighLevel stage: Call Showed",
+     "source": "gohighlevel",
+     "at": "2026-10-28"
+    }
+   ]
+  },
+  {
+   "id": "attio:d06",
+   "source": "attio",
+   "name": "Cobalt Legal intake",
+   "stage": "opted_in",
+   "external_stage": "Discovery",
+   "state": "stalled",
+   "days_quiet": 30,
+   "decay": 0.13,
+   "likelihood": 90,
+   "relationship": "hot",
+   "value": {
+    "amount": 9000,
+    "currency": "USD"
+   },
+   "person": "Ines Duarte",
+   "company": "Cobalt Co",
+   "role": "Partner",
+   "email": "ines@cobaltlegal.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/ines-duarte",
+   "crm_url": "https://app.attio.com/sample/deals/d06",
+   "created_at": "2026-09-23",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-10-24",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio",
+     "source": "attio",
+     "at": "2026-09-23"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "attio",
+     "at": "2026-09-23"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Progressed to Nurtured",
+     "source": "attio",
+     "at": "2026-09-23"
+    },
+    {
+     "seq": 4,
+     "stage": "opted_in",
+     "channel": "crm",
+     "label": "Attio stage: Discovery",
+     "source": "attio",
+     "at": "2026-10-24"
+    }
+   ]
+  },
+  {
+   "id": "gohighlevel:o05",
+   "source": "gohighlevel",
+   "name": "Drew Park",
+   "stage": "nurtured",
+   "external_stage": "Nurture 2 Weeks",
+   "state": "stalled",
+   "days_quiet": 33,
+   "decay": 0.174,
+   "likelihood": null,
+   "relationship": null,
+   "value": null,
+   "person": "Drew Park",
+   "company": null,
+   "role": null,
+   "email": "drew@park.example",
+   "phone": "+1 555 0105",
+   "linkedin": null,
+   "crm_url": "https://app.gohighlevel.com/v2/location/sample-location/contacts/detail/ct_o05",
+   "created_at": "2026-10-04",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-10-21",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Opportunity created in GoHighLevel, via Instagram DM",
+     "source": "gohighlevel",
+     "at": "2026-10-04"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "gohighlevel",
+     "at": "2026-10-04"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "GoHighLevel stage: Nurture 2 Weeks",
+     "source": "gohighlevel",
+     "at": "2026-10-21"
+    }
+   ]
+  },
+  {
+   "id": "attio:d08",
+   "source": "attio",
+   "name": "Juniper Fitness funnel",
+   "stage": "nurtured",
+   "external_stage": "Nurture",
+   "state": "stalled",
+   "days_quiet": 38,
+   "decay": 0.246,
+   "likelihood": 40,
+   "relationship": "warm",
+   "value": null,
+   "person": "Leah Kim",
+   "company": "Juniper Group",
+   "role": "Founder",
+   "email": "leah@juniperfit.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/leah-kim",
+   "crm_url": "https://app.attio.com/sample/deals/d08",
+   "created_at": "2026-09-14",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-10-16",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio",
+     "source": "attio",
+     "at": "2026-09-14"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "attio",
+     "at": "2026-09-14"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Attio stage: Nurture",
+     "source": "attio",
+     "at": "2026-10-16"
+    }
+   ]
+  },
+  {
+   "id": "attio:d07",
+   "source": "attio",
+   "name": "Ridgeway Realty CRM",
+   "stage": "opted_in",
+   "external_stage": "Proposal Sent",
+   "state": "stalled",
+   "days_quiet": 44,
+   "decay": 0.333,
+   "likelihood": 100,
+   "relationship": "hot",
+   "value": {
+    "amount": 22000,
+    "currency": "USD"
+   },
+   "person": "Sam Holt",
+   "company": "Ridgeway Co",
+   "role": "Broker",
+   "email": "sam@ridgeway.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/sam-holt",
+   "crm_url": "https://app.attio.com/sample/deals/d07",
+   "created_at": "2026-09-04",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-10-10",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio",
+     "source": "attio",
+     "at": "2026-09-04"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "attio",
+     "at": "2026-09-04"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Progressed to Nurtured",
+     "source": "attio",
+     "at": "2026-09-04"
+    },
+    {
+     "seq": 4,
+     "stage": "opted_in",
+     "channel": "crm",
+     "label": "Attio stage: Proposal Sent",
+     "source": "attio",
+     "at": "2026-10-10"
+    }
+   ]
+  },
+  {
+   "id": "attio:d16",
+   "source": "attio",
+   "name": "Sable Partners rollout",
+   "stage": "converted",
+   "external_stage": "Closed Won",
+   "state": "converted",
+   "days_quiet": 60,
+   "decay": 0,
+   "likelihood": 90,
+   "relationship": "hot",
+   "value": {
+    "amount": 31000,
+    "currency": "EUR"
+   },
+   "person": "Lena Sable",
+   "company": "Sable Group",
+   "role": "Managing Partner",
+   "email": "lena@sable.example",
+   "phone": null,
+   "linkedin": "https://www.linkedin.com/in/lena-sable",
+   "crm_url": "https://app.attio.com/sample/deals/d16",
+   "created_at": "2026-07-26",
+   "lane": "crm",
+   "first_touch_channel": "crm",
+   "last_touch_at": "2026-09-24",
+   "trakyo_lead_id": null,
+   "touches": [
+    {
+     "seq": 1,
+     "stage": "first_touch",
+     "channel": "crm",
+     "label": "Deal created in Attio",
+     "source": "attio",
+     "at": "2026-07-26"
+    },
+    {
+     "seq": 2,
+     "stage": "engaged",
+     "channel": "crm",
+     "label": "Progressed to Engaged",
+     "source": "attio",
+     "at": "2026-07-26"
+    },
+    {
+     "seq": 3,
+     "stage": "nurtured",
+     "channel": "crm",
+     "label": "Progressed to Nurtured",
+     "source": "attio",
+     "at": "2026-07-26"
+    },
+    {
+     "seq": 4,
+     "stage": "opted_in",
+     "channel": "crm",
+     "label": "Progressed to Opted in",
+     "source": "attio",
+     "at": "2026-07-26"
+    },
+    {
+     "seq": 5,
+     "stage": "converted",
+     "channel": "checkout",
+     "label": "Attio stage: Closed Won",
+     "source": "attio",
+     "at": "2026-09-24"
+    }
+   ]
+  }
+ ],
+ "next_cursor": null,
+ "total": 25,
+ "sample": true,
+ "sources": [
+  {
+   "slug": "attio",
+   "name": "Attio",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#attio",
+   "usable": false,
+   "truncated": false
+  },
+  {
+   "slug": "gohighlevel",
+   "name": "GoHighLevel",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#gohighlevel",
+   "usable": false,
+   "truncated": false
+  },
+  {
+   "slug": "trakyo",
+   "name": "Trakyo",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#trakyo",
+   "usable": false,
+   "truncated": false
+  }
+ ],
+ "partial": []
+}

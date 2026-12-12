@@ -1,0 +1,15 @@
+repo: https://github.com/Miosa-osa/OptimalEngine
+commit: fa0668e80dab330b2bae0a48be229ed197ec602e
+commit_date: 2026-11-10
+vendored: 2026-11-22
+version: 0.3.14
+
+This directory is a plain copy of the tree above (no .git, no _build, no deps).
+Nothing BusinessOS-specific lives here. The copy it replaced (synced 2026-10-06,
+closest upstream commit 430a5c3, version 0.3.0) differed from upstream only in
+upstream's own later edits: lib/optimal_engine/api/graph_payload.ex and
+test/api/graph_payload_test.exs were removed upstream in f70184d, and 11 files
+held text upstream later redacted or fixed.
+
+To update: rsync a checkout over this directory with --delete, excluding
+/_build, /deps, .git and node_modules, then change this file.

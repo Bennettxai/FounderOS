@@ -1,0 +1,17 @@
+{
+  "_fixture": {"source": "Attio API reference: GET /v2/objects/{object}/attributes/{attribute}/statuses (deals.stage), the operator's 10 stages from GladOS lib/funnel-live.ts plus one renamed stage", "verified": false, "note": "SPEC 13.1: request path unverified live"},
+  "data": [
+    {"id": {"workspace_id": "w1", "object_id": "deals", "attribute_id": "stage", "status_id": "s01"}, "title": "New Lead", "is_archived": false, "target_time_in_status": null, "celebration_enabled": false},
+    {"id": {"status_id": "s02"}, "title": "Contacted", "is_archived": false},
+    {"id": {"status_id": "s03"}, "title": "Nurture", "is_archived": false},
+    {"id": {"status_id": "s04"}, "title": "Discovery", "is_archived": false},
+    {"id": {"status_id": "s05"}, "title": "Pilot Running", "is_archived": false},
+    {"id": {"status_id": "s06"}, "title": "Technical Scoping", "is_archived": false},
+    {"id": {"status_id": "s07"}, "title": "Generating Proposal", "is_archived": false},
+    {"id": {"status_id": "s08"}, "title": "Proposal Sent", "is_archived": false},
+    {"id": {"status_id": "s09"}, "title": "Onboarding", "is_archived": false},
+    {"id": {"status_id": "s10"}, "title": "Closed Won", "is_archived": false},
+    {"id": {"status_id": "s11"}, "title": "Closed Lost", "is_archived": false},
+    {"id": {"status_id": "s12"}, "title": "Old Stage", "is_archived": true}
+  ]
+}

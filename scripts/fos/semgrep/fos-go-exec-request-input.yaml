@@ -1,0 +1,67 @@
+rules:
+  - id: fos-go-exec-request-input
+    mode: taint
+    languages: [go]
+    severity: ERROR
+    message: >-
+      A request value reaches a command line (exec.Command). A caller picks
+      the program or its arguments, and argument injection (npm, git -c) works
+      even with an allow-listed binary. Map the request to a fixed command, or
+      run it in the per-workspace sandbox (research 06 §3.2, SEC-15c).
+    metadata:
+      spec: W01-SEC-15c
+    pattern-sources:
+      - pattern-either:
+          - pattern: '($C : *gin.Context).Query(...)'
+          - pattern: '($C : *gin.Context).DefaultQuery(...)'
+          - pattern: '($C : *gin.Context).GetQuery(...)'
+          - pattern: '($C : *gin.Context).QueryArray(...)'
+          - pattern: '($C : *gin.Context).QueryMap(...)'
+          - pattern: '($C : *gin.Context).Param(...)'
+          - pattern: '($C : *gin.Context).PostForm(...)'
+          - pattern: '($C : *gin.Context).DefaultPostForm(...)'
+          - pattern: '($C : *gin.Context).GetPostForm(...)'
+          - pattern: '($C : *gin.Context).GetHeader(...)'
+          - pattern: '($C : *gin.Context).Cookie(...)'
+          - pattern: '($C : *gin.Context).GetRawData()'
+          - pattern: '($C : *gin.Context).Request.URL.Query()'
+          - pattern: '($C : *gin.Context).Request.URL.Path'
+          - pattern: '($C : *gin.Context).Request.FormValue(...)'
+          - pattern: '($C : *gin.Context).Request.PostFormValue(...)'
+          - pattern: '($C : *gin.Context).Request.Header.Get(...)'
+          - pattern: '($C : *gin.Context).Request.Body'
+          - pattern: '($R : *http.Request).URL.Query()'
+          - pattern: '($R : *http.Request).URL.Path'
+          - pattern: '($R : *http.Request).FormValue(...)'
+          - pattern: '($R : *http.Request).PostFormValue(...)'
+          - pattern: '($R : *http.Request).PathValue(...)'
+          - pattern: '($R : *http.Request).Header.Get(...)'
+          - pattern: '($R : *http.Request).Body'
+      - by-side-effect: true
+        patterns:
+          - pattern-either:
+              - pattern: '($C : *gin.Context).ShouldBindJSON(&$X)'
+              - pattern: '($C : *gin.Context).BindJSON(&$X)'
+              - pattern: '($C : *gin.Context).ShouldBind(&$X)'
+              - pattern: '($C : *gin.Context).Bind(&$X)'
+              - pattern: '($C : *gin.Context).ShouldBindQuery(&$X)'
+              - pattern: '($C : *gin.Context).BindQuery(&$X)'
+              - pattern: '($C : *gin.Context).ShouldBindUri(&$X)'
+              - pattern: '($C : *gin.Context).ShouldBindWith(&$X, ...)'
+          - focus-metavariable: $X
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: uuid.Parse(...)
+          - pattern: uuid.MustParse(...)
+          - pattern: strconv.Atoi(...)
+          - pattern: strconv.ParseInt(...)
+          - pattern: strconv.ParseUint(...)
+          - pattern: strconv.ParseBool(...)
+          - pattern: strconv.ParseFloat(...)
+    pattern-sinks:
+      - pattern-either:
+          - pattern: exec.Command(...)
+          - pattern: exec.CommandContext(...)
+          - pattern: syscall.Exec(...)
+          - pattern: syscall.ForkExec(...)
+          - pattern: os.StartProcess(...)

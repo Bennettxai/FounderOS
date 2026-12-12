@@ -1,0 +1,214 @@
+#!/usr/bin/env bash
+# FounderOS stack check (SPEC X04): hits every health endpoint of the stack
+# that `make fos-dev` starts and fails on the first broken one.
+#   Postgres  pg_isready on :POSTGRES_PORT
+#   Redis     PING on :REDIS_PORT
+#   OE        /api/health refuses an anonymous call (auth on) and answers with the key.
+#             W06-50: prints the engine the backend uses (kind as /brain/state
+#             names it: fake when FOS_FAKES has oe, which fails; dev on
+#             loopback; external otherwise), its version, and the embedder
+#             (present: hybrid search; degraded or absent: keyword search)
+#   Database  the three logins (W01-SEC-03f): FOS_DATABASE_URL is fos_app,
+#             DATABASE_URL bos_app, MIGRATE_DATABASE_URL the owner
+#   Backend   /healthz and /readyz (database and Redis)
+#   FounderOS /api/v1/fos/system is mounted and refuses a call without a session
+#   web/      dev: Vite answers on :FOS_WEB_PORT. build (make fos-app): the Go
+#             server serves web/dist on :BACKEND_PORT as text/html with the
+#             page CSP, and nothing listens on :FOS_WEB_PORT (W02-21). Prints
+#             `web: build` or `web: dev` (W02-09)
+#   Electron  the process is up (skipped with FOS_HEADLESS=1)
+#   CINTEL    from P7
+# FOS_VERIFY_LIVE_OE=1 also runs the OE client's live tests against the engine.
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+[ -f "$ROOT/.env.dev" ] && { set -a; . "$ROOT/.env.dev"; set +a; }
+[ -f "$ROOT/.env.fos" ] && { set -a; . "$ROOT/.env.fos"; set +a; }
+BACKEND_PORT="${BACKEND_PORT:-8801}"
+POSTGRES_PORT="${POSTGRES_PORT:-25432}"
+REDIS_PORT="${REDIS_PORT:-26379}"
+ENGINE_PORT="${ENGINE_PORT:-4200}"
+FOS_WEB_PORT="${FOS_WEB_PORT:-5300}"
+PG_BIN="${BUSINESSOS_PG_BIN:-/opt/homebrew/opt/postgresql@18/bin}"
+RUN_DIR="${BUSINESSOS_RUN_DIR:-$ROOT/.run}"
+
+fails=0
+row() { printf '%-10s %-40s %s\n' "$1" "$2" "$3"; }
+pass() { row "$1" "$2" "ok"; }
+fail() { row "$1" "$2" "FAIL ${3:-}"; fails=$((fails + 1)); }
+code() { curl -s -o /dev/null -w '%{http_code}' -m 5 "$@" 2>/dev/null || echo 000; }
+
+row "service" "check" "result"
+
+# R5 (M06 6.9): upstream's MIOSA_API_KEY switches on routes that skip roles
+# and the spend gate; FounderOS reads FOS_MIOSA_API_KEY only.
+if [ -n "${MIOSA_API_KEY:-}" ]; then fail founderos "MIOSA_API_KEY is unset (R5)" "(set; use FOS_MIOSA_API_KEY)"; else pass founderos "MIOSA_API_KEY is unset (R5)"; fi
+row "-------" "-----" "------"
+
+if "$PG_BIN/pg_isready" -h 127.0.0.1 -p "$POSTGRES_PORT" >/dev/null 2>&1; then
+    pass postgres "pg_isready :$POSTGRES_PORT"
+else
+    fail postgres "pg_isready :$POSTGRES_PORT"
+fi
+
+if command -v redis-cli >/dev/null 2>&1 && [ "$(redis-cli -h 127.0.0.1 -p "$REDIS_PORT" ping 2>/dev/null)" = "PONG" ]; then
+    pass redis "PING :$REDIS_PORT"
+else
+    fail redis "PING :$REDIS_PORT"
+fi
+
+oe_url="http://127.0.0.1:$ENGINE_PORT/api/health"
+anon=$(code "$oe_url")
+if [ "$anon" = "401" ]; then
+    pass oe "anonymous /api/health refused (auth on)"
+else
+    fail oe "anonymous /api/health refused (auth on)" "(got $anon)"
+fi
+if [ -z "${OPTIMAL_BOOTSTRAP_KEY:-}" ]; then
+    fail oe "/api/health with the bootstrap key" "(no OPTIMAL_BOOTSTRAP_KEY in .env.fos)"
+else
+    body=$(curl -s -m 5 -H "Authorization: Bearer $OPTIMAL_BOOTSTRAP_KEY" "$oe_url" 2>/dev/null || true)
+    keyed=$(code -H "Authorization: Bearer $OPTIMAL_BOOTSTRAP_KEY" "$oe_url")
+    status=$(printf '%s' "$body" | sed -n 's/.*"status":"\([a-z]*\)".*/\1/p')
+    if [ "$keyed" = "200" ] && [ "$status" != "down" ]; then
+        pass oe "/api/health with the bootstrap key ($status)"
+    else
+        fail oe "/api/health with the bootstrap key" "(HTTP $keyed, status ${status:-?})"
+    fi
+    # W06-50: the engine's version and its embedder, from the engine itself.
+    version=$(curl -s -m 5 -H "Authorization: Bearer $OPTIMAL_BOOTSTRAP_KEY" "http://127.0.0.1:$ENGINE_PORT/api/version" 2>/dev/null |
+        sed -nE 's/.*"version":"([^"]+)".*/\1/p')
+    embedder=$(printf '%s' "$body" | python3 -c '
+import json, sys
+try:
+    h = json.load(sys.stdin)
+except Exception:
+    print("unknown (no health body)"); sys.exit()
+check = str((h.get("checks") or {}).get("embedder", "")).lstrip(":")
+degraded = any("embedder" in str(d).lower() for d in (h.get("degraded") or []))
+if check == "ok" and not degraded:
+    print("present (hybrid search)")
+else:
+    print("degraded: %s (keyword search)" % (check or "no check"))
+' 2>/dev/null || echo "unknown")
+    row oe "version" "${version:-unknown}"
+    row oe "embedder" "$embedder"
+fi
+
+# W06-50: the engine kind the backend's /brain/state reports (engineKind in
+# internal/founderos/brain/engine.go), from the backend env it starts with.
+BE_ENV_FILE="$ROOT/desktop/backend-go/.env"
+if [ -f "$BE_ENV_FILE" ]; then
+    fakes=$(grep -E '^FOS_FAKES=' "$BE_ENV_FILE" | tail -1 | cut -d= -f2- | tr -d '\r')
+    oe_url=$(grep -E '^OPTIMAL_ENGINE_URL=' "$BE_ENV_FILE" | tail -1 | cut -d= -f2- | tr -d '\r')
+    case ",$fakes," in
+        *,oe,*) fail oe "engine kind" "fake (FOS_FAKES has oe: the Brain isn't on the engine)" ;;
+        *)
+            case "$oe_url" in
+                http://127.0.0.1:* | http://localhost:* | http://\[::1\]:*) row oe "engine kind" "dev ($oe_url)" ;;
+                "") fail oe "engine kind" "none (OPTIMAL_ENGINE_URL is unset)" ;;
+                *) row oe "engine kind" "external ($oe_url)" ;;
+            esac
+            ;;
+    esac
+fi
+
+# W01-SEC-03f: each database login and the role it logs in as. FounderOS on
+# anything but fos_app, or upstream on the table owner, fails.
+BE_ENV="$ROOT/desktop/backend-go/.env"
+if [ -f "$BE_ENV" ] && [ -x "$PG_BIN/psql" ]; then
+    envval() { grep -E "^$1=" "$BE_ENV" | tail -1 | cut -d= -f2- | tr -d '\r'; }
+    who() { "$PG_BIN/psql" "$1" -XAtqc 'SELECT session_user' 2>/dev/null || echo "(no connection)"; }
+    for k in MIGRATE_DATABASE_URL DATABASE_URL FOS_DATABASE_URL; do
+        dsn=$(envval "$k")
+        if [ -z "$dsn" ]; then
+            fail database "$k" "(unset: run scripts/fos/db-roles)"
+            continue
+        fi
+        role=$(who "$dsn")
+        case "$k:$role" in
+            FOS_DATABASE_URL:fos_app|DATABASE_URL:bos_app) pass database "$k logs in as $role" ;;
+            MIGRATE_DATABASE_URL:bos_app|MIGRATE_DATABASE_URL:fos_app|MIGRATE_DATABASE_URL:\(*) fail database "$k logs in as $role" ;;
+            MIGRATE_DATABASE_URL:*) pass database "$k logs in as $role (the owner)" ;;
+            FOS_DATABASE_URL:*) fail database "$k logs in as $role" "(want fos_app)" ;;
+            *) fail database "$k logs in as $role" "(want bos_app)" ;;
+        esac
+    done
+fi
+
+for p in healthz readyz; do
+    c=$(code "http://127.0.0.1:$BACKEND_PORT/$p")
+    if [ "$c" = "200" ]; then pass backend "/$p"; else fail backend "/$p" "(got $c)"; fi
+done
+
+c=$(code "http://127.0.0.1:$BACKEND_PORT/api/v1/fos/system")
+if [ "$c" = "401" ]; then
+    pass founderos "/api/v1/fos/system needs a session"
+else
+    fail founderos "/api/v1/fos/system needs a session" "(got $c)"
+fi
+
+# W02-09: which build the window runs. `build` (make fos-app) serves web/dist;
+# its page loads /assets/index-*.js, never Vite's /@vite/client. W02-21: in
+# build mode the Go server serves it, on the API's own origin (D9).
+web_mode=$(cat "$RUN_DIR/web.mode" 2>/dev/null || echo unknown)
+echo "web: $web_mode"
+if [ "$web_mode" = "build" ]; then
+    web_url="http://127.0.0.1:$BACKEND_PORT/"
+    head=$(curl -sI -m 5 "$web_url" 2>/dev/null | tr -d '\r' || true)
+    if printf '%s' "$head" | grep -qi '^content-type: text/html'; then pass web "GET / on :$BACKEND_PORT is text/html"; else fail web "GET / on :$BACKEND_PORT is text/html" "(not the web build; is FOS_WEB_DIR set?)"; fi
+    if printf '%s' "$head" | grep -qi "^content-security-policy: .*frame-ancestors 'none'"; then pass web "the page carries the CSP (W01-SEC-05c)"; else fail web "the page carries the CSP (W01-SEC-05c)"; fi
+    if lsof -nP -iTCP:"$FOS_WEB_PORT" -sTCP:LISTEN >/dev/null 2>&1; then fail web "nothing on :$FOS_WEB_PORT" "(something listens)"; else pass web "nothing on :$FOS_WEB_PORT"; fi
+else
+    web_url="http://127.0.0.1:$FOS_WEB_PORT/"
+    c=$(code "$web_url")
+    if [ "$c" = "200" ]; then pass web "GET / on :$FOS_WEB_PORT"; else fail web "GET / on :$FOS_WEB_PORT" "(got $c)"; fi
+fi
+if [ "$web_mode" = "build" ]; then
+    page=$(curl -s -m 5 "$web_url" 2>/dev/null || true)
+    if printf '%s' "$page" | grep -q '/assets/index-' && ! printf '%s' "$page" | grep -q '/@vite/client'; then
+        pass web "serves the production build"
+    else
+        fail web "serves the production build" "(the page isn't web/dist)"
+    fi
+fi
+
+if [ "${FOS_HEADLESS:-${BUSINESSOS_HEADLESS:-0}}" = "1" ]; then
+    row electron "process" "skipped (headless)"
+elif [ -f "$RUN_DIR/electron.pid" ] && kill -0 "$(cat "$RUN_DIR/electron.pid")" 2>/dev/null; then
+    pass electron "process"
+else
+    fail electron "process" "(not running)"
+fi
+
+row cintel "health" "skipped (joins the stack in P7)"
+
+# W13: the desktop and Canopy, when they're on. Off is reported, not failed.
+DESKTOP_PORT="${FOS_DESKTOP_PORT:-5273}"
+c=$(code "http://127.0.0.1:$DESKTOP_PORT/window")
+if [ "$c" = "200" ]; then pass desktop "127.0.0.1:$DESKTOP_PORT/window"; else row desktop "127.0.0.1:$DESKTOP_PORT/window" "off ($c; make fos-desktop, then restart the backend)"; fi
+if [ "${FOS_CANOPY:-on}" != "off" ] && [ -f "$ROOT/.env.fos" ] && grep -q '^CANOPY_SHARED_SECRET=' "$ROOT/.env.fos"; then
+    c=$(code "http://127.0.0.1:9190/api/v1/health")
+    if [ "$c" = "401" ]; then pass canopy "127.0.0.1:9190 refuses without the secret"
+    elif [ "${c#000}" != "$c" ]; then row canopy "127.0.0.1:9190" "down (make fos-canopy-dev)"
+    else fail canopy "127.0.0.1:9190 without the secret" "answered $c, want 401"; fi
+    c=$(code "http://127.0.0.1:$BACKEND_PORT/canopy/api/v1/health")
+    if [ "$c" = "401" ]; then pass canopy "/canopy needs a session"; else fail canopy "/canopy without a session" "answered $c, want 401"; fi
+else
+    row canopy "-" "off (FOS_CANOPY=off, or make fos-canopy-dev hasn't run)"
+fi
+
+if [ "${FOS_VERIFY_LIVE_OE:-0}" = "1" ]; then
+    if (cd "$ROOT/desktop/backend-go" && FOS_TEST_REQUIRE_OE=1 OPTIMAL_ENGINE_URL="http://127.0.0.1:$ENGINE_PORT" \
+        go test ./internal/founderos/oe ./internal/founderos/links -run 'Live' -count=1 >/dev/null 2>&1); then
+        pass oe "live client tests"
+    else
+        fail oe "live client tests" "(run go test ./internal/founderos/oe -run Live -v)"
+    fi
+fi
+
+echo
+if [ "$fails" -gt 0 ]; then
+    echo "$fails check(s) failed."
+    exit 1
+fi
+echo "All checks passed."

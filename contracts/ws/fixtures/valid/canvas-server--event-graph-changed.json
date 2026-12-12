@@ -1,0 +1,12 @@
+{
+  "t": "event",
+  "type": "graph.changed",
+  "data": {
+    "type": "graph.changed",
+    "at": 1765447200000,
+    "agent_id": null,
+    "run_id": null,
+    "added": 61,
+    "removed": 0
+  }
+}

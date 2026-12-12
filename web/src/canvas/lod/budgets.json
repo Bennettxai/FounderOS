@@ -1,0 +1,463 @@
+{
+  "version": 1,
+  "budgets": {
+    "iframe": 10,
+    "iframe_mounted": 10,
+    "webgl": 12,
+    "video": 3,
+    "stream": 2,
+    "native": 1
+  },
+  "measured": {
+    "date": "2026-12-11",
+    "machine": "Apple M4 Pro, 12 cores, 24 GB, macOS 27.0.1",
+    "chrome": "158.0.8127.108",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 2
+    },
+    "criteria": "The shared 1200-step 20 s script (pan four ways, pinch 0.3 to 1.5, drag across 3 iframes, resize a terminal); a run passes with p95 frame <= 20 ms, no long task over 50 ms, >= 57 fps, no WebGL context lost and no iframe reloaded; 3 runs a point (C §3.8).",
+    "webgl_context_cap": 16,
+    "load": {
+      "limit": 8,
+      "min": 1.86,
+      "max": 7.81,
+      "samples": [
+        1.86,
+        2.31,
+        2.71,
+        2.97,
+        2.97,
+        3.55,
+        3.88,
+        3.88,
+        3.88,
+        4.52,
+        4.14,
+        3.81,
+        3.81,
+        4.26,
+        4.22,
+        4.22,
+        4.22,
+        3.89,
+        3.53,
+        3.65,
+        3.65,
+        3.24,
+        3.12,
+        3.12,
+        3.12,
+        3.08,
+        2.68,
+        2.47,
+        2.47,
+        2.31,
+        2.11,
+        2.11,
+        2.11,
+        2.17,
+        2.13,
+        2.12,
+        2.12,
+        2.76,
+        2.33,
+        2.33,
+        2.33,
+        2.68,
+        2.72,
+        2.5,
+        2.5,
+        2.86,
+        2.56,
+        2.56,
+        2.56,
+        2.56,
+        3.5,
+        3.38,
+        3.38,
+        3.45,
+        3.36,
+        3.36,
+        3.36,
+        3.3,
+        4.02,
+        3.78,
+        3.78,
+        3.52,
+        3.73,
+        3.73,
+        3.73,
+        4.04,
+        3.87,
+        3.64,
+        3.64,
+        4.5,
+        4.05,
+        4.05,
+        4.05,
+        3.5,
+        3.52,
+        3.24,
+        3.24,
+        3.05,
+        2.97,
+        2.97,
+        2.97,
+        3.07,
+        2.82,
+        3,
+        3,
+        2.7,
+        2.43,
+        2.43,
+        2.43,
+        3.5,
+        3.12,
+        3.11,
+        3.11,
+        2.95,
+        2.86,
+        2.86,
+        2.86,
+        3.45,
+        3.4,
+        6.97,
+        6.97,
+        6.05,
+        6.34,
+        6.34,
+        6.34,
+        5.52,
+        4.91,
+        4.75,
+        4.75,
+        4.24,
+        3.89,
+        3.89,
+        3.89,
+        3.91,
+        3.92,
+        3.85,
+        3.85,
+        3.48,
+        3.4,
+        3.4,
+        3.4,
+        3.65,
+        4.02,
+        3.94,
+        3.94,
+        3.48,
+        3.39,
+        3.39,
+        3.39,
+        2.95,
+        3.23,
+        2.97,
+        2.97,
+        2.67,
+        2.41,
+        2.41,
+        2.41,
+        2.42,
+        2.57,
+        2.61,
+        2.61,
+        2.51,
+        2.73,
+        2.73,
+        2.73,
+        6.87,
+        7.81,
+        7.67,
+        3.52,
+        3.81,
+        3.67,
+        3.67,
+        3.67,
+        3.65,
+        3.39,
+        3.12,
+        3.12,
+        3.36,
+        3.15,
+        3.15,
+        3.15,
+        3.28,
+        3.56,
+        3.36,
+        3.36,
+        3.69,
+        3.92,
+        3.92,
+        3.92,
+        4.51,
+        4.13,
+        4.12,
+        4.12,
+        3.72,
+        4.42,
+        4.42,
+        4.42,
+        5.23,
+        4.73,
+        4.59,
+        4.59,
+        5.47,
+        5.01,
+        5.01,
+        5.01,
+        4.63,
+        4.22,
+        4.21,
+        4.21,
+        4.01,
+        3.54,
+        3.54,
+        3.54,
+        3.52,
+        3.53,
+        3.64,
+        3.64,
+        4.05,
+        3.98,
+        3.98,
+        3.98,
+        3.75,
+        3.54,
+        3.34,
+        3.34,
+        3.21,
+        3.84,
+        3.84,
+        3.84,
+        4.04,
+        3.8,
+        3.73,
+        3.73,
+        3.78,
+        4.21,
+        4.21,
+        4.21,
+        5.02,
+        5.24,
+        4.82,
+        4.82,
+        4.55,
+        4.01,
+        4.01,
+        4.01,
+        5.18,
+        5.2,
+        4.79,
+        4.79,
+        4.2,
+        4.23,
+        4.23,
+        4.23,
+        4.9,
+        4.74,
+        4.52,
+        4.52,
+        5.09,
+        4.75,
+        4.61,
+        4.61,
+        4.06,
+        3.97,
+        3.97,
+        3.97,
+        3.96,
+        4.14,
+        4.14,
+        4.14,
+        3.88,
+        6.55,
+        6.19
+      ]
+    },
+    "report_only": false,
+    "runs": 63,
+    "sweep": {
+      "iframe": {
+        "values": [
+          {
+            "value": 2,
+            "pass": true,
+            "valid": true
+          },
+          {
+            "value": 4,
+            "pass": true,
+            "valid": true
+          },
+          {
+            "value": 6,
+            "pass": true,
+            "valid": true
+          },
+          {
+            "value": 8,
+            "pass": true,
+            "valid": true
+          },
+          {
+            "value": 10,
+            "pass": true,
+            "valid": true
+          },
+          {
+            "value": 12,
+            "pass": true,
+            "valid": true
+          }
+        ],
+        "step": 2,
+        "largest_passing": 12
+      },
+      "iframe_warm": {
+        "values": [
+          {
+            "value": 2,
+            "pass": true,
+            "valid": true
+          }
+        ],
+        "step": 2,
+        "largest_passing": 2
+      },
+      "webgl": {
+        "values": [
+          {
+            "value": 4,
+            "pass": true,
+            "valid": true
+          },
+          {
+            "value": 8,
+            "pass": true,
+            "valid": true
+          },
+          {
+            "value": 12,
+            "pass": true,
+            "valid": true
+          },
+          {
+            "value": 16,
+            "pass": true,
+            "valid": true
+          }
+        ],
+        "step": 4,
+        "largest_passing": 16
+      },
+      "video": {
+        "values": [
+          {
+            "value": 1,
+            "pass": true,
+            "valid": true
+          },
+          {
+            "value": 2,
+            "pass": true,
+            "valid": true
+          },
+          {
+            "value": 3,
+            "pass": true,
+            "valid": true
+          },
+          {
+            "value": 4,
+            "pass": true,
+            "valid": true
+          }
+        ],
+        "step": 1,
+        "largest_passing": 4
+      },
+      "stream": {
+        "values": [
+          {
+            "value": 1,
+            "pass": true,
+            "valid": true
+          },
+          {
+            "value": 2,
+            "pass": true,
+            "valid": true
+          },
+          {
+            "value": 3,
+            "pass": true,
+            "valid": true
+          }
+        ],
+        "step": 1,
+        "largest_passing": 3
+      }
+    },
+    "scenario_a": {
+      "starting": {
+        "live": {
+          "iframes": 6,
+          "webgl": 8,
+          "videos": 2,
+          "streams": 1
+        },
+        "pass": true,
+        "valid": true,
+        "fps": [
+          59.6,
+          59.9,
+          59.95
+        ],
+        "p95_ms": [
+          16.8,
+          16.7,
+          16.7
+        ],
+        "long_tasks": [
+          0,
+          0,
+          0
+        ]
+      },
+      "at_budgets": {
+        "live": {
+          "iframes": 6,
+          "iframesWarm": 0,
+          "webgl": 8,
+          "webglWarm": 0,
+          "videos": 2,
+          "videosWarm": 0,
+          "streams": 1
+        },
+        "pass": true,
+        "valid": true,
+        "fps": [
+          59.95,
+          59.8,
+          59.6
+        ],
+        "p95_ms": [
+          16.8,
+          16.8,
+          16.7
+        ],
+        "long_tasks": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "notes": []
+  }
+}

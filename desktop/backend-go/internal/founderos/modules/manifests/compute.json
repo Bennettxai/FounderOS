@@ -1,0 +1,39 @@
+{
+  "id": "compute",
+  "name": "Compute",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "cpu",
+  "group": "Workforce",
+  "order": 80,
+  "routes": [
+    {
+      "path": "/compute",
+      "title": "Compute"
+    },
+    {
+      "path": "/compute/$computerId",
+      "title": "Computer"
+    },
+    {
+      "path": "/compute/this-mac",
+      "title": "This Mac"
+    }
+  ],
+  "windows": [],
+  "permissions": [
+    "read:agents",
+    "write:compute"
+  ],
+  "data": [
+    "agents"
+  ],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "compute",
+    "setup": [
+      "miosa"
+    ],
+    "private": false
+  }
+}

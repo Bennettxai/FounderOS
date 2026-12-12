@@ -1,0 +1,154 @@
+/* Canopy v2 — Motion Tokens
+ * Easings, durations, keyframes.
+ * Multica additions: entrance-spin (icon load), chat-impulse (running state).
+ * Motion is functional, never decorative.
+ * Respects prefers-reduced-motion.
+ */
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --dur-instant: 80ms;
+  --dur-fast: 160ms;
+  --dur-normal: 240ms;
+  --dur-slow: 400ms;
+}
+
+/* ── Multica: entrance spin (icon reveal on page load) ─────────────────────── */
+
+@keyframes entrance-spin {
+  0% { transform: rotate(0deg); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: rotate(360deg); opacity: 1; }
+}
+
+.canopy-entrance-spin {
+  animation: entrance-spin 0.6s ease-out forwards;
+}
+
+/* ── Multica: chat-impulse (running agent ring pulse — no outer glow) ──────── */
+
+@keyframes chat-impulse {
+  0%, 100% {
+    color: var(--fg-muted);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--fg) 10%, transparent);
+  }
+  50% {
+    color: var(--brand);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--brand) 40%, transparent);
+  }
+}
+
+.canopy-chat-impulse {
+  animation: chat-impulse 1.6s ease-in-out infinite;
+}
+
+@keyframes agent-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 oklch(from var(--signal-running) l c h / 0.15);
+  }
+  50% {
+    box-shadow: 0 0 24px 4px oklch(from var(--signal-running) l c h / 0.35);
+  }
+}
+
+.agent-running {
+  animation: agent-pulse 2s var(--ease-io) infinite;
+}
+
+@keyframes thinking-shimmer {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.thinking {
+  animation: thinking-shimmer 1.4s var(--ease-io) infinite;
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.list-item {
+  animation: fade-in-up var(--dur-fast) var(--ease-out) both;
+}
+
+/* ── Week 4 Shell Polish additions ─────────────────────────────────────── */
+
+@keyframes skeleton-shimmer {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.canopy-pulse {
+  animation: agent-pulse 2s var(--ease-io) infinite;
+}
+
+.canopy-shim {
+  animation: skeleton-shimmer 1.4s var(--ease-io) infinite;
+}
+
+.canopy-enter {
+  animation: fade-in-up var(--dur-fast) var(--ease-out) both;
+}
+
+/* Accessibility: kill all motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  .agent-running,
+  .thinking,
+  .list-item,
+  .canopy-pulse,
+  .canopy-shim,
+  .canopy-enter,
+  .canopy-entrance-spin,
+  .canopy-chat-impulse {
+    animation: none;
+  }
+
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

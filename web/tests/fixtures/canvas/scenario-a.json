@@ -1,0 +1,861 @@
+{
+  "version": 1,
+  "name": "a",
+  "seed": 1001,
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "cell": {
+    "w": 400,
+    "h": 280
+  },
+  "world": {
+    "w": 2384,
+    "h": 1384
+  },
+  "counts": {
+    "browser_embed": 6,
+    "terminal_local": 8,
+    "video": 2,
+    "computer": 1,
+    "agent_chat": 5,
+    "notes": 4,
+    "widget": 4
+  },
+  "bench": {
+    "camera": {
+      "zoom": "fit"
+    },
+    "drag": "a-n001",
+    "drag_world_dx": 1600,
+    "resize": "a-t003"
+  },
+  "windows": [
+    {
+      "id": "a-i001",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 1",
+      "rect": {
+        "x": 400,
+        "y": 0,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=1"
+      },
+      "z": "a00"
+    },
+    {
+      "id": "a-i002",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 2",
+      "rect": {
+        "x": 800,
+        "y": 0,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=2"
+      },
+      "z": "a01"
+    },
+    {
+      "id": "a-i003",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 3",
+      "rect": {
+        "x": 1200,
+        "y": 0,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=3"
+      },
+      "z": "a02"
+    },
+    {
+      "id": "a-i004",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 4",
+      "rect": {
+        "x": 2000,
+        "y": 280,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=4"
+      },
+      "z": "a03"
+    },
+    {
+      "id": "a-i005",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 5",
+      "rect": {
+        "x": 1600,
+        "y": 560,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=5"
+      },
+      "z": "a04"
+    },
+    {
+      "id": "a-i006",
+      "kind": "browser_embed",
+      "live_cost": "iframe",
+      "title": "Browser 6",
+      "rect": {
+        "x": 2000,
+        "y": 840,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "url": "/frame.html?seed=6"
+      },
+      "z": "a05"
+    },
+    {
+      "id": "a-t001",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 1",
+      "rect": {
+        "x": 0,
+        "y": 280,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=1"
+      },
+      "z": "a06"
+    },
+    {
+      "id": "a-t002",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 2",
+      "rect": {
+        "x": 400,
+        "y": 280,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=2"
+      },
+      "z": "a07"
+    },
+    {
+      "id": "a-t003",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 3",
+      "rect": {
+        "x": 1200,
+        "y": 280,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=3"
+      },
+      "z": "a08"
+    },
+    {
+      "id": "a-t004",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 4",
+      "rect": {
+        "x": 1600,
+        "y": 280,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=4"
+      },
+      "z": "a09"
+    },
+    {
+      "id": "a-t005",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 5",
+      "rect": {
+        "x": 400,
+        "y": 560,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=5"
+      },
+      "z": "a0A"
+    },
+    {
+      "id": "a-t006",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 6",
+      "rect": {
+        "x": 1200,
+        "y": 560,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=6"
+      },
+      "z": "a0B"
+    },
+    {
+      "id": "a-t007",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 7",
+      "rect": {
+        "x": 800,
+        "y": 840,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=7"
+      },
+      "z": "a0C"
+    },
+    {
+      "id": "a-t008",
+      "kind": "terminal_local",
+      "live_cost": "webgl",
+      "title": "Terminal 8",
+      "rect": {
+        "x": 1600,
+        "y": 840,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/term?seed=8"
+      },
+      "z": "a0D"
+    },
+    {
+      "id": "a-v001",
+      "kind": "video",
+      "live_cost": "video",
+      "title": "Video 1",
+      "rect": {
+        "x": 800,
+        "y": 280,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "src": "clip-1.mp4"
+      },
+      "z": "a0E"
+    },
+    {
+      "id": "a-v002",
+      "kind": "video",
+      "live_cost": "video",
+      "title": "Video 2",
+      "rect": {
+        "x": 400,
+        "y": 840,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "src": "clip-2.mp4"
+      },
+      "z": "a0F"
+    },
+    {
+      "id": "a-s001",
+      "kind": "computer",
+      "live_cost": "stream",
+      "title": "Desktop 1",
+      "rect": {
+        "x": 800,
+        "y": 560,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "stream": "/desktop?seed=1"
+      },
+      "z": "a0G"
+    },
+    {
+      "id": "a-c001",
+      "kind": "agent_chat",
+      "live_cost": "none",
+      "title": "Chat 1",
+      "rect": {
+        "x": 1600,
+        "y": 0,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "messages": [
+          {
+            "from": "you",
+            "text": "Resize update close plan sync data deploy blocked metric review launch resize update."
+          },
+          {
+            "from": "agent",
+            "text": "Call review notes agent edit today cost terminal notes queue ship render call data window status."
+          },
+          {
+            "from": "you",
+            "text": "Terminal build sync revenue today report schedule resize terminal data call."
+          },
+          {
+            "from": "agent",
+            "text": "Notes update next ship review ship cut ship pipeline."
+          },
+          {
+            "from": "you",
+            "text": "Lead window cost agent cost waiting merge fix check status revenue queue."
+          },
+          {
+            "from": "agent",
+            "text": "Launch review update next today."
+          },
+          {
+            "from": "you",
+            "text": "Revenue resize today terminal today edit client team review week data."
+          }
+        ]
+      },
+      "z": "a0H"
+    },
+    {
+      "id": "a-c002",
+      "kind": "agent_chat",
+      "live_cost": "none",
+      "title": "Chat 2",
+      "rect": {
+        "x": 0,
+        "y": 560,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "messages": [
+          {
+            "from": "you",
+            "text": "Cost post update idea cut launch agent client lead draft review launch blocked queue."
+          },
+          {
+            "from": "agent",
+            "text": "Cut queue today idea move waiting report report blocked plan move close test metric review."
+          },
+          {
+            "from": "you",
+            "text": "Sync queue merge terminal branch blocked cut sync revenue queue client post ship agent open."
+          },
+          {
+            "from": "agent",
+            "text": "Blocked resize call open review pass cut move edit terminal done cut move today data next."
+          },
+          {
+            "from": "you",
+            "text": "Call check ship post revenue edit status done cost window draft budget update budget update today."
+          },
+          {
+            "from": "agent",
+            "text": "Revenue blocked video ship window notes close budget."
+          },
+          {
+            "from": "you",
+            "text": "Update status merge brief queue idea done render queue pipeline launch render launch."
+          }
+        ]
+      },
+      "z": "a0I"
+    },
+    {
+      "id": "a-c003",
+      "kind": "agent_chat",
+      "live_cost": "none",
+      "title": "Chat 3",
+      "rect": {
+        "x": 1200,
+        "y": 840,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "messages": [
+          {
+            "from": "you",
+            "text": "Launch brief render metric owner update budget the plan pipeline the close."
+          },
+          {
+            "from": "agent",
+            "text": "Idea ready review pipeline brief pass resize today pass today agent edit done cut open team."
+          },
+          {
+            "from": "you",
+            "text": "Pipeline team revenue build build."
+          },
+          {
+            "from": "agent",
+            "text": "Deploy owner branch idea update cost call blocked plan owner agent ship sync schedule data close."
+          }
+        ]
+      },
+      "z": "a0J"
+    },
+    {
+      "id": "a-c004",
+      "kind": "agent_chat",
+      "live_cost": "none",
+      "title": "Chat 4",
+      "rect": {
+        "x": 400,
+        "y": 1120,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "messages": [
+          {
+            "from": "you",
+            "text": "Notes build metric brief update today window notes resize."
+          },
+          {
+            "from": "agent",
+            "text": "Pipeline waiting idea data plan ready build post waiting client week review."
+          },
+          {
+            "from": "you",
+            "text": "Waiting check brief terminal resize budget next brief post the status."
+          },
+          {
+            "from": "agent",
+            "text": "Brief team draft lead edit blocked blocked."
+          }
+        ]
+      },
+      "z": "a0K"
+    },
+    {
+      "id": "a-c005",
+      "kind": "agent_chat",
+      "live_cost": "none",
+      "title": "Chat 5",
+      "rect": {
+        "x": 1600,
+        "y": 1120,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "messages": [
+          {
+            "from": "you",
+            "text": "Review team queue build update test."
+          },
+          {
+            "from": "agent",
+            "text": "Notes check team metric."
+          },
+          {
+            "from": "you",
+            "text": "Branch brief today cut merge budget blocked cut launch the budget owner."
+          },
+          {
+            "from": "agent",
+            "text": "Pass queue launch launch ship draft fix video fix terminal call."
+          },
+          {
+            "from": "you",
+            "text": "Merge pipeline update branch window metric."
+          },
+          {
+            "from": "agent",
+            "text": "Revenue merge team build render lead window ready cut cost."
+          },
+          {
+            "from": "you",
+            "text": "The blocked resize metric."
+          }
+        ]
+      },
+      "z": "a0L"
+    },
+    {
+      "id": "a-n001",
+      "kind": "notes",
+      "live_cost": "none",
+      "title": "Notes 1",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "blocks": [
+          {
+            "kind": "h1",
+            "text": "Cut terminal."
+          },
+          {
+            "kind": "p",
+            "text": "Report ready post test draft terminal idea budget status post fix client cost move.",
+            "checked": false
+          },
+          {
+            "kind": "p",
+            "text": "Schedule update agent brief team budget report.",
+            "checked": false
+          },
+          {
+            "kind": "p",
+            "text": "Next revenue agent budget today agent edit queue post the resize pass sync.",
+            "checked": false
+          },
+          {
+            "kind": "p",
+            "text": "Draft update today budget ship done video waiting test deploy video ship week the.",
+            "checked": false
+          },
+          {
+            "kind": "todo",
+            "text": "Deploy queue pass ready next owner terminal.",
+            "checked": true
+          },
+          {
+            "kind": "todo",
+            "text": "Blocked cost waiting branch idea open schedule.",
+            "checked": false
+          }
+        ]
+      },
+      "z": "a0M"
+    },
+    {
+      "id": "a-n002",
+      "kind": "notes",
+      "live_cost": "none",
+      "title": "Notes 2",
+      "rect": {
+        "x": 2000,
+        "y": 560,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "blocks": [
+          {
+            "kind": "h1",
+            "text": "Metric cost brief fix."
+          },
+          {
+            "kind": "p",
+            "text": "Pipeline lead ship pipeline pass budget team edit.",
+            "checked": false
+          },
+          {
+            "kind": "todo",
+            "text": "Merge open done edit blocked.",
+            "checked": false
+          },
+          {
+            "kind": "todo",
+            "text": "Report done render cost merge metric.",
+            "checked": false
+          },
+          {
+            "kind": "todo",
+            "text": "Test brief owner status check pipeline queue client status branch call today next.",
+            "checked": false
+          },
+          {
+            "kind": "p",
+            "text": "Owner branch next call idea queue idea close ship window status.",
+            "checked": false
+          }
+        ]
+      },
+      "z": "a0N"
+    },
+    {
+      "id": "a-n003",
+      "kind": "notes",
+      "live_cost": "none",
+      "title": "Notes 3",
+      "rect": {
+        "x": 0,
+        "y": 1120,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "blocks": [
+          {
+            "kind": "h1",
+            "text": "Queue ship."
+          },
+          {
+            "kind": "todo",
+            "text": "Render pass merge open report.",
+            "checked": false
+          },
+          {
+            "kind": "p",
+            "text": "Call idea lead budget ready edit draft.",
+            "checked": true
+          },
+          {
+            "kind": "p",
+            "text": "Update status open branch edit.",
+            "checked": false
+          },
+          {
+            "kind": "p",
+            "text": "Merge ready sync schedule week deploy week.",
+            "checked": false
+          },
+          {
+            "kind": "todo",
+            "text": "Metric resize ship week done status call branch terminal queue.",
+            "checked": true
+          },
+          {
+            "kind": "todo",
+            "text": "Report move brief status video move edit team call branch plan.",
+            "checked": false
+          }
+        ]
+      },
+      "z": "a0O"
+    },
+    {
+      "id": "a-n004",
+      "kind": "notes",
+      "live_cost": "none",
+      "title": "Notes 4",
+      "rect": {
+        "x": 1200,
+        "y": 1120,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "blocks": [
+          {
+            "kind": "h1",
+            "text": "Update schedule schedule."
+          },
+          {
+            "kind": "p",
+            "text": "Review branch fix ship update terminal brief week close build.",
+            "checked": false
+          },
+          {
+            "kind": "p",
+            "text": "Branch status render close revenue metric data week test call metric.",
+            "checked": false
+          },
+          {
+            "kind": "todo",
+            "text": "Video cut idea sync draft revenue fix branch branch.",
+            "checked": false
+          },
+          {
+            "kind": "p",
+            "text": "Lead blocked post team draft video move plan metric draft update.",
+            "checked": false
+          },
+          {
+            "kind": "p",
+            "text": "Week blocked done ready status agent update window launch fix update waiting render week.",
+            "checked": true
+          }
+        ]
+      },
+      "z": "a0P"
+    },
+    {
+      "id": "a-w001",
+      "kind": "widget",
+      "live_cost": "none",
+      "title": "Widget 1",
+      "rect": {
+        "x": 2000,
+        "y": 0,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "widget": "bench.stat",
+        "label": "Branch",
+        "value": 333.03,
+        "series": [
+          51.8,
+          44.2,
+          80.7,
+          32.5,
+          56.5,
+          54.5,
+          70.8,
+          42.7,
+          53,
+          0.2,
+          69.1,
+          20
+        ]
+      },
+      "z": "a0Q"
+    },
+    {
+      "id": "a-w002",
+      "kind": "widget",
+      "live_cost": "none",
+      "title": "Widget 2",
+      "rect": {
+        "x": 0,
+        "y": 840,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "widget": "bench.stat",
+        "label": "Ship build check",
+        "value": 835.29,
+        "series": [
+          14.1,
+          21.4,
+          76.7,
+          4.7,
+          8.1,
+          65.7,
+          98.2,
+          22.3,
+          65.6,
+          29.3,
+          71.7,
+          31.6
+        ]
+      },
+      "z": "a0R"
+    },
+    {
+      "id": "a-w003",
+      "kind": "widget",
+      "live_cost": "none",
+      "title": "Widget 3",
+      "rect": {
+        "x": 800,
+        "y": 1120,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "widget": "bench.stat",
+        "label": "Client lead",
+        "value": 773.58,
+        "series": [
+          54.1,
+          69,
+          4.3,
+          56.5,
+          63.5,
+          57.1,
+          70.2,
+          98.3,
+          12.2,
+          26.3,
+          96.7,
+          55.9
+        ]
+      },
+      "z": "a0S"
+    },
+    {
+      "id": "a-w004",
+      "kind": "widget",
+      "live_cost": "none",
+      "title": "Widget 4",
+      "rect": {
+        "x": 2000,
+        "y": 1120,
+        "w": 384,
+        "h": 264
+      },
+      "state": "normal",
+      "props": {
+        "widget": "bench.stat",
+        "label": "Test",
+        "value": 40.01,
+        "series": [
+          98,
+          45.2,
+          68.2,
+          45.5,
+          15.5,
+          62.9,
+          98.2,
+          26,
+          47.3,
+          29.6,
+          84.5,
+          45.5
+        ]
+      },
+      "z": "a0T"
+    }
+  ]
+}

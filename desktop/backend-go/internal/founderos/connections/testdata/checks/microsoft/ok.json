@@ -1,0 +1,13 @@
+{
+  "_fixture": {
+    "source": "vendor docs, https://learn.microsoft.com/graph/api/user-get (read for the M10 spec; not called live yet)",
+    "verified_live": false,
+    "recorded": "2026-11-22"
+  },
+  "status": 200,
+  "body": {
+    "id": "fixture",
+    "displayName": "Fixture",
+    "mail": "founder@example.com"
+  }
+}

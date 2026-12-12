@@ -1,0 +1,39 @@
+{
+  "note": "Byte copies of Brody's brand assets (W02-01). Never redrawn: scripts/generate-icons.js composites these into every icon. tests/brand-sources.test.ts checks each copy against this file.",
+  "origin": "~/Desktop/FOUNDEROS/Presentables/02 · Brand/current/",
+  "copied": "2026-11-23",
+  "files": [
+    {
+      "file": "founderos-app-icon.png",
+      "origin": "~/Desktop/FOUNDEROS/Presentables/02 · Brand/current/FounderOS app icon.png",
+      "sha256": "e9fd4753b166bdba1e3ae2b1f286cfe9e06329850a7bcad00313c2b4d6e644bd",
+      "bytes": 1136585,
+      "width": 1254,
+      "height": 1254,
+      "alpha": false,
+      "what": "The white FounderOS mark on a full-bleed near-black square: the source of the app icon, favicons and PWA icons"
+    },
+    {
+      "file": "founderos-mark.png",
+      "origin": "~/Desktop/FOUNDEROS/Presentables/02 · Brand/current/founderos-mark.png",
+      "sha256": "a55d6d7ffbd6cb83824fc59e78dfb64e2bd2e8653f0c3168b4fcecf61bda5d3a",
+      "bytes": 7064,
+      "width": 267,
+      "height": 267,
+      "alpha": true,
+      "what": "The mark in white on transparent: the sidebar and sign-in mark on dark grounds, the menu-bar template and the push badge",
+      "alsoAt": "web/public/brand/founderos-mark.png"
+    },
+    {
+      "file": "founderos-mark-dark.png",
+      "origin": "~/Desktop/FOUNDEROS/Presentables/02 · Brand/current/founderos-mark-dark.png",
+      "sha256": "8af9ca2b5705adf9623dc62230141f235c30554f4be6146edfe07eeee1f5805d",
+      "bytes": 7623,
+      "width": 267,
+      "height": 267,
+      "alpha": true,
+      "what": "The mark in black on transparent: the mark on the white ground",
+      "alsoAt": "web/public/brand/founderos-mark-dark.png"
+    }
+  ]
+}

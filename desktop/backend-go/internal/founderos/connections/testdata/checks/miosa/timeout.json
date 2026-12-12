@@ -1,0 +1,13 @@
+{
+  "_fixture": {
+    "source": "synthetic: the service answers after the check's time limit",
+    "verified_live": false,
+    "recorded": "2026-11-22"
+  },
+  "status": 200,
+  "body": {
+    "balance": 99310,
+    "expires_at": null
+  },
+  "delay_ms": 1500
+}

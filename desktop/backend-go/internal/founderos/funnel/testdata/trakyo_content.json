@@ -1,0 +1,16 @@
+{
+  "_fixture": {"source": "Trakyo API v1 openapi.json as GladOS read it 2026-10-12: GET /v1/content?period=30d&sort=revenue&limit=100", "verified": false},
+  "data": [
+    {"id": "ci_1", "type": "youtube", "name": "Video one", "source": "YouTube", "clicks": 300, "visits": 250, "form_submissions": 20, "bookings": 2, "rates": {"optin": {"value": 0.08, "low_sample": false}}, "revenue": {"first_touch": "3000.00", "last_touch": "1000.00"}},
+    {"id": "ci_2", "type": "instagram", "name": "Reel two", "source": "Instagram", "clicks": 200, "visits": 150, "form_submissions": 10, "bookings": 1, "revenue": {"first_touch": "1000.00", "last_touch": "3500.00"}},
+    {"id": "ci_3", "type": "youtube", "name": "Video three", "source": "YouTube", "clicks": 100, "visits": 80, "form_submissions": 5, "bookings": 0, "revenue": {"first_touch": "500.00", "last_touch": "0"}},
+    {"type": "referrer", "name": "news.example", "source": "Referrer", "clicks": 50, "visits": 40, "form_submissions": 2, "bookings": 0, "revenue": {"first_touch": "0", "last_touch": "200.00"}},
+    {"id": "ci_5", "type": "instagram", "name": "", "source": "Instagram", "clicks": 999},
+    {"id": "ci_6", "type": "youtube", "name": "Video six", "source": "YouTube", "clicks": 40, "visits": 30, "form_submissions": 1, "bookings": 0, "revenue": {"first_touch": "0", "last_touch": "0"}},
+    {"id": "ci_7", "type": "youtube", "name": "Video seven", "source": "YouTube", "clicks": 30, "visits": 20, "form_submissions": 1, "bookings": 0, "revenue": {"first_touch": "0", "last_touch": "0"}},
+    {"id": "ci_8", "type": "youtube", "name": "Video eight", "source": "YouTube", "clicks": 20, "visits": 10, "form_submissions": 0, "bookings": 0, "revenue": {"first_touch": "0", "last_touch": "0"}},
+    {"id": "ci_9", "type": "youtube", "name": "Video nine", "source": "YouTube", "clicks": 10, "visits": 5, "form_submissions": 0, "bookings": 0, "revenue": {"first_touch": "0", "last_touch": "0"}},
+    {"id": "ci_10", "type": "custom", "name": "Podcast", "source": "Podcasts", "clicks": 5, "visits": 5, "form_submissions": 1, "bookings": 1, "revenue": {"first_touch": "200.00", "last_touch": "0"}}
+  ],
+  "has_more": false
+}

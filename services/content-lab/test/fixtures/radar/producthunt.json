@@ -1,0 +1,30 @@
+{
+ "_fixture": "Shape from GladOS 05 \u00a73 (verified there 2026-10-11); values built for the test, not recorded (this source needs a contact URL or a priced Apify run). s-r/producthunt-launches rows.",
+ "items": [
+  {
+   "name": "Astra Studio",
+   "tagline": "Build agents on GPT-6 Astra",
+   "votes": 640,
+   "comments": 120,
+   "url": "https://www.producthunt.com/posts/astra-studio",
+   "topics": [
+    "Artificial Intelligence",
+    "Developer Tools"
+   ],
+   "date": "2026-11-19",
+   "period": "daily"
+  },
+  {
+   "name": "Recipe Box",
+   "tagline": "Your recipes, sorted",
+   "votes": 900,
+   "comments": 40,
+   "url": "https://www.producthunt.com/posts/recipe-box",
+   "topics": [
+    "Food"
+   ],
+   "date": "2026-11-19",
+   "period": "daily"
+  }
+ ]
+}

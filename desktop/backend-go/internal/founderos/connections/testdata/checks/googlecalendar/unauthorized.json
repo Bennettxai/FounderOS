@@ -1,0 +1,15 @@
+{
+  "_fixture": {
+    "source": "vendor docs, https://developers.google.com/calendar/api/v3/reference/calendarList/list (read for the M10 spec; not called live yet)",
+    "verified_live": false,
+    "recorded": "2026-11-22"
+  },
+  "status": 401,
+  "body": {
+    "error": {
+      "code": 401,
+      "message": "Request had invalid authentication credentials.",
+      "status": "UNAUTHENTICATED"
+    }
+  }
+}

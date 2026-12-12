@@ -1,0 +1,294 @@
+# Desktop, local operator and Canopy routes (spec/v2/workstreams/W13-desktop-canopy.md §6). Owner: W13.
+# Canopy's own API under /canopy/api/v1/** and its socket are a guarded passthrough, not FounderOS routes, so they
+# are not in this contract; the route firewall lists them in firewall/extras.go.
+tags:
+  - name: Desktop
+    description: 'W13: the BusinessOS desktop served beside the API, local operator mode, and the Canopy sidecar'
+paths:
+  /api/v1/fos/local/operator:
+    get:
+      tags:
+        - Desktop
+      operationId: desktopLocalOperator
+      summary: Whether this request is in local operator mode
+      description: >-
+        W01-SEC-07a's check (master D8, CR4): true only when the API binds loopback, ENVIRONMENT isn't production, the
+        request carries X-FOS-Operator equal to this launch's FOS_OPERATOR_SECRET (Electron main adds it; page script
+        never holds it), and the signed-in user is the install operator. Never decided from the source address. Needs
+        a session but no workspace. The answer never echoes the header. An optional X-Workspace-ID names the window's
+        workspace: in a demo workspace the host terminal resolves to its scripted fake, so the answer is false with
+        reason demo_workspace and Electron opens no PTY or local file there (W12-29).
+      x-action-class: read
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocalOperator'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/fos/desktop/apps:
+    get:
+      tags:
+        - Desktop
+      operationId: desktopApps
+      summary: The BusinessOS desktop and which of its apps are shown
+      description: >-
+        An app is shown only when every upstream route it calls is mounted through the route firewall, read from the
+        router's own table at boot (D24, CR5). The desktop hides the rest. available is false when no desktop build
+        is served (FOS_DESKTOP_DIR) or the listener isn't running. Any signed-in user; no workspace, because the
+        answer is about this install's route table and holds no workspace data (the desktop calls it while it boots).
+        An X-Workspace-ID naming a demo workspace gets available false: the desktop isn't part of it (W12 Q5, W12-29).
+      x-action-class: read
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DesktopApps'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/fos/canopy/status:
+    get:
+      tags:
+        - Desktop
+      operationId: canopyStatus
+      summary: Canopy's state for this workspace and this caller
+      description: >-
+        not_available_here: not local operator mode (a browser tab, the phone, another account), a hosted or
+        non-loopback server, or the demo workspace; reason says which. not_installed: the sidecar isn't configured on
+        this install. not_set_up: no workspace has attached it yet (only the owner, in operator mode, can). other_workspace:
+        another of the operator's workspaces holds it. starting, ready and error follow the sidecar's health.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanopyStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canopy/instance:
+    post:
+      tags:
+        - Desktop
+      operationId: canopyAttach
+      summary: Attach this install's Canopy to this workspace
+      description: >-
+        Owner, in local operator mode. One local Canopy per install: if another workspace holds it, 409 other_workspace.
+        Repeating it in the workspace that holds it returns the same instance.
+      x-action-class: write
+      x-min-role: owner
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '201':
+          description: Attached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanopyInstance'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+    delete:
+      tags:
+        - Desktop
+      operationId: canopyDetach
+      summary: Detach Canopy from this workspace
+      description: Canopy's own data stays until scripts/fos/canopy-db.sh --reset.
+      x-action-class: destroy
+      x-min-role: owner
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '204':
+          description: Detached
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  schemas:
+    LocalOperator:
+      type: object
+      additionalProperties: false
+      required:
+        - operator
+        - reason
+      properties:
+        operator:
+          type: boolean
+        reason:
+          type: string
+          enum:
+            - ok
+            - not_electron
+            - not_loopback
+            - not_install_operator
+            - hosted
+            - demo_workspace
+    DesktopApp:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - shown
+        - reason
+      properties:
+        id:
+          type: string
+          description: A moduleWindowRegistry id in the desktop (terminal, notes, ...)
+        shown:
+          type: boolean
+        reason:
+          type:
+            - string
+            - 'null'
+          description: Why it's hidden, in a plain sentence
+    DesktopApps:
+      type: object
+      additionalProperties: false
+      required:
+        - available
+        - url
+        - reason
+        - apps
+      properties:
+        available:
+          type: boolean
+        url:
+          type:
+            - string
+            - 'null'
+          description: The desktop's origin and /window, e.g. http://127.0.0.1:5273/window
+        reason:
+          type:
+            - string
+            - 'null'
+        apps:
+          type: array
+          items:
+            $ref: '#/components/schemas/DesktopApp'
+    CanopyStatus:
+      type: object
+      additionalProperties: false
+      required:
+        - state
+        - reason
+        - version
+        - url
+        - health_at
+      properties:
+        state:
+          type: string
+          enum:
+            - ready
+            - starting
+            - not_set_up
+            - not_installed
+            - not_available_here
+            - other_workspace
+            - error
+        reason:
+          type:
+            - string
+            - 'null'
+        version:
+          type:
+            - string
+            - 'null'
+          description: The vendored commit (services/canopy/UPSTREAM)
+        url:
+          type:
+            - string
+            - 'null'
+          enum:
+            - /canopy/
+            - null
+        health_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    CanopyInstance:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - workspace_id
+        - mode
+        - version
+        - status
+        - status_reason
+        - attached_by
+        - created_at
+        - status_at
+        - health_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        workspace_id:
+          type: string
+          format: uuid
+        mode:
+          type: string
+          enum:
+            - local
+        version:
+          type: string
+        status:
+          type: string
+          enum:
+            - starting
+            - ready
+            - stopped
+            - error
+        status_reason:
+          type:
+            - string
+            - 'null'
+        attached_by:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        status_at:
+          type: string
+          format: date-time
+        health_at:
+          type:
+            - string
+            - 'null'
+          format: date-time

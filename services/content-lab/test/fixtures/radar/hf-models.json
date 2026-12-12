@@ -1,0 +1,265 @@
+[
+ {
+  "_id": "6afb9f510fb9a883000fc9f5",
+  "id": "thinkingmachines/Inkling-2-Mini",
+  "likes": 5450,
+  "trendingScore": 1103,
+  "downloads": 41888,
+  "pipeline_tag": "image-text-to-text",
+  "library_name": "transformers",
+  "createdAt": "2026-11-17T00:26:57.000Z",
+  "modelId": "thinkingmachines/Inkling-2-Mini"
+ },
+ {
+  "_id": "6b00469c3dfd4d5fd199741b",
+  "id": "unsloth/Inkling-2-Mini-GGUF",
+  "likes": 1089,
+  "trendingScore": 959,
+  "downloads": 1292888,
+  "pipeline_tag": "image-text-to-text",
+  "createdAt": "2026-11-20T13:09:48.000Z",
+  "modelId": "unsloth/Inkling-2-Mini-GGUF"
+ },
+ {
+  "_id": "6af7c40ba81fe397ad2398d4",
+  "id": "inworld/voice-isolator",
+  "likes": 724,
+  "trendingScore": 548,
+  "downloads": 0,
+  "pipeline_tag": "audio-to-audio",
+  "library_name": "inworld-voice-isolation",
+  "createdAt": "2026-11-14T02:14:35.000Z",
+  "modelId": "inworld/voice-isolator"
+ },
+ {
+  "_id": "6b00b0af7c8884031f4b3b2d",
+  "id": "AtomicChat/Inkling-2-Mini-Uncensored-GGUF",
+  "likes": 636,
+  "trendingScore": 376.59999999999997,
+  "downloads": 329497,
+  "pipeline_tag": "image-text-to-text",
+  "createdAt": "2026-11-20T20:42:23.000Z",
+  "modelId": "AtomicChat/Inkling-2-Mini-Uncensored-GGUF"
+ },
+ {
+  "_id": "6afaa82f95e0fc80dec1838d",
+  "id": "harness-hub/Qwen3.8-27B-pi-adapted",
+  "likes": 1031,
+  "trendingScore": 346.5,
+  "downloads": 3132,
+  "pipeline_tag": "image-text-to-text",
+  "library_name": "peft",
+  "createdAt": "2026-11-16T06:52:31.000Z",
+  "modelId": "harness-hub/Qwen3.8-27B-pi-adapted"
+ },
+ {
+  "_id": "6af59d978821ec19d207687e",
+  "id": "higurashi-ai/Haru-4B",
+  "likes": 936,
+  "trendingScore": 252.5,
+  "downloads": 9087,
+  "pipeline_tag": "audio-to-audio",
+  "createdAt": "2026-11-12T11:05:59.000Z",
+  "modelId": "higurashi-ai/Haru-4B"
+ },
+ {
+  "_id": "6afbcdae50cd379e071fa8e2",
+  "id": "tencent/Hy4-flash",
+  "likes": 645,
+  "trendingScore": 219,
+  "downloads": 7696,
+  "pipeline_tag": "image-text-to-text",
+  "library_name": "transformers",
+  "createdAt": "2026-11-17T03:44:46.000Z",
+  "modelId": "tencent/Hy4-flash"
+ },
+ {
+  "_id": "6ae65005d2f87e2ae74438da",
+  "id": "SulphurAI/Sulphur-3",
+  "likes": 851,
+  "trendingScore": 208,
+  "downloads": 133732,
+  "library_name": "minimax-h3",
+  "createdAt": "2026-10-31T20:31:01.000Z",
+  "modelId": "SulphurAI/Sulphur-3"
+ },
+ {
+  "_id": "6afc2989f5969584c807edcd",
+  "id": "sensenova/SenseNova-Loop-9B",
+  "likes": 638,
+  "trendingScore": 202.5,
+  "downloads": 2036,
+  "pipeline_tag": "image-text-to-text",
+  "library_name": "transformers",
+  "createdAt": "2026-11-17T10:16:41.000Z",
+  "modelId": "sensenova/SenseNova-Loop-9B"
+ },
+ {
+  "_id": "6a72f2e302294c7d32dd278e",
+  "id": "Qwen/Qwen3.8-27B",
+  "likes": 21672,
+  "trendingScore": 187.5,
+  "downloads": 6185088,
+  "pipeline_tag": "image-text-to-text",
+  "library_name": "transformers",
+  "createdAt": "2026-08-05T08:22:59.000Z",
+  "modelId": "Qwen/Qwen3.8-27B"
+ },
+ {
+  "_id": "6afb3b800aea38529e0fadf2",
+  "id": "apple/FastFrames-L",
+  "likes": 568,
+  "trendingScore": 187.5,
+  "downloads": 0,
+  "pipeline_tag": "text-to-video",
+  "createdAt": "2026-11-16T17:21:04.000Z",
+  "modelId": "apple/FastFrames-L"
+ },
+ {
+  "_id": "6aea11e76c55ed75f3755f87",
+  "id": "apple/DepthPro2",
+  "likes": 1136,
+  "trendingScore": 169,
+  "downloads": 0,
+  "pipeline_tag": "depth-estimation",
+  "library_name": "depth-pro-2",
+  "createdAt": "2026-11-03T16:55:03.000Z",
+  "modelId": "apple/DepthPro2"
+ },
+ {
+  "_id": "6a61c8ecb9886ba1f72a8841",
+  "id": "Lightricks/LTX-2.5",
+  "likes": 13178,
+  "trendingScore": 166.5,
+  "downloads": 3002698,
+  "pipeline_tag": "image-to-video",
+  "library_name": "diffusion-single-file",
+  "createdAt": "2026-07-23T07:55:24.000Z",
+  "modelId": "Lightricks/LTX-2.5"
+ },
+ {
+  "_id": "6aea082597d8cf8e065426ba",
+  "id": "chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized",
+  "likes": 855,
+  "trendingScore": 152.5,
+  "downloads": 427005,
+  "pipeline_tag": "text-to-image",
+  "library_name": "diffusers",
+  "createdAt": "2026-11-03T16:13:25.000Z",
+  "modelId": "chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized"
+ },
+ {
+  "_id": "6acde383c14757a39f22e18a",
+  "id": "maxwell-model/Maxwell-V1-Flash",
+  "likes": 390,
+  "trendingScore": 119,
+  "downloads": 3639,
+  "pipeline_tag": "text-generation",
+  "createdAt": "2026-10-13T07:53:39.000Z",
+  "modelId": "maxwell-model/Maxwell-V1-Flash"
+ },
+ {
+  "_id": "6af679cd16f932ebae1525eb",
+  "id": "meituan-longcat/LongCat-Video-Avatar-1.6",
+  "likes": 466,
+  "trendingScore": 118,
+  "downloads": 4083,
+  "library_name": "longcat-video-avatar-1.6",
+  "createdAt": "2026-11-13T02:45:33.000Z",
+  "modelId": "meituan-longcat/LongCat-Video-Avatar-1.6"
+ },
+ {
+  "_id": "6afd3837ace2d5dfecf80b34",
+  "id": "RadixArk/DaisyRose-27B",
+  "likes": 343,
+  "trendingScore": 109.5,
+  "downloads": 2130,
+  "pipeline_tag": "image-text-to-text",
+  "library_name": "transformers",
+  "createdAt": "2026-11-18T05:31:35.000Z",
+  "modelId": "RadixArk/DaisyRose-27B"
+ },
+ {
+  "_id": "6a740a00d9583ee7f8bd09b7",
+  "id": "Sentinel7/h3",
+  "likes": 1458,
+  "trendingScore": 107.60000000000001,
+  "downloads": 0,
+  "createdAt": "2026-08-06T04:13:52.000Z",
+  "modelId": "Sentinel7/h3"
+ },
+ {
+  "_id": "691b6d087b63899ef3561542",
+  "id": "facebook/sam-3d-body-dinov3",
+  "likes": 1819,
+  "trendingScore": 105.5,
+  "downloads": 19493,
+  "library_name": "sam-3d-body",
+  "createdAt": "2025-11-17T18:44:24.000Z",
+  "modelId": "facebook/sam-3d-body-dinov3"
+ },
+ {
+  "_id": "6ae9807c5453e920d15fe8f4",
+  "id": "MiniMaxAI/MiniMax-H3-Image",
+  "likes": 2492,
+  "trendingScore": 102.5,
+  "downloads": 972272,
+  "pipeline_tag": "text-to-image",
+  "library_name": "minimax-h3",
+  "createdAt": "2026-11-03T06:34:36.000Z",
+  "modelId": "MiniMaxAI/MiniMax-H3-Image"
+ },
+ {
+  "_id": "6a9678354e2541b828b4a40e",
+  "id": "DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP-GGUF",
+  "likes": 4275,
+  "trendingScore": 100.5,
+  "downloads": 1833410,
+  "pipeline_tag": "image-text-to-text",
+  "createdAt": "2026-09-01T07:01:09.000Z",
+  "modelId": "DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP-GGUF"
+ },
+ {
+  "_id": "6afe7b6643c13b5553081c68",
+  "id": "inclusionAI/LingSante-3.1-flash",
+  "likes": 110,
+  "trendingScore": 91,
+  "downloads": 397,
+  "pipeline_tag": "text-generation",
+  "createdAt": "2026-11-19T04:30:30.000Z",
+  "modelId": "inclusionAI/LingSante-3.1-flash"
+ },
+ {
+  "_id": "690d80fc9f252aa897a1dc6d",
+  "id": "facebook/sam3",
+  "likes": 8016,
+  "trendingScore": 87.5,
+  "downloads": 1785519,
+  "pipeline_tag": "mask-generation",
+  "library_name": "transformers",
+  "createdAt": "2025-11-07T05:17:48.000Z",
+  "modelId": "facebook/sam3"
+ },
+ {
+  "_id": "6aeb8ca905f37ecf15ddc0eb",
+  "id": "thinkingmachines/Inkling-2-Small",
+  "likes": 1440,
+  "trendingScore": 87.5,
+  "downloads": 55885,
+  "pipeline_tag": "image-text-to-text",
+  "library_name": "transformers",
+  "createdAt": "2026-11-04T19:51:05.000Z",
+  "modelId": "thinkingmachines/Inkling-2-Small"
+ },
+ {
+  "_id": "6ad2e0265a59c8bc18707765",
+  "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "likes": 6613,
+  "trendingScore": 84.5,
+  "downloads": 524232,
+  "pipeline_tag": "image-text-to-text",
+  "library_name": "transformers",
+  "createdAt": "2026-10-17T02:40:38.000Z",
+  "modelId": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+ }
+]

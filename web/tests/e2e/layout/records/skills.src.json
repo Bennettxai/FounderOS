@@ -1,0 +1,92 @@
+{
+  "screen": "skills",
+  "owner": "W07",
+  "route": "/skills",
+  "phase": "P3",
+  "status": "enforced",
+  "note": "Search 520; the tree card at full width, 540 tall, panning; the domain tabs; a 5-column grid (~219) below (research 01 \u00a712).",
+  "captures": [
+    "skills.png",
+    "skills--full.png",
+    "skills--empty.png"
+  ],
+  "states": {
+    "ready": {
+      "mock": "skillsMock:ready",
+      "capture": "skills.png"
+    },
+    "empty": {
+      "mock": "skillsMock:empty",
+      "capture": "skills--empty.png"
+    },
+    "not_set_up": {
+      "mock": "skillsMock:not_set_up"
+    }
+  },
+  "regions": [
+    {
+      "id": "skills.header"
+    },
+    {
+      "id": "skills.search",
+      "fixed": "w",
+      "measure": [
+        "w"
+      ]
+    },
+    {
+      "id": "skills.tree",
+      "fixed": "h",
+      "measure": [
+        "w",
+        "h"
+      ],
+      "pans": true
+    },
+    {
+      "id": "skills.tabs"
+    },
+    {
+      "id": "skills.grid",
+      "cols": 5,
+      "states": [
+        "ready",
+        "not_set_up"
+      ],
+      "note": "The first domain group's cards: 5 across at 1440 (W07 \u00a76). The empty state has skills.grid-empty instead."
+    },
+    {
+      "id": "skills.grid-empty",
+      "states": [
+        "empty"
+      ],
+      "note": "W07-15: with no skills the grid area is one full-width empty card with New skill and Import (W07 \u00a76 Empty row). GladOS's empty state is GEmpty inline in the grid's place (SkillsG.tsx), captured on the empty instance as skills--empty.png (2026-11-25)."
+    }
+  ],
+  "order": [
+    [
+      "skills.header"
+    ],
+    [
+      "skills.search"
+    ],
+    [
+      "skills.tree"
+    ],
+    [
+      "skills.tabs"
+    ],
+    [
+      "skills.grid",
+      "skills.grid-empty"
+    ]
+  ],
+  "children_order": {},
+  "gaps": {},
+  "scroll": {
+    "page": true,
+    "inner": []
+  },
+  "overrides": [],
+  "at390": null
+}

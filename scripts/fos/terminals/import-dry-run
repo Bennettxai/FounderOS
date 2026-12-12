@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# T-47, S-I-12: the import dry run on this Mac (see import-dry-run.ts).
+# Output names this Mac's paths: keep it in .run/, never commit it.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+root="$(cd "$here/../../.." && pwd)"
+exec "$root/desktop/node_modules/.bin/tsx" --tsconfig "$root/desktop/tsconfig.json" "$here/import-dry-run.ts" "$@"

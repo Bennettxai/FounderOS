@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/canvas/props/video.json",
+  "title": "Window props: video",
+  "$comment": "K2 (CP-V-1), owned by V. version null follows the latest version. The playhead, the notes toggle and Expand are personal and never props.",
+  "allOf": [
+    { "$ref": "base.json" }
+  ],
+  "type": "object",
+  "required": ["version", "view"],
+  "properties": {
+    "version": {
+      "anyOf": [
+        { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        { "type": "null" }
+      ]
+    },
+    "view": {
+      "enum": ["player", "notes"]
+    }
+  }
+}

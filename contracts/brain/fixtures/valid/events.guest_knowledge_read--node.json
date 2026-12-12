@@ -1,0 +1,6 @@
+{
+  "type": "knowledge.read",
+  "at": 1765447200000,
+  "target": { "node": "doc:pricing" },
+  "op": "read"
+}

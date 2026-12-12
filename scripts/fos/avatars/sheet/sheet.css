@@ -1,0 +1,14 @@
+@import '../../../../web/node_modules/tailwindcss/index.css';
+@import '../../../../web/src/styles/glass-base.css';
+@import '../../../../web/src/styles/glass-motion.css';
+@import '../../../../web/src/styles/fos.css';
+@source '../../../../web/src/avatars';
+@source '../../../../web/src/components/ui/avatar.tsx';
+@source '.';
+
+body {
+  margin: 0;
+  background: var(--g-bg);
+  color: var(--g-ink);
+  font-family: var(--g-font-sans);
+}

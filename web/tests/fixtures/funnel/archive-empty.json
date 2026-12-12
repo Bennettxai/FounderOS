@@ -1,0 +1,44 @@
+{
+ "meta": {
+  "state": "empty",
+  "setup": null,
+  "error": null
+ },
+ "items": [],
+ "next_cursor": null,
+ "closed_lost": 0,
+ "sample": false,
+ "sources": [
+  {
+   "slug": "attio",
+   "name": "Attio",
+   "state": "key_saved",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#attio",
+   "usable": true,
+   "truncated": false
+  },
+  {
+   "slug": "gohighlevel",
+   "name": "GoHighLevel",
+   "state": "key_saved",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#gohighlevel",
+   "usable": true,
+   "truncated": false
+  },
+  {
+   "slug": "trakyo",
+   "name": "Trakyo",
+   "state": "key_saved",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#trakyo",
+   "usable": true,
+   "truncated": false
+  }
+ ],
+ "partial": []
+}

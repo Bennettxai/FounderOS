@@ -1,0 +1,15 @@
+{
+  "_fixture": {
+    "source": "vendor docs, https://docs.anthropic.com/en/api/models-list (read for the M10 spec; not called live yet)",
+    "verified_live": false,
+    "recorded": "2026-11-22"
+  },
+  "status": 401,
+  "body": {
+    "type": "error",
+    "error": {
+      "type": "authentication_error",
+      "message": "invalid x-api-key"
+    }
+  }
+}

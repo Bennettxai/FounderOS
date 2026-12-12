@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+/* FounderOS Glass stylesheets, installed from the library and never edited (SPEC §6.6). */
+@import './styles/glass-base.css';
+@import './styles/glass-motion.css';
+/* FounderOS overrides: tokens only, after the library layers. */
+@import './styles/fos.css';
+@source '.';

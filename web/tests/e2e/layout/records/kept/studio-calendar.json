@@ -1,0 +1,44 @@
+{
+  "$schema": "../records.schema.json",
+  "screen": "studio-calendar",
+  "owner": "W09",
+  "route": "/studio/calendar?month=2026-11",
+  "phase": "P4",
+  "status": "enforced",
+  "source": {
+    "founderos_tag": "fos-p10",
+    "founderos_sha": "355581910",
+    "measured": "2026-11-25",
+    "captures": ["studio-calendar.png"],
+    "measures": "research/v2/layout-measures/founderos-2.0/studio-calendar.json"
+  },
+  "viewport": {"w": 1440, "h": 900},
+  "content": {"w": 1208},
+  "states": {"ready": {"mock": "studioCalendarMock:ready", "capture": "studio-calendar.png"}},
+  "regions": [
+    {"id": "studio-calendar.calendar", "w": 1128, "gladOS": [40, 211, 1128, 869]},
+    {
+      "id": "studio-calendar.toolbar",
+      "parent": "studio-calendar.calendar",
+      "w": 1128,
+      "h": 39,
+      "gladOS": [40, 211, 1128, 39]
+    },
+    {
+      "id": "studio-calendar.month",
+      "parent": "studio-calendar.calendar",
+      "w": 1128,
+      "h": 729,
+      "gladOS": [40, 266, 1128, 729]
+    },
+    {"id": "studio-calendar.list", "parent": "studio-calendar.calendar", "w": 1128, "gladOS": [40, 1010, 1128, 70]}
+  ],
+  "order": [["studio-calendar.calendar"]],
+  "children_order": {"studio-calendar.calendar": ["studio-calendar.toolbar", "studio-calendar.month", "studio-calendar.list"]},
+  "gaps": {},
+  "scroll": {"page": true, "inner": []},
+  "tolerance": {"w_pts": 2.5, "h_pct": 6, "gap_px": 8, "align_px": 12, "fixed_px": 8, "keep_h_pct": 50},
+  "overrides": [],
+  "at390": null,
+  "note": "W09-09: the Calendar kept as 2.0 built it (Brody, NEXT-SPEC-NOTES §15: \"the new Calendar and Settings stay as they are\"). Measured on the 2.0 build at fos-p10 with the fixture library, November 2026 and the clock at 2026-11-20 (capture-founderos-2.0.mjs), and checked on 2.1 the same way with the same selectors (founderos-2.0-regions.json). The toolbar, the month and the Not placed list stay in that order inside the calendar card at 2.0's widths; the month keeps its height. W09-10's one addition, New idea, sits in the toolbar's action slot."
+}

@@ -1,0 +1,17 @@
+# FounderOS one box: the nightly backup (W15-17), run by fos-backup.timer.
+# Install (HOSTING.md, "Backups"):
+#   sudo cp deploy/onebox/backup/fos-backup.{service,timer} /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now fos-backup.timer
+# It assumes the repo is checked out at /opt/founderos; change the two paths
+# below if it isn't.
+[Unit]
+Description=FounderOS nightly backup (encrypted pg_dump to the bucket)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+Environment=FOS_ENV_FILE=/etc/founderos/onebox.env
+ExecStart=/opt/founderos/deploy/onebox/backup/backup.sh
+PrivateTmp=true
+NoNewPrivileges=true

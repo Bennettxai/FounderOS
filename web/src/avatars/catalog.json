@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "palettes": [
+    { "key": "cat-7", "name": "Amber", "token": "--g-cat-7" },
+    { "key": "cat-8", "name": "Teal", "token": "--g-cat-8" },
+    { "key": "cat-9", "name": "Rose", "token": "--g-cat-9" },
+    { "key": "cat-10", "name": "Olive", "token": "--g-cat-10" },
+    { "key": "cat-11", "name": "Clay", "token": "--g-cat-11" }
+  ],
+  "accessories": [
+    { "key": "headset", "name": "Headset" },
+    { "key": "glasses", "name": "Glasses" },
+    { "key": "cap", "name": "Cap" },
+    { "key": "scarf", "name": "Scarf" },
+    { "key": "badge", "name": "Badge" }
+  ],
+  "characters": [
+    { "key": "pip", "name": "Pip", "silhouette": "A round bot with one antenna bead", "accessories": ["headset", "glasses", "cap", "badge"] },
+    { "key": "juno", "name": "Juno", "silhouette": "An owl face with large round eyes and tufts", "accessories": ["glasses", "scarf", "badge"] },
+    { "key": "bolt", "name": "Bolt", "silhouette": "A square bot with a visor band", "accessories": ["headset", "cap", "badge"] },
+    { "key": "fern", "name": "Fern", "silhouette": "A sprout with a two-leaf top", "accessories": ["glasses", "scarf", "badge"] },
+    { "key": "moss", "name": "Moss", "silhouette": "A soft blob that squashes when it breathes", "accessories": ["glasses", "cap", "scarf"] },
+    { "key": "nova", "name": "Nova", "silhouette": "A helmet with a curved glass visor", "accessories": ["headset", "badge"] },
+    { "key": "kit", "name": "Kit", "silhouette": "A bot with pointed ears", "accessories": ["headset", "glasses", "scarf", "badge"] },
+    { "key": "drift", "name": "Drift", "silhouette": "A small cloud with a trailing wisp", "accessories": ["cap", "scarf"] },
+    { "key": "orbit", "name": "Orbit", "silhouette": "A sphere with a tilted ring", "accessories": ["glasses", "headset", "badge"] },
+    { "key": "quill", "name": "Quill", "silhouette": "An ink drop with a feather", "accessories": ["glasses", "scarf", "badge"] },
+    { "key": "ember", "name": "Ember", "silhouette": "A small flame with a rounded base", "accessories": ["glasses", "cap", "scarf"] },
+    { "key": "tock", "name": "Tock", "silhouette": "A round body with a dial face", "accessories": ["headset", "cap", "badge"] }
+  ],
+  "builtins": {
+    "conductor": { "character": "orbit", "palette": "cat-8" },
+    "studio": { "character": "quill", "palette": "cat-9" }
+  },
+  "default_rule": "fnv1a32(utf8(lowercase(agent_id))) = h; character = characters[h mod 12]; palette = palettes[floor(h / 12) mod 5]; accessory = null"
+}

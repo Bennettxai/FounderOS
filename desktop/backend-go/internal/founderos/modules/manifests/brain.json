@@ -1,0 +1,93 @@
+{
+  "id": "brain",
+  "name": "Brain",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "brain",
+  "group": "Knowledge",
+  "order": 110,
+  "routes": [
+    {
+      "path": "/brain",
+      "title": "Brain"
+    },
+    {
+      "path": "/brain/files",
+      "title": "Files"
+    },
+    {
+      "path": "/brain/ask",
+      "title": "Ask"
+    },
+    {
+      "path": "/brain/tree",
+      "title": "Tree"
+    }
+  ],
+  "windows": [
+    {
+      "kind": "brain",
+      "page": "brain",
+      "title": "Brain",
+      "default": {
+        "w": 800,
+        "h": 800
+      },
+      "min": {
+        "w": 480,
+        "h": 480
+      },
+      "shareable": true,
+      "guest_edit": []
+    },
+    {
+      "kind": "module",
+      "page": "files",
+      "title": "Brain files",
+      "default": {
+        "w": 820,
+        "h": 620
+      },
+      "min": {
+        "w": 560,
+        "h": 440
+      },
+      "live_cost": "webgl",
+      "shareable": false,
+      "guest_edit": []
+    },
+    {
+      "kind": "module",
+      "page": "ask",
+      "title": "Ask the Brain",
+      "default": {
+        "w": 720,
+        "h": 640
+      },
+      "min": {
+        "w": 480,
+        "h": 480
+      },
+      "live_cost": "webgl",
+      "shareable": false,
+      "guest_edit": []
+    }
+  ],
+  "permissions": [
+    "read:brain",
+    "read:graph",
+    "write:brain"
+  ],
+  "data": [
+    "brain",
+    "graph"
+  ],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "brain",
+    "setup": [
+      "optimalengine"
+    ],
+    "private": false
+  }
+}

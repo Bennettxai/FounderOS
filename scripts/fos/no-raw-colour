@@ -1,0 +1,32 @@
+#!/usr/bin/env node
+// no-raw-colour (SPEC §6.15, D13): every colour is a token.
+// Fails on hex colours, rgb(), rgba(), hsl() and hsla() in web/src, outside the
+// files the glass library owns (web/fos-library.json `files`, src/components/ui/**)
+// generated files, and unit tests (*.test.ts[x]: their colour fixtures never
+// ship, e.g. the engine palette's parser test). Usage: scripts/fos/no-raw-colour [paths...]
+import { readFileSync } from 'node:fs';
+import { WEB, findAll, libraryFiles, posix, rel, rootsFromArgs, walk } from './_scan.mjs';
+
+const RAW = /(?<![\w&#])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(?:rgba?|hsla?)\(/gi;
+const GENERATED = [/\/src\/api\/schema\.d\.ts$/, /\.gen\.ts$/];
+const TESTS = /\.test\.tsx?$/;
+
+const lib = libraryFiles();
+const exempt = (f) => {
+  const p = posix(f);
+  return lib.has(f) || p.startsWith(posix(WEB) + '/src/components/ui/') || GENERATED.some((g) => g.test(p)) || TESTS.test(p);
+};
+
+const files = walk(rootsFromArgs(process.argv.slice(2))).filter((f) => !exempt(f));
+let bad = 0;
+for (const f of files) {
+  for (const h of findAll(readFileSync(f, 'utf8'), RAW)) {
+    bad++;
+    console.error(`${rel(f)}:${h.line}:${h.col}  raw colour ${JSON.stringify(h.match)}: use a glass token (var(--g-*)) instead`);
+  }
+}
+if (bad) {
+  console.error(`no-raw-colour: ${bad} raw colour${bad === 1 ? '' : 's'} found`);
+  process.exit(1);
+}
+console.log(`no-raw-colour: ok (${files.length} files)`);

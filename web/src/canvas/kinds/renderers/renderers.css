@@ -1,0 +1,179 @@
+/*
+ * C's renderer bodies (C §3.9): how each sits inside its frame. Layout only,
+ * plus kit tokens for every colour (C-28: no raw colour, no backdrop-filter).
+ * The frame, chrome and plane are canvas.css; these are the bodies inside
+ * `.cv-zoom`, which fills the frame's content box.
+ */
+.cv-embed,
+.cv-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.cv-poster {
+  object-fit: contain;
+  background: var(--g-well);
+}
+.cv-snap-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cv-snap-text {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  padding: 8px 10px;
+  font-size: var(--g-fs-cap);
+  color: var(--g-muted);
+  white-space: pre;
+}
+.cv-chat,
+.cv-activity,
+.cv-notes {
+  height: 100%;
+  overflow: auto;
+}
+.cv-activity {
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  font-size: var(--g-fs-cap);
+}
+.cv-activity li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--g-line);
+}
+.cv-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+}
+.cv-link {
+  color: var(--g-accent-ink);
+  font-size: var(--g-fs-cap);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.cv-link[aria-pressed='true'] {
+  text-decoration: underline;
+}
+.cv-muted {
+  color: var(--g-muted);
+  font-size: var(--g-fs-cap);
+}
+.cv-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+}
+.cv-note-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.cv-note-h1 {
+  font-size: var(--g-fs-card);
+  font-weight: 600;
+}
+.cv-note-code {
+  font-family: var(--g-font-mono);
+}
+
+/* Table: a scroll box over virtualised rows (only those in view are in the DOM). */
+.cv-table-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.cv-table {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  font-size: var(--g-fs-cap);
+}
+.cv-table-head,
+.cv-table-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(120px, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+}
+.cv-table-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 28px;
+  color: var(--g-muted);
+  background: var(--window-chrome);
+  border-bottom: 1px solid var(--g-line);
+}
+.cv-table-row {
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid var(--g-line);
+}
+.cv-table-row > span,
+.cv-table-head > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Board: a surface the items sit on in board units; strokes draw in one SVG over it. */
+.cv-board {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.cv-board-surface {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+.cv-board-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cv-board-sticky,
+.cv-board-text {
+  position: absolute;
+}
+.cv-board-sticky {
+  padding: 6px;
+  border-radius: var(--g-r-input);
+  background: var(--g-card-2);
+  box-shadow: var(--window-shadow);
+}
+.cv-board-sticky textarea,
+.cv-board-text textarea {
+  width: 100%;
+  height: 100%;
+  resize: none;
+  border: 0;
+  background: transparent;
+  color: var(--g-ink);
+  font: inherit;
+}

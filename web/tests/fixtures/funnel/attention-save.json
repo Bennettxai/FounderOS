@@ -1,0 +1,112 @@
+{
+ "kind": "save",
+ "items": [
+  {
+   "id": "attio:d07",
+   "name": "Ridgeway Realty CRM",
+   "source": "attio",
+   "stage": "opted_in",
+   "days_quiet": 44,
+   "likelihood": 100,
+   "decay": 0.333,
+   "reason": "likelihood 100, 44 days quiet",
+   "crm_url": "https://app.attio.com/sample/deals/d07"
+  },
+  {
+   "id": "attio:d06",
+   "name": "Cobalt Legal intake",
+   "source": "attio",
+   "stage": "opted_in",
+   "days_quiet": 30,
+   "likelihood": 90,
+   "decay": 0.13,
+   "reason": "likelihood 90, 30 days quiet",
+   "crm_url": "https://app.attio.com/sample/deals/d06"
+  },
+  {
+   "id": "attio:d09",
+   "name": "Atlas Roofing leads",
+   "source": "attio",
+   "stage": "engaged",
+   "days_quiet": 26,
+   "likelihood": 55,
+   "decay": 0.072,
+   "reason": "likelihood 55, 26 days quiet",
+   "crm_url": "https://app.attio.com/sample/deals/d09"
+  },
+  {
+   "id": "attio:d08",
+   "name": "Juniper Fitness funnel",
+   "source": "attio",
+   "stage": "nurtured",
+   "days_quiet": 38,
+   "likelihood": 40,
+   "decay": 0.246,
+   "reason": "likelihood 40, 38 days quiet",
+   "crm_url": "https://app.attio.com/sample/deals/d08"
+  },
+  {
+   "id": "gohighlevel:o05",
+   "name": "Drew Park",
+   "source": "gohighlevel",
+   "stage": "nurtured",
+   "days_quiet": 33,
+   "likelihood": null,
+   "decay": 0.174,
+   "reason": "not scored, 33 days quiet",
+   "crm_url": "https://app.gohighlevel.com/v2/location/sample-location/contacts/detail/ct_o05"
+  },
+  {
+   "id": "gohighlevel:o04",
+   "name": "Casey Wren",
+   "source": "gohighlevel",
+   "stage": "opted_in",
+   "days_quiet": 26,
+   "likelihood": null,
+   "decay": 0.072,
+   "reason": "not scored, 26 days quiet",
+   "crm_url": "https://app.gohighlevel.com/v2/location/sample-location/contacts/detail/ct_o04"
+  }
+ ],
+ "next_cursor": null,
+ "total": 6,
+ "meta": {
+  "state": "ready",
+  "setup": null,
+  "error": null
+ },
+ "sample": true,
+ "sources": [
+  {
+   "slug": "attio",
+   "name": "Attio",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#attio",
+   "usable": false,
+   "truncated": false
+  },
+  {
+   "slug": "gohighlevel",
+   "name": "GoHighLevel",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#gohighlevel",
+   "usable": false,
+   "truncated": false
+  },
+  {
+   "slug": "trakyo",
+   "name": "Trakyo",
+   "state": "not_set_up",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#trakyo",
+   "usable": false,
+   "truncated": false
+  }
+ ],
+ "partial": []
+}

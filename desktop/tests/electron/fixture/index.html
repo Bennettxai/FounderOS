@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>FounderOS</title>
+  </head>
+  <body>
+    <!--
+      Static stand-in for the FounderOS web app (web/), used by the Electron
+      smoke test when http://127.0.0.1:5300 is not serving and for the app://
+      checks. Same shape as web/dist: an absolute /assets/ script that mounts
+      into #root. See tests/electron/README.md.
+    -->
+    <div id="root"></div>
+    <script type="module" src="/assets/fixture.js"></script>
+  </body>
+</html>

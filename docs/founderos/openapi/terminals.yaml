@@ -1,0 +1,1797 @@
+# Terminals (spec/v3/workstreams/T-terminals.md §6). Owner: T.
+# Member routes under /api/v1/fos/terminals. "Operator" is local operator mode (W13 §4.2, 2.1 CR4: Electron on the
+# owner's Mac, the install operator, X-FOS-Operator) plus X-FOS-Machine-ID naming this workspace's own_machine row.
+# Machine-local paths are served only to the operator on that machine (SPEC §6). terminal.status is on the workspace
+# stream (platform.yaml, GET /api/v1/fos/events, topic terminals, type terminal.status, schema TerminalStatusEvent),
+# members only. Electron main's harness pins and events routes (/api/v1/fos/local/harness/pins, /events) are local-only too.
+# The HarnessBridge socket (CR68, GET /api/v1/fos/local/harness/ws) is local-only, operator-only and not part of CONTRACTS.
+tags:
+  - name: Terminals
+    description: >-
+      2.2 T: terminal projects, worktree workspaces, sessions, layouts, config approvals, the import and the cloud view
+      mirror
+paths:
+  /api/v1/fos/terminals/projects:
+    get:
+      tags:
+        - Terminals
+      operationId: termProjectsList
+      summary: Terminal projects
+      description: >-
+        Live projects (deleted=true adds archived ones). repo_path is null unless the request is the operator on the
+        project's machine.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: deleted
+          in: query
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TermProject'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Terminals
+      operationId: termProjectsCreate
+      summary: Add a project on this Mac
+      description: >-
+        Operator: local operator mode plus X-FOS-Machine-ID naming this workspace's own_machine row; anything else is
+        403 operator_required, machine_required, other_machine or demo_workspace (a demo workspace never gets this Mac).
+        Another workspace's id is 404. Electron main checks the folder realpaths inside home and is a git repo (T-24).
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermProjectBody'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermProject'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/terminals/projects/{id}:
+    patch:
+      tags:
+        - Terminals
+      operationId: termProjectsUpdate
+      summary: Rename or recolour a project
+      description: >-
+        Operator: local operator mode plus X-FOS-Machine-ID naming this workspace's own_machine row; anything else is
+        403 operator_required, machine_required, other_machine or demo_workspace (a demo workspace never gets this Mac).
+        Another workspace's id is 404. The folder doesn't change.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermProjectBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermProject'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+        - Terminals
+      operationId: termProjectsDelete
+      summary: Archive a project
+      description: >-
+        Operator: local operator mode plus X-FOS-Machine-ID naming this workspace's own_machine row; anything else is
+        403 operator_required, machine_required, other_machine or demo_workspace (a demo workspace never gets this Mac).
+        Another workspace's id is 404. Nothing on disk is touched; the row stays so a restore or re-import finds it.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermProject'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/terminals/projects/{id}/config-approval:
+    get:
+      tags:
+        - Terminals
+      operationId: termConfigApprovalGet
+      summary: Whether these commands were approved
+      description: >-
+        Operator: local operator mode plus X-FOS-Machine-ID naming this workspace's own_machine row; anything else is
+        403 operator_required, machine_required, other_machine or demo_workspace (a demo workspace never gets this Mac).
+        Another workspace's id is 404. sha256 is the SHA-256 of the resolved setup, teardown and run commands (T-27).
+        Electron main asks before any script runs.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - name: sha256
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: ^[0-9a-f]{64}$
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermConfigApproval'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Terminals
+      operationId: termConfigApprovalCreate
+      summary: Approve a project's scripts
+      description: >-
+        Operator: local operator mode plus X-FOS-Machine-ID naming this workspace's own_machine row; anything else is
+        403 operator_required, machine_required, other_machine or demo_workspace (a demo workspace never gets this Mac).
+        Another workspace's id is 404. Stored against the SHA-256 of the commands; any change asks again. sources are
+        file names, never paths.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermConfigApprovalBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermConfigApproval'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/terminals/workspaces:
+    get:
+      tags:
+        - Terminals
+      operationId: termWorkspacesList
+      summary: Terminal workspaces
+      description: Live workspaces, newest activity first (archived=true adds archived ones); path as TermProject.repo_path.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: project
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: archived
+          in: query
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TermWorkspace'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Terminals
+      operationId: termWorkspacesCreate
+      summary: Record a worktree, session or local workspace
+      description: >-
+        Operator: local operator mode plus X-FOS-Machine-ID naming this workspace's own_machine row; anything else is
+        403 operator_required, machine_required, other_machine or demo_workspace (a demo workspace never gets this Mac).
+        Another workspace's id is 404. Electron main makes the folder (T-25); this records it.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermWorkspaceBody'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermWorkspace'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/terminals/workspaces/{id}:
+    patch:
+      tags:
+        - Terminals
+      operationId: termWorkspacesUpdate
+      summary: Archive, restore or rename a workspace
+      description: >-
+        Operator: local operator mode plus X-FOS-Machine-ID naming this workspace's own_machine row; anything else is
+        403 operator_required, machine_required, other_machine or demo_workspace (a demo workspace never gets this Mac).
+        Another workspace's id is 404. Teardown runs in Electron main first, after approval.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermWorkspacePatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermWorkspace'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/terminals/workspaces/{id}/layout:
+    get:
+      tags:
+        - Terminals
+      operationId: termLayoutGet
+      summary: A workspace's pane layout
+      description: >-
+        Operator: local operator mode plus X-FOS-Machine-ID naming this workspace's own_machine row; anything else is
+        403 operator_required, machine_required, other_machine or demo_workspace (a demo workspace never gets this Mac).
+        Another workspace's id is 404. An empty WorkspaceState when none was saved.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceState'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Terminals
+      operationId: termLayoutPut
+      summary: Save a workspace's pane layout
+      description: >-
+        Operator: local operator mode plus X-FOS-Machine-ID naming this workspace's own_machine row; anything else is
+        403 operator_required, machine_required, other_machine or demo_workspace (a demo workspace never gets this Mac).
+        Another workspace's id is 404. 413 over 64 KB.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkspaceState'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceState'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/BadRequest'
+  /api/v1/fos/terminals/sessions:
+    get:
+      tags:
+        - Terminals
+      operationId: termSessionsList
+      summary: Terminal sessions
+      description: >-
+        Local sessions only to the operator; cloud sessions to their owner, or to every member once shared with the
+        workspace. Ended more than a day ago are left out.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TermSession'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Terminals
+      operationId: termSessionsCreate
+      summary: Record a session
+      description: >-
+        Local: Operator: local operator mode plus X-FOS-Machine-ID naming this workspace's own_machine row; anything
+        else is 403 operator_required, machine_required, other_machine or demo_workspace (a demo workspace never gets
+        this Mac). Another workspace's id is 404. Cloud: manager and up (M06's roles), on a cloud computer of this
+        workspace.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermSessionBody'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/terminals/sessions/{id}:
+    patch:
+      tags:
+        - Terminals
+      operationId: termSessionsUpdate
+      summary: Change a session's status, title or visibility
+      description: >-
+        Local: the operator on its Mac. Cloud: its owner, or a manager. A status change sends terminal.status on the
+        workspace stream. visibility workspace is refused for a local session (403 not_shareable).
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermSessionPatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/terminals/sessions/{id}/move-to-cloud:
+    post:
+      tags:
+        - Terminals
+      operationId: termSessionsMoveToCloud
+      summary: Continue a local session on a cloud machine
+      description: >-
+        Operator and manager and up. Never moves a process (Q-T-9): it opens a cloud session on the pushed branch and
+        returns the exact lines to clone or fetch and check it out. 409 with reason unpushed (detail {commits, push}),
+        no_remote or no_branch.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermMoveBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermMoveResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/terminals/sessions/{id}/mirror:
+    get:
+      tags:
+        - Terminals
+      operationId: termSessionsMirror
+      summary: A cloud session's view mirror (WebSocket)
+      description: >-
+        Member: the owner, or anyone once the session is shared with the workspace. Server frames snapshot, output and
+        exit (TerminalMirrorFrame); any client frame but ping closes with 4400. Local sessions have no mirror.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      responses:
+        '200':
+          description: OK
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/terminals/presets:
+    get:
+      tags:
+        - Terminals
+      operationId: termPresetsList
+      summary: Agent presets (T-30)
+      description: >-
+        Member read. The first list in a workspace writes the 19 built-in presets (builtin, source seed). No preset has
+        an env field.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TermPreset'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Terminals
+      operationId: termPresetCreate
+      summary: Add a preset
+      description: >-
+        Operator (local operator mode). An argument on S's bypass-flag list is 422 with reason bypass_flag. A body with
+        an env field is 400.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermPresetBody'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermPreset'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/BadRequest'
+  /api/v1/fos/terminals/presets/{id}:
+    patch:
+      tags:
+        - Terminals
+      operationId: termPresetUpdate
+      summary: Change a preset, or switch a built-in one on or off
+      description: Operator. A built-in preset takes only enabled. Same checks as create.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermPresetBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermPreset'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/BadRequest'
+    delete:
+      tags:
+        - Terminals
+      operationId: termPresetDelete
+      summary: Delete a preset (never a built-in one)
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/terminals/scripted:
+    get:
+      tags:
+        - Terminals
+      operationId: termScripted
+      summary: The demo workspace's scripted terminal
+      description: T-48. Where the host terminal resolves to its fake (a demo workspace, W12-29), the fixed transcript the Terminals page draws instead of a shell. No daemon session, process or file is involved. Not found wherever this Mac's shell is the real terminal.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermScripted'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/terminals/import:
+    post:
+      tags:
+        - Terminals
+      operationId: termImport
+      summary: Commit an import's ticked rows
+      description: >-
+        Operator: local operator mode plus X-FOS-Machine-ID naming this workspace's own_machine row; anything else is
+        403 operator_required, machine_required, other_machine or demo_workspace (a demo workspace never gets this Mac).
+        Another workspace's id is 404. K10 records by reference; idempotent on (machine_id, source, source_id). A
+        project removed from Terminals that the import carries is restored (CR82), the only way one comes back. The
+        run's row and the activity entry carry counts only.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermImportBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TermImportResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/terminals/imports:
+    get:
+      tags:
+        - Terminals
+      operationId: termImportsList
+      summary: Import runs, counts only
+      description: Operator only.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TermImportRun'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/local/harness/ws:
+    get:
+      tags:
+        - Terminals
+      operationId: termHarnessBridge
+      summary: The HarnessBridge socket (WebSocket, local build only)
+      description: >-
+        CR68, T-54: Electron main's one connection to Go, over which Go's terminals.Bridge implements A's HarnessBridge
+        (Launch, Prompt, Watch, Stop). A session and no workspace (each request on the socket names its workspace).
+        Before the upgrade: local operator mode (loopback bind, not production, the install operator, X-FOS-Operator
+        equal to this launch's FOS_OPERATOR_SECRET); otherwise 404. A request with an Origin header (any page) is
+        refused. Not part of CONTRACTS, and absent from the hosted build.
+      x-action-class: write
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/TermOperatorHeader'
+      responses:
+        '101':
+          description: Switching protocols
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/local/harness/pins:
+    get:
+      tags:
+        - Terminals
+      operationId: termHarnessPinsList
+      summary: This Mac's confirmed harness binaries (local build only)
+      description: >-
+        S-H-07 (S H5): the realpath confirmed for each preset on this Mac (migration 351), so Electron main's binary
+        resolver asks again when a harness now resolves elsewhere. Local operator mode with this workspace's
+        own_machine row named; otherwise 403. Not part of CONTRACTS, and absent from the hosted build.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TermHarnessPin'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+        - Terminals
+      operationId: termHarnessPinConfirm
+      summary: Confirm a harness binary on this Mac (local build only)
+      description: >-
+        S-H-07: security.DecidePin, then, when the realpath isn't this Mac's pin for the preset,
+        security.ConfirmHarnessPin and a harness.pin_confirmed security event. preset_id is a preset row id or a
+        built-in preset's seed id. Local operator mode with this workspace's own_machine row named. Not part of
+        CONTRACTS, and absent from the hosted build.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermHarnessPinBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - decision
+                properties:
+                  decision:
+                    type: string
+                    enum:
+                      - ok
+                      - confirmed
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/local/harness/events:
+    post:
+      tags:
+        - Terminals
+      operationId: termHarnessEvent
+      summary: Record a harness launch or refusal (local build only)
+      description: >-
+        S-H-14 (S H11): Electron main reports each harness launch and refusal; Go writes it as a harness.launch or
+        harness.refused security event through security.HarnessEvent, which takes only the named, shape-checked fields
+        (never a prompt, env or argv). Local operator mode with this workspace's own_machine row named. Not part of
+        CONTRACTS, and absent from the hosted build.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - $ref: '#/components/parameters/TermOperatorHeader'
+        - $ref: '#/components/parameters/TermMachineHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermHarnessEventBody'
+      responses:
+        '204':
+          description: Recorded
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  parameters:
+    TermOperatorHeader:
+      name: X-FOS-Operator
+      in: header
+      required: false
+      description: 'Local operator mode: added by Electron main only (W01-SEC-07a). A browser never has it.'
+      schema:
+        type: string
+    TermMachineHeader:
+      name: X-FOS-Machine-ID
+      in: header
+      required: false
+      description: >-
+        This Mac's own_machine row, added by Electron main beside the operator header. Paths are served only when it
+        matches the row.
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    TermHarnessPin:
+      type: object
+      additionalProperties: false
+      required:
+        - preset_id
+        - source_id
+        - command
+        - realpath
+        - sha256
+      properties:
+        preset_id:
+          type: string
+          format: uuid
+        source_id:
+          type: string
+          nullable: true
+        command:
+          type: string
+        realpath:
+          type: string
+        sha256:
+          type: string
+          nullable: true
+    TermHarnessPinBody:
+      type: object
+      additionalProperties: false
+      required:
+        - preset_id
+        - realpath
+      properties:
+        preset_id:
+          type: string
+        realpath:
+          type: string
+          maxLength: 1024
+        sha256:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+    TermHarnessEventBody:
+      type: object
+      additionalProperties: false
+      required:
+        - preset_id
+        - initiator
+      properties:
+        refused:
+          type: boolean
+        reason:
+          type: string
+        preset_id:
+          type: string
+        binary_realpath:
+          type: string
+          maxLength: 1024
+        binary_sha256:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+        term_workspace_id:
+          type: string
+          format: uuid
+        initiator:
+          type: string
+          enum:
+            - owner
+            - dispatch
+        approval_id:
+          type: string
+          format: uuid
+    TermProject:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - machine_id
+        - name
+        - color
+        - repo_path
+        - remote_url
+        - default_branch
+        - source
+        - source_id
+        - created_at
+        - updated_at
+        - deleted_at
+      description: >-
+        A git checkout on one Mac (T-24). repo_path is null unless the request is the operator on that machine (SPEC
+        §6).
+      properties:
+        id:
+          type: string
+          format: uuid
+        machine_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 200
+        color:
+          type: string
+          nullable: true
+          maxLength: 32
+        repo_path:
+          type: string
+          nullable: true
+          maxLength: 1024
+        remote_url:
+          type: string
+          nullable: true
+          maxLength: 1024
+        default_branch:
+          type: string
+          nullable: true
+          maxLength: 255
+        source:
+          type: string
+          enum:
+            - manual
+            - paradev-v2
+            - paradev-v1
+            - orca
+            - detector
+            - disk
+        source_id:
+          type: string
+          nullable: true
+          maxLength: 256
+        tool:
+          type: string
+          nullable: true
+          maxLength: 64
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+    TermProjectBody:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        repo_path:
+          type: string
+          maxLength: 1024
+        color:
+          type: string
+          nullable: true
+          maxLength: 32
+        remote_url:
+          type: string
+          nullable: true
+          maxLength: 1024
+        default_branch:
+          type: string
+          nullable: true
+          maxLength: 255
+    TermWorkspace:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - project_id
+        - machine_id
+        - kind
+        - path
+        - branch
+        - base_branch
+        - name
+        - source
+        - source_id
+        - archived_at
+        - last_activity_at
+        - created_at
+        - updated_at
+      description: A worktree, session or local workspace (T-25). path follows TermProject.repo_path's rule.
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        machine_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - worktree
+            - session
+            - local
+        path:
+          type: string
+          nullable: true
+          maxLength: 1024
+        branch:
+          type: string
+          nullable: true
+          maxLength: 255
+        base_branch:
+          type: string
+          nullable: true
+          maxLength: 255
+        name:
+          type: string
+          maxLength: 200
+        source:
+          type: string
+          enum:
+            - manual
+            - paradev-v2
+            - paradev-v1
+            - orca
+            - detector
+            - disk
+        source_id:
+          type: string
+          nullable: true
+          maxLength: 256
+        archived_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_activity_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    TermWorkspaceBody:
+      type: object
+      additionalProperties: false
+      required:
+        - project_id
+        - kind
+        - path
+        - name
+      properties:
+        project_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - worktree
+            - session
+            - local
+        path:
+          type: string
+          maxLength: 1024
+        branch:
+          type: string
+          nullable: true
+          maxLength: 255
+        base_branch:
+          type: string
+          nullable: true
+          maxLength: 255
+        name:
+          type: string
+          maxLength: 200
+    TermWorkspacePatch:
+      type: object
+      additionalProperties: false
+      properties:
+        action:
+          type: string
+          enum:
+            - archive
+            - restore
+            - ''
+        name:
+          type: string
+          maxLength: 200
+        branch:
+          type: string
+          nullable: true
+          maxLength: 255
+    WorkspaceState:
+      type: object
+      description: >-
+        Paradev's WorkspaceState v1 (T-15): {version: 1, tabs, activeTabId}. At most 64 KB and 32 tabs. Panes hold
+        session ids, never paths.
+      required:
+        - version
+        - tabs
+      properties:
+        version:
+          type: integer
+          enum:
+            - 1
+        tabs:
+          type: array
+          maxItems: 32
+          items:
+            type: object
+        activeTabId:
+          type: string
+          nullable: true
+    TermSession:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - term_workspace_id
+        - transport
+        - machine_id
+        - computer_id
+        - daemon_session_id
+        - title
+        - preset_id
+        - harness_session_id
+        - status
+        - exit_code
+        - ended_reason
+        - visibility
+        - created_by
+        - created_at
+        - updated_at
+        - ended_at
+      description: A terminal session, local (this Mac's daemon) or cloud (M06's exec stream). It never carries bytes.
+      properties:
+        id:
+          type: string
+          format: uuid
+        term_workspace_id:
+          type: string
+          format: uuid
+          nullable: true
+        transport:
+          type: string
+          enum:
+            - local
+            - cloud
+        machine_id:
+          type: string
+          format: uuid
+          nullable: true
+        computer_id:
+          type: string
+          format: uuid
+          nullable: true
+        daemon_session_id:
+          type: string
+          nullable: true
+          maxLength: 128
+        title:
+          type: string
+          maxLength: 120
+        preset_id:
+          type: string
+          format: uuid
+          nullable: true
+        harness_session_id:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          type: string
+          enum:
+            - idle
+            - working
+            - needs_attention
+            - finished
+            - exited
+        exit_code:
+          type: integer
+          nullable: true
+        ended_reason:
+          type: string
+          nullable: true
+          maxLength: 64
+        visibility:
+          type: string
+          enum:
+            - private
+            - workspace
+        created_by:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+    TermSessionBody:
+      type: object
+      additionalProperties: false
+      required:
+        - transport
+      properties:
+        transport:
+          type: string
+          enum:
+            - local
+            - cloud
+        term_workspace_id:
+          type: string
+          format: uuid
+          nullable: true
+        computer_id:
+          type: string
+          format: uuid
+          nullable: true
+        daemon_session_id:
+          type: string
+          nullable: true
+          maxLength: 128
+        title:
+          type: string
+          maxLength: 120
+        preset_id:
+          type: string
+          format: uuid
+          nullable: true
+        harness_session_id:
+          type: string
+          format: uuid
+          nullable: true
+    TermSessionPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum:
+            - idle
+            - working
+            - needs_attention
+            - finished
+            - exited
+        exit_code:
+          type: integer
+        ended_reason:
+          type: string
+          maxLength: 64
+        title:
+          type: string
+          maxLength: 120
+        visibility:
+          type: string
+          enum:
+            - private
+            - workspace
+          description: 'workspace is refused for a local session (K2: terminal_local is never shareable)'
+        daemon_session_id:
+          type: string
+          maxLength: 128
+        window_id:
+          type: string
+          format: uuid
+    TermMoveBody:
+      type: object
+      additionalProperties: false
+      required:
+        - computer_id
+      properties:
+        computer_id:
+          type: string
+          format: uuid
+        unpushed_commits:
+          type: integer
+          minimum: 0
+        dirty_files:
+          type: integer
+          minimum: 0
+    TermMoveResult:
+      type: object
+      required:
+        - cloud_session
+        - commands
+        - branch
+        - resume_preset_id
+      properties:
+        cloud_session:
+          $ref: '#/components/schemas/TermSession'
+        commands:
+          type: array
+          items:
+            type: string
+        branch:
+          type: string
+        resume_preset_id:
+          type: string
+          format: uuid
+          nullable: true
+    TermConfigApprovalBody:
+      type: object
+      additionalProperties: false
+      required:
+        - config_sha256
+      properties:
+        config_sha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        sources:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+            pattern: ^[A-Za-z0-9._-]{1,64}(/[A-Za-z0-9._-]{1,64})?$
+    TermConfigApproval:
+      type: object
+      required:
+        - config_sha256
+        - approved
+        - approved_at
+      properties:
+        config_sha256:
+          type: string
+        approved:
+          type: boolean
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+    TermPreset:
+      type: object
+      description: K10 Preset plus enabled, builtin and source_id. There is no env field.
+      required: [id, source, label, command, args, prompt_transport, enabled, builtin]
+      properties:
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+          enum: [seed, manual, paradev-v2, paradev-v1, orca]
+        source_id:
+          type: string
+          nullable: true
+        label:
+          type: string
+          maxLength: 80
+        command:
+          type: string
+          maxLength: 256
+        args:
+          type: array
+          maxItems: 32
+          items:
+            type: string
+            maxLength: 512
+        prompt_transport:
+          type: string
+          enum: [argument, stdin]
+        prompt_args:
+          type: array
+          items:
+            type: string
+        resume_args:
+          type: array
+          items:
+            type: string
+        fork_args:
+          type: array
+          items:
+            type: string
+        session_id_args:
+          type: array
+          items:
+            type: string
+        enabled:
+          type: boolean
+        builtin:
+          type: boolean
+    TermPresetBody:
+      type: object
+      additionalProperties: false
+      properties:
+        label:
+          type: string
+          maxLength: 80
+        command:
+          type: string
+          maxLength: 256
+        args:
+          type: array
+          maxItems: 32
+          items:
+            type: string
+            maxLength: 512
+        prompt_transport:
+          type: string
+          enum: [argument, stdin]
+        prompt_args:
+          type: array
+          maxItems: 16
+          items:
+            type: string
+        resume_args:
+          type: array
+          maxItems: 16
+          items:
+            type: string
+        fork_args:
+          type: array
+          maxItems: 16
+          items:
+            type: string
+        session_id_args:
+          type: array
+          maxItems: 16
+          items:
+            type: string
+        enabled:
+          type: boolean
+    TermImportBody:
+      type: object
+      additionalProperties: false
+      required:
+        - machine_id
+      description: >-
+        K10 records (contracts/import/records.json). Every record is validated against K10 first: an env value, an
+        email, a token, a URL or any field outside K10 answers invalid and nothing is written.
+      properties:
+        machine_id:
+          type: string
+          format: uuid
+        projects:
+          type: array
+          maxItems: 1000
+          items:
+            type: object
+        workspaces:
+          type: array
+          maxItems: 5000
+          items:
+            type: object
+        presets:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+        counts:
+          type: object
+          description: 'The preview''s tally per K10 source: numbers only.'
+          additionalProperties:
+            type: object
+            properties:
+              projects:
+                type: integer
+              workspaces:
+                type: integer
+              presets:
+                type: integer
+              skipped:
+                type: object
+                additionalProperties:
+                  type: integer
+    TermImportTally:
+      type: object
+      required:
+        - projects
+        - workspaces
+        - presets
+      properties:
+        projects:
+          type: integer
+        workspaces:
+          type: integer
+        presets:
+          type: integer
+    TermImportResult:
+      type: object
+      required:
+        - created
+        - updated
+        - restored
+        - skipped
+      properties:
+        created:
+          $ref: '#/components/schemas/TermImportTally'
+        updated:
+          $ref: '#/components/schemas/TermImportTally'
+        restored:
+          description: >-
+            CR82: projects the owner removed from Terminals that this import brought back (deleted_at cleared), with
+            their existing workspaces. Counted here only, never in created or updated.
+          allOf:
+            - $ref: '#/components/schemas/TermImportTally'
+        skipped:
+          type: array
+          items:
+            type: object
+            required:
+              - kind
+              - index
+              - reason
+            properties:
+              kind:
+                type: string
+              index:
+                type: integer
+              reason:
+                type: string
+    TermScripted:
+      type: object
+      required:
+        - prompt
+        - lines
+        - unknown
+      properties:
+        prompt:
+          type: string
+        lines:
+          type: array
+          items:
+            type: object
+            required:
+              - line
+              - output
+            properties:
+              line:
+                type: string
+              output:
+                type: string
+        unknown:
+          type: string
+          description: The answer to any other line, with {command} for the command's name.
+    TermImportRun:
+      type: object
+      required:
+        - id
+        - machine_id
+        - started_at
+        - finished_at
+        - counts
+      properties:
+        id:
+          type: string
+          format: uuid
+        machine_id:
+          type: string
+          format: uuid
+        started_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        counts:
+          type: object
+    TerminalStatusEvent:
+      type: object
+      required:
+        - session_id
+        - status
+        - at
+      description: 'K7 terminal.status (P-T-2, CR73): members only; the guest projection drops it.'
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        window_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - idle
+            - working
+            - needs_attention
+            - finished
+            - exited
+        at:
+          type: integer
+          description: milliseconds since the epoch
+    TerminalMirrorFrame:
+      type: object
+      required:
+        - t
+        - seq
+      description: 'A view mirror''s server frame. Any client frame but {t: ping} closes the socket with 4400.'
+      properties:
+        t:
+          type: string
+          enum:
+            - snapshot
+            - output
+            - exit
+            - pong
+        data:
+          type: string
+        code:
+          type: integer
+          nullable: true
+        seq:
+          type: integer

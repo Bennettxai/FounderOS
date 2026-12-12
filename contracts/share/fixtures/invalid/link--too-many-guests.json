@@ -1,0 +1,20 @@
+{
+  "id": "0193a1b2-c3d4-7e5f-8a6b-000000000a00",
+  "space_id": "0193a1b2-c3d4-7e5f-8a6b-000000000100",
+  "window_id": "0193a1b2-c3d4-7e5f-8a6b-000000000509",
+  "scope": "window",
+  "role": "view",
+  "label": "Cut review",
+  "max_guests": 26,
+  "expires_at": "2026-12-18T10:00:00Z",
+  "max_uses": null,
+  "use_count": 2,
+  "require_identity": false,
+  "allowed_emails": [],
+  "allow_prompting": false,
+  "spend_cap_usd": 0,
+  "created_by": { "kind": "member", "id": "usr_brody_01" },
+  "created_at": "2026-12-11T10:00:00Z",
+  "revoked_at": null,
+  "last_used_at": "2026-12-11T10:05:00Z"
+}

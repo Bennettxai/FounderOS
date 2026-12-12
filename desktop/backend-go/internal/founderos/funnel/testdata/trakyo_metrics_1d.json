@@ -1,0 +1,4 @@
+{
+  "_fixture": {"source": "Trakyo API v1 openapi.json as GladOS read it 2026-10-12: GET /v1/metrics?period=1d (scope metrics:read). The recorded check M10 Q4 waits on: a free read-only metrics call with a 1-day window", "verified": false, "note": "M10 owns the check; this file only pins the shape"},
+  "period": "1d", "totals": {"clicks": 41, "visits": 33, "form_submissions": 2, "bookings": 0, "revenue": "0.00"}
+}

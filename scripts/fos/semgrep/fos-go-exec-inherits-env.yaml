@@ -1,0 +1,25 @@
+rules:
+  - id: fos-go-exec-inherits-env
+    languages: [go]
+    severity: ERROR
+    message: >-
+      A child process gets the server's whole environment (os.Environ()), so
+      every key the server holds (SECRET_KEY, TOKEN_ENCRYPTION_KEY, database
+      logins, provider keys) reaches the program it runs. Build the child's
+      Env from an explicit list of the variables it needs (research 06 F-11,
+      SEC-15c). A nil Env inherits everything too; set it.
+    metadata:
+      spec: W01-SEC-15c
+    pattern-either:
+      - pattern: $CMD.Env = os.Environ()
+      - pattern: $CMD.Env = append(os.Environ(), ...)
+      - pattern: |
+          $ENV := os.Environ()
+          ...
+          $CMD.Env = $ENV
+      - pattern: |
+          $ENV := append(os.Environ(), ...)
+          ...
+          $CMD.Env = $ENV
+      - pattern: 'exec.Cmd{..., Env: os.Environ(), ...}'
+      - pattern: 'exec.Cmd{..., Env: append(os.Environ(), ...), ...}'

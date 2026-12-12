@@ -1,0 +1,20 @@
+rules:
+  - id: fos-ts-open-external-unchecked
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      shell.openExternal or shell.openPath with no scheme check. A file:,
+      smb: or custom-scheme URL from a page or a link becomes "run this" on
+      the Mac. Open links only through openExternalSafely
+      (main/ipc/open-external.ts: https and mailto); openPath has no safe use
+      for a web app's input (W01-SEC-05f, research 06 F-09, SEC-15c).
+    metadata:
+      spec: W01-SEC-15c
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: shell.openExternal(...)
+              - pattern: $ELECTRON.shell.openExternal(...)
+          - pattern-not-inside: openExternalSafely($URL, ...)
+      - pattern: shell.openPath(...)
+      - pattern: $ELECTRON.shell.openPath(...)

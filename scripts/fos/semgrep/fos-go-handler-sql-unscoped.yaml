@@ -1,0 +1,33 @@
+rules:
+  - id: fos-go-handler-sql-unscoped
+    languages: [go]
+    severity: WARNING
+    message: >-
+      Raw SQL in an upstream handler ($FUNC) with no user, workspace, owner or
+      member value anywhere in the call: the shape of the IDORs in research 06
+      F-02, F-07 and F-08 (upstream tables have no RLS). Scope the query by the
+      caller's user and workspace, and give the route a case in the upstream
+      tenancy suite (SEC-04a). security-scan reports this only for functions a
+      route the firewall allows reaches; a handler that serves only blocked
+      routes is unreachable and counted, not reported.
+    metadata:
+      spec: W01-SEC-15c
+    paths:
+      include:
+        - "**/internal/handlers/**"
+    patterns:
+      - pattern-either:
+          - pattern-inside: func ($RECV $TYPE) $FUNC(...) { ... }
+          - pattern-inside: func $FUNC(...) { ... }
+      - pattern: $DB.$M($CTX, $SQL, ...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(Query|QueryRow|Exec)$
+      - metavariable-regex:
+          metavariable: $CTX
+          regex: (?i)^.*(ctx|context\(\))$
+      # Scoping evidence anywhere in the call (the SQL text or an argument)
+      # clears it. The regex spans the whole call, receiver to closing
+      # parenthesis, because pattern-not-regex drops a finding only when a
+      # regex match covers it.
+      - pattern-not-regex: (?i)[\w.\[\]()]*\.(?:Query|QueryRow|Exec)(?=\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*?(?:user|workspace|owner|tenant|member))(\((?:[^()]++|(?1))*\))

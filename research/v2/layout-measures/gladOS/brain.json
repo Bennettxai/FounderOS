@@ -1,0 +1,113 @@
+{
+ "screen": "brain",
+ "glados_sha": "35231b1b27a69103f6932a7d69dbbe8191375390",
+ "measured": "2026-11-24",
+ "tool": "scripts/fos/parity/capture-gladOS.mjs",
+ "selectors": "scripts/fos/parity/gladOS-regions.json",
+ "captures": {
+  "brain": {
+   "state": "ready",
+   "at": 1440,
+   "url": "/brain",
+   "regions": [
+    "brain.header",
+    "brain.graph",
+    "brain.sections"
+   ],
+   "measurement": {
+    "url": "/brain",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 80,
+     "w": 1144,
+     "h": 2928.19
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 52,
+     "w": 1208,
+     "h": 3020.19
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 3072,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": true,
+     "scrollsBy": "document"
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     },
+     {
+      "regions": [
+       "brain.sections"
+      ],
+      "el": "div.min-h-0.flex-1.overflow-y-auto",
+      "scrollH": 2378,
+      "clientH": 251
+     }
+    ],
+    "regions": {
+     "brain.header": {
+      "id": "brain.header",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 80,
+       "w": 1144,
+       "h": 73.13
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 4
+     },
+     "brain.graph": {
+      "id": "brain.graph",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 261.13,
+       "w": 1144,
+       "h": 720
+      },
+      "clipped": true,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     },
+     "brain.sections": {
+      "id": "brain.sections",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 264,
+       "y": 1089.13,
+       "w": 1144,
+       "h": 743.69
+      },
+      "clipped": false,
+      "sticky": false,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  }
+ }
+}

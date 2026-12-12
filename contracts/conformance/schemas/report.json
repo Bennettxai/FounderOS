@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/conformance/schemas/report.json",
+  "title": "conformance-report.json",
+  "$comment": "K0: what fos-conformance writes. It never holds the member token or any guest token.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "tool",
+    "contracts",
+    "mode",
+    "started_at",
+    "finished_at",
+    "target",
+    "profile",
+    "summary",
+    "sections",
+    "fixtures"
+  ],
+  "properties": {
+    "v": { "const": 1 },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "fos-conformance" },
+        "version": { "type": "string" }
+      }
+    },
+    "contracts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version"],
+      "properties": {
+        "version": { "type": "string" }
+      }
+    },
+    "mode": {
+      "enum": ["offline", "online"]
+    },
+    "started_at": { "type": "string", "format": "date-time" },
+    "finished_at": { "type": "string", "format": "date-time" },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base"],
+      "properties": {
+        "base": {
+          "anyOf": [
+            { "type": "string", "pattern": "^https?://[^@\\s?#]+$" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "claims"],
+      "properties": {
+        "name": { "type": "string" },
+        "claims": {
+          "type": "array",
+          "items": {
+            "enum": ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8", "K9", "K10"]
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "pass", "fail", "not_built", "skipped", "ok"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "pass": { "type": "integer", "minimum": 0 },
+        "fail": { "type": "integer", "minimum": 0 },
+        "not_built": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "ok": { "type": "boolean" }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "version", "claimed", "checks"],
+        "properties": {
+          "id": {
+            "enum": ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8", "K9", "K10"]
+          },
+          "title": { "type": "string" },
+          "version": { "type": "string" },
+          "claimed": { "type": "boolean" },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "title", "sec", "status", "duration_ms"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^K[0-9]+\\.[a-z0-9]+$" },
+                "title": { "type": "string" },
+                "sec": { "type": "boolean" },
+                "status": {
+                  "enum": ["pass", "fail", "not_built", "skipped"]
+                },
+                "detail": { "type": "string", "maxLength": 4000 },
+                "duration_ms": { "type": "number", "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "fixtures": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["checked", "failed", "failures"],
+          "properties": {
+            "checked": { "type": "integer", "minimum": 0 },
+            "failed": { "type": "integer", "minimum": 0 },
+            "failures": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["file", "detail"],
+                "properties": {
+                  "file": { "type": "string" },
+                  "detail": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

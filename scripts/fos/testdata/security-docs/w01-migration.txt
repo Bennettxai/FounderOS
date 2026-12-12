@@ -1,0 +1,1 @@
+desktop/backend-go/internal/database/migrations/226_fos_auth_factors.sql

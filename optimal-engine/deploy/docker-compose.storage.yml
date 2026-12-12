@@ -1,0 +1,117 @@
+# Optional self-hosted storage providers for Optimal Engine.
+#
+# Local engine only:
+#   docker compose -f deploy/docker-compose.yml up
+#
+# With an S3-compatible object store (Garage):
+#   docker compose -f deploy/docker-compose.yml \
+#     -f deploy/docker-compose.storage.yml --profile storage up -d
+#
+# What the stock engine image can use today:
+#   S3 (Garage here) for assets and offsite backups. It is the only provider in
+#   this file the stock image talks to.
+#
+# What it cannot use:
+#   PostgreSQL is the store of an engine started with OPTIMAL_STORE=postgres
+#   (the stock image runs either store; it starts on SQLite). Its service is
+#   behind the separate "postgres" profile.
+#   NATS JetStream, Valkey, Qdrant and OpenBao have adapters that check and
+#   prove each service, and are commented out below. Configured, Valkey
+#   carries the rate limits and caches, OpenBao the secret references, NATS
+#   the flows named in OPTIMAL_NATS_FLOWS; no engine feature uses Qdrant yet.
+#
+# Fractal is an enterprise partner service and is configured through its
+# endpoint and credential reference. It is not started by this compose file.
+#
+# Every credential here is a development default. Replace them before exposing
+# these services.
+
+name: optimal-engine
+
+services:
+  engine:
+    environment:
+      OPTIMAL_S3_ENDPOINT: ${OPTIMAL_S3_ENDPOINT:-http://garage:3900}
+      OPTIMAL_S3_BUCKET: ${OPTIMAL_S3_BUCKET:-optimal-artifacts}
+      # Must match s3_region in storage/garage.toml, or Garage rejects the
+      # request signature.
+      OPTIMAL_S3_REGION: ${OPTIMAL_S3_REGION:-garage}
+      OPTIMAL_S3_ACCESS_KEY_ID: ${OPTIMAL_S3_ACCESS_KEY_ID:-GK00000000000000000000000000000000}
+      OPTIMAL_S3_SECRET_ACCESS_KEY: ${OPTIMAL_S3_SECRET_ACCESS_KEY:-local-development-secret}
+      # Set to s3 to keep asset bytes in the bucket instead of on /data.
+      # OPTIMAL_ASSET_STORAGE: s3
+      # Only an engine built with OPTIMAL_STORE=postgres reads this. The stock
+      # image reports the provider but keeps its data in SQLite.
+      # OPTIMAL_POSTGRES_URL: ${OPTIMAL_POSTGRES_URL:-postgres://optimal:optimal@postgres:5432/optimal}
+
+  garage:
+    profiles: ["storage"]
+    image: ${GARAGE_IMAGE:-dxflrs/garage:v2.3.0}
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
+    environment:
+      GARAGE_CONFIG_FILE: /etc/garage.toml
+      GARAGE_DEFAULT_ACCESS_KEY: ${OPTIMAL_S3_ACCESS_KEY_ID:-GK00000000000000000000000000000000}
+      GARAGE_DEFAULT_SECRET_KEY: ${OPTIMAL_S3_SECRET_ACCESS_KEY:-local-development-secret}
+      GARAGE_DEFAULT_BUCKET: ${OPTIMAL_S3_BUCKET:-optimal-artifacts}
+    volumes:
+      - ./storage/garage.toml:/etc/garage.toml:ro
+      - optimal_garage_meta:/var/lib/garage/meta
+      - optimal_garage_data:/var/lib/garage/data
+
+  # PostgreSQL: for an engine started with OPTIMAL_STORE=postgres, which runs
+  # every store feature but the ETS hot cache (docs/guides/postgres-provider.md).
+  # Start it with --profile postgres.
+  postgres:
+    profiles: ["postgres"]
+    image: ${POSTGRES_IMAGE:-postgres:17-alpine}
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-optimal}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-optimal}
+      POSTGRES_DB: ${POSTGRES_DB:-optimal}
+    volumes:
+      - optimal_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # OPTIONAL SERVICES: NATS JetStream, Valkey, Qdrant and OpenBao have adapters
+  # (GET /api/storage/providers?probe=true checks them and the provider proofs
+  # run a round trip). Valkey, OpenBao and NATS (with OPTIMAL_NATS_FLOWS) are
+  # in the data path when configured; no engine feature reads or writes Qdrant
+  # yet. Uncomment a service and its OPTIMAL_* variable to use it.
+  #
+  # nats:
+  #   profiles: ["storage"]
+  #   image: ${NATS_IMAGE:-nats:2.11-alpine}
+  #   command: ["-js", "-sd", "/data", "-m", "8222"]
+  #   volumes:
+  #     - optimal_nats:/data
+  #
+  # valkey:
+  #   profiles: ["storage"]
+  #   image: ${VALKEY_IMAGE:-valkey/valkey:8-alpine}
+  #   command: ["valkey-server", "--appendonly", "yes"]
+  #   volumes:
+  #     - optimal_valkey:/data
+  #
+  # qdrant:
+  #   profiles: ["storage"]
+  #   image: ${QDRANT_IMAGE:-qdrant/qdrant:latest}
+  #   volumes:
+  #     - optimal_qdrant:/qdrant/storage
+  #
+  # openbao:
+  #   profiles: ["storage"]
+  #   image: ${OPENBAO_IMAGE:-openbao/openbao:2.6}
+  #   cap_add: ["IPC_LOCK"]
+  #   environment:
+  #     BAO_DEV_ROOT_TOKEN_ID: ${OPTIMAL_OPENBAO_TOKEN:-local-development-root-token}
+  #     BAO_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+  #   command: ["server", "-dev"]
+
+volumes:
+  optimal_postgres:
+  optimal_garage_meta:
+  optimal_garage_data:

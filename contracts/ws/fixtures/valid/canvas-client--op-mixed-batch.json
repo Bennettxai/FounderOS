@@ -1,0 +1,38 @@
+{
+  "t": "op",
+  "op_id": "0193a1b2-c3d4-7e5f-8a6b-000000000802",
+  "base_seq": 42,
+  "ops": [
+    {
+      "k": "win.set",
+      "id": "0193a1b2-c3d4-7e5f-8a6b-000000000800",
+      "p": {
+        "rect": { "x": 40, "y": 20, "w": 420, "h": 480 },
+        "z": "a3"
+      }
+    },
+    {
+      "k": "group.create",
+      "group": { "id": "0193a1b2-c3d4-7e5f-8a6b-000000000803", "name": "Research", "z": "a4" }
+    },
+    {
+      "k": "win.set",
+      "id": "0193a1b2-c3d4-7e5f-8a6b-000000000800",
+      "p": { "group_id": "0193a1b2-c3d4-7e5f-8a6b-000000000803" }
+    },
+    {
+      "k": "group.set",
+      "id": "0193a1b2-c3d4-7e5f-8a6b-000000000803",
+      "p": { "name": "Research week" }
+    },
+    {
+      "k": "space.set",
+      "p": {
+        "settings": { "snap": false }
+      }
+    },
+    { "k": "win.delete", "id": "0193a1b2-c3d4-7e5f-8a6b-000000000804" },
+    { "k": "win.restore", "id": "0193a1b2-c3d4-7e5f-8a6b-000000000805" },
+    { "k": "group.delete", "id": "0193a1b2-c3d4-7e5f-8a6b-000000000806" }
+  ]
+}

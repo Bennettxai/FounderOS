@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/canvas/props/module.json",
+  "title": "Window props: module",
+  "$comment": "K2 (CP-P3): {path <= 512}, with ref.id \"<module>:<page>\". The server checks path against the module's routes.",
+  "allOf": [
+    { "$ref": "base.json" }
+  ],
+  "type": "object",
+  "required": ["path"],
+  "properties": {
+    "path": { "type": "string", "minLength": 1, "maxLength": 512, "pattern": "^/" }
+  }
+}

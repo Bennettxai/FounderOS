@@ -1,0 +1,10 @@
+# Canopy, vendored for FounderOS (W13-21). Read by scripts/fos/canopy-verify.
+repo=https://github.com/Miosa-osa/canopy
+sha=dfc4ec5fd495e2875b2d89be18a1d389b01ca4f0
+commit_date=2026-10-05
+fetched=2026-11-24
+licence=Apache-2.0
+licence_file=LICENSE
+notice_file=NOTICE.md
+how=git clone https://github.com/Miosa-osa/canopy, then git archive <sha> | tar -x (no .git; the whole tree)
+patches=PATCHES.md

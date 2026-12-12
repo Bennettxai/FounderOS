@@ -1,0 +1,105 @@
+{
+ "meta": {
+  "state": "empty",
+  "setup": null,
+  "error": null
+ },
+ "sample": false,
+ "period": "30d",
+ "touch": "first",
+ "currency": "USD",
+ "headline": {
+  "dollars_per_click": {
+   "value": null,
+   "low_sample": false
+  },
+  "days_to_book": {
+   "value": null,
+   "low_sample": false
+  },
+  "days_to_close": {
+   "value": null,
+   "low_sample": false
+  }
+ },
+ "steps": [
+  {
+   "metric": "clicks",
+   "label": "Clicks",
+   "value": 0,
+   "rate_from_prev": null
+  },
+  {
+   "metric": "visits",
+   "label": "Visits",
+   "value": 0,
+   "rate_from_prev": {
+    "label": "visit",
+    "value": null,
+    "low_sample": false,
+    "money": false
+   }
+  },
+  {
+   "metric": "forms",
+   "label": "Forms",
+   "value": 0,
+   "rate_from_prev": {
+    "label": "opt in",
+    "value": null,
+    "low_sample": false,
+    "money": false
+   }
+  },
+  {
+   "metric": "bookings",
+   "label": "Bookings",
+   "value": 0,
+   "rate_from_prev": {
+    "label": "book",
+    "value": null,
+    "low_sample": false,
+    "money": false
+   }
+  },
+  {
+   "metric": "revenue",
+   "label": "Revenue",
+   "value": 0,
+   "rate_from_prev": {
+    "label": "close",
+    "value": null,
+    "low_sample": false,
+    "money": false
+   }
+  }
+ ],
+ "deltas": {},
+ "content": [],
+ "leaderboard": [],
+ "more_count": 0,
+ "channels": [],
+ "timeseries": {
+  "interval": "day",
+  "metrics": {
+   "bookings": [],
+   "clicks": [],
+   "forms": [],
+   "revenue": [],
+   "visits": []
+  }
+ },
+ "no_clicks": true,
+ "sources": [
+  {
+   "slug": "trakyo",
+   "name": "Trakyo",
+   "state": "key_saved",
+   "fake": false,
+   "checked_at": null,
+   "setup": "/connections#trakyo",
+   "usable": true,
+   "truncated": false
+  }
+ ]
+}

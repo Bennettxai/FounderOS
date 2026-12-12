@@ -1,0 +1,1940 @@
+# Canvas and Work (spec/v3/workstreams/C-canvas.md §7). Owner: C for the REST paths below; M adds its socket
+# messages (x-ws-messages) and the comments paths in P4, each in its own block (CR74). Window and group writes go
+# through canvassync.Commit, the one commit path (CR40). Errors are {error: {code, message, reason?}} (CONTRACTS).
+tags:
+  - name: Canvas
+    description: '2.2 C: spaces, windows over K3 REST, layouts, viewports, notes and boards'
+paths:
+  /api/v1/fos/canvas/config:
+    get:
+      tags:
+        - Canvas
+      operationId: canvasConfig
+      summary: The live-window budgets and the space cap
+      description: >-
+        The budgets measured by the P0 sweep (C §3.7), compiled in; FOS_CANVAS_BUDGETS overrides them for tests only.
+        The landing is P's GET /apps/state (CR42).
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasConfig'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/kinds:
+    get:
+      tags:
+        - Canvas
+      operationId: canvasKinds
+      summary: The K2 window-kind registry
+      description: contracts/canvas/kinds.json, byte for byte (CONTRACTS K2).
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasKindsRegistry'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/widgets:
+    get:
+      tags:
+        - Canvas
+      operationId: canvasWidgets
+      summary: The widget catalog
+      description: Every served K8 manifest's widgets, then C's Space activity (canvas.activity), read from the op journal.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasWidgetList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/tables/sources:
+    get:
+      tags:
+        - Canvas
+      operationId: canvasTableSources
+      summary: The read-only table sources
+      description: >-
+        Each source reads one 2.1 list endpoint with the member's own session. No source is writable in 2.2 (Q-C-6);
+        guest_safe marks sources a guest may see (CR63).
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasTableSourceList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/embed-check:
+    get:
+      tags:
+        - Canvas
+      operationId: canvasEmbedCheck
+      summary: Whether a page may be framed
+      description: >-
+        One GET through M07's URL guard (public addresses only, checked at dial time; at most 3 redirects, 5 s), reading
+        X-Frame-Options and CSP frame-ancestors. Cached 10 minutes per origin. A private or loopback address answers
+        unknown with reason private_address, never a request.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: url
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 2048
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasEmbedCheck'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/spaces:
+    get:
+      tags:
+        - Canvas
+      operationId: canvasSpacesList
+      summary: Every space in the workspace
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasSpaceList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Canvas
+      operationId: canvasSpacesCreate
+      summary: Make a space
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CanvasSpaceCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasSpace'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/spaces/default:
+    get:
+      tags:
+        - Canvas
+      operationId: canvasSpacesDefault
+      summary: The caller's default Work space, made once
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasSpace'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/{space_id}:
+    patch:
+      tags:
+        - Canvas
+      operationId: canvasSpaceUpdate
+      summary: Rename a space or change its settings
+      description: A space.set op through canvassync.Commit (CR40).
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: space_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CanvasSpacePatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasSpace'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          description: >-
+            unavailable: commit_unavailable until canvassync.Commit is on this server, journal_unavailable before
+            migration 310
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      tags:
+        - Canvas
+      operationId: canvasSpaceDelete
+      summary: Delete a space
+      description: The space's owner or an admin. A member's default Work space can't be deleted (conflict, default_space).
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: space_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/canvas/{space_id}/state:
+    get:
+      tags:
+        - Canvas
+      operationId: canvasState
+      summary: The space's windows and groups at its seq
+      description: >-
+        K3's welcome snapshot over REST. Closed (docked) and minimized windows are included; deleted ones are in the
+        Trash.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: space_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasState'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/{space_id}/ops:
+    post:
+      tags:
+        - Canvas
+      operationId: canvasOpsCommit
+      summary: Commit one op batch
+      description: >-
+        K3 over REST (CP-C-1): {op_id, base_seq, ops} through canvassync.Commit, the one commit path (CR40). The ack
+        means durable. A repeated op_id answers the original ack. A reject is the error body with code invalid,
+        forbidden, not_found or conflict (reason space_full for the 251st window).
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: space_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CanvasOpBatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasAck'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          description: 'invalid (too_large): the frame is over 16 KB (CR60)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: >-
+            unavailable: commit_unavailable until canvassync.Commit is on this server, journal_unavailable before
+            migration 310
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    get:
+      tags:
+        - Canvas
+      operationId: canvasOpsList
+      summary: The journal after a seq
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: space_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: after
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasOpsPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          description: 'gone: the journal no longer holds changes after this seq; reload the state'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: >-
+            unavailable: commit_unavailable until canvassync.Commit is on this server, journal_unavailable before
+            migration 310
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/fos/canvas/{space_id}/trash:
+    get:
+      tags:
+        - Canvas
+      operationId: canvasTrash
+      summary: Windows deleted within 30 days
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: space_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasWindowList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/{space_id}/layouts:
+    get:
+      tags:
+        - Canvas
+      operationId: canvasLayoutsList
+      summary: Saved layouts
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: space_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasLayoutList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Canvas
+      operationId: canvasLayoutsCreate
+      summary: Save a layout
+      description: >-
+        Without windows, saves every live window's rect, state and z. At most 50 a space (conflict, layout_cap); names
+        are unique per space ignoring case (conflict, name_taken).
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: space_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CanvasLayoutInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasLayout'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/canvas/{space_id}/layouts/{id}:
+    patch:
+      tags:
+        - Canvas
+      operationId: canvasLayoutsUpdate
+      summary: Rename or rewrite a layout
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: space_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CanvasLayoutInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasLayout'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags:
+        - Canvas
+      operationId: canvasLayoutsDelete
+      summary: Delete a layout
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: space_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/{space_id}/layouts/{id}/apply:
+    post:
+      tags:
+        - Canvas
+      operationId: canvasLayoutsApply
+      summary: Apply a layout
+      description: >-
+        win.set batches through canvassync.Commit: named windows take their rect, state and z; unnamed windows on the
+        plane are packed to the right; missing windows are skipped; locked windows never move; nothing is closed. Up to
+        100 windows is one batch; more is one batch per 100.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: space_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasAck'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          description: >-
+            unavailable: commit_unavailable until canvassync.Commit is on this server, journal_unavailable before
+            migration 310
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/fos/canvas/{space_id}/viewport:
+    get:
+      tags:
+        - Canvas
+      operationId: canvasViewportGet
+      summary: The caller's camera and view
+      description: 'Personal and never an op (K1). Without a saved one: x 0, y 0, zoom 1, view space.'
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: space_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasViewport'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Canvas
+      operationId: canvasViewportPut
+      summary: Save the caller's camera and view
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: space_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CanvasViewportInput'
+      responses:
+        '204':
+          description: No content
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/notes:
+    post:
+      tags:
+        - Canvas
+      operationId: canvasNotesCreate
+      summary: Make a notes document
+      description: A notes window's ref (notes_doc). The body is optional.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CanvasTitleInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasNoteCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/notes/{id}:
+    get:
+      tags:
+        - Canvas
+      operationId: canvasNotesGet
+      summary: A notes document and its blocks
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasNote'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/notes/{id}/blocks/{block_id}:
+    put:
+      tags:
+        - Canvas
+      operationId: canvasNoteBlockPut
+      summary: Write one block (last writer wins)
+      description: >-
+        Creates or replaces the block; each write bumps its version. At most 2,000 blocks a document (conflict,
+        block_cap) and 8,000 characters a block.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: block_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CanvasBlockInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasBlock'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags:
+        - Canvas
+      operationId: canvasNoteBlockDelete
+      summary: Delete one block
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: block_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/boards:
+    post:
+      tags:
+        - Canvas
+      operationId: canvasBoardsCreate
+      summary: Make a board
+      description: A canvas_board window's ref (board). The body is optional.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CanvasTitleInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasBoardCreated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/canvas/boards/{id}/items:
+    get:
+      tags:
+        - Canvas
+      operationId: canvasBoardItems
+      summary: A board and its items
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasBoard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags:
+        - Canvas
+      operationId: canvasBoardItemCreate
+      summary: Add an item
+      description: At most 2,000 items a board (conflict, item_cap).
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CanvasItemInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/fos/canvas/boards/{id}/items/{item_id}:
+    put:
+      tags:
+        - Canvas
+      operationId: canvasBoardItemPut
+      summary: Write one item (last writer wins)
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CanvasItemInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags:
+        - Canvas
+      operationId: canvasBoardItemDelete
+      summary: Delete one item
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: No content
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  schemas:
+    CanvasConfig:
+      type: object
+      properties:
+        budgets:
+          type: object
+          properties:
+            iframe:
+              type: integer
+            iframe_mounted:
+              type: integer
+            webgl:
+              type: integer
+            video:
+              type: integer
+            stream:
+              type: integer
+            native:
+              type: integer
+          required:
+            - iframe
+            - iframe_mounted
+            - webgl
+            - video
+            - stream
+            - native
+        max_windows:
+          type: integer
+        budgets_overridden:
+          type: boolean
+      required:
+        - budgets
+        - max_windows
+        - budgets_overridden
+    CanvasKindsRegistry:
+      type: object
+      properties:
+        v:
+          type: integer
+        kinds:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      required:
+        - v
+        - kinds
+      description: contracts/canvas/kinds.json (K2). The JSON Schema there is the contract.
+    CanvasWidget:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        default:
+          type: object
+          properties:
+            w:
+              type: number
+            h:
+              type: number
+          required:
+            - w
+            - h
+        needs:
+          type: array
+          items:
+            type: string
+      required:
+        - key
+        - label
+        - default
+        - needs
+    CanvasWidgetList:
+      type: object
+      properties:
+        widgets:
+          type: array
+          items:
+            $ref: '#/components/schemas/CanvasWidget'
+      required:
+        - widgets
+    CanvasTableSource:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        endpoint:
+          type: string
+        query:
+          type: string
+        rows:
+          type: string
+        columns:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              label:
+                type: string
+            required:
+              - key
+              - label
+        module:
+          type: string
+        min_role:
+          type: string
+        guest_safe:
+          type: boolean
+      required:
+        - key
+        - label
+        - endpoint
+        - rows
+        - columns
+        - module
+        - min_role
+        - guest_safe
+    CanvasTableSourceList:
+      type: object
+      properties:
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/CanvasTableSource'
+      required:
+        - sources
+    CanvasEmbedCheck:
+      type: object
+      properties:
+        embeddable:
+          type: string
+          enum:
+            - 'yes'
+            - 'no'
+            - unknown
+        reason:
+          type: string
+          enum:
+            - x_frame_options
+            - frame_ancestors
+            - private_address
+            - unreachable
+            - too_many_redirects
+      required:
+        - embeddable
+    CanvasSettings:
+      type: object
+      properties:
+        grid:
+          type: integer
+          minimum: 8
+          maximum: 64
+        snap:
+          type: boolean
+        background:
+          type: string
+          enum:
+            - dots
+            - plain
+            - grid
+      required:
+        - grid
+        - snap
+        - background
+    CanvasSpace:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        workspace_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        seq:
+          type: integer
+        settings:
+          $ref: '#/components/schemas/CanvasSettings'
+        limits:
+          type: object
+          properties:
+            max_windows:
+              type: integer
+          required:
+            - max_windows
+        default:
+          type: boolean
+        owner_user_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - workspace_id
+        - name
+        - seq
+        - settings
+        - limits
+        - default
+        - owner_user_id
+        - created_at
+        - updated_at
+      description: K1 Space (contracts/canvas/space.json), plus the owner.
+    CanvasSpaceList:
+      type: object
+      properties:
+        spaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/CanvasSpace'
+      required:
+        - spaces
+    CanvasSpaceCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+      required:
+        - name
+    CanvasSpacePatch:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        settings:
+          type: object
+          properties:
+            grid:
+              type: integer
+              minimum: 8
+              maximum: 64
+            snap:
+              type: boolean
+            background:
+              type: string
+              enum:
+                - dots
+                - plain
+                - grid
+    CanvasWindow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        space_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        ref:
+          oneOf:
+            - type: object
+              properties:
+                type:
+                  type: string
+                id:
+                  type: string
+              required:
+                - type
+                - id
+            - type: 'null'
+        rect:
+          type: object
+          properties:
+            x:
+              type: number
+            'y':
+              type: number
+            w:
+              type: number
+            h:
+              type: number
+          required:
+            - x
+            - 'y'
+            - w
+            - h
+        z:
+          type: string
+        state:
+          type: string
+          enum:
+            - normal
+            - minimized
+            - docked
+        group_id:
+          oneOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+        title:
+          type: string
+        locked:
+          type: boolean
+        props:
+          type: object
+          additionalProperties: true
+        version:
+          type: integer
+        created_by:
+          type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - member
+                - guest
+                - agent
+                - system
+            id:
+              type: string
+          required:
+            - kind
+            - id
+        origin:
+          type: object
+          properties:
+            dispatch_id:
+              type: string
+              format: uuid
+            agent_id:
+              type: string
+              format: uuid
+        updated_by:
+          type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - member
+                - guest
+                - agent
+                - system
+            id:
+              type: string
+          required:
+            - kind
+            - id
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - space_id
+        - kind
+        - ref
+        - rect
+        - z
+        - state
+        - group_id
+        - title
+        - locked
+        - props
+        - version
+        - created_by
+        - updated_by
+        - updated_at
+      description: K1 Window (contracts/canvas/window.json). shareable is never on the wire.
+    CanvasWindowList:
+      type: object
+      properties:
+        windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/CanvasWindow'
+      required:
+        - windows
+    CanvasGroup:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        space_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        z:
+          type: string
+        version:
+          type: integer
+      required:
+        - id
+        - space_id
+        - name
+        - z
+        - version
+    CanvasState:
+      type: object
+      properties:
+        seq:
+          type: integer
+        windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/CanvasWindow'
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/CanvasGroup'
+      required:
+        - seq
+        - windows
+        - groups
+    CanvasOp:
+      type: object
+      required:
+        - k
+      properties:
+        k:
+          type: string
+          enum:
+            - win.create
+            - win.set
+            - win.delete
+            - win.restore
+            - group.create
+            - group.set
+            - group.delete
+            - space.set
+      additionalProperties: true
+      description: A K3 op (contracts/ws/canvas-client.json).
+    CanvasOpBatch:
+      type: object
+      properties:
+        op_id:
+          type: string
+          format: uuid
+        base_seq:
+          type: integer
+          minimum: 0
+        ops:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/CanvasOp'
+      required:
+        - op_id
+        - base_seq
+        - ops
+    CanvasAck:
+      type: object
+      properties:
+        op_id:
+          type: string
+          format: uuid
+        seq:
+          type: integer
+      required:
+        - op_id
+        - seq
+    CanvasJournalEntry:
+      type: object
+      properties:
+        seq:
+          type: integer
+        op_id:
+          type: string
+          format: uuid
+        actor:
+          type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - member
+                - guest
+                - agent
+                - system
+            id:
+              type: string
+          required:
+            - kind
+            - id
+        ops:
+          type: array
+          items:
+            $ref: '#/components/schemas/CanvasOp'
+        at:
+          type: string
+          format: date-time
+      required:
+        - seq
+        - op_id
+        - actor
+        - ops
+        - at
+    CanvasOpsPage:
+      type: object
+      properties:
+        ops:
+          type: array
+          items:
+            $ref: '#/components/schemas/CanvasJournalEntry'
+      required:
+        - ops
+    CanvasLayoutWindow:
+      type: object
+      properties:
+        window_id:
+          type: string
+          format: uuid
+        rect:
+          type: object
+          properties:
+            x:
+              type: number
+            'y':
+              type: number
+            w:
+              type: number
+            h:
+              type: number
+          required:
+            - x
+            - 'y'
+            - w
+            - h
+        state:
+          type: string
+          enum:
+            - normal
+            - minimized
+            - docked
+        z:
+          type: string
+      required:
+        - window_id
+        - rect
+        - state
+        - z
+    CanvasLayout:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        space_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/CanvasLayoutWindow'
+        created_by:
+          type: object
+          properties:
+            kind:
+              type: string
+              enum:
+                - member
+                - guest
+                - agent
+                - system
+            id:
+              type: string
+          required:
+            - kind
+            - id
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - space_id
+        - name
+        - windows
+        - created_by
+        - updated_at
+    CanvasLayoutList:
+      type: object
+      properties:
+        layouts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CanvasLayout'
+      required:
+        - layouts
+    CanvasLayoutInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        windows:
+          type: array
+          maxItems: 250
+          items:
+            $ref: '#/components/schemas/CanvasLayoutWindow'
+    CanvasViewport:
+      type: object
+      properties:
+        space_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+        x:
+          type: number
+        'y':
+          type: number
+        zoom:
+          type: number
+        view:
+          type: string
+          enum:
+            - space
+            - grid
+            - focus
+            - chat
+        focus_window_id:
+          oneOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - space_id
+        - user_id
+        - x
+        - 'y'
+        - zoom
+        - view
+        - focus_window_id
+    CanvasViewportInput:
+      type: object
+      properties:
+        x:
+          type: number
+        'y':
+          type: number
+        zoom:
+          type: number
+          minimum: 0.1
+          maximum: 2
+        view:
+          type: string
+          enum:
+            - space
+            - grid
+            - focus
+            - chat
+        focus_window_id:
+          oneOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+      required:
+        - x
+        - 'y'
+        - zoom
+    CanvasTitleInput:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+    CanvasNoteDoc:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - created_at
+    CanvasNoteCreated:
+      type: object
+      properties:
+        doc:
+          $ref: '#/components/schemas/CanvasNoteDoc'
+      required:
+        - doc
+    CanvasBlock:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        doc_id:
+          type: string
+          format: uuid
+        ord:
+          type: string
+        kind:
+          type: string
+          enum:
+            - p
+            - h1
+            - h2
+            - todo
+            - bullet
+            - code
+        text:
+          type: string
+        checked:
+          type: boolean
+        version:
+          type: integer
+        updated_by:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - doc_id
+        - ord
+        - kind
+        - text
+        - checked
+        - version
+        - updated_by
+        - updated_at
+    CanvasNote:
+      type: object
+      properties:
+        doc:
+          $ref: '#/components/schemas/CanvasNoteDoc'
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/CanvasBlock'
+      required:
+        - doc
+        - blocks
+    CanvasBlockInput:
+      type: object
+      properties:
+        ord:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[0-9A-Za-z]+$
+        kind:
+          type: string
+          enum:
+            - p
+            - h1
+            - h2
+            - todo
+            - bullet
+            - code
+        text:
+          type: string
+          maxLength: 8000
+        checked:
+          type: boolean
+      required:
+        - ord
+        - kind
+    CanvasBoardDoc:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - created_at
+    CanvasBoardCreated:
+      type: object
+      properties:
+        board:
+          $ref: '#/components/schemas/CanvasBoardDoc'
+      required:
+        - board
+    CanvasItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        board_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - stroke
+            - sticky
+            - text
+        data:
+          type: object
+          additionalProperties: true
+        z:
+          type: string
+        version:
+          type: integer
+        updated_by:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - board_id
+        - kind
+        - data
+        - z
+        - version
+        - updated_by
+        - updated_at
+    CanvasBoard:
+      type: object
+      properties:
+        board:
+          $ref: '#/components/schemas/CanvasBoardDoc'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CanvasItem'
+      required:
+        - board
+        - items
+    CanvasItemInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - stroke
+            - sticky
+            - text
+        data:
+          type: object
+          additionalProperties: true
+          description: >-
+            stroke {points: [[x, y]] (1 to 2,000), width?}; sticky {x, y, w, h, text?}; text {x, y, text, size?}. At
+            most 16 KB.
+        z:
+          type: string
+          minLength: 1
+          maxLength: 64
+      required:
+        - kind
+        - data
+        - z
+    CanvasEvent:
+      type: object
+      properties:
+        space_id:
+          type: string
+          format: uuid
+        seq:
+          type: integer
+      required:
+        - space_id
+        - seq
+      description: >-
+        The canvas event on the workspace stream (C-82): a space committed seq. A tab that is behind fetches GET
+        /canvas/{space_id}/ops?after=.

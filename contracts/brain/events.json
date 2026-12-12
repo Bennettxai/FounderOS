@@ -1,0 +1,645 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/brain/events.json",
+  "title": "K6 Brain events",
+  "$comment": "K6 v1. Members get these on the workspace SSE stream (GET /api/v1/fos/brain/events); guests get the reduced set as K3 event frames (CR61). Events come only from real operations [honest]. knowledge.* coalesces per agent per 250 ms, with count carrying how many merged; ingest.progress coalesces per ingest per 250 ms. A client that reconnects gets no replay.",
+  "type": "object",
+  "required": [
+    "type"
+  ],
+  "properties": {
+    "type": {
+      "enum": [
+        "knowledge.read",
+        "knowledge.write",
+        "ingest.started",
+        "ingest.progress",
+        "ingest.finished",
+        "node.added",
+        "node.removed",
+        "graph.changed"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "knowledge.read"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/knowledge_read"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "knowledge.write"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/knowledge_write"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "ingest.started"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/ingest"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "ingest.progress"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/ingest"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "ingest.finished"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/ingest"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "node.added"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "node.removed"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "graph.changed"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/graph_changed"
+      }
+    }
+  ],
+  "$defs": {
+    "target": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "uri"
+          ],
+          "properties": {
+            "uri": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "node"
+          ],
+          "properties": {
+            "node": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        }
+      ]
+    },
+    "knowledge_read": {
+      "type": "object",
+      "required": [
+        "type",
+        "at",
+        "agent_id",
+        "run_id",
+        "target"
+      ],
+      "properties": {
+        "type": {
+          "const": "knowledge.read"
+        },
+        "at": {
+          "$ref": "../common.json#/$defs/time"
+        },
+        "agent_id": {
+          "anyOf": [
+            {
+              "$ref": "../common.json#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "$ref": "../common.json#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "uri"
+              ],
+              "properties": {
+                "uri": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "node"
+              ],
+              "properties": {
+                "node": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                }
+              }
+            }
+          ]
+        },
+        "op": {
+          "enum": [
+            "search",
+            "read",
+            "ask"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "knowledge_write": {
+      "type": "object",
+      "required": [
+        "type",
+        "at",
+        "agent_id",
+        "run_id",
+        "target",
+        "kind"
+      ],
+      "properties": {
+        "type": {
+          "const": "knowledge.write"
+        },
+        "at": {
+          "$ref": "../common.json#/$defs/time"
+        },
+        "agent_id": {
+          "anyOf": [
+            {
+              "$ref": "../common.json#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "$ref": "../common.json#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "uri"
+              ],
+              "properties": {
+                "uri": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "node"
+              ],
+              "properties": {
+                "node": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                }
+              }
+            }
+          ]
+        },
+        "kind": {
+          "enum": [
+            "ingest",
+            "session_commit"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      }
+    },
+    "ingest": {
+      "type": "object",
+      "required": [
+        "type",
+        "at",
+        "agent_id",
+        "run_id",
+        "ingest_id",
+        "source",
+        "done",
+        "total"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "ingest.started",
+            "ingest.progress",
+            "ingest.finished"
+          ]
+        },
+        "at": {
+          "$ref": "../common.json#/$defs/time"
+        },
+        "agent_id": {
+          "anyOf": [
+            {
+              "$ref": "../common.json#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "$ref": "../common.json#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ingest_id": {
+          "$ref": "../common.json#/$defs/uuid7"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "x-fos-lte": [
+        [
+          "done",
+          "total"
+        ]
+      ]
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "type",
+        "at",
+        "agent_id",
+        "run_id",
+        "node"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "node.added",
+            "node.removed"
+          ]
+        },
+        "at": {
+          "$ref": "../common.json#/$defs/time"
+        },
+        "agent_id": {
+          "anyOf": [
+            {
+              "$ref": "../common.json#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "$ref": "../common.json#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "node": {
+          "type": "object",
+          "required": [
+            "id",
+            "kind",
+            "department"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "kind": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "department": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "graph_changed": {
+      "$comment": "Sent instead of single node.* events when one refresh changes more than 50 nodes; clients then refetch (CP-B-3).",
+      "type": "object",
+      "required": [
+        "type",
+        "at",
+        "agent_id",
+        "run_id",
+        "added",
+        "removed"
+      ],
+      "properties": {
+        "type": {
+          "const": "graph.changed"
+        },
+        "at": {
+          "$ref": "../common.json#/$defs/time"
+        },
+        "agent_id": {
+          "anyOf": [
+            {
+              "$ref": "../common.json#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "$ref": "../common.json#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "guest_knowledge_read": {
+      "$comment": "What a guest in a brain window receives: agent_id, run_id and uri stripped (CP-B-5) [sec].",
+      "type": "object",
+      "required": [
+        "type",
+        "at"
+      ],
+      "properties": {
+        "type": {
+          "const": "knowledge.read"
+        },
+        "at": {
+          "$ref": "../common.json#/$defs/time"
+        },
+        "target": {
+          "$comment": "uri is stripped for guests.",
+          "type": "object",
+          "required": [
+            "node"
+          ],
+          "properties": {
+            "node": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          "not": {
+            "required": [
+              "uri"
+            ]
+          }
+        },
+        "op": {
+          "enum": [
+            "search",
+            "read",
+            "ask"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "agent_id"
+            ]
+          },
+          {
+            "required": [
+              "run_id"
+            ]
+          }
+        ]
+      }
+    },
+    "guest_knowledge_write": {
+      "$comment": "What a guest in a brain window receives: agent_id, run_id and uri stripped (CP-B-5) [sec].",
+      "type": "object",
+      "required": [
+        "type",
+        "at",
+        "kind"
+      ],
+      "properties": {
+        "type": {
+          "const": "knowledge.write"
+        },
+        "at": {
+          "$ref": "../common.json#/$defs/time"
+        },
+        "target": {
+          "$comment": "uri is stripped for guests.",
+          "type": "object",
+          "required": [
+            "node"
+          ],
+          "properties": {
+            "node": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          "not": {
+            "required": [
+              "uri"
+            ]
+          }
+        },
+        "kind": {
+          "enum": [
+            "ingest",
+            "session_commit"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "agent_id"
+            ]
+          },
+          {
+            "required": [
+              "run_id"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

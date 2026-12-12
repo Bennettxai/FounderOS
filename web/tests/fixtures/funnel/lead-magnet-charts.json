@@ -1,0 +1,63 @@
+{
+ "went_live_by_week": [
+  {
+   "week_start": "2026-09-07",
+   "count": 0
+  },
+  {
+   "week_start": "2026-09-14",
+   "count": 1
+  },
+  {
+   "week_start": "2026-09-21",
+   "count": 0
+  },
+  {
+   "week_start": "2026-09-28",
+   "count": 0
+  },
+  {
+   "week_start": "2026-10-05",
+   "count": 0
+  },
+  {
+   "week_start": "2026-10-12",
+   "count": 1
+  },
+  {
+   "week_start": "2026-10-19",
+   "count": 1
+  },
+  {
+   "week_start": "2026-10-26",
+   "count": 0
+  },
+  {
+   "week_start": "2026-11-02",
+   "count": 1
+  },
+  {
+   "week_start": "2026-11-09",
+   "count": 1
+  },
+  {
+   "week_start": "2026-11-16",
+   "count": 0
+  },
+  {
+   "week_start": "2026-11-23",
+   "count": 0
+  }
+ ],
+ "lands": {
+  "booking": 1,
+  "email": 2
+ },
+ "volume": {
+  "archived": 1,
+  "draft": 1,
+  "live": 3,
+  "paused": 1
+ },
+ "sample": true
+}

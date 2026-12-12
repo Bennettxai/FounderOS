@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.founderos.invalid/ws/canvas-client.json",
+  "title": "K3 and K4: client-to-server socket frames",
+  "$comment": "K3 v1 and K4 v1. JSON text frames, at most 16 KB each (CR60), so one op with 8 KB of props always fits; the client splits a larger batch. A frame over 16 KB closes the socket with 4400. $defs/op_batch is also the body of POST /api/v1/fos/canvas/{space_id}/ops (CP-C-1).",
+  "type": "object",
+  "required": ["t"],
+  "properties": {
+    "t": {
+      "enum": ["hello", "op", "pr", "play"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "hello" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/hello" }
+    },
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "op" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/op" }
+    },
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "pr" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/pr" }
+    },
+    {
+      "if": {
+        "properties": {
+          "t": { "const": "play" }
+        },
+        "required": ["t"]
+      },
+      "then": { "$ref": "#/$defs/play" }
+    }
+  ],
+  "x-fos-maxBytes": 16384,
+  "$defs": {
+    "hello": {
+      "type": "object",
+      "required": ["t", "space", "last_seq", "client_id"],
+      "properties": {
+        "t": { "const": "hello" },
+        "space": { "$ref": "../common.json#/$defs/uuid7" },
+        "last_seq": { "$ref": "../common.json#/$defs/int64" },
+        "client_id": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "op": {
+      "allOf": [
+        { "$ref": "#/$defs/op_batch" },
+        {
+          "type": "object",
+          "required": ["t"],
+          "properties": {
+            "t": { "const": "op" }
+          }
+        }
+      ]
+    },
+    "op_batch": {
+      "type": "object",
+      "required": ["op_id", "base_seq", "ops"],
+      "properties": {
+        "op_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "base_seq": { "$ref": "../common.json#/$defs/int64" },
+        "ops": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/canvas_op" }
+        }
+      }
+    },
+    "canvas_op": {
+      "$comment": "K3 Ops. A batch is atomic and gets the next seq.",
+      "type": "object",
+      "required": ["k"],
+      "properties": {
+        "k": {
+          "enum": [
+            "win.create",
+            "win.set",
+            "win.delete",
+            "win.restore",
+            "group.create",
+            "group.set",
+            "group.delete",
+            "space.set"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "k": { "const": "win.create" }
+            },
+            "required": ["k"]
+          },
+          "then": { "$ref": "#/$defs/win.create" }
+        },
+        {
+          "if": {
+            "properties": {
+              "k": { "const": "win.set" }
+            },
+            "required": ["k"]
+          },
+          "then": { "$ref": "#/$defs/win.set" }
+        },
+        {
+          "if": {
+            "properties": {
+              "k": { "const": "win.delete" }
+            },
+            "required": ["k"]
+          },
+          "then": { "$ref": "#/$defs/win.delete" }
+        },
+        {
+          "if": {
+            "properties": {
+              "k": { "const": "win.restore" }
+            },
+            "required": ["k"]
+          },
+          "then": { "$ref": "#/$defs/win.restore" }
+        },
+        {
+          "if": {
+            "properties": {
+              "k": { "const": "group.create" }
+            },
+            "required": ["k"]
+          },
+          "then": { "$ref": "#/$defs/group.create" }
+        },
+        {
+          "if": {
+            "properties": {
+              "k": { "const": "group.set" }
+            },
+            "required": ["k"]
+          },
+          "then": { "$ref": "#/$defs/group.set" }
+        },
+        {
+          "if": {
+            "properties": {
+              "k": { "const": "group.delete" }
+            },
+            "required": ["k"]
+          },
+          "then": { "$ref": "#/$defs/group.delete" }
+        },
+        {
+          "if": {
+            "properties": {
+              "k": { "const": "space.set" }
+            },
+            "required": ["k"]
+          },
+          "then": { "$ref": "#/$defs/space.set" }
+        }
+      ]
+    },
+    "win.create": {
+      "type": "object",
+      "required": ["k", "window"],
+      "properties": {
+        "k": { "const": "win.create" },
+        "window": { "$ref": "../canvas/window.json#/$defs/create" }
+      }
+    },
+    "win.set": {
+      "type": "object",
+      "required": ["k", "id", "p"],
+      "properties": {
+        "k": { "const": "win.set" },
+        "id": { "$ref": "../common.json#/$defs/uuid7" },
+        "p": {
+          "type": "object",
+          "minProperties": 1,
+          "$comment": "ref and kind never change, for anyone: a win.set that names either is rejected with invalid.",
+          "properties": {
+            "rect": { "$ref": "../common.json#/$defs/rect" },
+            "z": { "$ref": "../canvas/window.json#/$defs/z" },
+            "state": {
+              "enum": ["normal", "minimized", "docked"]
+            },
+            "title": { "type": "string", "maxLength": 200 },
+            "locked": { "type": "boolean" },
+            "group_id": {
+              "anyOf": [
+                { "$ref": "../common.json#/$defs/uuid7" },
+                { "type": "null" }
+              ]
+            },
+            "props": { "$ref": "../canvas/props/base.json" }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": ["ref"]
+              },
+              {
+                "required": ["kind"]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "win.delete": {
+      "type": "object",
+      "required": ["k", "id"],
+      "properties": {
+        "k": { "const": "win.delete" },
+        "id": { "$ref": "../common.json#/$defs/uuid7" }
+      }
+    },
+    "win.restore": {
+      "type": "object",
+      "required": ["k", "id"],
+      "properties": {
+        "k": { "const": "win.restore" },
+        "id": { "$ref": "../common.json#/$defs/uuid7" }
+      }
+    },
+    "group.create": {
+      "type": "object",
+      "required": ["k", "group"],
+      "properties": {
+        "k": { "const": "group.create" },
+        "group": { "$ref": "../canvas/group.json#/$defs/create" }
+      }
+    },
+    "group.set": {
+      "type": "object",
+      "required": ["k", "id", "p"],
+      "properties": {
+        "k": { "const": "group.set" },
+        "id": { "$ref": "../common.json#/$defs/uuid7" },
+        "p": { "$ref": "../canvas/group.json#/$defs/patch" }
+      }
+    },
+    "group.delete": {
+      "type": "object",
+      "required": ["k", "id"],
+      "properties": {
+        "k": { "const": "group.delete" },
+        "id": { "$ref": "../common.json#/$defs/uuid7" }
+      }
+    },
+    "space.set": {
+      "type": "object",
+      "required": ["k", "p"],
+      "properties": {
+        "k": { "const": "space.set" },
+        "p": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "settings": { "$ref": "../canvas/space.json#/$defs/settings_patch" }
+          }
+        }
+      }
+    },
+    "pr": {
+      "type": "object",
+      "required": ["t", "x", "y"],
+      "properties": {
+        "t": { "const": "pr" },
+        "x": { "$ref": "../common.json#/$defs/coord" },
+        "y": { "$ref": "../common.json#/$defs/coord" },
+        "vp": {
+          "type": "object",
+          "required": ["x", "y", "w", "h", "zoom"],
+          "properties": {
+            "x": { "$ref": "../common.json#/$defs/coord" },
+            "y": { "$ref": "../common.json#/$defs/coord" },
+            "w": { "$ref": "../common.json#/$defs/extent" },
+            "h": { "$ref": "../common.json#/$defs/extent" },
+            "zoom": { "type": "number", "minimum": 0.1, "maximum": 2 }
+          }
+        },
+        "sel": {
+          "type": "array",
+          "maxItems": 250,
+          "uniqueItems": true,
+          "items": { "$ref": "../common.json#/$defs/uuid7" }
+        },
+        "drag": {
+          "type": "object",
+          "required": ["id", "rect"],
+          "properties": {
+            "id": { "$ref": "../common.json#/$defs/uuid7" },
+            "rect": { "$ref": "../common.json#/$defs/rect" }
+          }
+        },
+        "focus": { "$ref": "../common.json#/$defs/uuid7" },
+        "typing": { "type": "boolean" }
+      },
+      "$comment": "K4 presence. World coords for space scope; for window scope x and y are window-local u and v in 0..1. At most 20 Hz, vp at most 10 Hz. Never stored or replayed."
+    },
+    "play": {
+      "type": "object",
+      "required": ["t", "window_id", "version", "playing", "pos_ms", "rate", "at"],
+      "properties": {
+        "t": { "const": "play" },
+        "window_id": { "$ref": "../common.json#/$defs/uuid7" },
+        "version": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "playing": { "type": "boolean" },
+        "pos_ms": { "type": "integer", "minimum": 0, "maximum": 86400000 },
+        "rate": { "type": "number", "minimum": 0.25, "maximum": 4 },
+        "at": { "$ref": "../common.json#/$defs/time_ms" }
+      },
+      "$comment": "K4 video sync (CP-M-4, CP-V-5). Sent only by the window's created_by; the projection filters it by window. Followers seek when the drift is over 250 ms."
+    }
+  }
+}

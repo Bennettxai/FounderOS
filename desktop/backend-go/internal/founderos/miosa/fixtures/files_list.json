@@ -1,0 +1,15 @@
+{
+  "_fixture": {
+    "source": "research/05-services.md \u00a73 (@miosa/sdk 2.0.6 types and GladOS GP/lib/compute, read 2026-11-22)",
+    "verified": false,
+    "note": "GET /computers/:id/files?path=; entries {name, path, is_dir, size}."
+  },
+  "data": [
+    {
+      "name": "render.mp4",
+      "path": "/workspace/render.mp4",
+      "is_dir": false,
+      "size": 1048576
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+# Dependencies — reinstalled inside the container
+node_modules
+
+# Compiled output — rebuilt inside the container
+dist
+
+# Test artifacts
+test
+coverage
+**/*.test.ts
+**/*.spec.ts
+vitest.config.ts
+
+# Environment files — injected at runtime via secrets/env vars
+.env
+.env.*
+*.env
+
+# Logs
+*.log
+logs/
+
+# Documentation — not needed at runtime
+*.md
+docs/
+
+# Git metadata
+.git
+.gitignore
+
+# Editor and OS noise
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,82 @@
+{
+ "as_of": "2026-11-20T12:00:00Z",
+ "context": {
+  "ids": [],
+  "route": "/lab/ideas",
+  "summary": "Content Lab is not configured, so this page has no data."
+ },
+ "frame": {
+  "active_run": null,
+  "checklist_done": false,
+  "dry": false,
+  "graded_month": null,
+  "mode": {
+   "banner": "Content Lab is not set up",
+   "body": "The Content Lab service is not running or its key is not set.",
+   "provider": "contentlab",
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "open_ideas": null,
+  "open_windows": 0,
+  "synced_at": null,
+  "synced_text": "Not synced yet"
+ },
+ "generate": {
+  "enabled": false,
+  "text": "Not configured"
+ },
+ "groups": [
+  {
+   "id": "window_open",
+   "items": [],
+   "label": "Window open"
+  },
+  {
+   "id": "early",
+   "items": [],
+   "label": "Early"
+  },
+  {
+   "id": "no_window",
+   "items": [],
+   "label": "No window"
+  },
+  {
+   "id": "scripts",
+   "items": [],
+   "label": "Scripts"
+  },
+  {
+   "id": "used",
+   "items": [],
+   "label": "Used"
+  },
+  {
+   "id": "dismissed",
+   "items": [],
+   "label": "Dismissed"
+  }
+ ],
+ "page": "ideas",
+ "sample": false,
+ "sections": {
+  "detail": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  },
+  "list": {
+   "setup": "/connections#contentlab",
+   "state": "not_configured"
+  }
+ },
+ "selected": null,
+ "spread": {
+  "pct": {
+   "n": null,
+   "text": "Not configured",
+   "value": null
+  },
+  "text": "Not configured"
+ }
+}

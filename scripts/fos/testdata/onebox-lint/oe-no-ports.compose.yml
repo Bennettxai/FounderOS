@@ -1,0 +1,219 @@
+# onebox-lint fixture: fails oe-no-ports only (oe publishes 4200).
+# FounderOS one box (W15-09): the whole hosted install on one VM with Docker
+# Compose. docs/founderos/HOSTING.md is the runbook; nothing here is deployed
+# until Brody decides to host (master §10, D14).
+#
+#   docker compose --env-file /etc/founderos/onebox.env -f deploy/onebox/compose.yml up -d
+#
+# The env file lives outside the repo, mode 600, made from onebox.env.example
+# and checked by scripts/fos/onebox-preflight. --env-file fills the ${...}
+# below; the api also reads the file whole (FOS_ENV_FILE, same path).
+#
+# Services: proxy (the only published ports), api, oe, postgres; two
+# profiles, off by default: contentlab and redis.
+# Networks:
+#   edge  proxy and api; the proxy has a fixed address, which is the API's
+#         only trusted proxy (FOS_TRUSTED_PROXIES)
+#   app   api, oe, contentlab; outbound allowed (model and service APIs)
+#   data  api, postgres, redis, contentlab; internal, no way out
+# scripts/fos/onebox-lint checks every rule this file keeps.
+
+name: founderos
+
+services:
+  proxy:
+    image: caddy:2.11.4-alpine@sha256:6aeddd44c3078b0f9a35206472a11420648a79c184603ef95957d0a20044cb2b
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      FOS_DOMAIN: ${FOS_DOMAIN:?set FOS_DOMAIN to the public host, app.<domain>}
+      FOS_TLS: ${FOS_TLS:?set FOS_TLS to the ACME email (or internal for the loopback smoke)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - proxy-data:/data
+      - proxy-config:/config
+    networks:
+      edge:
+        ipv4_address: 172.30.80.2
+    depends_on:
+      api:
+        condition: service_healthy
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/onebox/Dockerfile.api
+    restart: unless-stopped
+    env_file:
+      - path: ${FOS_ENV_FILE:-/etc/founderos/onebox.env}
+        required: true
+    environment:
+      # Set here, not in the env file: they follow this file's topology.
+      ENVIRONMENT: production
+      # Release mode: upstream's CSRF token route sets a Secure cookie only
+      # in it (middleware/csrf.go); upstream's own compose sets it too.
+      GIN_MODE: release
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8080"
+      FOS_TRUSTED_PROXIES: 172.30.80.2/32
+      FOS_WEB_DIR: /app/web
+      OPTIMAL_ENGINE_URL: http://oe:4200
+    networks: [edge, app, data]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      oe:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 90s
+      retries: 5
+
+  oe:
+    # optimal-engine/deploy/Dockerfile.engine, unchanged (W15-13). SQLite
+    # store on the oe-data volume, auth on, no published port; only the API
+    # calls it.
+    build:
+      context: ../../optimal-engine
+      dockerfile: deploy/Dockerfile.engine
+    restart: unless-stopped
+    environment:
+      OPTIMAL_AUTH_REQUIRED: "true"
+      OPTIMAL_BOOTSTRAP_KEY: ${OPTIMAL_BOOTSTRAP_KEY:?set OPTIMAL_BOOTSTRAP_KEY}
+      OPTIMAL_BOOTSTRAP_SCOPES: "*"
+      OPTIMAL_BOOTSTRAP_WORKSPACES: "*"
+      # The image's health check sends this key (Dockerfile.engine).
+      OPTIMAL_ENGINE_API_KEY: ${OPTIMAL_BOOTSTRAP_KEY:?set OPTIMAL_BOOTSTRAP_KEY}
+      CONNECTOR_KEY: ${OE_CONNECTOR_KEY:?set OE_CONNECTOR_KEY}
+      # No embedder on the box: a closed port, so the engine reports
+      # keyword-only search honestly. Point it at an Ollama to change that.
+      OLLAMA_HOST: ${OPTIMAL_OLLAMA_URL:-http://127.0.0.1:9}
+    ports:
+      - "4200:4200"
+    volumes:
+      - oe-data:/data
+    networks: [app]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null --header=\"Authorization: Bearer $$OPTIMAL_ENGINE_API_KEY\" http://127.0.0.1:4200/api/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+
+  postgres:
+    # Postgres 16 with pgvector (W15-12). The init scripts run once, on an
+    # empty volume: the extensions, then the three logins of W01-SEC-03a.
+    image: pgvector/pgvector:0.8.1-pg16@sha256:33198da2828a14c30348d2ccb4750833d5ed9a44c88d840a0e523d7417120337
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: founderos
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      # SCRAM for every network login; the socket inside the container is
+      # peer only (the init scripts and backup.sh, as the postgres user).
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=peer
+      # 02-roles.sh reads each login's name and password from its DSN.
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL (bos_app)}
+      FOS_DATABASE_URL: ${FOS_DATABASE_URL:?set FOS_DATABASE_URL (fos_app)}
+      CINTEL_INTERNAL_DB_URL: ${CINTEL_INTERNAL_DB_URL:-}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    networks: [data]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "founderos"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    # Optional (profile redis): shared rate limits and the session cache
+    # (W01-SEC-06a). At one API instance the limits hold per process, so the
+    # box runs without it (research 04 §5.1). To turn it on, add REDIS_URL to
+    # the env file and run with --profile redis (HOSTING.md).
+    profiles: [redis]
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    # Compose fills ${...} for every service, on or off, so these have an
+    # empty default and the service refuses to start without a password.
+    command: ["sh", "-c", "[ -n \"$$REDIS_PASSWORD\" ] || { echo 'set REDIS_PASSWORD in the env file' >&2; exit 1; }; exec redis-server --requirepass \"$$REDIS_PASSWORD\" --save '' --appendonly no"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:-}
+    networks: [data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  contentlab:
+    # Optional (profile contentlab, W15-15): Content Lab on its own database
+    # (fos_cintel) on the same Postgres, through its own NOBYPASSRLS login
+    # (fos_internal, research 06 §1.7). Stays off until it has a schema dump
+    # (BLOCKERS.md, M03) and its advisories are clear (W01-SEC-08a).
+    profiles: [contentlab]
+    build:
+      context: ../../services/content-lab
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      CONTENT_LAB_HOST: 0.0.0.0
+      FOS_MODE: "1"
+      # Empty defaults for the same reason as redis; onebox-preflight
+      # checks all three once CINTEL_URL is in the env file.
+      DATABASE_URL: ${CINTEL_DATABASE_URL:-}
+      FOS_INTERNAL_DB_URL: ${CINTEL_INTERNAL_DB_URL:-}
+      INTERNAL_API_KEY: ${CINTEL_INTERNAL_KEY:-}
+    networks: [app, data]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3001/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.80.0/24
+  app: {}
+  data:
+    internal: true
+
+volumes:
+  pg-data: {}
+  oe-data: {}
+  proxy-data: {}
+  proxy-config: {}

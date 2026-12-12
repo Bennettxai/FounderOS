@@ -1,0 +1,201 @@
+{
+ "screen": "blueprint",
+ "glados_sha": "35231b1b27a69103f6932a7d69dbbe8191375390",
+ "measured": "2026-11-24",
+ "tool": "scripts/fos/parity/capture-gladOS.mjs",
+ "selectors": "scripts/fos/parity/gladOS-regions.json",
+ "captures": {
+  "blueprint": {
+   "state": "ready",
+   "at": 1440,
+   "url": "/blueprint",
+   "regions": [
+    "blueprint.canvas",
+    "blueprint.stage",
+    "blueprint.title",
+    "blueprint.views",
+    "blueprint.search",
+    "blueprint.actions",
+    "blueprint.legend",
+    "blueprint.zoom",
+    "blueprint.ask"
+   ],
+   "measurement": {
+    "url": "/blueprint",
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "content": {
+     "x": 264,
+     "y": 28,
+     "w": 1144,
+     "h": 808
+    },
+    "contentFrom": "main",
+    "main": {
+     "x": 232,
+     "y": 0,
+     "w": 1208,
+     "h": 900
+    },
+    "doc": {
+     "scrollW": 1440,
+     "scrollH": 900,
+     "innerW": 1440,
+     "innerH": 900,
+     "clientW": 1440
+    },
+    "page": {
+     "tall": false,
+     "scrollsBy": null
+    },
+    "scrollers": [
+     {
+      "regions": [],
+      "el": "nav.os-nav",
+      "scrollH": 1656,
+      "clientH": 824
+     }
+    ],
+    "regions": {
+     "blueprint.canvas": {
+      "id": "blueprint.canvas",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 232,
+       "y": 0,
+       "w": 1208,
+       "h": 900
+      },
+      "clipped": true,
+      "sticky": true,
+      "loading": false,
+      "cols": 1
+     },
+     "blueprint.stage": {
+      "id": "blueprint.stage",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 232,
+       "y": 64,
+       "w": 1208,
+       "h": 836
+      },
+      "clipped": true,
+      "sticky": true,
+      "loading": false,
+      "cols": 43
+     },
+     "blueprint.title": {
+      "id": "blueprint.title",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 250,
+       "y": 0,
+       "w": 270.58,
+       "h": 70
+      },
+      "clipped": false,
+      "sticky": true,
+      "loading": false,
+      "cols": 1
+     },
+     "blueprint.views": {
+      "id": "blueprint.views",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 536.58,
+       "y": 17,
+       "w": 302.83,
+       "h": 36
+      },
+      "clipped": false,
+      "sticky": true,
+      "loading": false,
+      "cols": 3
+     },
+     "blueprint.search": {
+      "id": "blueprint.search",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 855.41,
+       "y": 17,
+       "w": 280,
+       "h": 36
+      },
+      "clipped": true,
+      "sticky": true,
+      "loading": false,
+      "cols": 1
+     },
+     "blueprint.actions": {
+      "id": "blueprint.actions",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 1151.41,
+       "y": 21,
+       "w": 270.59,
+       "h": 28
+      },
+      "clipped": false,
+      "sticky": true,
+      "loading": false,
+      "cols": 4
+     },
+     "blueprint.legend": {
+      "id": "blueprint.legend",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 250,
+       "y": 76,
+       "w": 864,
+       "h": 24
+      },
+      "clipped": false,
+      "sticky": true,
+      "loading": false,
+      "cols": 10
+     },
+     "blueprint.zoom": {
+      "id": "blueprint.zoom",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 250,
+       "y": 793.5,
+       "w": 28,
+       "h": 88.5
+      },
+      "clipped": false,
+      "sticky": true,
+      "loading": false,
+      "cols": 1
+     },
+     "blueprint.ask": {
+      "id": "blueprint.ask",
+      "count": 1,
+      "visible": true,
+      "box": {
+       "x": 456,
+       "y": 788.25,
+       "w": 760,
+       "h": 93.75
+      },
+      "clipped": true,
+      "sticky": true,
+      "loading": false,
+      "cols": 1
+     }
+    }
+   }
+  }
+ }
+}

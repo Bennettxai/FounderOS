@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+blob-report/
+.vite/
+*.local
+dist-visual/
+dist-perf/

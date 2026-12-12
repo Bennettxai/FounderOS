@@ -1,0 +1,269 @@
+/*
+ * The Skills tree page (W07). Every colour is a token; the engine canvas is
+ * the only drawing. Positions are written by the stage and the overlay.
+ */
+.sk-search {
+  margin-top: 24px;
+  max-width: 100%;
+}
+.sk-search-field {
+  min-height: 46px;
+}
+.sk-card {
+  position: relative;
+  margin-top: 24px;
+  width: 100%;
+  overflow: hidden;
+}
+.sk-card-inner {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.sk-lean {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.sk-host {
+  position: absolute;
+  inset: 0;
+}
+.sk-labels,
+.sk-rings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sk-labels {
+  opacity: 0;
+  transition: opacity var(--dur-colour, 150ms) var(--ease, ease);
+}
+.sk-labels[data-on] {
+  opacity: 1;
+}
+.sk-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--g-ink);
+}
+.sk-label-seat {
+  margin-left: 12px;
+  margin-top: -7px;
+}
+.sk-label-seat[data-side='left'] {
+  translate: calc(-100% - 24px) 0;
+}
+.sk-label-seat[data-side='mid'] {
+  translate: -50% 10px;
+  margin-left: 0;
+}
+.sk-label-group {
+  margin-top: -20px;
+  translate: -50% 0;
+  font-size: 10px;
+  color: var(--g-muted);
+}
+.sk-label-leaf {
+  transform-origin: 0 50%;
+  margin-top: -7px;
+  padding-left: 8px;
+  font-size: 10px;
+  color: var(--g-ink);
+}
+.sk-label-leaf[data-flip] {
+  translate: -100% 0;
+  padding-left: 0;
+  padding-right: 8px;
+  transform-origin: 100% 50%;
+}
+.sk-label-column {
+  font-size: 11px;
+}
+.sk-label-count {
+  font-size: 10px;
+}
+.sk-cursor,
+.sk-static-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 0 1.5px var(--g-accent);
+}
+.sk-static-ring {
+  box-shadow: 0 0 0 1.5px var(--g-accent), 0 0 12px 2px var(--g-accent-soft);
+}
+.sk-orb {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  margin-left: -48px;
+  margin-top: -48px;
+  pointer-events: none;
+}
+.sk-orb-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.sk-orb-caption {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 16px);
+  width: max-content;
+  max-width: 260px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--g-ink);
+}
+.sk-orb-count {
+  font-weight: 500;
+}
+.sk-orb-newest {
+  font-size: 10px;
+}
+.sk-empty-actions {
+  position: absolute;
+  left: 50%;
+  top: calc(42% + 72px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+.sk-card-note {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+}
+.sk-more {
+  position: absolute;
+  justify-content: flex-start;
+}
+.sk-chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  /* Shown and placed by a held animation (overlay.ts): no attribute or style write on hover. */
+  opacity: 0;
+  transform: translate(-9999px, -9999px);
+  z-index: 2;
+  max-width: 280px;
+  padding: 8px 12px;
+  border-radius: var(--radius-nested, 14px);
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--g-ink);
+}
+.sk-chip-path,
+.sk-chip-meta {
+  color: var(--g-muted);
+  font-size: 11px;
+}
+.sk-replay {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 999px;
+  max-width: calc(100% - 32px);
+}
+.sk-replay-slider {
+  width: 220px;
+}
+.sk-replay-date {
+  min-width: 92px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sk-replay-live {
+  width: 14px;
+  height: 14px;
+  color: var(--g-accent);
+}
+.sk-tabs {
+  margin-top: 24px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.sk-grid-area,
+[data-layout='skills.grid-empty'] {
+  margin-top: 24px;
+}
+.sk-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(max(212px, calc((100% - 48px) / 5)), 1fr));
+}
+.sk-grid-card {
+  display: flex;
+  min-height: 88px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+}
+.sk-grid-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--g-ink);
+}
+.sk-grid-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--g-muted);
+}
+@media (max-width: 599px) {
+  .sk-replay-slider {
+    width: 120px;
+  }
+}
+
+/* CR21's rule on /skills (W07): the chat dock's collapsed bar stands down while the tree card is on
+   screen, so the replay bar at the card's bottom left stays clear. The page sets the attributes on <html>. */
+:root[data-skills-page] [data-fos-chat-bar] {
+  transition:
+    opacity var(--dur-colour) var(--ease),
+    visibility 0s linear 0s;
+}
+:root[data-skills-tree-onscreen] [data-fos-chat-bar] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-colour) var(--ease),
+    visibility 0s linear var(--dur-colour);
+}
+
+/* The screen-reader table (about 450 rows at 400 skills) skips style and layout while off screen and stays in
+   the accessibility tree, so the tree's moves never restyle it (W07-17). */
+.sk-sr {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1px;
+}

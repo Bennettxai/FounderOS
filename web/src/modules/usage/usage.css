@@ -1,0 +1,44 @@
+/*
+ * Usage Overview (W04 §3.4) in GladOS's layout: rows of 468 | 656, three
+ * equal cards, and half and half, gap 20. The page box is a container, so
+ * the rows follow the space the sidebar and the chat dock leave. Spacing is
+ * library tokens only.
+ */
+.fos-usage-overview {
+  container: usage / inline-size;
+  min-width: 0;
+}
+
+.fos-usage-row {
+  display: grid;
+  gap: var(--g-space-5);
+  align-items: stretch;
+  min-width: 0;
+}
+.fos-usage-row > * {
+  min-width: 0;
+}
+.fos-usage-row--top {
+  grid-template-columns: minmax(0, 468fr) minmax(0, 656fr);
+}
+.fos-usage-row--mid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.fos-usage-row--half {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container usage (max-width: 900px) {
+  .fos-usage-row--top,
+  .fos-usage-row--half {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fos-usage-row--mid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container usage (max-width: 600px) {
+  .fos-usage-row--mid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

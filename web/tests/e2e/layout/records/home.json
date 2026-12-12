@@ -1,0 +1,43 @@
+{
+  "$schema": "./records.schema.json",
+  "screen": "home",
+  "owner": "W04",
+  "route": "/",
+  "phase": "P5",
+  "status": "enforced",
+  "source": {
+    "glados_sha": "35231b1b2",
+    "measured": "2026-11-24",
+    "captures": ["home.png", "home--full.png", "home@390.png", "home--usage-heatmap.png"],
+    "measures": "research/v2/layout-measures/gladOS/home.json"
+  },
+  "viewport": {"w": 1440, "h": 900},
+  "content": {"w": 1144},
+  "states": {
+    "ready": {"mock": "homeMock:ready", "capture": "home.png"},
+    "not_set_up": {"mock": "homeMock:not_set_up", "keeps": "ready", "capture": "home.png"}
+  },
+  "regions": [
+    {"id": "home.header", "gladOS": [0, 0, 1144, 81]},
+    {"id": "home.left", "row": "cols", "w": 300, "gladOS": [0, 105, 300, 1139]},
+    {"id": "home.main", "row": "cols", "w": 508, "gladOS": [320, 105, 508, 1451]},
+    {"id": "home.right", "row": "cols", "w": 296, "gladOS": [848, 105, 296, 468]},
+    {"id": "home.heroes", "parent": "home.main", "gladOS": [320, 105, 508, 250]},
+    {"id": "home.kpis", "parent": "home.main", "gladOS": [320, 375, 508, 76]},
+    {"id": "home.command", "parent": "home.main", "gladOS": [320, 470, 508, 74]},
+    {"id": "home.needs-done", "parent": "home.main", "gladOS": [320, 564, 508, 270]},
+    {"id": "home.inbound", "parent": "home.main", "gladOS": [320, 854, 508, 338]},
+    {"id": "home.by-category", "parent": "home.main", "gladOS": [320, 1212, 508, 343]},
+    {"id": "home.usage", "parent": "home.main", "w": 508, "h": 294, "gladOS": [320, 1015, 508, 294]}
+  ],
+  "order": [["home.header"], ["home.left", "home.main", "home.right"]],
+  "children_order": {
+    "home.main": ["home.heroes", "home.kpis", "home.command", "home.needs-done", "home.inbound", "home.by-category", "home.usage"]
+  },
+  "gaps": {"cols": 20},
+  "scroll": {"page": true, "inner": []},
+  "tolerance": {"w_pts": 2.5, "h_pct": 6, "gap_px": 8, "align_px": 12, "fixed_px": 8, "keep_h_pct": 50},
+  "overrides": [],
+  "at390": null,
+  "note": "Three columns 300 | 508 | 296 with gap 20, the main column's order, the usage card 508 x ~294 (research 01 §1). No 390 record: below 600 px Home is W14's glance screen (CR7); home@390.png is reference only."
+}

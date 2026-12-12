@@ -1,0 +1,1338 @@
+# Home routes (spec/modules/M01-home.md §5): the owner view's one aggregate and the viewer's own prefs. Owner: M01.
+tags:
+  - name: Home
+    description: 'M01: the owner view at /, one aggregate with a state per section, and each member''s Home prefs'
+paths:
+  /api/v1/fos/home:
+    get:
+      tags:
+        - Home
+      operationId: homeGet
+      summary: Every Home section in one call
+      description: >-
+        Sections run concurrently, each with its own 800 ms budget: a failing or slow source becomes that section's
+        error or timeout, and the response is still 200. A section key is absent when it is omitted (the viewer's
+        role, a module switched off, a hidden card, or the checklist once complete). Not configured is decided only by
+        M10's connection state and always carries a Set up link. ?sample=1 returns invented fixtures, marked sample,
+        and reads and writes nothing.
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+        - name: sections
+          in: query
+          schema:
+            type: string
+          description: Comma list of needs_you, done_today, spend, computers, team, outputs, quick_actions, checklist, revenue, inbound, by_category, kpis, agents, agents_live, brain, audience, usage (default all)
+        - name: sample
+          in: query
+          schema:
+            type: string
+            enum:
+              - '1'
+        - name: tz
+          in: query
+          schema:
+            type: string
+          description: >-
+            The client's IANA zone (Q7), used for local midnight and the greeting when the workspace profile has no
+            timezone. A query parameter, not a header, so no CORS change is needed
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomePayload'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/fos/home/prefs:
+    get:
+      tags:
+        - Home
+      operationId: homeGetPrefs
+      summary: The caller's own Home prefs
+      x-action-class: read
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomePrefs'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Home
+      operationId: homePutPrefs
+      summary: Hide cards or finish the tour
+      description: >-
+        Only team, outputs and quick_actions can be hidden (400 card_not_hideable otherwise). tour_done true stamps
+        tour_done_at once; false clears it. Each member's row is private to them.
+      x-action-class: write
+      x-min-role: member
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/WorkspaceHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HomePrefsInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomePrefs'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  schemas:
+    HomePrefs:
+      type: object
+      required:
+        - hidden_cards
+        - tour_done_at
+      properties:
+        hidden_cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomeHideableCard'
+        tour_done_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    HomePrefsInput:
+      type: object
+      properties:
+        hidden_cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomeHideableCard'
+        tour_done:
+          type: boolean
+    HomeHideableCard:
+      type: string
+      enum:
+        - team
+        - outputs
+        - quick_actions
+    HomePayload:
+      type: object
+      required:
+        - as_of
+        - sample
+        - workspace
+        - greeting
+        - status_line
+        - status_pills
+        - sections
+      properties:
+        as_of:
+          type: string
+          format: date-time
+        sample:
+          type: boolean
+        workspace:
+          type: object
+          required:
+            - name
+            - timezone
+            - timezone_source
+            - local_date
+          properties:
+            name:
+              type: string
+            timezone:
+              type: string
+            timezone_source:
+              type: string
+              enum:
+                - profile
+                - client
+                - utc
+              description: Where the zone came from; client and utc are named in the Done today caption (Q7)
+            local_date:
+              type: string
+              format: date
+        greeting:
+          type: object
+          required:
+            - name
+            - part_of_day
+          properties:
+            name:
+              type: string
+            part_of_day:
+              type: string
+              enum:
+                - morning
+                - afternoon
+                - evening
+        status_line:
+          type: array
+          description: Clauses from ready sections only, e.g. "3 need you", "2 computers running", "$41.20 this month"
+          items:
+            type: string
+        status_pills:
+          type: array
+          description: 'W04: health, inbound and agents live, from ready sections only (a pill is dropped when its section is not ready)'
+          items:
+            $ref: '#/components/schemas/HomeStatusPill'
+        sections:
+          type: object
+          additionalProperties: false
+          properties:
+            needs_you:
+              $ref: '#/components/schemas/HomeNeedsYouSection'
+            done_today:
+              $ref: '#/components/schemas/HomeDoneTodaySection'
+            spend:
+              $ref: '#/components/schemas/HomeSpendSection'
+            computers:
+              $ref: '#/components/schemas/HomeComputersSection'
+            team:
+              $ref: '#/components/schemas/HomeTeamSection'
+            outputs:
+              $ref: '#/components/schemas/HomeOutputsSection'
+            quick_actions:
+              $ref: '#/components/schemas/HomeQuickActionsSection'
+            checklist:
+              $ref: '#/components/schemas/HomeChecklistSection'
+            revenue:
+              $ref: '#/components/schemas/HomeRevenueSection'
+            inbound:
+              $ref: '#/components/schemas/HomeInboundSection'
+            by_category:
+              $ref: '#/components/schemas/HomeByCategorySection'
+            kpis:
+              $ref: '#/components/schemas/HomeKPIsSection'
+            agents:
+              $ref: '#/components/schemas/HomeAgentsSection'
+            agents_live:
+              $ref: '#/components/schemas/HomeAgentsLiveSection'
+            brain:
+              $ref: '#/components/schemas/HomeBrainSection'
+            audience:
+              $ref: '#/components/schemas/HomeAudienceSection'
+            usage:
+              $ref: '#/components/schemas/HomeUsageSection'
+    HomeSectionState:
+      type: string
+      enum:
+        - ready
+        - empty
+        - not_configured
+        - error
+        - timeout
+    HomeSetup:
+      type: object
+      required:
+        - slug
+        - href
+      properties:
+        slug:
+          type: string
+        href:
+          type: string
+          description: M10's setupHrefFor(slug), /connections#<slug>
+    HomeSectionMeta:
+      type: object
+      required:
+        - state
+        - source
+        - as_of
+      properties:
+        state:
+          $ref: '#/components/schemas/HomeSectionState'
+        setup:
+          $ref: '#/components/schemas/HomeSetup'
+        error:
+          type: object
+          required:
+            - code
+            - message
+            - ref
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+              description: The real message; "Took too long." for a timeout
+            ref:
+              type: string
+        source:
+          type: string
+        as_of:
+          type: string
+          format: date-time
+    HomeActor:
+      type: object
+      required:
+        - kind
+        - id
+        - name
+      properties:
+        kind:
+          type: string
+        id:
+          type: string
+        name:
+          type: string
+    HomeNeedsYouSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/HomeNeedsYou'
+    HomeNeedsYou:
+      type: object
+      required:
+        - total
+        - rows
+        - view_all
+      properties:
+        total:
+          type: integer
+          description: Every pending item the viewer has, not the rows shown
+        rows:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/HomeNeedsRow'
+        view_all:
+          type: array
+          items:
+            type: object
+            required:
+              - kind
+              - href
+              - total
+            properties:
+              kind:
+                type: string
+                enum:
+                  - approval
+                  - task
+                  - machine
+                  - studio
+              href:
+                type: string
+              total:
+                type: integer
+    HomeNeedsRow:
+      type: object
+      required:
+        - kind
+        - id
+        - title
+        - detail
+        - priority
+        - waiting_since
+        - age
+        - owner
+        - estimate_cents
+        - actions
+        - href
+      properties:
+        kind:
+          type: string
+          enum:
+            - approval
+            - task
+            - machine
+        id:
+          type: string
+        title:
+          type: string
+        detail:
+          type: string
+        priority:
+          type: string
+          enum:
+            - high
+            - normal
+            - low
+        waiting_since:
+          type: string
+          format: date-time
+        age:
+          type: string
+        owner:
+          $ref: '#/components/schemas/HomeActor'
+        estimate_cents:
+          type:
+            - number
+            - 'null'
+        actions:
+          type: array
+          items:
+            type: string
+            enum:
+              - approve
+              - reject
+        href:
+          type:
+            - string
+            - 'null'
+    HomeDoneTodaySection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/HomeDoneToday'
+    HomeDoneToday:
+      type: object
+      required:
+        - count
+        - tasks
+        - runs
+        - renders
+        - failed
+        - since
+        - caption
+        - rows
+      properties:
+        count:
+          type: integer
+        tasks:
+          type: integer
+        runs:
+          type: integer
+        renders:
+          type: integer
+        failed:
+          type: integer
+        since:
+          type: string
+          format: date-time
+          description: Local midnight in the workspace timezone
+        caption:
+          type: string
+          description: '"2 tasks · 1 run · 1 render since midnight"; empty when nothing finished'
+        rows:
+          type: array
+          maxItems: 3
+          items:
+            type: object
+            required:
+              - kind
+              - id
+              - title
+              - ok
+              - at
+              - age
+              - href
+            properties:
+              kind:
+                type: string
+                enum:
+                  - task
+                  - run
+                  - render
+              id:
+                type: string
+              title:
+                type: string
+              ok:
+                type: boolean
+              at:
+                type: string
+                format: date-time
+              age:
+                type: string
+              href:
+                type:
+                  - string
+                  - 'null'
+    HomeSpendSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/HomeSpendPeriod'
+    HomeSpendPeriod:
+      type: object
+      required:
+        - period_start
+        - period_end
+        - tz
+        - known_cents
+        - unpriced_events
+        - by_kind
+        - budget
+        - credits
+        - credits_state
+        - billing
+        - billing_state
+      properties:
+        period_start:
+          type: string
+          format: date-time
+        period_end:
+          type: string
+          format: date-time
+        tz:
+          type: string
+        known_cents:
+          type:
+            - number
+            - 'null'
+          description: Priced events only; null when every event is unpriced ("Not reported"), never 0
+        unpriced_events:
+          type: integer
+        by_kind:
+          type: array
+          items:
+            type: object
+            required:
+              - kind
+              - label
+              - cents
+            properties:
+              kind:
+                type: string
+              label:
+                type: string
+              cents:
+                type:
+                  - number
+                  - 'null'
+        budget:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required:
+                - cap_cents
+                - alert_pct
+                - hard_stop
+                - used_pct
+                - state
+              properties:
+                cap_cents:
+                  type: integer
+                alert_pct:
+                  type: integer
+                hard_stop:
+                  type: boolean
+                used_pct:
+                  type:
+                    - number
+                    - 'null'
+                state:
+                  type: string
+                  enum:
+                    - under
+                    - alert
+                    - over
+                    - hard_stop
+        credits:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required:
+                - balance
+                - unit
+                - hours_left
+              properties:
+                balance:
+                  type:
+                    - number
+                    - 'null'
+                unit:
+                  type: string
+                hours_left:
+                  type:
+                    - number
+                    - 'null'
+        credits_state:
+          type: string
+          enum:
+            - ready
+            - not_configured
+            - error
+        credits_setup:
+          $ref: '#/components/schemas/HomeSetup'
+        credits_error:
+          type: string
+        billing:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required:
+                - next_invoice_cents
+                - next_invoice_at
+              properties:
+                next_invoice_cents:
+                  type:
+                    - integer
+                    - 'null'
+                next_invoice_at:
+                  type:
+                    - string
+                    - 'null'
+                  format: date-time
+        billing_state:
+          type:
+            - string
+            - 'null'
+          enum:
+            - ready
+            - not_configured
+            - error
+            - null
+          description: Null below admin (billing is not shown)
+        billing_setup:
+          $ref: '#/components/schemas/HomeSetup'
+        billing_error:
+          type: string
+    HomeComputersSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/HomeComputers'
+    HomeComputers:
+      type: object
+      required:
+        - rows
+        - per_hour_cents
+        - without_rate
+        - cloud_usable
+        - own_mac_registered
+      properties:
+        rows:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - name
+              - kind
+              - size
+              - state
+              - cost_per_hour_cents
+              - running_since
+              - assigned_to
+              - href
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              kind:
+                type: string
+                enum:
+                  - miosa_computer
+                  - miosa_sandbox
+                  - own_machine
+              size:
+                type:
+                  - string
+                  - 'null'
+              state:
+                type: string
+              cost_per_hour_cents:
+                type:
+                  - number
+                  - 'null'
+                description: Null when the provider gives no rate ("Rate not given")
+              running_since:
+                type: string
+                format: date-time
+              assigned_to:
+                oneOf:
+                  - type: 'null'
+                  - $ref: '#/components/schemas/HomeActor'
+              href:
+                type:
+                  - string
+                  - 'null'
+        per_hour_cents:
+          type:
+            - number
+            - 'null'
+          description: Known rates only
+        without_rate:
+          type: integer
+        cloud_usable:
+          type: boolean
+        own_mac_registered:
+          type: boolean
+    HomeTeamSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/HomeTeam'
+    HomeTeam:
+      type: object
+      required:
+        - departments
+        - agents
+        - people
+        - running
+        - graph_href
+      properties:
+        departments:
+          type: integer
+        agents:
+          type: integer
+        people:
+          type: integer
+        running:
+          type: integer
+        graph_href:
+          type: string
+    HomeOutputsSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/HomeOutputs'
+    HomeOutputs:
+      type: object
+      required:
+        - rows
+        - thumbs_expire_at
+      properties:
+        rows:
+          type: array
+          maxItems: 6
+          items:
+            type: object
+            required:
+              - kind
+              - id
+              - title
+              - module
+              - status
+              - at
+              - age
+              - thumb_url
+              - aspect
+              - href
+            properties:
+              kind:
+                type: string
+                enum:
+                  - render
+                  - deliverable
+              id:
+                type: string
+              title:
+                type: string
+              module:
+                type: string
+              status:
+                type: string
+              at:
+                type: string
+                format: date-time
+              age:
+                type: string
+              thumb_url:
+                type:
+                  - string
+                  - 'null'
+                description: A signed media URL (15 min); null when storage failed, and the row stays
+              aspect:
+                type: string
+                enum:
+                  - '9:16'
+                  - '16:9'
+                  - '1:1'
+              href:
+                type:
+                  - string
+                  - 'null'
+        thumbs_expire_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When the first signed thumbnail expires; the client refetches outputs then
+    HomeQuickActionsSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              type: object
+              required:
+                - actions
+              properties:
+                actions:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/HomeQuickAction'
+    HomeQuickAction:
+      type: object
+      required:
+        - id
+        - label
+        - href
+        - enabled
+      properties:
+        id:
+          type: string
+          enum:
+            - make_computer
+            - add_agent
+            - start_edit
+        label:
+          type: string
+        href:
+          type: string
+        enabled:
+          type: boolean
+        disabled_reason:
+          type: string
+        setup:
+          $ref: '#/components/schemas/HomeSetup'
+    HomeChecklistSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/HomeChecklist'
+    HomeChecklist:
+      type: object
+      required:
+        - verified
+        - marked
+        - open
+        - total
+        - required_open
+        - steps
+        - setup_href
+      properties:
+        verified:
+          type: integer
+        marked:
+          type: integer
+        open:
+          type: integer
+        total:
+          type: integer
+        required_open:
+          type: integer
+        steps:
+          type: array
+          description: Every step in checklist order; the card shows the count and the next open ones, required first
+          items:
+            type: object
+            required:
+              - id
+              - title
+              - detail
+              - kind
+              - status
+              - required
+              - href
+            properties:
+              id:
+                type: string
+              title:
+                type: string
+              detail:
+                type: string
+              kind:
+                type: string
+                enum:
+                  - auto
+                  - manual
+              status:
+                type: string
+                enum:
+                  - open
+                  - verified
+                  - marked
+              required:
+                type: boolean
+              setup:
+                $ref: '#/components/schemas/HomeSetup'
+              href:
+                type:
+                  - string
+                  - 'null'
+        setup_href:
+          type: string
+    HomeStatusPill:
+      type: object
+      description: 'W04: a header pill, from ready sections only'
+      required:
+        - kind
+        - text
+        - tone
+      properties:
+        kind:
+          type: string
+          enum:
+            - health
+            - inbound
+            - agents
+        text:
+          type: string
+        tone:
+          type: string
+          enum:
+            - ok
+            - warn
+            - bad
+    HomeAgentAvatar:
+      type: object
+      description: W05's avatar as the agents API sends it
+      required:
+        - character
+        - palette
+        - accessory
+        - chosen
+        - catalog_version
+      properties:
+        character:
+          type: string
+        palette:
+          type: string
+        accessory:
+          type:
+            - string
+            - 'null'
+        chosen:
+          type: boolean
+        catalog_version:
+          type: integer
+    HomeRevenueSource:
+      type: object
+      required:
+        - source
+        - label
+        - cents
+      properties:
+        source:
+          type: string
+          enum:
+            - organic
+            - ads
+            - crm_inbound
+        label:
+          type: string
+        cents:
+          type:
+            - integer
+            - 'null'
+          description: null when its source isn't live, never 0
+    HomeRevenue:
+      type: object
+      required:
+        - ytd_cents
+        - currency
+        - from
+        - by_source
+        - delta_pct
+        - trakyo_cents
+        - trakyo_window
+      properties:
+        ytd_cents:
+          type:
+            - integer
+            - 'null'
+        currency:
+          type: string
+        from:
+          type: string
+          format: date
+        by_source:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomeRevenueSource'
+        delta_pct:
+          type:
+            - number
+            - 'null'
+        trakyo_cents:
+          type:
+            - integer
+            - 'null'
+          description: Trakyo-attributed booking revenue over its own window, shown beside the split, never added in
+        trakyo_window:
+          type:
+            - string
+            - 'null'
+    HomeRevenueSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/HomeRevenue'
+    HomeInbound:
+      type: object
+      required:
+        - last_24h
+        - today
+        - resolution
+        - hourly
+        - daily
+        - channels
+      properties:
+        last_24h:
+          type:
+            - integer
+            - 'null'
+          description: null when the CRMs date touches by day (resolution day)
+        today:
+          type:
+            - integer
+            - 'null'
+        resolution:
+          type: string
+          enum:
+            - day
+            - hour
+        hourly:
+          type: array
+          minItems: 24
+          maxItems: 24
+          items:
+            type:
+              - integer
+              - 'null'
+        daily:
+          type: array
+          items:
+            type: object
+            required:
+              - day
+              - by_channel
+            properties:
+              day:
+                type: string
+                format: date
+              by_channel:
+                type: object
+                additionalProperties:
+                  type: integer
+        channels:
+          type: array
+          items:
+            type: string
+    HomeInboundSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/HomeInbound'
+    HomeByCategorySection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              type: object
+              required:
+                - rows
+              properties:
+                rows:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/HomeRevenueSource'
+    HomeKPIs:
+      type: object
+      required:
+        - connections_live
+        - connections_total
+        - agents_live
+        - agents_total
+        - runs_7d
+        - brain_pages
+      properties:
+        connections_live:
+          type:
+            - integer
+            - 'null'
+        connections_total:
+          type:
+            - integer
+            - 'null'
+        agents_live:
+          type:
+            - integer
+            - 'null'
+        agents_total:
+          type:
+            - integer
+            - 'null'
+        runs_7d:
+          type:
+            - integer
+            - 'null'
+        brain_pages:
+          type:
+            - integer
+            - 'null'
+    HomeKPIsSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/HomeKPIs'
+    HomeAgentRun:
+      type: object
+      required:
+        - agent_id
+        - name
+        - avatar
+        - summary
+        - ok
+        - at
+        - age
+        - href
+      properties:
+        agent_id:
+          type: string
+        name:
+          type: string
+        avatar:
+          $ref: '#/components/schemas/HomeAgentAvatar'
+        summary:
+          type: string
+        ok:
+          type: boolean
+        at:
+          type: string
+          format: date-time
+        age:
+          type: string
+        href:
+          type: string
+    HomeAgentsSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              type: object
+              required:
+                - runs_7d
+                - all_ok
+                - rows
+              properties:
+                runs_7d:
+                  type:
+                    - integer
+                    - 'null'
+                all_ok:
+                  type: boolean
+                rows:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/HomeAgentRun'
+    HomeLiveAgent:
+      type: object
+      required:
+        - agent_id
+        - name
+        - avatar
+        - state
+        - href
+      properties:
+        agent_id:
+          type: string
+        name:
+          type: string
+        avatar:
+          $ref: '#/components/schemas/HomeAgentAvatar'
+        state:
+          type: string
+        href:
+          type: string
+    HomeAgentsLiveSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              type: object
+              required:
+                - live
+                - total
+                - rows
+                - more
+              properties:
+                live:
+                  type: integer
+                total:
+                  type: integer
+                rows:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/HomeLiveAgent'
+                more:
+                  type: integer
+    HomeBrain:
+      type: object
+      required:
+        - fresh_pct
+        - fresh
+        - aging
+        - stale
+        - pages
+      properties:
+        fresh_pct:
+          type:
+            - number
+            - 'null'
+        fresh:
+          type:
+            - integer
+            - 'null'
+          description: Pages changed in the last 30 days
+        aging:
+          type:
+            - integer
+            - 'null'
+          description: Changed 31 to 89 days ago
+        stale:
+          type:
+            - integer
+            - 'null'
+          description: Untouched for 90 days or more
+        pages:
+          type:
+            - integer
+            - 'null'
+    HomeBrainSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/HomeBrain'
+    HomeAudienceRow:
+      type: object
+      required:
+        - platform
+        - handle
+        - followers
+        - series
+        - delta_pct
+      properties:
+        platform:
+          type: string
+        handle:
+          type: string
+        followers:
+          type:
+            - integer
+            - 'null'
+        series:
+          type: array
+          items:
+            type:
+              - integer
+              - 'null'
+        delta_pct:
+          type:
+            - number
+            - 'null'
+    HomeAudienceSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              type: object
+              required:
+                - rows
+              properties:
+                rows:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/HomeAudienceRow'
+    HomeUsage:
+      type: object
+      required:
+        - year
+        - models_month
+        - compute_month
+      properties:
+        year:
+          $ref: '#/components/schemas/BurnYear'
+        models_month:
+          type: object
+          required:
+            - tokens
+            - cents
+          properties:
+            tokens:
+              type:
+                - integer
+                - 'null'
+            cents:
+              type:
+                - number
+                - 'null'
+        compute_month:
+          type: object
+          required:
+            - state
+            - credits
+          properties:
+            state:
+              type: string
+              enum:
+                - ready
+                - not_configured
+                - error
+            credits:
+              type:
+                - number
+                - 'null'
+            setup:
+              $ref: '#/components/schemas/HomeSetup'
+    HomeUsageSection:
+      allOf:
+        - $ref: '#/components/schemas/HomeSectionMeta'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/HomeUsage'

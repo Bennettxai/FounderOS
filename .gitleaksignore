@@ -1,0 +1,42 @@
+# Checked gitleaks exceptions (SPEC §10 step 8). One fingerprint per line,
+# <commit>:<path>:<rule>:<line>, under the reason for it. Re-checked line by
+# line in X30 (2026-11-23); scripts/fos/security-scan runs gitleaks with it.
+
+# Upstream BusinessOS history, not a false positive: b0f267f (2026-03-28)
+# hard-coded a BusinessOS dev session cookie in a manual test script. It
+# belongs to upstream's dev database, not to any FounderOS install, and
+# upstream sessions end after 30 days at most. The script has read it from
+# env since. History stays as it is; this repo is never pushed.
+b0f267ffbec3a613eb2b5766d44f644b0278d9f6:desktop/backend-go/scripts/manual/test_agent_endpoint.go:generic-api-key:14
+
+# OptimalEngine vendor import (e670cc0, Miosa-osa/OptimalEngine fa0668e):
+# the MCP and CLI tests' KEY = "fixture..." constants, and the log-redaction
+# test's sample strings (log_buffer_test.exs). Test data, not keys.
+e670cc0f2c9248f45a5c9b119f34a479d0cafecc:optimal-engine/apps/mcp/test/compatibility.test.mjs:generic-api-key:13
+e670cc0f2c9248f45a5c9b119f34a479d0cafecc:optimal-engine/apps/mcp/test/wake_retry.test.mjs:generic-api-key:11
+e670cc0f2c9248f45a5c9b119f34a479d0cafecc:optimal-engine/apps/mcp/test/server.test.mjs:generic-api-key:10
+e670cc0f2c9248f45a5c9b119f34a479d0cafecc:optimal-engine/scripts/tests/test_optimal_cli.py:generic-api-key:28
+e670cc0f2c9248f45a5c9b119f34a479d0cafecc:optimal-engine/test/log_buffer_test.exs:generic-api-key:67
+e670cc0f2c9248f45a5c9b119f34a479d0cafecc:optimal-engine/test/log_buffer_test.exs:generic-api-key:126
+
+# Studio worker test (1b6eec8): a placeholder machine token built from a
+# repeated 0123456789abcdef workspace id and base64 of "secret-secret-...".
+1b6eec832bffa047f0e069dd41edf8936c2917f8:workers/studio/tests/test_bundle.sh:generic-api-key:48
+
+# W13 (2026-11-24): Canopy (Miosa-osa/canopy at dfc4ec5), vendored unmodified
+# in a97e3788. Upstream's public dev secret_key_base in config/dev.exs, and
+# test fixtures (fake MIOSA keys, sample JWTs and PEM blocks the redaction
+# tests feed in). None is a credential of anything.
+a97e378842ccbfc6ac3a45be3838b72a86a587cd:services/canopy/backend/config/dev.exs:generic-api-key:20
+a97e378842ccbfc6ac3a45be3838b72a86a587cd:services/canopy/backend/test/canopy/miosa/client_test.exs:generic-api-key:19
+a97e378842ccbfc6ac3a45be3838b72a86a587cd:services/canopy/backend/test/canopy/miosa_test.exs:generic-api-key:43
+a97e378842ccbfc6ac3a45be3838b72a86a587cd:services/canopy/backend/test/canopy/sessions/redaction_test.exs:jwt:231
+a97e378842ccbfc6ac3a45be3838b72a86a587cd:services/canopy/backend/test/canopy/sessions/redaction_test.exs:jwt:245
+a97e378842ccbfc6ac3a45be3838b72a86a587cd:services/canopy/backend/test/canopy/sessions/redaction_test.exs:private-key:185
+a97e378842ccbfc6ac3a45be3838b72a86a587cd:services/canopy/backend/test/canopy/sessions/redaction_test.exs:private-key:197
+a97e378842ccbfc6ac3a45be3838b72a86a587cd:services/canopy/backend/test/canopy_web/controllers/miosa_controller_test.exs:generic-api-key:123
+# W13: scripts/fos/canopy-verify's socket probe sends RFC 6455's sample
+# Sec-WebSocket-Key (dGhlIHNhbXBsZSBub25jZQ==), a public nonce, not a key.
+c34353b84a96c23c9bf9174c29120b786339d969:scripts/fos/canopy-verify:generic-api-key:161
+# W12: run-egress-suite.mjs feeds SEC-10 canary values (all zeros after a canary prefix) to prove no demo request leaves the machine. Not a credential.
+a7a489f0c907009cf2fbb2bc756c058b5f8ffdb6:scripts/fos/demo/run-egress-suite.mjs:stripe-access-token:48

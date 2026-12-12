@@ -1,0 +1,9 @@
+{
+  "_fixture": {"source": "Attio API reference: POST /v2/objects/people/records/query with filter record_id $in (GladOS verified the $in filter live; 100 ids per filter)", "verified": false},
+  "data": [
+    {"id": {"record_id": "per_1"}, "values": {"name": [{"first_name": "Dana", "last_name": "Whitfield", "full_name": "Dana Whitfield"}],
+      "email_addresses": [{"email_address": "dana@northwind.example"}], "phone_numbers": [{"phone_number": "+1 555 0101"}],
+      "job_title": [{"value": "COO"}], "linkedin": [{"value": "https://www.linkedin.com/in/dana"}]}},
+    {"id": {"record_id": "per_2"}, "values": {"name": [{"full_name": "Marco Ruiz"}], "email_addresses": [{"email_address": "Marco@Halcyon.example"}]}}
+  ]
+}

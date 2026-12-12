@@ -1,0 +1,51 @@
+{
+  "$schema": "./records.schema.json",
+  "screen": "blueprint",
+  "owner": "W08",
+  "route": "/blueprint",
+  "phase": "P3",
+  "status": "enforced",
+  "source": {
+    "glados_sha": "35231b1b2",
+    "measured": "2026-11-24",
+    "captures": ["blueprint.png", "blueprint--everything.png"],
+    "measures": "research/v2/layout-measures/gladOS/blueprint.json"
+  },
+  "viewport": {"w": 1440, "h": 900},
+  "content": {"w": 1144},
+  "states": {
+    "ready": {"mock": "blueprintMock:ready", "capture": "blueprint.png"},
+    "everything": {"mock": "blueprintMock:everything", "capture": "blueprint--everything.png"}
+  },
+  "regions": [
+    {"id": "blueprint.canvas", "bleed": "right-of-sidebar", "gladOS": [-32, -28, 1208, 900]},
+    {"id": "blueprint.stage", "parent": "blueprint.canvas", "pans": true, "gladOS": [-32, 36, 1208, 836]},
+    {"id": "blueprint.title", "parent": "blueprint.canvas", "floats": true, "row": "top", "gladOS": [-14, -28, 271, 70]},
+    {"id": "blueprint.views", "parent": "blueprint.canvas", "floats": true, "row": "top", "gladOS": [273, -11, 303, 36]},
+    {"id": "blueprint.search", "parent": "blueprint.canvas", "floats": true, "row": "top", "gladOS": [591, -11, 280, 36]},
+    {"id": "blueprint.actions", "parent": "blueprint.canvas", "floats": true, "row": "top", "gladOS": [887, -7, 271, 28]},
+    {"id": "blueprint.legend", "parent": "blueprint.canvas", "floats": true, "gladOS": [-14, 48, 864, 24]},
+    {"id": "blueprint.zoom", "parent": "blueprint.canvas", "floats": true, "row": "bottom", "gladOS": [-14, 766, 28, 89]},
+    {
+      "id": "blueprint.ask",
+      "parent": "blueprint.canvas",
+      "floats": true,
+      "row": "bottom",
+      "align": "center",
+      "gladOS": [192, 760, 760, 94]
+    }
+  ],
+  "order": [
+    ["blueprint.title", "blueprint.views", "blueprint.search", "blueprint.actions"],
+    ["blueprint.legend"],
+    ["blueprint.zoom", "blueprint.ask"]
+  ],
+  "children_order": {},
+  "gaps": {},
+  "row_align": {"top": "center"},
+  "scroll": {"page": false, "inner": []},
+  "tolerance": {"w_pts": 2.5, "h_pct": 6, "gap_px": 8, "align_px": 12, "fixed_px": 8, "keep_h_pct": 50},
+  "overrides": [],
+  "at390": null,
+  "note": "The canvas bleeds right of the sidebar, top to bottom; the chrome floats on it: title top left, the segmented control and search top centre, Fit and Trace top right, the legend row under the header, zoom bottom left, the ask bar bottom centre (research 01 §11). The record asserts the canvas, not the shell's top bar above it (W16 risk 6)."
+}

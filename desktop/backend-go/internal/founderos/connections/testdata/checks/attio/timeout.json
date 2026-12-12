@@ -1,0 +1,17 @@
+{
+  "_fixture": {
+    "source": "synthetic: the service answers after the check's time limit",
+    "verified_live": false,
+    "recorded": "2026-11-22"
+  },
+  "status": 200,
+  "body": {
+    "active": true,
+    "scope": "record_permission:read",
+    "client_id": "fixture",
+    "token_type": "Bearer",
+    "workspace_id": "ws_fixture",
+    "workspace_name": "Fixture"
+  },
+  "delay_ms": 1500
+}

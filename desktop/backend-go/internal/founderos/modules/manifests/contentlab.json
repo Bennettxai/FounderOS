@@ -1,0 +1,122 @@
+{
+  "id": "contentlab",
+  "name": "Content Lab",
+  "version": "2.2.0",
+  "publisher": "founderos",
+  "icon": "flask-conical",
+  "group": "Make",
+  "order": 40,
+  "routes": [
+    {
+      "path": "/lab",
+      "title": "Today"
+    },
+    {
+      "path": "/lab/ideas",
+      "title": "Ideas"
+    },
+    {
+      "path": "/lab/breakouts",
+      "title": "Breakouts"
+    },
+    {
+      "path": "/lab/ledger",
+      "title": "Ledger"
+    },
+    {
+      "path": "/lab/playbook",
+      "title": "Playbook"
+    },
+    {
+      "path": "/lab/radar",
+      "title": "Radar"
+    }
+  ],
+  "windows": [
+    {
+      "kind": "module",
+      "page": "today",
+      "title": "Content Lab today",
+      "default": {
+        "w": 960,
+        "h": 680
+      },
+      "min": {
+        "w": 720,
+        "h": 520
+      },
+      "live_cost": "none",
+      "shareable": false,
+      "guest_edit": []
+    },
+    {
+      "kind": "module",
+      "page": "ideas",
+      "title": "Content Lab ideas",
+      "default": {
+        "w": 720,
+        "h": 640
+      },
+      "min": {
+        "w": 480,
+        "h": 480
+      },
+      "live_cost": "none",
+      "shareable": false,
+      "guest_edit": []
+    },
+    {
+      "kind": "module",
+      "page": "breakouts",
+      "title": "Breakouts",
+      "default": {
+        "w": 900,
+        "h": 600
+      },
+      "min": {
+        "w": 640,
+        "h": 440
+      },
+      "live_cost": "none",
+      "shareable": true,
+      "guest_edit": []
+    },
+    {
+      "kind": "module",
+      "page": "radar",
+      "title": "Radar",
+      "default": {
+        "w": 720,
+        "h": 600
+      },
+      "min": {
+        "w": 520,
+        "h": 440
+      },
+      "live_cost": "none",
+      "shareable": false,
+      "guest_edit": []
+    }
+  ],
+  "permissions": [
+    "read:contentlab",
+    "write:contentlab"
+  ],
+  "data": [
+    "contentlab"
+  ],
+  "available": "yes",
+  "x_fos": {
+    "fos_module": "contentlab",
+    "setup": [
+      "contentlab"
+    ],
+    "private": true,
+    "private_paths": [
+      "web/src/modules/lab/**",
+      "web/src/app/routes/lab/**",
+      "desktop/backend-go/internal/founderos/contentlab/**",
+      "services/content-lab/**"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "kinds": [
+    {
+      "kind": "terminal_local",
+      "label": "Terminal",
+      "ref_type": "pty_session",
+      "min": { "w": 360, "h": 200 },
+      "max": { "w": 2400, "h": 1600 },
+      "default": { "w": 720, "h": 440 },
+      "purpose": "build",
+      "shareable": false,
+      "guest": { "view": true, "comment": false, "edit": [] },
+      "guest_props": [],
+      "live_cost": "webgl",
+      "available": "operator_only",
+      "props_schema": "canvas/props/terminal.json"
+    }
+  ]
+}

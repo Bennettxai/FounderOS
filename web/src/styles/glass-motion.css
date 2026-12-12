@@ -1,0 +1,364 @@
+/* © 2026 Brody Glanville. All rights reserved. Proprietary and confidential; see LICENSE. */
+/* ─────────────────────────────────────────────────────────────────────────────
+   FounderOS Glass: glass-motion.css
+   Motion tokens, registered light knobs, keyframes and motion utilities
+   (SPEC §8). Import after glass-base.css.
+
+   The rules: a glass face never enters or leaves with an opacity fade (it
+   materialises and melts). Animation only moves the knobs and transforms.
+   Only leaves (text, icons, glow, scrim, dots) may fade.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* ── 1. Registered knobs: light becomes animatable ───────────────────────── */
+@property --gl-rim-a { syntax: '<percentage>'; inherits: false; initial-value: 15%; }
+@property --gl-low-a { syntax: '<percentage>'; inherits: false; initial-value: 30%; }
+@property --gl-pool-a { syntax: '<percentage>'; inherits: false; initial-value: 9%; }
+@property --gl-edge-a { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+@property --gl-frost { syntax: '<length>'; inherits: false; initial-value: 3px; }
+@property --gl-sat { syntax: '<percentage>'; inherits: false; initial-value: 150%; }
+@property --gl-tint { syntax: '<color>'; inherits: false; initial-value: #fff; }
+@property --orb-size { syntax: '<length>'; inherits: false; initial-value: 160px; }
+
+/* ── 2. Tokens (UI starting values; locked in the Motion lab, SPEC §8.8) ──── */
+:root {
+  --dur-colour: 150ms;
+  --dur-lift: 180ms;
+  --dur-overlay: 240ms;
+  --dur-melt: 160ms;
+  --dur-arrive: 420ms;
+  --dur-page: 560ms;
+  --dur-draw: 600ms;
+  --dur-count: 750ms;
+  --dur-ground: 500ms;
+  --dur-press: 200ms;
+  --stagger: 50ms;
+  --stagger-cap: 300ms;
+  --stagger-tight: 40ms;
+  --loop-breathe: 2.4s;
+  --loop-sweep: 1.8s;
+  --loop-orbit: 1.2s;
+  --caret-blink: 1s;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-melt: linear;
+  /* @generated spring:start (scripts/spring-to-linear.ts; do not edit by hand) */
+  /* S = {170, 20, 0.8}: zeta 0.857, settles 601ms, overshoot 0.53% */
+  --ease-spring: linear(0, 0.0212, 0.0748, 0.1485, 0.2331, 0.3218, 0.4097, 0.4936, 0.5715, 0.642, 0.7047, 0.7596, 0.8068, 0.847, 0.8806, 0.9085, 0.9313, 0.9497, 0.9644, 0.9758, 0.9847, 0.9913, 0.9963, 0.9998, 1.0022, 1.0038, 1.0048, 1.0052, 1.0053, 1.0052, 1.0049, 1.0045, 1.004, 1.0035, 1.0031, 1.0026, 1.0022, 1.0019, 1.0015, 1.0012, 1);
+  /* drawer = {210, 26, 1}: zeta 0.897, settles 583ms, overshoot 0.17% */
+  --ease-drawer: linear(0, 0.0197, 0.0695, 0.1381, 0.2169, 0.2999, 0.3826, 0.4621, 0.5364, 0.6045, 0.6657, 0.72, 0.7675, 0.8086, 0.8439, 0.8738, 0.8989, 0.9199, 0.9372, 0.9514, 0.9629, 0.9721, 0.9795, 0.9853, 0.9898, 0.9932, 0.9959, 0.9978, 0.9992, 1.0002, 1.0009, 1.0013, 1.0016, 1.0017, 1.0017, 1.0016, 1.0015, 1.0014, 1.0013, 1.0011, 1);
+  /* @generated spring:end */
+}
+
+/* ── 3. Keyframes ────────────────────────────────────────────────────────── */
+@keyframes gl-breathe { 50% { filter: brightness(1.2); } }
+/* The narrative card's underlay drifts: a slow loop of translate and turn, compositor-only. */
+@keyframes gl-drift {
+  0% { transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1.15); }
+  50% { transform: translate3d(5%, 4%, 0) rotate(8deg) scale(1.2); }
+  100% { transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1.15); }
+}
+/* The orb breathes with its light, never its opacity: the rim and the pool rise and fall. */
+@keyframes gl-orb-breathe { 50% { --gl-rim-a: 30%; --gl-low-a: 52%; --gl-pool-a: 20%; } }
+/* The band is 40% wide, so -70% and 170% put it wholly off the face. */
+@keyframes gl-sweep { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+@keyframes gl-sweep-text { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@keyframes gl-orbit { to { rotate: 360deg; } }
+@keyframes gl-rise { from { translate: 0 14px; } }
+@keyframes gl-rise-sm { from { translate: 0 4px; } }
+@keyframes gl-pop { from { scale: 0.9; } }
+/* Radar layers open out from the centre. */
+@keyframes gl-spread { from { scale: 0.6; } }
+/* Leaves only (scrims, dots): faces never fade (R4). */
+@keyframes gl-fade { from { opacity: 0; } }
+@keyframes gl-draw { from { stroke-dashoffset: 1; } }
+@keyframes gl-grow-x { from { scale: 0 1; } }
+@keyframes gl-grow-y { from { scale: 1 0; } }
+@keyframes gl-caret { 50% { opacity: 0; } }
+@keyframes gl-ring { from { scale: 0; opacity: 0.4; } to { scale: 1; opacity: 0; } }
+@keyframes gl-materialise {
+  from {
+    --gl-frost: 0px;
+    --gl-edge-a: 0%;
+    --gl-rim-a: 0%;
+    --gl-low-a: 0%;
+    --gl-pool-a: 0%;
+    scale: 0.965;
+    translate: 0 18px;
+  }
+}
+
+/* ── 4. Enter and exit for Base UI popups: Materialise / Melt (SPEC §8.4) ── */
+/* Put next to a face utility: `glass-float glass-enter`. */
+@utility glass-enter {
+  transform-origin: var(--transform-origin, center);
+  transition-property: --gl-frost, --gl-edge-a, --gl-rim-a, --gl-low-a, --gl-pool-a, scale, translate;
+  transition-duration: var(--dur-overlay);
+  transition-timing-function: var(--ease-spring);
+  &[data-starting-style],
+  &[data-ending-style] {
+    --gl-frost: 0px;
+    --gl-edge-a: 0%;
+    --gl-rim-a: 0%;
+    --gl-low-a: 0%;
+    --gl-pool-a: 0%;
+    scale: 0.985;
+  }
+  &[data-starting-style][data-side='bottom'] { translate: 0 -4px; }
+  &[data-starting-style][data-side='top'] { translate: 0 4px; }
+  &[data-starting-style][data-side='left'],
+  &[data-starting-style][data-side='inline-start'] { translate: 4px 0; }
+  &[data-starting-style][data-side='right'],
+  &[data-starting-style][data-side='inline-end'] { translate: -4px 0; }
+  &[data-starting-style]:not([data-side]) { translate: 0 8px; }
+  &[data-ending-style] {
+    scale: 0.98;
+    transition-duration: var(--dur-melt);
+    transition-timing-function: var(--ease-melt);
+  }
+}
+
+/* Modal backdrops (a leaf, so it may fade): the page frosts as the modal opens. */
+@utility glass-scrim-enter {
+  transition-property: opacity, -webkit-backdrop-filter, backdrop-filter;
+  transition-duration: var(--dur-overlay);
+  transition-timing-function: var(--ease);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    -webkit-backdrop-filter: blur(0) saturate(100%);
+    backdrop-filter: blur(0) saturate(100%);
+  }
+  &[data-ending-style] { transition-duration: var(--dur-melt); }
+}
+
+/* Side panels (Sheet, Drawer): slide on the drawer spring while the light rises. */
+@utility glass-slide {
+  transition-property: --gl-frost, --gl-edge-a, --gl-rim-a, --gl-low-a, --gl-pool-a, translate;
+  transition-duration: calc(var(--dur-overlay) * 1.4);
+  transition-timing-function: var(--ease-drawer);
+  &[data-starting-style],
+  &[data-ending-style] {
+    --gl-edge-a: 0%;
+    --gl-rim-a: 0%;
+    --gl-low-a: 0%;
+    --gl-pool-a: 0%;
+  }
+  &[data-side='right']:is([data-starting-style], [data-ending-style]),
+  &:not([data-side]):is([data-starting-style], [data-ending-style]) { translate: 100% 0; }
+  &[data-side='left']:is([data-starting-style], [data-ending-style]) { translate: -100% 0; }
+  &[data-side='top']:is([data-starting-style], [data-ending-style]) { translate: 0 -100%; }
+  &[data-side='bottom']:is([data-starting-style], [data-ending-style]) { translate: 0 100%; }
+  &[data-ending-style] {
+    transition-duration: var(--dur-overlay);
+    transition-timing-function: var(--ease);
+  }
+}
+
+/* Tooltips and hover cards: a solid face rises 6px toward its trigger. */
+@utility glass-tip-enter {
+  transform-origin: var(--transform-origin, center);
+  transition-property: translate, opacity;
+  transition-duration: var(--dur-colour);
+  transition-timing-function: var(--ease);
+  &[data-starting-style],
+  &[data-ending-style] { opacity: 0; } /* solid layer, no frost to cut off */
+  &[data-starting-style][data-side='top'] { translate: 0 6px; }
+  &[data-starting-style][data-side='bottom'] { translate: 0 -6px; }
+  &[data-starting-style][data-side='left'] { translate: 6px 0; }
+  &[data-starting-style][data-side='right'] { translate: -6px 0; }
+}
+
+/* Toasts: drop from the top (or rise from the bottom), melt out. */
+@utility glass-toast-enter {
+  transition-property: translate, scale, --gl-edge-a, --gl-rim-a, --gl-low-a, opacity;
+  transition-duration: var(--dur-overlay);
+  transition-timing-function: var(--ease-spring);
+  &[data-starting-style] { translate: 0 -40px; }
+  &[data-ending-style] {
+    scale: 0.96;
+    opacity: 0; /* toasts are solid layers (glass-layer-2), not frosted faces */
+    transition-duration: var(--dur-melt);
+    transition-timing-function: var(--ease-melt);
+  }
+}
+
+/* Height for Collapsible / Accordion panels (Base UI sets the height variable).
+   It clips only while it moves (L-W03-4): once open and settled, overflow turns
+   visible so the shadows and groove rings of cards flush with its edges are not
+   cut. The switch to visible waits out the height transition (a discrete
+   overflow transition); closing clips at once. */
+@utility glass-collapse {
+  overflow: hidden;
+  height: var(--collapsible-panel-height, var(--accordion-panel-height, auto));
+  transition:
+    height var(--dur-overlay) var(--ease),
+    overflow 0s allow-discrete;
+  &[data-starting-style],
+  &[data-ending-style] { height: 0; }
+  &[data-open]:not([data-starting-style], [data-ending-style]) {
+    overflow: visible;
+    transition:
+      height var(--dur-overlay) var(--ease),
+      overflow 0s var(--dur-overlay) allow-discrete;
+  }
+}
+
+/* ── 5. Arrivals ─────────────────────────────────────────────────────────── */
+/* Blocks rise in reading order; set --i on each (the Stagger component does). */
+@utility glass-arrive {
+  animation: gl-rise var(--dur-page) var(--ease-enter) backwards;
+  animation-delay: min(calc(var(--i, 0) * var(--stagger)), var(--stagger-cap));
+}
+/* A face arriving with emphasis (the hero): frost, scale and light come up. */
+@utility glass-materialise {
+  animation: gl-materialise var(--dur-arrive) var(--ease-spring) backwards;
+  animation-delay: min(calc(var(--i, 0) * var(--stagger)), var(--stagger-cap));
+}
+/* Chips and small controls popping into a row. */
+@utility glass-pop {
+  animation: gl-pop var(--dur-overlay) var(--ease-spring) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger-tight));
+}
+
+/* ── 6. State motion ─────────────────────────────────────────────────────── */
+/* Light and shadow changes on controls. */
+@utility glass-transition {
+  transition-property: box-shadow, background-color, color, --gl-rim-a, --gl-low-a, --gl-pool-a, scale, translate;
+  transition-duration: var(--dur-colour);
+  transition-timing-function: var(--ease);
+}
+/* Press: a small give on :active. */
+@utility glass-press {
+  &:active:not(:disabled, [data-disabled]) { scale: 0.98; }
+}
+/* A one-shot or looping light band across a face (::after). The band rests off
+   the face (before, between and after sweeps) and isn't drawn at all when
+   motion is reduced: a frozen band would read as a stuck highlight. */
+@utility glass-sweep {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(var(--g-accent-rgb), 0.16), var(--gl-sweep-light), transparent);
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    background-position: -70% 0;
+    animation: gl-sweep var(--loop-sweep) ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion='full']) &::after {
+      content: none;
+    }
+  }
+  :root[data-motion='reduced'] &::after {
+    content: none;
+  }
+}
+@utility glass-sweep-once {
+  &::after { animation-iteration-count: 1; }
+}
+/* Sweep text: a light passes through a running label (Thinking, the running step). Text is a leaf. */
+@utility glass-sweep-text {
+  color: transparent;
+  background: linear-gradient(90deg, var(--g-muted) 0%, var(--g-muted) 35%, var(--g-ink) 50%, var(--g-muted) 65%, var(--g-muted) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: gl-sweep-text var(--loop-sweep) linear infinite;
+}
+/* Breathe: brightness on a leaf (dots, fills). Never on a face. The infinite
+   form is only for a process that is running right now (a loading skeleton, a
+   running step); anything at rest uses glass-breathe-3. */
+@utility glass-breathe {
+  animation: gl-breathe var(--loop-breathe) ease-in-out infinite;
+}
+/* The orb's breath (L-W06-1): its light, three times then rest, or for as long
+   as the process it shows is running. */
+@utility glass-orb-breathe-3 {
+  animation: gl-orb-breathe var(--loop-breathe) ease-in-out 3;
+}
+@utility glass-orb-breathe {
+  animation: gl-orb-breathe var(--loop-breathe) ease-in-out infinite;
+}
+/* Three breaths, then rest (L-W03-2): an unread dot, a live badge. Re-key the
+   element (or change its state) to breathe again. */
+@utility glass-breathe-3 {
+  animation: gl-breathe var(--loop-breathe) ease-in-out 3;
+}
+/* Nothing loops for ever inside chrome or a float: the frosted bar around it
+   would redraw on every frame. */
+:is([data-glass='chrome'], [data-glass='float']) :is(.glass-breathe, .glass-orbit) {
+  animation-iteration-count: 3;
+}
+:is([data-glass='chrome'], [data-glass='float']) .glass-sweep::after {
+  animation-iteration-count: 1;
+}
+@utility glass-orbit {
+  animation: gl-orbit var(--loop-orbit) linear infinite;
+}
+@utility glass-caret {
+  animation: gl-caret var(--caret-blink) steps(1) infinite;
+}
+/* SVG strokes that draw in: set pathLength="1" and stroke-dasharray="1". */
+@utility glass-draw {
+  stroke-dasharray: 1;
+  animation: gl-draw var(--dur-draw) var(--ease-enter) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger-tight));
+}
+@utility glass-grow-x {
+  transform-origin: left center;
+  animation: gl-grow-x var(--dur-draw) var(--ease-spring) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger-tight));
+}
+@utility glass-grow-y {
+  transform-origin: center bottom;
+  animation: gl-grow-y var(--dur-draw) var(--ease-spring) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger-tight));
+}
+
+/* Ground Shift: switching ground or accent relights every face (SPEC §8.5).
+   Only when motion resolves to full: these !important rules are more specific
+   than the reduced-motion block below, so they must not match at all (R15).
+   AppearanceProvider sets both attributes, and data-motion already folds in the OS. */
+:root[data-ground-shift][data-motion='full'] body,
+:root[data-ground-shift][data-motion='full'] body * {
+  transition-property: background-color, color, border-color, box-shadow, fill, stroke !important;
+  transition-duration: var(--dur-ground) !important;
+  transition-timing-function: var(--ease) !important;
+}
+
+/* ── 7. Reduced motion: nothing moves, breathes or sweeps (R15) ───────────
+   data-motion on <html> decides when it is set (AppearanceProvider resolves
+   "auto" from the OS, and a user's explicit "Full" wins over it, §4.3); the
+   OS query only applies where no provider has said full. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) *,
+  :root:not([data-motion='full']) *::before,
+  :root:not([data-motion='full']) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Sweep text has no resting frame: when motion is reduced it is plain muted text. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .glass-sweep-text { color: var(--g-muted); background: none; animation: none; }
+}
+:root[data-motion='reduced'] .glass-sweep-text { color: var(--g-muted); background: none; animation: none; }

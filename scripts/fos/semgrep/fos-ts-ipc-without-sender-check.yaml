@@ -1,0 +1,36 @@
+rules:
+  - id: fos-ts-ipc-without-sender-check
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      An IPC handler registered on ipcMain directly. It runs for any frame
+      that can send, with no check that the message came from the FounderOS
+      window's main frame on the web app's origin. Register it through
+      createTrustedIpc (main/ipc/sender.ts) and list the channel in
+      ipc/registry.ts (W01-SEC-05e, research 06 F-09, SEC-15c).
+    metadata:
+      spec: W01-SEC-15c
+    patterns:
+      - pattern-either:
+          - pattern: ipcMain.$ON(...)
+          - pattern: $ELECTRON.ipcMain.$ON(...)
+      - metavariable-regex:
+          metavariable: $ON
+          regex: ^(handle|handleOnce|on|once|addListener|prependListener|prependOnceListener)$
+  - id: fos-ts-unchecked-ipc-module-wired
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      This wires one of upstream's IPC modules (raw SQL, terminals with any
+      binary and env, agent runners, screen capture) whose handlers had no
+      sender check. W01-SEC-05a took them out of the app and W01-SEC-15c
+      deleted them; bringing one back brings back its unchecked handlers.
+      Port what is needed onto createTrustedIpc instead.
+    metadata:
+      spec: W01-SEC-15c
+    pattern-either:
+      - pattern: setupDatabaseHandlers(...)
+      - pattern: setupTerminalHandlers(...)
+      - pattern: setupAgentHandlers(...)
+      - pattern: initializeMeetingRecorder(...)
+      - pattern: new MeetingRecorder(...)
