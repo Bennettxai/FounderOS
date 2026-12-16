@@ -1,5 +1,25 @@
 import type { ScreenPlacement } from '../engine';
-import type { Rect } from '../types';
+import type { CanvasWindow, Rect, Size } from '../types';
+
+export const isTerminal = (win: CanvasWindow) => win.kind === 'terminal_local' || win.kind === 'terminal_cloud';
+
+/** Reflow panes at full text size. Scale only when a cell is smaller than its frame's minimum. */
+export function stackPlacements(wins: readonly { id: string; min: Size }[], area: Rect): Map<string, ScreenPlacement> {
+  const n = wins.length;
+  if (!n || area.w <= 0 || area.h <= 0) return new Map();
+  const cols = Math.min(n, Math.max(area.w >= 520 ? 2 : 1, Math.ceil(Math.sqrt(n * area.w / (1.6 * area.h)))));
+  const rows = Math.ceil(n / cols);
+  const gap = Math.min(12, area.w / (2 * cols), area.h / (2 * rows));
+  const h = (area.h + gap) / rows - gap;
+  return new Map(wins.map(({ id, min }, i) => {
+    const row = Math.floor(i / cols);
+    const w = (area.w + gap) / Math.min(cols, n - row * cols) - gap;
+    const x = area.x + (i % cols) * (w + gap);
+    const y = area.y + row * (h + gap);
+    const scale = Math.min(1, w / min.w, h / min.h);
+    return [id, { x, y, scale, size: { w: w / scale, h: h / scale } }];
+  }));
+}
 
 /**
  * The Grid view's layout (C §3.11, C-60): every window on the plane in an

@@ -35,3 +35,20 @@ test('no share control before M', async ({ page }) => {
   await expect(page.locator('[data-share-slot]')).toBeEmpty();
   await expect(page.getByRole('button', { name: /share/i })).toHaveCount(0);
 });
+
+test('the sessions toggle stays in reach on a tablet with the sidebar open', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 860 });
+  await page.goto('/work');
+  await waitForScreen(page);
+  const sessions = page.getByRole('button', { name: 'Sessions and computers', exact: true });
+  await expect(sessions).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(800);
+  await expect(sessions).toBeInViewport({ ratio: 1 });
+  const stage = page.locator('[data-work-stage]');
+  const before = await stage.boundingBox();
+  await sessions.click();
+  await expect(page.locator('#work-sessions')).toBeVisible();
+  expect((await stage.boundingBox())!.width).toBe(before!.width);
+  await sessions.click();
+  await expect(page.locator('#work-sessions')).toHaveCount(0);
+});

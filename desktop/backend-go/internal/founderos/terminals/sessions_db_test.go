@@ -270,6 +270,38 @@ func TestMirrorWorkspaceVisibility(t *testing.T) {
 	want(t, e.do(e.as(e.member), http.MethodPatch, api+"/sessions/"+sid, map[string]any{"title": "mine now"}), http.StatusForbidden)
 }
 
+// T-37, T-40: workspace visibility grants a mirror, never another person's interactive session.
+func TestSharedCloudSessionExecCreatorOnly(t *testing.T) {
+	e := newEnv(t)
+	sid := e.cloudSession(e.manager)
+	want(t, e.do(e.as(e.manager), http.MethodPatch, api+"/sessions/"+sid, map[string]any{"visibility": "workspace"}), http.StatusOK)
+	srv := httptest.NewServer(e.engine)
+	defer srv.Close()
+	stream := "ws" + strings.TrimPrefix(srv.URL, "http") + "/api/v1/fos/compute/computers/" + e.cloud.String() + "/exec/stream?session=" + sid
+	for _, tc := range []struct {
+		user fostest.User
+		want int
+	}{
+		{e.manager, http.StatusSwitchingProtocols},
+		{e.owner, http.StatusNotFound},
+		{e.member, http.StatusForbidden},
+	} {
+		h := http.Header{}
+		h.Set("Cookie", tc.user.Cookie().String())
+		h.Set(platform.WorkspaceHeader, e.ws.String())
+		ws, res, err := websocket.DefaultDialer.Dial(stream, h)
+		if ws != nil {
+			_ = ws.Close()
+		}
+		if res == nil || (tc.want == http.StatusSwitchingProtocols && err != nil) {
+			t.Fatal(err)
+		}
+		if res.StatusCode != tc.want {
+			t.Errorf("shared session exec returned %d, want %d", res.StatusCode, tc.want)
+		}
+	}
+}
+
 // T-36's event and K7: a status change publishes terminal.status with the
 // session id on the workspace stream, and only a change does.
 func TestStatusEventOnChange(t *testing.T) {

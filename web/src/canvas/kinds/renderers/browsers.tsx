@@ -1,11 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useModuleStates } from '@/lib/modules';
+import { computerQuery } from '@/modules/compute/api';
+import { KIND_LABEL } from '@/modules/compute/format';
 import { useViewer } from '@/modules/compute/hooks';
 import { canvasJSON } from '@/modules/work/http';
 import type { KindRenderer, LiveProps, SnapshotProps } from '../contract';
-import { CaptureOrCard, NotConfigured, WindowState, useConnectionUsable } from './shared';
+import { CaptureOrCard, NotConfigured, UnlinkedCloudWindow, WindowState, useConnectionUsable } from './shared';
 
 /**
  * The browser tiers (C §3.10, R-C2): browser_embed (an iframe, anywhere,
@@ -127,16 +131,34 @@ function MiosaGate({ title, children }: { title: string; children: () => ReactNo
 
 /** computer: M06's desktop view, its owner token re-minted before it runs out (useViewer). */
 function ComputerLive({ win, level }: LiveProps) {
+  const id = win.ref?.id ?? '';
+  const modules = useModuleStates();
+  const enabled = modules.isSuccess && modules.data?.compute !== false;
+  const q = useQuery({ ...computerQuery(id), enabled: !!id && enabled });
+  if (!id) return <UnlinkedCloudWindow title="Computer" />;
+  if (!modules.isPending && !enabled) return <WindowState title="Computer" line="Compute is unavailable in this workspace." state="unavailable" />;
+  if (q.isError) return <WindowState title="Computer" line="Could not load this computer." state="error" />;
+  const c = q.data;
+  if (!c || !enabled) return <WindowState title="Computer" line="Loading" state="loading" />;
+  // Sandboxes and registered Macs have no viewer. Display their workspace record instead.
+  if (c.kind !== 'miosa_computer' || c.status !== 'running') {
+    const r = c.resources;
+    const hardware = r ? ` · ${r.cpu_count} vCPU · ${r.memory_mb / 1024} GB RAM` : '';
+    return (
+      <WindowState title={c.name} line={`${KIND_LABEL[c.kind]} · ${c.status_text}${hardware}`} state="details">
+        <Link className="cv-link" to="/compute/$computerId" params={{ computerId: id }}>Open in Compute</Link>
+      </WindowState>
+    );
+  }
   return (
     <MiosaGate title="Computer">
-      {() => <ComputerViewer id={win.ref?.id ?? ''} title={win.title || 'Computer'} paused={level === 'warm'} />}
+      {() => <ComputerViewer id={id} title={win.title || 'Computer'} paused={level === 'warm'} />}
     </MiosaGate>
   );
 }
 
 function ComputerViewer({ id, title, paused }: { id: string; title: string; paused: boolean }) {
   const v = useViewer(id, !!id && !paused);
-  if (!id) return <WindowState title={title} line="No computer is linked to this window." state="empty" />;
   if (paused) return <WindowState title={title} line="Paused while zoomed out" state="warm" />;
   if (v.state === 'error')
     return (
@@ -167,9 +189,9 @@ function CloudBrowserLive({ win }: LiveProps) {
 
 function cloudSnapshot(title: string) {
   return function Snapshot({ win, snapshot, level, reload }: SnapshotProps) {
-    return <CaptureOrCard snapshot={snapshot} level={level} reload={reload} title={win.title || title} line="Cloud" />;
+    return <CaptureOrCard snapshot={snapshot} level={level} reload={reload} title={win.title || title} line={win.kind === 'computer' ? 'Computer' : 'Cloud'} />;
   };
 }
 
 export const browserCloudRenderer: KindRenderer = { kind: 'browser_cloud', Live: CloudBrowserLive, Snapshot: cloudSnapshot('Cloud browser'), badge: () => ({ label: 'Cloud', tone: 'neutral' }) };
-export const computerRenderer: KindRenderer = { kind: 'computer', Live: ComputerLive, Snapshot: cloudSnapshot('Computer'), aspect: () => 16 / 9, badge: () => ({ label: 'Cloud', tone: 'neutral' }) };
+export const computerRenderer: KindRenderer = { kind: 'computer', Live: ComputerLive, Snapshot: cloudSnapshot('Computer'), aspect: () => 16 / 9 };

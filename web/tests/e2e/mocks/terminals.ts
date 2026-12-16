@@ -363,6 +363,7 @@ function installTermBridge(apiUrl: string) {
 
 type GoRow = {
   id: string;
+  created_by: string;
   transport: 'local' | 'cloud';
   daemon_session_id: string | null;
   computer_id: string | null;
@@ -393,6 +394,7 @@ export async function terminalsMock(page: Page, o: TerminalsMockOptions = {}) {
   let seq = 0;
   const newRow = (b: Record<string, unknown>): GoRow => {
     const r: GoRow = {
+      created_by: 'user-e2e',
       id: `00000000-0000-4000-a000-${String(++seq).padStart(12, '0')}`,
       transport: b.transport === 'cloud' ? 'cloud' : 'local',
       daemon_session_id: typeof b.daemon_session_id === 'string' ? b.daemon_session_id : null,

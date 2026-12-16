@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { setWorkspaceId } from '@/api/workspace';
 import { LoginBlock } from '@/components/login';
 import { BrandMark } from '@/app/shell/brand-mark';
 import { Badge } from '@/components/ui/badge';
@@ -84,7 +83,8 @@ export function JoinPage() {
   const navigate = useNavigate();
   const session = useSession();
   const [token] = React.useState(readInviteToken);
-  const peek = useQuery({ queryKey: ['invite', 'peek', token], queryFn: () => peekInvite(token ?? ''), enabled: !!token, retry: false, staleTime: Infinity });
+  const peekKey = ['invite', 'peek', token] as const;
+  const peek = useQuery({ queryKey: peekKey, queryFn: () => peekInvite(token ?? ''), enabled: !!token, retry: false, staleTime: Infinity });
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [dead, setDead] = React.useState(false);
@@ -96,8 +96,9 @@ export function JoinPage() {
     try {
       const out = await redeemInvite(token);
       forgetInviteToken();
-      await qc.invalidateQueries({ queryKey: WORKSPACES_KEY });
-      setWorkspaceId(out.workspace_id);
+      // The switch refetches active queries. Drop the spent token and stale membership list first.
+      qc.removeQueries({ queryKey: peekKey });
+      qc.removeQueries({ queryKey: WORKSPACES_KEY });
       await switchWorkspace(qc, out.workspace_id);
       await navigate({ to: '/' });
     } catch (err) {

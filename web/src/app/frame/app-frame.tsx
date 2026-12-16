@@ -11,6 +11,7 @@ import { toast } from '@/components/ui/toast';
 import { useSidebar } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAppearanceSync } from '@/lib/appearance-sync';
+import { LocalLook, useWorkspaceLook } from '@/lib/workspace-look';
 import { useChatDock } from '@/lib/chat-dock';
 import { isModKey, isTypingTarget, useWindowKeydown } from '@/lib/keyboard';
 import { inElectron } from '@/lib/launch';
@@ -70,10 +71,23 @@ function SignedInFrame({ session, children }: { session: Session; children: Reac
   const router = useRouter();
   const location = useLocation();
   const ws = useCurrentWorkspace();
+  const workspaceId = ws.workspace?.id;
+  const previousWorkspace = React.useRef(workspaceId);
+  React.useEffect(() => {
+    if (!workspaceId) return;
+    const previous = previousWorkspace.current;
+    previousWorkspace.current = workspaceId;
+    // An explicit space belongs to the previous workspace. Work resolves the new workspace's last space.
+    if (previous && previous !== workspaceId && location.pathname.startsWith('/work/')) {
+      void router.navigate({ to: '/work', replace: true });
+    }
+  }, [workspaceId, location.pathname, router]);
   const modules = useModuleStates();
   const pins = useAppPins();
   const [appsOpen, setAppsOpen] = React.useState(false);
-  const rail = React.useMemo(() => railNav(modules.data, pins), [modules.data, pins]);
+  const appearance = useWorkspaceLook(session.user.id, ws.workspace?.id);
+  const rail = React.useMemo(() => railNav(modules.data, pins, appearance.look.hidden), [modules.data, pins, appearance.look.hidden]);
+  const page = <LocalLook.Provider value={appearance}>{children}</LocalLook.Provider>;
   const launch = useLaunch();
   const active = activeNavItem(location.pathname);
   const moduleOff = active ? !isModuleOn(modules.data, active) : false;
@@ -138,7 +152,7 @@ function SignedInFrame({ session, children }: { session: Session; children: Reac
     return (
       <>
         <PhoneFrame session={session} ws={ws} moduleOff={moduleOff} notFound={<NotFound />}>
-          {children}
+          {page}
         </PhoneFrame>
         {ws.workspace ? <WorkspaceEvents key={ws.workspace.id} /> : null}
         {/* The agent sheet opens over any page from ?agent= (M05 §3.5); on a phone there is no dock to carry it. */}
@@ -179,7 +193,7 @@ function SignedInFrame({ session, children }: { session: Session; children: Reac
       >
         <RailVars hidden={onWork && workMode === 'simple'} />
         <FrameContent ws={ws} moduleOff={moduleOff} dock={!onWork}>
-          {children}
+          {page}
         </FrameContent>
         {ws.workspace ? <AppsDrawer key={`apps-${ws.workspace.id}`} open={appsOpen} onOpenChange={setAppsOpen} /> : null}
       </AppShell>

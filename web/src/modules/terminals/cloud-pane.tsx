@@ -110,7 +110,11 @@ export function CloudPane({ sessionId, computerId, title = 'Cloud terminal', ini
       );
       sess.current = s;
     };
-    connect();
+    // StrictMode replays mount effects. Start only once the mount survives
+    // cleanup, so its first stream cannot tear down a shell without tmux.
+    queueMicrotask(() => {
+      if (live) connect();
+    });
     return () => {
       live = false;
       if (timer) clearTimeout(timer);

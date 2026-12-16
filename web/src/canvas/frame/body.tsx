@@ -20,9 +20,10 @@ type Props = {
   snapshot: SnapshotData | null;
   active: boolean;
   renderer: KindRenderer<object> | undefined;
+  setKeepAlive?: (connected: boolean) => void;
 };
 
-export const FrameBody = memo(function FrameBody({ engine, win, level, snapshot, active, renderer }: Props) {
+export const FrameBody = memo(function FrameBody({ engine, win, level, snapshot, active, renderer, setKeepAlive }: Props) {
   const kind = engine.kind(win.kind);
   const provideSnapshot = useCallback((fn: CaptureFn) => engine.provideSnapshot(win.id, fn), [engine, win.id]);
   const reload = useCallback(() => engine.reload(win.id), [engine, win.id]);
@@ -33,7 +34,7 @@ export const FrameBody = memo(function FrameBody({ engine, win, level, snapshot,
     const { Live } = renderer;
     return (
       <Boundary key={`${win.id}:live`} title={kind?.label ?? 'Window'}>
-        <Live win={win} level={level} active={active} provideSnapshot={provideSnapshot} />
+        <Live win={win} level={level} active={active} provideSnapshot={provideSnapshot} setKeepAlive={setKeepAlive} />
       </Boundary>
     );
   }

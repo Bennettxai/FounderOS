@@ -29,9 +29,11 @@ type RailNav = {
  * Until the library's icon-rail mode (L-C-3) it is the kit sidebar, which
  * collapses to icons.
  */
-export function railNav(states: Parameters<typeof isModuleOn>[0], pins: Pick<AppPins, 'pins'>): RailNav {
+export function railNav(states: Parameters<typeof isModuleOn>[0], pins: Pick<AppPins, 'pins'>, hidden: readonly string[] = []): RailNav {
   // T's /terminals is in since P2, so every item is a link but Apps (C-64's "disabled before T" is over).
-  const items: ShellNavItem[] = RAIL.filter((i) => i.id !== 'settings' && (!i.module || isModuleOn(states, navItem(i.module)))).map((i) => ({ id: i.id, label: i.label, icon: i.icon, href: i.href }));
+  const items: ShellNavItem[] = RAIL.filter((i) => i.id !== 'settings' && (!i.module || isModuleOn(states, navItem(i.module))))
+    .filter((i) => i.id === 'work' || i.id === 'apps' || !hidden.includes(i.id))
+    .map((i) => ({ id: i.id, label: i.label, icon: i.icon, href: i.href }));
   const settings = RAIL.find((i) => i.id === 'settings')!;
   const footer: ShellNavItem[] = [{ id: settings.id, label: settings.label, icon: settings.icon, href: settings.href }];
   const pinned: ShellNavItem[] = pins.pins.map((p) => ({ id: `${PIN}${p.id}`, label: p.name, icon: iconFor(p.icon), href: p.href ?? undefined }));

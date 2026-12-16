@@ -1,0 +1,91 @@
+/* One stationary image under the entire workspace. Keep the reading area
+   quiet, opening up the sky behind the controls on the Work canvas. */
+@media not (prefers-reduced-transparency: reduce) {
+  :root[data-wallpaper='on'][data-transparency='full'] {
+    --workspace-glass: color-mix(in srgb, var(--gl-layer) 89%, var(--workspace-tint));
+    --workspace-surface: color-mix(in srgb, var(--workspace-glass) 85%, transparent);
+    --workspace-sky: 24%;
+  }
+
+  :root[data-wallpaper='on'][data-transparency='full']:has([data-work-stage]) {
+    --workspace-sky: 100%;
+  }
+
+  :root[data-wallpaper='on'][data-transparency='full'] [data-slot='ground']::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--workspace-image) center / cover no-repeat;
+    filter: brightness(var(--workspace-light));
+    opacity: calc(2 * var(--workspace-show));
+    mask-image:
+      radial-gradient(
+        ellipse 90% 75% at 90% 0%,
+        color-mix(in srgb, var(--g-bg) var(--workspace-sky), transparent) 8%,
+        color-mix(in srgb, var(--g-bg) 20%, transparent) 84%
+      ),
+      linear-gradient(to right, color-mix(in srgb, var(--g-bg) 24%, transparent), transparent 25%);
+  }
+
+  :root[data-wallpaper='on'][data-transparency='full'] [data-slot='sidebar-inner'] {
+    background: linear-gradient(var(--workspace-surface), transparent 66%, var(--workspace-surface));
+  }
+
+  :root[data-wallpaper='on'][data-transparency='full'] [data-slot='app-topbar'] {
+    --gl-frost: 5px;
+    background-color: color-mix(in srgb, var(--workspace-glass) 64%, transparent);
+  }
+
+  :root[data-wallpaper='on'][data-transparency='full']
+    :is(
+      [data-canvas-zoom-pill],
+      [data-work-topbar] > [data-views],
+      [data-work-topbar] > [data-mode],
+      [data-work-topbar] button,
+      [data-slot='sidebar-menu-button']:not([data-active])
+    ) {
+    background-color: var(--workspace-surface);
+    color: var(--g-ink);
+  }
+
+  :root[data-wallpaper='on'][data-transparency='full'] [data-canvas-zoom-pill] {
+    border-radius: var(--g-r-pill);
+    box-shadow: var(--g-shadow-sm);
+  }
+
+  :root[data-wallpaper='on'][data-transparency='full'] :is([data-chat-view], [data-layout='stack'] .cv-win, [data-conductor-bar][data-expanded='true']) {
+    background-color: var(--gl-layer);
+  }
+}
+
+[data-conductor-frame] [data-conductor-bar] {
+  border-radius: var(--g-r-card);
+  background-color: var(--workspace-surface, color-mix(in srgb, var(--gl-layer) 94%, transparent));
+  box-shadow:
+    inset 0 0 0 1px var(--g-ring),
+    var(--g-shadow);
+}
+
+[data-conductor-frame] [data-conductor-bar]:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--g-focus),
+    var(--g-shadow);
+}
+
+@keyframes conductor-light {
+  from {
+    background-position: 120% center;
+  }
+  to {
+    background-position: -20% center;
+  }
+}
+
+@media not (prefers-reduced-motion: reduce) {
+  :root[data-motion='full'] [data-conductor-bar][data-expanded='false'] [data-slot='ask'] {
+    border-radius: var(--g-r-nested);
+    background-image: linear-gradient(110deg, transparent 39%, var(--gl-glow) 50%, transparent 61%);
+    background-size: 320% 100%;
+    animation: conductor-light 10s ease-in-out infinite alternate;
+  }
+}

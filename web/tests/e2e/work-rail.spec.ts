@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test, waitForScreen } from './fixtures';
 import type { MockApiOptions } from './mock-api';
 import { terminalsMock } from './mocks/terminals';
+import { instrumentRoutes } from './mocks/instrument';
 import { withW13 } from './mocks/w13';
 
 /**
@@ -14,6 +15,8 @@ import { withW13 } from './mocks/w13';
  */
 
 const rail = (page: Page) => page.getByRole('navigation', { name: 'FounderOS navigation' });
+// Keyboard and dock checks navigate into Brain, which loads the member's preferences.
+test.beforeEach(async ({ page }) => { await instrumentRoutes(page); });
 const item = (page: Page, name: string) => rail(page).locator('[data-slot="sidebar-menu-button"]', { hasText: new RegExp(`^${name}$`) });
 
 test('apps opens the drawer', async ({ page }) => {

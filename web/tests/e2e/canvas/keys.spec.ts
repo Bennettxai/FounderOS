@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures';
 import { withAgents } from '../mocks/agents';
 import { withCanvas } from '../mocks/canvas';
+import { instrumentRoutes } from '../mocks/instrument';
 import { engineWindow, frames, openWork, probes, win } from './canvas-helpers';
 
 /**
@@ -166,6 +167,7 @@ test('/, Cmd K and ?: the conductor composer, search or ask, the shortcut sheet'
 });
 
 test('Alt 1 to Alt 6 in a browser tab: the rail items', async ({ page }) => {
+  await instrumentRoutes(page);
   await page.locator('[data-canvas-stage]').focus();
   // Alt 3 is Brain (Work, Terminals, Brain, Agents, Apps, Settings).
   await page.keyboard.press('Alt+Digit3');

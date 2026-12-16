@@ -27,6 +27,14 @@ export function NotConfigured({ title, slug, line }: { title: string; slug: stri
   );
 }
 
+/** Older saved cloud windows can be missing a resource reference. Offer setup before picking a resource. */
+export function UnlinkedCloudWindow({ title }: { title: string }) {
+  const usable = useConnectionUsable('miosa');
+  if (usable === null) return <WindowState title={title} line="Checking MIOSA" state="checking" />;
+  if (!usable) return <NotConfigured title={title} slug="miosa" />;
+  return <WindowState title={title} line="Drag a resource from Sessions to open it on the canvas." state="empty" />;
+}
+
 /** Whether a connection is usable, from the cached catalogue (null while loading). */
 export function useConnectionUsable(slug: string): boolean | null {
   const q = useQuery(connectionsQuery);

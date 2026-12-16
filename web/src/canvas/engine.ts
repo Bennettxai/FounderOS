@@ -24,6 +24,7 @@ import {
   type Ref,
   type Reject,
   type RemoteEvent,
+  type Size,
   SPACE_FULL_MESSAGE,
   type SpaceSettings,
   type WindowKind,
@@ -60,9 +61,14 @@ const propsBytes = (p: unknown): number => new TextEncoder().encode(JSON.stringi
  * (the Grid view, C §3.11): its top left in stage px and a uniform scale.
  * The camera is held at identity meanwhile, and no DOM node moves.
  */
-export type ScreenPlacement = { x: number; y: number; scale: number };
+export type ScreenPlacement = { x: number; y: number; scale: number; size?: Size };
 /** Each window's placement, or null to leave it out (minimized, closed). */
 export type ScreenLayout = (w: CanvasWindow) => ScreenPlacement | null;
+
+function placedRect(win: CanvasWindow, p: ScreenPlacement): Rect {
+  const { w, h } = p.size ?? win.rect;
+  return { x: p.x, y: p.y, w: w * p.scale, h: h * p.scale };
+}
 
 export type DragEvent = {
   phase: 'start' | 'move' | 'end' | 'cancel';
@@ -352,7 +358,7 @@ export class CanvasEngine {
   /** A window's rect on screen, in client px (A's flight director), in-flight during a drag. */
   getWindowScreenRect(id: string): Rect | null {
     const w = this.state.windows.get(id);
-    if (!w || w.deleted_at || w.state !== 'normal') return null;
+    if (!w || !onPlane(w) || (this.screenLayout && !this.screenLayout(w))) return null;
     const el = this.elements.get(id);
     if (el) {
       const b = el.getBoundingClientRect();
@@ -368,7 +374,7 @@ export class CanvasEngine {
   screenRectOf(w: CanvasWindow): Rect | null {
     if (!this.screenLayout) return this.camera.rectToScreen(w.rect);
     const p = this.screenLayout(w);
-    return p ? { x: p.x, y: p.y, w: w.rect.w * p.scale, h: w.rect.h * p.scale } : null;
+    return p ? placedRect(w, p) : null;
   }
 
   // ------------------------------------------------------------------ screen layout (views)
@@ -417,10 +423,12 @@ export class CanvasEngine {
     const w = this.state.windows.get(id);
     if (!el || !w) return;
     const p = this.screenLayout?.(w) ?? null;
+    el.hidden = !onPlane(w) || (!!this.screenLayout && !p);
     if (p) {
+      const size = p.size ?? w.rect;
       el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) scale(${p.scale})`;
-      el.style.width = `${w.rect.w}px`;
-      el.style.height = `${w.rect.h}px`;
+      el.style.width = `${size.w}px`;
+      el.style.height = `${size.h}px`;
       el.style.setProperty('--canvas-zoom', String(p.scale));
       return;
     }
@@ -716,6 +724,12 @@ export class CanvasEngine {
     const k = this.kindMap.get(spec.kind);
     if (!k) throw new CanvasError('invalid', `unknown window kind ${spec.kind}`);
     if (k.available === 'reserved') throw new CanvasError('invalid', `${k.label} isn't available yet`);
+    // The terminal bridge has one attachment per session, even when a window is docked.
+    const resource = spec.kind === 'terminal_local' || spec.kind === 'terminal_cloud' || spec.kind === 'computer';
+    if (spec.ref && resource) {
+      const existing = this.findWindow(spec.ref, (w) => w.kind === spec.kind);
+      if (existing && this.focusWindow(existing.id)) return this.getWindow(existing.id)!;
+    }
     if (this.isFull()) {
       this.announce(SPACE_FULL_MESSAGE);
       throw new CanvasError('conflict', SPACE_FULL_MESSAGE, 'space_full');
@@ -740,6 +754,7 @@ export class CanvasEngine {
     const r = await this.commit([{ k: 'win.create', window: win }], { label: 'Open window', announce: `${win.title || k.label} opened` });
     if (r.t === 'reject') throw new CanvasError(r.code, r.reason === 'space_full' ? SPACE_FULL_MESSAGE : r.message, r.reason);
     this.setFocus(win.id, { active: false });
+    if (resource && !at && !this.hasScreenLayout()) this.revealHook?.(win.id);
     return this.state.windows.get(win.id) ?? win;
   }
 
@@ -765,7 +780,7 @@ export class CanvasEngine {
     const w = this.state.windows.get(id);
     if (!w || w.deleted_at) return false;
     if (w.state !== 'normal') void this.commit([{ k: 'win.set', id, p: { state: 'normal' } }], { label: 'Restore window' });
-    this.setFocus(id, { front: true });
+    this.setFocus(id, { front: !this.hasScreenLayout() });
     this.revealHook?.(id);
     return true;
   }
@@ -923,7 +938,7 @@ export class CanvasEngine {
       screenOf: layout
         ? (w) => {
             const p = layout(w);
-            return p ? { rect: { x: p.x, y: p.y, w: w.rect.w * p.scale, h: w.rect.h * p.scale }, zoom: p.scale } : null;
+            return p ? { rect: placedRect(w, p), zoom: p.scale } : null;
           }
         : undefined,
     });

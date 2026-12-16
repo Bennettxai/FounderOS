@@ -48,12 +48,15 @@ export function useCurrentWorkspace(): CurrentWorkspace {
 
   const queryClient = useQueryClient();
   useEffect(() => {
-    if (list && picked !== getWorkspaceId()) {
-      setWorkspaceId(picked);
-      // W01-SEC-06b: owning or administering a new workspace can make two-step sign-in required.
-      void queryClient.invalidateQueries({ queryKey: MFA_KEY });
+    if (!list || picked === stored || stored !== getWorkspaceId()) return;
+    if (stored && picked) {
+      void switchWorkspace(queryClient, picked);
+      return;
     }
-  }, [list, picked, queryClient]);
+    setWorkspaceId(picked);
+    // W01-SEC-06b: owning or administering a new workspace can make two-step sign-in required.
+    void queryClient.invalidateQueries({ queryKey: MFA_KEY });
+  }, [list, picked, stored, queryClient]);
 
   return {
     workspace: list && picked === stored ? (list.find((w) => w.id === picked) ?? null) : null,

@@ -31,6 +31,8 @@ export type LiveProps<P extends object = Record<string, unknown>> = {
   active: boolean;
   /** Register the function the engine calls on demotion to keep an honest snapshot. Returns an unregister. */
   provideSnapshot: (fn: CaptureFn) => () => void;
+  /** A user-connected shell may need its DOM renderer to survive hiding or docking until disconnect. */
+  setKeepAlive?: (connected: boolean) => void;
 };
 
 export type SnapshotProps<P extends object = Record<string, unknown>> = {

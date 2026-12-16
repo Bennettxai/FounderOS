@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GraphNode, GraphPayload } from '../types';
-import { COMPACT_MAX_DRAWN, NO_DEPARTMENT, countTeam, focusOrder, layoutTeam } from './team';
+import { COMPACT_MAX_DRAWN, NO_DEPARTMENT, countTeam, focusOrder, layoutTeam, teamOrbit } from './team';
 
 /** M01-U06: the team layout is deterministic, symmetric, spaced, and collapses above 120. */
 
@@ -136,5 +136,60 @@ describe('layoutTeam', () => {
     expect(order[0]).toBe('core');
     expect(order).toHaveLength(1 + 4 + 12);
     expect(order.indexOf('department:a')).toBeLessThan(order.indexOf('department:b'));
+  });
+});
+
+describe('team orbit', () => {
+  it('lights paths only for running agents and their departments, including after an update', () => {
+    const team = payload([{ id: 'a', label: 'Sales', position: 1, agents: 2 }]);
+    const first = teamOrbit(team, SIZE);
+    expect(first.active).toEqual(new Set(['department:a', 'agent:a-0']));
+    team.nodes.find(n => n.id === 'agent:a-0')!.status = 'paused';
+    expect(teamOrbit(team, SIZE).active.size).toBe(0);
+  });
+
+  it('focuses a department around the core, and recovers if that department disappears', () => {
+    const focused = teamOrbit(four, SIZE, { department: 'department:b' });
+    expect(focused.nodes.map(n => n.id)).toEqual(['core', 'agent:b-0', 'agent:b-1', 'agent:b-2']);
+    expect(focused.nodes[0]?.label).toBe('Ops');
+    expect([...focused.labels.keys()].sort()).toEqual(['agent:b-0', 'agent:b-1', 'agent:b-2']);
+    expect(focused.edges.every(e => e.target === 'core')).toBe(true);
+    expect(teamOrbit(four, SIZE, { department: 'gone' }).nodes).toEqual(teamOrbit(four, SIZE).nodes);
+  });
+
+  it('keeps department and agent labels within the expanded map and clear of nodes and one another', () => {
+    const orbit = teamOrbit(four, { w: 840, h: 540 }, { expanded: true });
+    expect(orbit.labels.size).toBe(16);
+    const boxes = orbit.nodes.map(n => ({ x: n.x - n.r, y: n.y - n.r, w: 2 * n.r, h: 2 * n.r }));
+    for (const label of orbit.labels.values()) {
+      expect(label.x).toBeGreaterThanOrEqual(0);
+      expect(label.y).toBeGreaterThanOrEqual(0);
+      expect(label.x + label.w).toBeLessThanOrEqual(840);
+      expect(label.y + label.h).toBeLessThanOrEqual(540);
+      for (const box of boxes) {
+        expect(label.x >= box.x + box.w || label.x + label.w <= box.x || label.y >= box.y + box.h || label.y + label.h <= box.y).toBe(true);
+      }
+      boxes.push(label);
+    }
+  });
+
+  it('retains a large department behind a chip and lists every member when it cannot fit', () => {
+    const big = payload([{ id: 'a', label: 'Customer experience', position: 1, agents: 150 }]);
+    expect(teamOrbit(big, SIZE).nodes.some(n => n.kind === 'chip' && n.count === 150)).toBe(true);
+    const focused = teamOrbit(big, SIZE, { department: 'department:a' });
+    expect(focused.list).toBe(true);
+    expect(focused.nodes.filter(n => n.kind === 'agent')).toHaveLength(150);
+  });
+
+  it('keeps a busy team navigable as a department orbit instead of overlapping avatar targets', () => {
+    const busy = payload(Array.from({ length: 8 }, (_, i) => ({ id: `d${i}`, label: `Department ${i}`, position: i, agents: 12 })));
+    for (const size of [SIZE, { w: 760, h: 540 }]) {
+      const orbit = teamOrbit(busy, size, { expanded: size.w > 600 });
+      expect(orbit.list).toBe(false);
+      expect(orbit.nodes.filter(n => n.kind === 'department')).toHaveLength(8);
+      expect(orbit.labels.size).toBe(8);
+      expect(orbit.counts.running).toBe(8);
+      expect(orbit.active.has('department:d3')).toBe(true);
+    }
   });
 });

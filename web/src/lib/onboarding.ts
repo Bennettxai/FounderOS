@@ -5,7 +5,7 @@ import { getWorkspaceId, setWorkspaceId } from '@/api/workspace';
 import { apiError, reach } from './api-error';
 import type { Session } from './session';
 import { markWelcomeChecked, welcomeChecked } from './welcome-check';
-import { pickWorkspace, workspacesQuery } from './workspaces';
+import { pickWorkspace, switchWorkspace, workspacesQuery } from './workspaces';
 
 /**
  * The first-run redirect (M12 §3.9): the workspace owner goes to /welcome
@@ -43,12 +43,14 @@ export async function shouldShowWelcome(queryClient: QueryClient, session: Sessi
   } catch {
     return false;
   }
-  const id = pickWorkspace(workspaces, getWorkspaceId());
+  const stored = getWorkspaceId();
+  const id = pickWorkspace(workspaces, stored);
   const workspace = workspaces.find((w) => w.id === id);
   if (!id || !workspace) return false;
   markWelcomeChecked(sid);
   if (workspace.owner_id !== session.user.id) return false;
-  if (id !== getWorkspaceId()) setWorkspaceId(id);
+  if (!stored) setWorkspaceId(id);
+  else if (id !== stored) await switchWorkspace(queryClient, id);
   try {
     return isOnboardingUnfinished(await fetchOnboarding(id));
   } catch {

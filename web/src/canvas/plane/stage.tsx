@@ -1,11 +1,11 @@
 import { Profiler, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { setActiveEngine } from '../active';
 import { attachCamera } from '../camera/loop';
-import { reveal, usableStage } from '../commands';
+import { readingOrder, reveal, usableStage } from '../commands';
 import type { CanvasEngine } from '../engine';
 import { cancelGesture, gestureActive, type GuidePainter } from '../frame/gesture';
 import { Frame } from '../frame/frame';
-import { useWindowIds } from '../hooks';
+import { useUi, useWindowIds } from '../hooks';
 import { handleKey, type KeyIntents } from '../keys/keymap';
 import { ShortcutSheet } from '../keys/sheet';
 import { overlaysStore, registeredOverlays } from '../kinds/registry';
@@ -14,7 +14,7 @@ import { onPlane } from '../model';
 import { boxOf, marqueeHits, marqueeSelection } from '../select/marquee';
 import type { Point } from '../types';
 import { DockStrip } from './dock';
-import { gridPlacements } from './grid';
+import { gridPlacements, isTerminal, stackPlacements } from './grid';
 import { WindowsList } from './windows-list';
 import { GroupLayer } from './groups';
 import { makeGuidePainter, paintMarquee } from './guides';
@@ -43,6 +43,7 @@ export type StageProps = {
   intents?: KeyIntents;
   /** Focus view on a window (the frame's Focus button). */
   onFocusView?: (id: string) => void;
+  onExitFocus?: () => void;
   /** Accessible name of the stage region. */
   label?: string;
   zoomPill?: boolean;
@@ -50,15 +51,15 @@ export type StageProps = {
   /**
    * The Work page's view (C §3.11). `grid` lays every window on the plane
    * out in an even grid in screen space, by per-window transforms with the
-   * camera held at identity; no DOM node moves and nothing is an op. Other
-   * views leave the plane as it is (the page draws them).
+   * camera held at identity; no DOM node moves and nothing is an op.
+   * Focus uses a single pane. Stack is a temporary view inside Space.
    */
   view?: 'space' | 'grid' | 'focus' | 'chat';
   children?: ReactNode;
   className?: string;
 };
 
-export function CanvasStage({ engine, intents, onFocusView, label = 'Canvas', zoomPill = true, dock = true, view = 'space', children, className }: StageProps) {
+export function CanvasStage({ engine, intents, onFocusView, onExitFocus, label = 'Canvas', zoomPill = true, dock = true, view = 'space', children, className }: StageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const guidesRef = useRef<SVGSVGElement>(null);
@@ -66,6 +67,31 @@ export function CanvasStage({ engine, intents, onFocusView, label = 'Canvas', zo
   const liveRef = useRef<HTMLDivElement>(null);
   const ids = useWindowIds(engine);
   const [sheet, setSheet] = useState(false);
+  const [stack, setStack] = useState<'stack' | 'focus' | null>(null);
+  const subscribe = useCallback((l: () => void) => engine.subscribeAnyWindow(l), [engine]);
+  const canStack = useSyncExternalStore(subscribe, () => engine.windows().some((w) => onPlane(w) && isTerminal(w)));
+  const focusedId = useUi(engine, (u) => stack || view === 'focus' ? u.focusedId : null);
+  const focused = focusedId && engine.getWindow(focusedId);
+  // A change of view or a request to show a different kind of window leaves the temporary stack.
+  if (stack && (view !== 'space' || !canStack || (focused && !isTerminal(focused)))) setStack(null);
+  const layout = view === 'grid' || view === 'focus' ? view : stack;
+  const soloId = layout === 'focus' ? focusedId : null;
+  const leaveStack = useCallback(() => setStack((mode) => mode === 'focus' ? 'stack' : null), []);
+  const back = stack ? leaveStack : view === 'focus' ? onExitFocus : undefined;
+  const startStack = () => {
+    const terminals = readingOrder(engine).filter(isTerminal);
+    const first = terminals.find((w) => w.id === engine.getUi().focusedId) ?? terminals[0];
+    if (!first) return;
+    stageRef.current?.focus({ preventScroll: true });
+    engine.setFocus(first.id);
+    setStack('stack');
+  };
+  const focusView = useCallback((id: string) => {
+    engine.setFocus(id, { active: true });
+    if (stack) setStack(stack === 'focus' ? 'stack' : 'focus');
+    else if (view === 'focus') onExitFocus?.();
+    else onFocusView?.(id);
+  }, [engine, stack, view, onFocusView, onExitFocus]);
   useSyncExternalStore(overlaysStore.subscribe, overlaysStore.snapshot);
   const painter = useRef<GuidePainter | null>(null);
   const paintGuides = useCallback<GuidePainter>(
@@ -103,28 +129,31 @@ export function CanvasStage({ engine, intents, onFocusView, label = 'Canvas', zo
     };
   }, [engine]);
 
-  // The Grid view: windows in an even grid in screen space, re-laid when windows or the stage change.
-  const grid = view === 'grid';
-  useEffect(() => {
-    if (!grid) return;
+  // Recompute screen placements from live windows. Leaving the view reveals even remote edits made meanwhile.
+  useLayoutEffect(() => {
+    if (!layout) return;
     const stage = stageRef.current!;
     let queued = 0;
     const lay = () => {
       queued = 0;
       const area = usableStage(engine);
-      const placed = gridPlacements(
-        engine
-          .windows()
-          .filter(onPlane)
-          .map((w) => ({ id: w.id, rect: w.rect })),
-        area,
-      );
+      let wins = readingOrder(engine);
+      if (stack) wins = wins.filter(isTerminal);
+      if (layout === 'focus') {
+        const selected = soloId ?? engine.selectedIds()[0];
+        const target = wins.find((w) => w.id === selected) ?? wins[0];
+        wins = target ? [target] : [];
+      }
+      const placed = layout === 'grid'
+        ? gridPlacements(wins, area)
+        : stackPlacements(wins.map((w) => ({ id: w.id, min: engine.sizeLimits(w).min })), area);
       engine.setScreenLayout((w) => placed.get(w.id) ?? null);
     };
     const later = () => {
       if (!queued) queued = requestAnimationFrame(lay);
     };
     cancelGesture();
+    stopGlide();
     lay();
     const offAny = engine.subscribeAnyWindow(later);
     const offList = engine.subscribeList(later);
@@ -137,7 +166,7 @@ export function CanvasStage({ engine, intents, onFocusView, label = 'Canvas', zo
       if (queued) cancelAnimationFrame(queued);
       engine.setScreenLayout(null);
     };
-  }, [engine, grid]);
+  }, [engine, layout, soloId, stack]);
 
   // Wheel: pan, or zoom about the pointer with Ctrl/Cmd (and pinch). Not passive, so the page never scrolls.
   useEffect(() => {
@@ -188,7 +217,7 @@ export function CanvasStage({ engine, intents, onFocusView, label = 'Canvas', zo
       const onWindow = !!target.closest('[data-window], [data-canvas-chrome], .cv-group-label');
       // Under a screen layout (Grid) there is no pan or marquee; a click on the background clears the selection.
       if (engine.hasScreenLayout()) {
-        if (e.button === 0 && !onWindow) engine.clearSelection();
+        if (layout !== 'focus' && e.button === 0 && !onWindow) engine.clearSelection();
         return;
       }
       const middle = e.button === 1;
@@ -251,19 +280,27 @@ export function CanvasStage({ engine, intents, onFocusView, label = 'Canvas', zo
       stage.addEventListener('pointerup', up);
       stage.addEventListener('pointercancel', up);
     },
-    [engine],
+    [engine, layout],
   );
 
   const onKeyDown = useCallback(
     (e: RKeyboardEvent<HTMLDivElement>) => {
       // Keys typed in a portal (a window's menu, the rename confirm, the shortcut sheet) aren't canvas keys.
-      if (!stageRef.current || !fromStageDom(stageRef.current, e.nativeEvent)) return;
-      if (handleKey(engine, e.nativeEvent, { ...intents, onShortcuts: () => setSheet(true) })) {
+      if (!stageRef.current || !fromStageDom(e.currentTarget, e.nativeEvent)) return;
+      if (e.key === 'Escape' && back && !(e.target as HTMLElement).closest('[data-window-content], input, textarea')) {
+        stageRef.current.focus({ preventScroll: true });
+        back();
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      const onFocus = stack ? (ids: string[]) => focusView(ids[0]) : intents?.onFocusView;
+      if (handleKey(engine, e.nativeEvent, { ...intents, onFocusView: onFocus, onShortcuts: () => setSheet(true) })) {
         e.preventDefault();
         e.stopPropagation();
       }
     },
-    [engine, intents],
+    [engine, intents, stack, back, focusView],
   );
 
   const toScreen = useCallback((p: Point) => engine.camera.toScreen(p), [engine]);
@@ -276,7 +313,7 @@ export function CanvasStage({ engine, intents, onFocusView, label = 'Canvas', zo
       className={`cv-stage${className ? ` ${className}` : ''}`}
       data-canvas-stage=""
       data-background={engine.settings.background}
-      data-layout={grid ? 'grid' : undefined}
+      data-layout={layout ?? undefined}
       role="region"
       aria-label={label}
       aria-describedby="cv-stage-help"
@@ -290,7 +327,7 @@ export function CanvasStage({ engine, intents, onFocusView, label = 'Canvas', zo
       <div ref={worldRef} className="cv-world" data-canvas-world="">
         <GroupLayer engine={engine} paintGuides={paintGuides} />
         {ids.map((id) => (
-          <Frame key={id} engine={engine} id={id} paintGuides={paintGuides} onFocusView={onFocusView} />
+          <Frame key={id} engine={engine} id={id} paintGuides={paintGuides} onFocusView={focusView} />
         ))}
       </div>
       <div className="cv-overlay" data-canvas-overlay="">
@@ -302,11 +339,6 @@ export function CanvasStage({ engine, intents, onFocusView, label = 'Canvas', zo
       </div>
       <div ref={liveRef} className="cv-sr" aria-live="polite" role="status" data-canvas-live="" />
       <WindowsList engine={engine} className="cv-sr" />
-      {zoomPill ? (
-        <div className="cv-corner-tr" data-canvas-chrome="">
-          <ZoomPill engine={engine} />
-        </div>
-      ) : null}
       {dock ? (
         <div className="cv-corner-bl" data-canvas-chrome="">
           <DockStrip engine={engine} />
@@ -316,14 +348,25 @@ export function CanvasStage({ engine, intents, onFocusView, label = 'Canvas', zo
       <ShortcutSheet open={sheet} onOpenChange={setSheet} />
     </div>
   );
+  // Give the controls a real row so a terminal title bar is reachable at every camera position.
+  const workspace = (
+    <div className="cv-workspace">
+      {zoomPill && (!layout || back) ? (
+        <div className="cv-zoom-row" data-canvas-chrome="" onKeyDown={onKeyDown}>
+          <ZoomPill engine={engine} canStack={canStack} onStack={startStack} onBack={back} backToStack={stack === 'focus'} />
+        </div>
+      ) : null}
+      {stage}
+    </div>
+  );
   // Test builds only (the e2e specs set the flag before the app loads): a Profiler counts the commits that render
   // anything inside the stage, for "0 React commits during a pan or a drag" (C-10, C-13).
   return PROFILE && (globalThis as { __fosCanvasProfile?: boolean }).__fosCanvasProfile ? (
     <Profiler id="canvas-stage" onRender={countCommit}>
-      {stage}
+      {workspace}
     </Profiler>
   ) : (
-    stage
+    workspace
   );
 }
 

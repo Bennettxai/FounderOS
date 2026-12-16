@@ -60,7 +60,7 @@ const VIEWS: { id: View; label: string }[] = [
 /** `phone`: below 600 px there is no canvas (C-69), so no views, Simple and Pro, or layouts. */
 export function TopBar({ engine, space, view, onView, mode, onMode, right, phone = false }: { engine: CanvasEngine | null; space: Space; view: View; onView: (v: View) => void; mode: Mode; onMode: (m: Mode) => void; right?: ReactNode; phone?: boolean }) {
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 px-3" data-work-topbar>
+    <header className="flex min-h-12 shrink-0 flex-wrap items-center gap-2 px-3 py-1" data-work-topbar>
       <SpaceMenu space={space} engine={engine} />
       {mode === 'pro' && !phone ? (
         <ToggleGroup aria-label="View" value={[view]} onValueChange={(v: string[]) => v[0] && onView(v[0] as View)} data-views>
@@ -127,7 +127,9 @@ function SpaceMenu({ space, engine }: { space: Space; engine: CanvasEngine | nul
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" data-space-menu />}>{space.name}</DropdownMenuTrigger>
+        <DropdownMenuTrigger render={<Button variant="ghost" data-space-menu title={space.name} />}>
+          <span className="max-w-44 truncate">{space.name}</span>
+        </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
           <DropdownMenuGroup>
             <DropdownMenuLabel>Spaces</DropdownMenuLabel>

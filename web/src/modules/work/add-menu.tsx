@@ -7,6 +7,7 @@ import { rendererFor, renderersStore } from '@/canvas/kinds/registry';
 import { EmbedAddressForm } from '@/canvas/kinds/renderers/browsers';
 import { uuidv7 } from '@/canvas/util/id';
 import { useQuery } from '@tanstack/react-query';
+import { useModuleStates } from '@/lib/modules';
 import { offeredWidgets } from '@/modules/apps/widgets/map';
 import { homeQuery, type HomeSections } from '@/modules/home/api';
 import { useTableSources, useWidgets } from './api';
@@ -27,6 +28,7 @@ const TABS: { id: string; label: string; kinds: WindowKind[] }[] = [
 
 export function AddWindowMenu({ engine, open, onOpenChange }: { engine: CanvasEngine; open: boolean; onOpenChange: (o: boolean) => void }) {
   useSyncExternalStore(renderersStore.subscribe, renderersStore.snapshot);
+  const modules = useModuleStates();
   const [error, setError] = useState<string | null>(null);
   const full = engine.isFull();
   const add = async (kind: WindowKind, make?: () => Promise<{ ref: { type: string; id: string } | null; props: object; title: string }>) => {
@@ -60,7 +62,7 @@ export function AddWindowMenu({ engine, open, onOpenChange }: { engine: CanvasEn
             </TabsList>
             {TABS.map((t) => (
               <TabsContent key={t.id} value={t.id} className="flex flex-col gap-2 pt-2">
-                {t.kinds.map((k) => (
+                {t.kinds.map((k) => k === 'agents' && (modules.isPending || modules.isError || modules.data?.agents === false) ? null : (
                   <KindRow key={k} spec={engine.kind(k)} engine={engine} onAdd={add} />
                 ))}
               </TabsContent>

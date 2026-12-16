@@ -129,15 +129,15 @@ func (m *mirrorHub) subscribe(id uuid.UUID) (MirrorFrame, chan MirrorFrame, func
 }
 
 // installExecTee gives compute's exec stream the session check and the tee
-// (T-37, T-40): a stream opened for a cloud session of this workspace on
-// this computer gets a tee into the hub, and the session's tmux name.
+// (T-37, T-40). Only the creator can attach for input. Workspace sharing
+// grants access to the output mirror below.
 func installExecTee(s *Service) {
 	compute.From(s.d).SetExecSessions(func(ctx context.Context, computer, session uuid.UUID) (*compute.ExecSession, error) {
 		var ok bool
 		err := s.tx(ctx, func(ctx context.Context, tx pgx.Tx) error {
 			sc, _ := platform.ScopeFrom(ctx)
 			return tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM fos_term_sessions WHERE id = $1 AND transport = 'cloud'
-				AND computer_id = $2 AND ended_at IS NULL AND (created_by = $3 OR visibility = 'workspace'))`, session, computer, sc.UserID).Scan(&ok)
+				AND computer_id = $2 AND ended_at IS NULL AND created_by = $3)`, session, computer, sc.UserID).Scan(&ok)
 		})
 		if err != nil {
 			return nil, err

@@ -1,5 +1,6 @@
 import { Outlet, createFileRoute, useMatch } from '@tanstack/react-router';
 import { z } from 'zod';
+import { useWorkspaceId } from '@/api/workspace';
 import { WorkPage } from '@/modules/work/work-page';
 
 /**
@@ -18,5 +19,6 @@ export const Route = createFileRoute('/work')({
 
 function WorkRoute() {
   const child = useMatch({ from: '/work/$spaceId', shouldThrow: false });
-  return child ? <Outlet /> : <WorkPage />;
+  const workspace = useWorkspaceId();
+  return child ? <Outlet /> : <WorkPage key={workspace} />;
 }

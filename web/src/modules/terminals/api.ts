@@ -1,4 +1,5 @@
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
+import { ApiError } from '@/lib/api-error';
 import { onFosEvent } from '@/api/events';
 import { canvasFetch } from '@/modules/work/http';
 
@@ -47,7 +48,7 @@ const BASE = '/api/v1/fos/terminals';
 async function list<T>(path: string): Promise<{ rows: T[]; available: boolean }> {
   const res = await canvasFetch(`${BASE}${path}`);
   if (res.status === 404 || res.status === 501) return { rows: [], available: false };
-  if (!res.ok) throw new Error(`Loading terminals failed (HTTP ${res.status}).`);
+  if (!res.ok) throw new ApiError(`Loading terminals failed (HTTP ${res.status}).`, res.status);
   const body = (await res.json()) as T[] | { items?: T[] };
   return { rows: Array.isArray(body) ? body : (body.items ?? []), available: true };
 }

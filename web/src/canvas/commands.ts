@@ -55,7 +55,7 @@ export function zoomTo100(engine: CanvasEngine): Promise<void> {
 /** Bring a window into view if less than half of it shows. */
 export function reveal(engine: CanvasEngine, id: string): Promise<void> {
   const w = engine.getWindow(id);
-  if (!w) return Promise.resolve();
+  if (!w || engine.placementOf(id)) return Promise.resolve();
   const s = engine.camera.rectToScreen(w.rect);
   const stage = usableStage(engine, 0);
   const vis = Math.max(0, Math.min(s.x + s.w, stage.x + stage.w) - Math.max(s.x, stage.x)) * Math.max(0, Math.min(s.y + s.h, stage.y + stage.h) - Math.max(s.y, stage.y));
@@ -136,7 +136,7 @@ export function readingOrder(engine: CanvasEngine): CanvasWindow[] {
 
 /** Tab / Shift Tab: the next or previous window in reading order. */
 export function cycleFocus(engine: CanvasEngine, dir: 1 | -1): string | null {
-  const order = readingOrder(engine);
+  const order = readingOrder(engine).filter((w) => !engine.hasScreenLayout() || engine.placementOf(w.id));
   if (!order.length) return null;
   const cur = engine.getUi().focusedId;
   const i = order.findIndex((w) => w.id === cur);

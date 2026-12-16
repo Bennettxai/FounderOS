@@ -13,6 +13,7 @@
   outline: none;
   touch-action: none;
   contain: strict;
+  container: canvas / inline-size;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -77,6 +78,10 @@
     transform var(--canvas-dur-arrange) var(--canvas-ease),
     width var(--canvas-dur-arrange) var(--canvas-ease),
     height var(--canvas-dur-arrange) var(--canvas-ease);
+}
+/* The kit's near-zero duration can still interpolate geometry for one frame. */
+:root[data-motion='reduced'] :is(.cv-world, .cv-win) {
+  transition-property: none !important;
 }
 
 .cv-bar {
@@ -350,11 +355,21 @@
 
 /* ---------------------------------------------------------------- stage chrome */
 
-.cv-corner-tr {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 5;
+.cv-workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  container: canvas / inline-size;
+}
+.cv-workspace > .cv-stage {
+  flex: 1;
+  min-height: 0;
+}
+.cv-zoom-row {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 12px 8px;
+  flex: none;
 }
 .cv-corner-bl {
   position: absolute;
@@ -364,9 +379,31 @@
   max-width: calc(100% - 24px);
 }
 .cv-zoom-pct {
-  min-width: 3.5ch;
+  min-width: 4.5ch;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+.cv-zoom-pill .cv-zoom-slider {
+  width: clamp(84px, 18cqi, 144px);
+  justify-content: center;
+  padding-inline: 14px;
+  cursor: ew-resize;
+}
+.cv-zoom-pill [data-zoom='100'] {
+  padding-inline: 8px;
+}
+@container canvas (max-width: 520px) {
+  .cv-zoom-pill .cv-action-label {
+    display: none;
+  }
+  .cv-zoom-pill :is([data-zoom='arrange'], [data-zoom='fit'], [data-zoom='stack'][aria-label]) {
+    padding-inline: 7px;
+  }
+}
+@container canvas (max-width: 315px) {
+  .cv-zoom-pill .cv-zoom-slider {
+    display: none;
+  }
 }
 .cv-dock {
   display: flex;
@@ -405,11 +442,11 @@
   border: 0;
 }
 
-/* The Grid view (C §3.11): windows are laid out in screen space; group outlines and resize handles belong to the plane. */
-.cv-stage[data-layout='grid'] .cv-groups,
-.cv-stage[data-layout='grid'] [data-resize-handle] {
+/* Group outlines and resize handles belong to the plane, outside personal screen layouts. */
+.cv-stage[data-layout] .cv-groups,
+.cv-stage[data-layout] [data-resize-handle] {
   display: none;
 }
-.cv-stage[data-layout='grid'] .cv-bar {
+.cv-stage[data-layout] .cv-bar {
   cursor: default;
 }

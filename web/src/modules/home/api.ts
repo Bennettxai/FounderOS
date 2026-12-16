@@ -1,5 +1,6 @@
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { api } from '@/api/client';
+import { registerTopicKeys } from '@/api/events';
 import type { components } from '@/api/schema';
 import { getWorkspaceId } from '@/api/workspace';
 import { ApiError, errorBodyMessage, reach } from '@/lib/api-error';
@@ -237,6 +238,10 @@ export const teamGraphQuery = queryOptions({
     ) as unknown as Promise<GraphPayload>,
   staleTime: 30_000,
 });
+
+// Work and Home can mount before Brain registers the shared graph prefix.
+registerTopicKeys(['agents', 'compute'], ['graph']);
+registerTopicKeys(['settings'], teamGraphQuery.queryKey);
 
 // ---- the command input (W04 §3.5): the team thread, /task, /note ----
 

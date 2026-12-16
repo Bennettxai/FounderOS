@@ -38,6 +38,7 @@ export const Frame = memo(function Frame({ engine, id, paintGuides, onFocusView 
   useSyncExternalStore(renderersStore.subscribe, renderersStore.snapshot);
   const el = useRef<HTMLElement | null>(null);
   const [renaming, setRenaming] = useState(false);
+  const [keepAlive, setKeepAlive] = useState(false);
 
   const setEl = useCallback(
     (node: HTMLElement | null) => {
@@ -85,9 +86,11 @@ export const Frame = memo(function Frame({ engine, id, paintGuides, onFocusView 
   // The title bar holds pointer capture while a press may become a drag, so a double-click's target is the bar
   // itself: what was under the pointer decides whether it lands on the title.
   const onBarDoubleClick = useCallback((e: RMouseEvent<HTMLElement>) => {
-    const under = document.elementFromPoint(e.clientX, e.clientY);
-    if (under && e.currentTarget.contains(under) && under.closest('[data-window-title]')) setRenaming(true);
-  }, []);
+    const under = document.elementFromPoint(e.clientX, e.clientY) ?? (e.target as Element);
+    if (!e.currentTarget.contains(under) || under.closest('button, input, [data-no-drag]')) return;
+    if (under.closest('[data-window-title]')) setRenaming(true);
+    else onFocusView?.(id);
+  }, [id, onFocusView]);
 
   const onHandleDown = useCallback(
     (e: RPointerEvent<HTMLElement>, h: Handle) => {
@@ -120,6 +123,9 @@ export const Frame = memo(function Frame({ engine, id, paintGuides, onFocusView 
   const runtime = RUNTIME[win.kind];
   const cz = typeof win.props.content_zoom === 'number' ? win.props.content_zoom : 1;
   const hidden = win.state !== 'normal';
+  // Disconnecting a cloud exec stream can end the shell. Only explicit connections
+  // retain their DOM pane while hidden. Never promote the renderer to WebGL here.
+  const bodyLevel = keepAlive && level !== 'hot' ? 'warm' : level;
   const title = win.title || engine.kind(win.kind)?.label || 'Window';
 
   return (
@@ -193,7 +199,9 @@ export const Frame = memo(function Frame({ engine, id, paintGuides, onFocusView 
       </header>
       <div data-window-content="" className="cv-content">
         <div className="cv-zoom" style={cz === 1 ? undefined : { width: `${100 / cz}%`, height: `${100 / cz}%`, transform: `scale(${cz})` }}>
-          {hidden ? null : <FrameBody engine={engine} win={win} level={level} snapshot={snapshot} active={active} renderer={renderer} />}
+          {hidden && !keepAlive ? null : (
+            <FrameBody engine={engine} win={win} level={bodyLevel} snapshot={snapshot} active={active} renderer={renderer} setKeepAlive={setKeepAlive} />
+          )}
         </div>
       </div>
       {active ? null : <div className="cv-inert" data-window-inert="" onPointerDown={onInertDown} />}

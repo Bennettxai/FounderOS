@@ -8,6 +8,7 @@ import { homeQuery, prefsQuery } from "@/modules/home/api";
 import type { HomeSections } from "@/modules/home/api";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { PanelLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -16,7 +17,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { CanvasStage, reveal, useWindowIds, type CanvasEngine } from "@/canvas";
+import { CanvasStage, useWindowIds, type CanvasEngine } from "@/canvas";
 import { usePhone } from "@/app/frame/phone/use-phone";
 import { AgentThread } from "@/modules/agents/public";
 import { AddWindowMenu } from "./add-menu";
@@ -25,6 +26,7 @@ import { ConductorFrame, focusConductorComposer } from "./conductor-frame";
 import { useSpaceSession } from "./session";
 import { readLastSpace, writeLastSpace } from "./last-space";
 import { useWorkMode, writeMode } from "./mode";
+import { SessionPane } from "./session-pane";
 import { TopBar } from "./top-bar";
 import { useConductorThread } from "@/modules/agents/conductor/thread";
 
@@ -43,7 +45,9 @@ export function WorkPage({ spaceId }: { spaceId?: string }) {
   const [last] = useState(() => (spaceId ? null : readLastSpace()));
   const def = useQuery({ ...defaultSpaceQuery, enabled: !spaceId });
   const spaces = useQuery({ ...spacesQuery, enabled: !!spaceId || !!last });
-  const remembered = last ? spaces.data?.spaces.find((s) => s.id === last) : undefined;
+  const remembered = last
+    ? spaces.data?.spaces.find((s) => s.id === last)
+    : undefined;
   const space: Space | undefined = spaceId
     ? spaces.data?.spaces.find((s) => s.id === spaceId)
     : last && !spaces.data && !spaces.isError
@@ -80,6 +84,7 @@ function WorkSpace({ space }: { space: Space }) {
   const phone = usePhone();
   // Per device; the app frame reads the same store to drop the rail in Simple (C-61, CR80).
   const mode = useWorkMode();
+  const [sessionsOpen, setSessionsOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const view: View =
     phone || mode === "simple" ? "chat" : (search.view ?? "space");
@@ -119,13 +124,6 @@ function WorkSpace({ space }: { space: Space }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => {
-    if (view === "focus" && engine) {
-      const id = engine.getUi().focusedId ?? engine.selectedIds()[0];
-      if (id) void reveal(engine, id);
-    }
-  }, [view, engine]);
-
   if (session && "error" in session)
     return (
       <Empty data-work-error>
@@ -156,47 +154,72 @@ function WorkSpace({ space }: { space: Space }) {
           mode={mode}
           onMode={writeMode}
           phone={phone}
+          right={
+            engine && view !== "chat" ? (
+              <Button
+                size="sm"
+                variant={sessionsOpen ? "secondary" : "ghost"}
+                aria-label="Sessions and computers"
+                aria-expanded={sessionsOpen}
+                aria-controls={sessionsOpen ? "work-sessions" : undefined}
+                title="Sessions and computers"
+                onClick={() => setSessionsOpen(!sessionsOpen)}
+              >
+                <PanelLeft aria-hidden />
+                <span className="hidden xl:inline">Sessions</span>
+              </Button>
+            ) : null
+          }
         />
-        <div className="relative min-h-0 flex-1" data-work-stage>
-          {engine && !phone ? (
-            <div
-              className="absolute inset-0"
-              style={view === "chat" ? { visibility: "hidden" } : undefined}
-              aria-hidden={view === "chat" || undefined}
-            >
-              <CanvasStage
-                engine={engine}
-                view={view}
-                label={`${space.name} canvas`}
-                intents={{
-                  onComposer: focusConductorComposer,
-                  onAddMenu: () => setAddOpen(true),
-                  onFocusView: () => setView("focus"),
-                }}
-                onFocusView={() => setView("focus")}
+        <div className="relative flex min-h-0 flex-1 @container">
+          {engine && sessionsOpen && view !== "chat" ? (
+            <SessionPane engine={engine} workspaceId={space.workspace_id} />
+          ) : null}
+          <div className="relative min-w-0 flex-1" data-work-stage>
+            {engine && !phone ? (
+              <div
+                className="absolute inset-0"
+                style={view === "chat" ? { visibility: "hidden" } : undefined}
+                aria-hidden={view === "chat" || undefined}
+              >
+                <CanvasStage
+                  engine={engine}
+                  view={view}
+                  label={`${space.name} canvas`}
+                  intents={{
+                    onComposer: focusConductorComposer,
+                    onAddMenu: () => setAddOpen(true),
+                    onFocusView: () => setView("focus"),
+                  }}
+                  onFocusView={() => setView("focus")}
+                  onExitFocus={() => setView("space")}
+                />
+                {/* Outside the stage, so the stage's pointer handling (pan, marquee) never eats its clicks. */}
+                <EmptyState engine={engine} onAdd={() => setAddOpen(true)} />
+              </div>
+            ) : null}
+            {view === "chat" ? (
+              <div
+                className="absolute inset-0 overflow-auto px-4 pb-28"
+                data-chat-view
+              >
+                <ConductorThreadView spaceId={space.id} />
+                {phone && engine ? <WindowsList engine={engine} /> : null}
+              </div>
+            ) : null}
+            {!engine ? (
+              <div
+                className="absolute inset-0"
+                aria-busy="true"
+                data-work-loading
               />
-              {/* Outside the stage, so the stage's pointer handling (pan, marquee) never eats its clicks. */}
-              <EmptyState engine={engine} onAdd={() => setAddOpen(true)} />
-            </div>
-          ) : null}
-          {view === "chat" ? (
-            <div
-              className="absolute inset-0 overflow-auto px-4 pb-28"
-              data-chat-view
-            >
-              <ConductorThreadView spaceId={space.id} />
-              {phone && engine ? <WindowsList engine={engine} /> : null}
-            </div>
-          ) : null}
-          {!engine ? (
-            <div
-              className="absolute inset-0"
-              aria-busy="true"
-              data-work-loading
+            ) : null}
+            <ConductorFrame
+              spaceId={space.id}
+              addMenu={phone ? null : addMenu}
             />
-          ) : null}
+          </div>
         </div>
-        <ConductorFrame spaceId={space.id} addMenu={phone ? null : addMenu} />
       </div>
     </div>
   );

@@ -18,6 +18,7 @@
  *   into up to three rows (ROW_GAP apart, inward), so glyphs never touch.
  */
 import type { GraphNode, GraphPayload, Point, Size } from '../types';
+import { boxesOverlap } from './brain-radial';
 
 export type TeamMode = 'compact' | 'full';
 
@@ -214,4 +215,77 @@ export function focusOrder(l: TeamLayout): string[] {
   return [...l.nodes]
     .sort((a, b) => (a.kind === 'core' ? -1 : b.kind === 'core' ? 1 : norm(a.angle) - norm(b.angle) || rank[a.kind] - rank[b.kind] || cmp(a.id, b.id)))
     .map((n) => n.id);
+}
+
+/** Size the compact layout for real avatar hit targets. A focused department owns the centre. */
+export function teamOrbit(p: GraphPayload, size: Size, opts: { expanded?: boolean; department?: string | null } = {}) {
+  const ry = size.h / 2 - 44;
+  const rx = Math.min(size.w / 2 - 40, ry * 1.6);
+  const r = opts.expanded ? 18 : 13;
+  const capacity = Math.floor((TAU * Math.min(rx, ry) * SECTOR_FILL) / (r * 2 + 6));
+  const layout = layoutTeam(p, size, { maxDrawn: 1 + countTeam(p).departments + capacity });
+  const byId = new Map(p.nodes.map(n => [n.id, n]));
+  const focused = layout.sectors.find(s => s.key === opts.department);
+  const core = layout.nodes[0]!;
+  core.r = opts.expanded ? 28 : 21;
+  const active = new Set<string>();
+  const grouped = !focused && layout.sectors.length > 1 && layout.sectors.some(s => s.collapsed);
+  if (focused) {
+    core.label = focused.label;
+    layout.nodes = [core];
+    layout.edges = [];
+    focused.agents.forEach((id, index) => {
+      const node = byId.get(id)!;
+      const angle = START + (index * TAU) / focused.agents.length;
+      layout.nodes.push({ id, label: node.label, status: node.status, kind: 'agent', sector: focused.key, angle, node, r, ...layout.centre });
+      layout.edges.push({ source: id, target: core.id, kind: 'member_of' });
+    });
+  } else if (grouped) {
+    // Even spacing keeps small departments visible next to the largest one.
+    layout.nodes = [core];
+    layout.edges = [];
+    layout.sectors.forEach((s, i) => {
+      const node = byId.get(s.key);
+      const angle = START + (i * TAU) / layout.sectors.length;
+      layout.nodes.push({ id: s.key, label: s.label, status: node?.status ?? 'idle', kind: node ? 'department' : 'chip', sector: s.key, angle, node, r, ...layout.centre });
+      layout.edges.push({ source: core.id, target: s.key, kind: 'pillar' });
+      if (s.agents.some(id => byId.get(id)?.status === 'running')) active.add(s.key);
+    });
+  }
+  layout.drawn = layout.nodes.length;
+  for (const n of layout.nodes) {
+    if (n === core) continue;
+    const scale = !grouped && n.kind === 'department' ? 0.52 : 1;
+    n.x = layout.centre.x + rx * scale * Math.cos(n.angle);
+    n.y = layout.centre.y + ry * scale * Math.sin(n.angle);
+    n.r = r;
+    if (!n.sector && (n.kind === 'agent' || n.kind === 'chip')) layout.edges.push({ source: n.id, target: core.id, kind: 'member_of' });
+    if ((n.kind === 'agent' || n.kind === 'chip') && n.status === 'running') {
+      active.add(n.id);
+      if (n.sector && !focused) active.add(n.sector);
+    }
+  }
+
+  // Reserve actual hit boxes first, then place bounded text below or above, departments first.
+  const boxes = layout.nodes.map(n => ({ x: n.x - n.r, y: n.y - n.r, w: 2 * n.r, h: 2 * n.r }));
+  const labels = new Map<string, Point & Size>();
+  let list = size.w < 300 || layout.drawn > COMPACT_MAX_DRAWN || boxes.some((b, i) => boxes.slice(0, i).some(a => boxesOverlap(a, b, 2)));
+  if (!list) {
+    const labelled = layout.nodes.filter(n => n !== core && (n.kind !== 'agent' || focused || opts.expanded));
+    labelled.sort((a, b) => Number(a.kind === 'agent') - Number(b.kind === 'agent'));
+    for (const n of labelled) {
+      const w = Math.min(128, 12 + n.label.length * 7);
+      const x = Math.max(2, Math.min(size.w - w - 2, n.x - w / 2));
+      const label = [n.y + n.r + 4, n.y - n.r - 22]
+        .map(y => ({ x, y, w, h: 18 }))
+        .find(b => b.y >= 0 && b.y + b.h <= size.h && !boxes.some(a => boxesOverlap(a, b, 2)));
+      if (label) {
+        labels.set(n.id, label);
+        boxes.push(label);
+      } else if (focused || n.kind !== 'agent') {
+        list = true;
+      }
+    }
+  }
+  return { ...layout, rx, ry, active, focused, grouped, labels, list };
 }

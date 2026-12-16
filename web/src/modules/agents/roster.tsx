@@ -26,6 +26,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { Muted, Small } from '@/components/ui/typography';
 import { SetupLink } from '@/modules/connections/public';
+import { TeamMap } from '@/modules/home/team-map';
 import {
   approve,
   reject,
@@ -64,7 +65,7 @@ import { modelLabel } from './thread-view';
  * by department, then Support; people are seated per department. Built-in
  * agents are listed in Support on a fresh install; nothing else is seeded.
  */
-export const ROSTER_TABS = ['roster', 'review', 'tasks', 'schedules', 'activity'] as const;
+export const ROSTER_TABS = ['roster', 'map', 'review', 'tasks', 'schedules', 'activity'] as const;
 export type RosterTab = (typeof ROSTER_TABS)[number];
 export type RosterSearch = { tab?: RosterTab; dept?: string; status?: AgentStatus; q?: string };
 
@@ -98,8 +99,9 @@ export function RosterScreen({ search, onSearch }: { search: RosterSearch; onSea
         <ModelBanner />
         <StatTiles />
         <Tabs value={tab} onValueChange={(v) => onSearch({ ...search, tab: v as RosterTab })} variant="line">
-          <TabsList aria-label="Agents" data-region="agents.tabs">
+          <TabsList aria-label="Agents" data-region="agents.tabs" overflow="scroll">
             <TabsTrigger value="roster">Roster</TabsTrigger>
+            <TabsTrigger value="map">Map</TabsTrigger>
             <TabsTrigger value="review" data-testid="tab-review">
               Review{pending.data && pending.data.length ? ` (${pending.data.length})` : ''}
             </TabsTrigger>
@@ -109,6 +111,9 @@ export function RosterScreen({ search, onSearch }: { search: RosterSearch; onSea
           </TabsList>
           <TabsContent value="roster" data-region="agents.roster">
             <RosterTab search={search} onSearch={onSearch} onAdd={() => setAdding(true)} canAdd={manager} />
+          </TabsContent>
+          <TabsContent value="map">
+            <Card><TeamMap /></Card>
           </TabsContent>
           <TabsContent value="review">
             <ReviewTab />

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures';
 import { withGround } from './shell-helpers';
+import { instrumentRoutes } from '../mocks/instrument';
 
 /**
  * W02-10 to W02-15: every screen holds its layout at the minimum window
@@ -71,8 +72,9 @@ async function pastRightEdge(page: Page, root = 'main'): Promise<string[]> {
 
 for (const ground of GROUNDS) {
   test.describe(`on ${ground}`, () => {
-    test.beforeEach(async ({ context, baseURL }) => {
+    test.beforeEach(async ({ page, context, baseURL }) => {
       await withGround(context, baseURL!, ground);
+      await instrumentRoutes(page);
     });
 
     // ---- W02-10 ------------------------------------------------------------

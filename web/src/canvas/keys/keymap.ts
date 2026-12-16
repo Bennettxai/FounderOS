@@ -65,7 +65,8 @@ export function fromContent(e: KeyboardEvent): boolean {
 export function handleKey(engine: CanvasEngine, e: KeyboardEvent, intents: KeyIntents = {}): boolean {
   const mod = e.metaKey || e.ctrlKey;
   const ui = engine.getUi();
-  const sel = engine.selectedIds();
+  const laidOut = engine.hasScreenLayout();
+  const sel = engine.selectedIds().filter((id) => !laidOut || engine.placementOf(id));
   const grid = engine.settings.grid;
 
   // Esc: leave the content, then clear the selection. Works from inside content too.
@@ -83,8 +84,6 @@ export function handleKey(engine: CanvasEngine, e: KeyboardEvent, intents: KeyIn
     return false;
   }
   if (fromContent(e)) return false;
-  // Under a screen layout (Grid) the camera is held and windows can't be moved: those keys do nothing here.
-  const laidOut = engine.hasScreenLayout();
 
   // Rail keys first: Cmd 1..6 in the desktop app, Alt 1..6 in a browser tab.
   const digit = /^Digit([1-6])$/.exec(e.code);
@@ -137,7 +136,7 @@ export function handleKey(engine: CanvasEngine, e: KeyboardEvent, intents: KeyIn
     engine.select(
       engine
         .windows()
-        .filter(onPlane)
+        .filter((w) => onPlane(w) && (!laidOut || engine.placementOf(w.id)))
         .map((w) => w.id),
     );
     return true;

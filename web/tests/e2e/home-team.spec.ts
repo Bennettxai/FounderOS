@@ -110,7 +110,7 @@ test.describe("Team map", () => {
     );
     await expect(
       card.getByRole("link", { name: "Open the full map" }),
-    ).toHaveAttribute("href", "/agents");
+    ).toHaveAttribute("href", "/agents?tab=map");
   });
 
   test("fetches the graph only once the card is in view", async ({ page }) => {

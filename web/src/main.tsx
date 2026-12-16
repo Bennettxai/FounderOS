@@ -7,6 +7,7 @@ import { onlineManager } from '@tanstack/react-query';
 import './index.css';
 // Shell rules (W02): drag regions, the traffic-light inset, which mark shows where.
 import './styles/shell.css';
+import './styles/workspace.css';
 import { syncAppearanceMirror } from './app/appearance';
 import { startWindowBackgroundSync } from './app/shell/window-background';
 import { createQueryClient } from './app/query-client';

@@ -38,6 +38,14 @@ test.describe('reduced motion', () => {
   test('getAnimations() on the stage is empty and an arrange lands in one frame', async ({ page }) => {
     await probes(page);
     await openWork(page, 3);
+    // Even a sub-millisecond transition can hold the old geometry for a frame.
+    const moving = await page.locator('[data-canvas-world], [data-window]').evaluateAll((els) =>
+      els.filter((el) => {
+        const css = getComputedStyle(el);
+        return css.transitionProperty !== 'none' && css.transitionDuration !== '0s';
+      }).map((el) => [el.className, getComputedStyle(el).transitionDuration]),
+    );
+    expect(moving).toEqual([]);
     const r = await arrangeAndRead(page);
     expect(r.anims).toBe(0);
     expect(r.off).toBeLessThan(1);

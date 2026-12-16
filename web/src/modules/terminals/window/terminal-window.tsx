@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Terminal as XTerm } from "@xterm/xterm";
 import {
   openWindow,
@@ -8,7 +9,18 @@ import {
   type LiveProps,
   type SnapshotProps,
 } from "@/canvas";
-import { SetupLink } from "@/modules/connections/setup-link";
+import { getWorkspaceId, useWorkspaceId } from "@/api/workspace";
+import { ApiError } from "@/lib/api-error";
+import { useLocalOperator } from "@/lib/launch";
+import { WindowState, NotConfigured, UnlinkedCloudWindow } from "@/canvas/kinds/renderers/shared";
+import { Button } from "@/components/ui/button";
+import { useModuleStates } from "@/lib/modules";
+import { atLeast, useRole } from "@/modules/agents/role";
+import { useOnline } from "@/pwa/runtime";
+import { computersQuery } from "@/modules/compute/api";
+import { endCloudSession, goSessionsQuery } from "../api";
+import { isSessionCreator, useLocalSessions } from "./session-access";
+import { CloudPane } from "../cloud-pane";
 import { TERM_COPY, termBridge } from "../bridge";
 import { TerminalPane } from "../pane";
 import { PortsStrip, previewUrl, useSessionPorts } from "../ports";
@@ -24,10 +36,12 @@ import { PortsStrip, previewUrl, useSessionPorts } from "../ports";
  * budget). T only draws each level:
  * - hot: xterm with @xterm/addon-webgl (a lost context falls back to DOM);
  * - warm: xterm with the DOM renderer, still subscribed;
- * - cold, frozen: no xterm and no subscription (the pane detached); the
+ * - cold, frozen: local xterm detaches from its daemon. The pane shows the
  *   last screen as text in the kit's terminal frame. Rewarming attaches
  *   again and gets the screen as it is now.
- * Closing a window docks it (K1): the session keeps running.
+ * Closing a window docks it (K1): the session keeps running. Cloud exec
+ * connections keep their DOM terminal even offscreen, since detaching
+ * would terminate the process on a host without tmux.
  */
 
 export type TerminalWindowProps = { session_ids?: string[]; layout?: unknown };
@@ -55,7 +69,87 @@ export function screenText(x: Pick<XTerm, "buffer" | "rows">): string {
   return lines.join("\n");
 }
 
-function TerminalLive({
+/** A saved window is not authority to attach to a machine-wide daemon id. */
+function TerminalLive(props: LiveProps<TerminalWindowProps>) {
+  const id = sessionOf(props.win);
+  const workspaceId = useWorkspaceId();
+  const [workspace] = React.useState(workspaceId);
+  const { userId } = useRole();
+  const { operator, pending } = useLocalOperator();
+  const modules = useModuleStates();
+  const term =
+    id &&
+    workspace &&
+    workspace === workspaceId &&
+    userId &&
+    operator &&
+    modules.isSuccess &&
+    modules.data?.terminals !== false
+      ? termBridge()
+      : null;
+  const sessions = useQuery({ ...goSessionsQuery, enabled: !!term });
+  const local = useLocalSessions(term, workspaceId);
+  const row = sessions.data?.rows.find(
+    (s) => s.transport === "local" && s.daemon_session_id === id,
+  );
+  // A cached entry alone cannot establish that the daemon still has this shell.
+  const checkingDaemon = local.isFetching && !local.isFetchedAfterMount;
+  const alive =
+    local.isSuccess &&
+    local.isFetchedAfterMount &&
+    local.data.some((s) => s.id === id);
+  const registering =
+    !!term && alive && sessions.isSuccess && sessions.data.available && !row;
+  const refetch = sessions.refetch;
+  // Electron reports newly opened sessions to the workspace asynchronously.
+  // Coalesce retries across windows. A missing registration never grants access.
+  React.useEffect(() => {
+    if (!registering) return;
+    const timers = [200, 750, 2000, 5000].map((ms) =>
+      setTimeout(() => void refetch({ cancelRefetch: false }), ms),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [registering, refetch]);
+  if (
+    pending ||
+    modules.isPending ||
+    (term && (sessions.isPending || local.isPending || checkingDaemon))
+  )
+    return (
+      <WindowState title={TITLE_LOCAL} state="loading" line="Checking access" />
+    );
+  if (
+    !term ||
+    !alive ||
+    !sessions.isSuccess ||
+    !row ||
+    !isSessionCreator(row, userId) ||
+    row.ended_at ||
+    row.status === "exited"
+  )
+    return (
+      <WindowState
+        title={TITLE_LOCAL}
+        state="unavailable"
+        line="This session is unavailable in this workspace."
+      >
+        {term ? (
+          <Button
+            size="sm"
+            onClick={() => {
+              void local.refetch();
+              void refetch();
+            }}
+          >
+            Check again
+          </Button>
+        ) : null}
+      </WindowState>
+    );
+  return <LocalPane {...props} />;
+}
+
+function LocalPane({
   win,
   level,
   provideSnapshot,
@@ -157,26 +251,157 @@ export const terminalLocalRenderer: KindRenderer<TerminalWindowProps> = {
   },
 };
 
-function CloudNotConfigured() {
+/** Restoring a saved canvas never opens an exec stream without a deliberate connection. */
+function CloudLive({ win, setKeepAlive }: LiveProps<TerminalWindowProps>) {
+  const id = sessionOf(win);
+  const workspaceId = useWorkspaceId();
+  const [workspace] = React.useState(workspaceId);
+  const { role, userId } = useRole();
+  const online = useOnline();
+  const modules = useModuleStates();
+  const enabled =
+    !!id &&
+    !!userId &&
+    !!workspace &&
+    workspace === workspaceId &&
+    modules.data !== undefined &&
+    modules.data?.compute !== false &&
+    modules.data?.terminals !== false &&
+    atLeast(role, "manager");
+  const sessions = useQuery({ ...goSessionsQuery, enabled });
+  const computers = useQuery({ ...computersQuery(), enabled });
+  const state = (line: string) => (
+    <WindowState title="Cloud terminal" line={line} state="cloud" />
+  );
+  if (!id) return <UnlinkedCloudWindow title="Cloud terminal" />;
+  if (modules.isPending) return state("Checking access");
+  if (!enabled)
+    return state("Cloud terminals need Compute and a manager role or higher.");
+  const errors = [sessions.error, computers.error, modules.error];
+  const failed = errors.some(Boolean);
+  if (
+    errors.some(
+      (e) => e instanceof ApiError && (e.status === 401 || e.status === 403),
+    )
+  )
+    return state("This session is unavailable.");
+  if (!sessions.data || !computers.data)
+    return state(failed ? "Could not load this session." : "Loading");
+  const session = sessions.data.rows.find(
+    (s) =>
+      s.id === id && s.transport === "cloud" && isSessionCreator(s, userId),
+  );
+  if (!session?.computer_id) return state("This session is unavailable.");
+  if (session.ended_at || session.status === "exited")
+    return state(TERM_COPY.ended);
+  if (computers.data.source.state === "not_set_up")
+    return <NotConfigured title="Cloud terminal" slug="miosa" />;
+  const machine = computers.data.items.find(
+    (c) => c.id === session.computer_id && c.kind !== "own_machine",
+  );
+  // The provider can return HTTP 200 and an incomplete machine list on a
+  // failed poll. This says nothing about a connection already in use.
+  const source = computers.data.source;
+  const readFailed =
+    source.state === "error" ||
+    (!!source.sandbox_error && (!machine || machine.kind === "miosa_sandbox"));
+  if (machine ? machine.status !== "running" : !readFailed)
+    return state("This session needs a running cloud machine.");
   return (
-    <div
-      data-slot="terminal-cloud"
-      className="flex size-full flex-col items-center justify-center gap-3 p-6 text-body text-g-muted"
-    >
-      <span>Not configured. Cloud terminals run on a cloud machine.</span>
-      <SetupLink slug="miosa" />
-    </div>
+    <CloudConnection
+      key={JSON.stringify([session.id, session.computer_id, userId])}
+      sessionId={session.id}
+      machineId={session.computer_id}
+      machineName={machine?.name ?? "Cloud terminal"}
+      title={win.title || "Cloud terminal"}
+      failed={failed || readFailed || !online}
+      setKeepAlive={setKeepAlive}
+    />
   );
 }
 
-/**
- * `terminal_cloud`: cloud panes run on M06's exec stream (T-37). Until a
- * cloud machine is set up the window keeps its frame and says so.
- */
+/** Loss of access unmounts this consent. A failed background refresh may retain
+ * an existing connection, but cannot authorize opening a new one. */
+function CloudConnection({
+  sessionId,
+  machineId,
+  machineName,
+  title,
+  failed,
+  setKeepAlive,
+}: {
+  sessionId: string;
+  machineId: string;
+  machineName: string;
+  title: string;
+  failed: boolean;
+  setKeepAlive?: (connected: boolean) => void;
+}) {
+  const queryClient = useQueryClient();
+  const workspace = useWorkspaceId();
+  const [connected, setConnected] = React.useState(false);
+  React.useEffect(() => () => setKeepAlive?.(false), [setKeepAlive]);
+  if (!connected && failed)
+    return (
+      <WindowState
+        title="Cloud terminal"
+        line="Could not load this session."
+        state="cloud"
+      />
+    );
+  if (!connected)
+    return (
+      <WindowState
+        title={machineName}
+        state="ready"
+        line="Without tmux, leaving this space or disconnecting ends this shell."
+      >
+        <Button
+          size="sm"
+          onClick={() => {
+            setKeepAlive?.(true);
+            setConnected(true);
+          }}
+        >
+          Connect
+        </Button>
+      </WindowState>
+    );
+  return (
+    <CloudPane
+      sessionId={sessionId}
+      computerId={machineId}
+      title={title}
+      onEnded={(event) => {
+        setKeepAlive?.(false);
+        // Losing an exec stream does not prove the remote process exited.
+        if (event.reason !== "exit" || !workspace || getWorkspaceId() !== workspace)
+          return;
+        void endCloudSession(sessionId, "exit", event.code)
+          .then((ended) => {
+            // Workspaces share the session query key. The user may have
+            // switched while the PATCH was in flight.
+            if (getWorkspaceId() !== workspace || ended.id !== sessionId)
+              return;
+            queryClient.setQueryData(goSessionsQuery.queryKey, (current) =>
+              current && {
+                ...current,
+                rows: current.rows.map((row) =>
+                  row.id === sessionId ? ended : row,
+                ),
+              },
+            );
+          })
+          .catch(() => undefined);
+      }}
+    />
+  );
+}
+
 export const terminalCloudRenderer: KindRenderer<TerminalWindowProps> = {
   kind: "terminal_cloud",
-  Live: CloudNotConfigured,
-  Snapshot: CloudNotConfigured,
+  Live: CloudLive,
+  Snapshot: TerminalSnapshot,
   badge: () => ({ label: "Cloud", tone: "neutral" }),
 };
 
