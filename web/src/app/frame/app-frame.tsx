@@ -17,7 +17,7 @@ import { isModKey, isTypingTarget, useWindowKeydown } from '@/lib/keyboard';
 import { inElectron } from '@/lib/launch';
 import { isModuleOn, useModuleStates } from '@/lib/modules';
 import { useNotificationStream, useUnreadCount } from '@/lib/notifications';
-import { displayUser, forgetSession, signOut, useSession, useSessionExpiry, type Session } from '@/lib/session';
+import { displayUser, forgetSession, signOut, useNoSignIn, useSession, useSessionExpiry, type Session } from '@/lib/session';
 import { MFA_SETUP_PATH, useMfaRequired } from '@/lib/mfa';
 import { useCurrentWorkspace, type CurrentWorkspace } from '@/lib/workspaces';
 import { ErrorState, NotFound, RoutePending } from '../errors';
@@ -68,6 +68,8 @@ function WorkspaceEvents() {
 
 function SignedInFrame({ session, children }: { session: Session; children: React.ReactNode }) {
   const queryClient = useQueryClient();
+  // No sign-in on a local install: nothing to sign out of.
+  const noSignIn = useNoSignIn();
   const router = useRouter();
   const location = useLocation();
   const ws = useCurrentWorkspace();
@@ -173,7 +175,7 @@ function SignedInFrame({ session, children }: { session: Session; children: Reac
         // Simple mode on Work has no rail (C §3.11, C-61).
         className={onWork && workMode === 'simple' ? '[&>[data-slot=sidebar]]:hidden' : undefined}
         user={displayUser(session.user)}
-        onSignOut={async () => {
+        onSignOut={noSignIn ? undefined : async () => {
           try {
             // W14-21: unsent ideas are warned about first; W14-20: the phone's cache goes with the session.
             const unsent = await outbox().countForUser(session.user.id);

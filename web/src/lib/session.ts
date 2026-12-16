@@ -91,13 +91,48 @@ export const sessionQuery = queryOptions({
 });
 
 /**
+ * `/api/v1/auth/config`: whether this machine must sign in. A local install
+ * has no sign-in (FOS_SIGN_IN unset): the server signs this machine in as the
+ * install's owner (POST /api/v1/auth/local). A server without the config, or
+ * one that can't be read, signs in as before.
+ */
+export const authConfigQuery = queryOptions({
+  queryKey: ['auth-config'] as const,
+  queryFn: async () => {
+    const { data, response } = await reach(() => api.GET('/api/v1/auth/config'));
+    return { signIn: !(response.ok && data?.sign_in === false) };
+  },
+  staleTime: Infinity,
+  retry: false,
+});
+
+/** Whether this install has no sign-in for this machine. */
+export async function noSignIn(queryClient: QueryClient): Promise<boolean> {
+  try {
+    return !(await queryClient.fetchQuery(authConfigQuery)).signIn;
+  } catch {
+    return false;
+  }
+}
+
+/** For components: no sign-in, so nothing to sign out of. */
+export function useNoSignIn(): boolean {
+  return useQuery(authConfigQuery).data?.signIn === false;
+}
+
+/**
  * The session for the root guard. Offline (W14-20), a restored session is
  * used as it is: the check can't run, and a paused query would hold the
- * first screen forever. Online, it is checked as usual.
+ * first screen forever. Online, it is checked as usual, and on an install
+ * without sign-in a missing one is started here, so no sign-in screen shows.
  */
 export async function guardSession(queryClient: QueryClient): Promise<Session | null> {
   if (!onlineManager.isOnline()) return queryClient.getQueryData<Session | null>(SESSION_KEY) ?? null;
-  return queryClient.fetchQuery(sessionQuery);
+  const session = await queryClient.fetchQuery(sessionQuery);
+  if (session || !(await noSignIn(queryClient))) return session;
+  // A refusal (the server changed its mind) leaves the sign-in screen as before.
+  const { response } = await reach(() => api.POST('/api/v1/auth/local'));
+  return response.ok ? refreshSession(queryClient) : null;
 }
 
 export function useSession() {

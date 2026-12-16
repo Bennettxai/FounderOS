@@ -9,7 +9,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { toast } from '@/components/ui/toast';
 import { approvalsQuery, pendingCount } from '@/modules/approvals/api';
 import { useNotificationStream, useUnreadCount } from '@/lib/notifications';
-import { signOut, type Session } from '@/lib/session';
+import { signOut, useNoSignIn, type Session } from '@/lib/session';
 import { switchWorkspace, type CurrentWorkspace } from '@/lib/workspaces';
 import { outbox, unsentLine } from '@/pwa/outbox';
 import { clearPersisted } from '@/pwa/persist';
@@ -157,6 +157,7 @@ function MoreSheet({ open, onOpenChange, session, ws, onGo }: { open: boolean; o
   const qc = useQueryClient();
   const router = useRouter();
   const [confirm, setConfirm] = React.useState<number | null>(null);
+  const noSignIn = useNoSignIn();
 
   const doSignOut = async () => {
     try {
@@ -230,7 +231,7 @@ function MoreSheet({ open, onOpenChange, session, ws, onGo }: { open: boolean; o
               </ul>
             </section>
           ) : null}
-          {confirm ? (
+          {noSignIn ? null : confirm ? (
             <div role="alert" className="flex flex-col gap-3 rounded-card bg-g-card-2 p-4" data-testid="signout-warning">
               <p className="m-0 text-body text-g-ink">{unsentLine(confirm)} Signing out deletes them from this phone.</p>
               <div className="grid grid-cols-2 gap-2">

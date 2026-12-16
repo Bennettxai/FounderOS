@@ -206,6 +206,8 @@ export async function mockApi(page: Page, given: MockApiOptions = {}): Promise<M
 
   const handlers: Record<string, Handler> = {
     'GET /api/v1/auth/csrf': (route) => json(route, { csrf_token: E2E_CSRF }),
+    // The specs sign in with accounts: the install runs with FOS_SIGN_IN=1.
+    'GET /api/v1/auth/config': (route) => json(route, { sign_in: true }),
     'GET /api/v1/auth/session': (route) =>
       json(
         route,

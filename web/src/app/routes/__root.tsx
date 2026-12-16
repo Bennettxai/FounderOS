@@ -2,7 +2,7 @@ import { Outlet, createRootRouteWithContext, redirect, useLocation } from '@tans
 import { Toaster } from '@/components/ui/toast';
 import { shouldShowWelcome } from '@/lib/onboarding';
 import { onlineManager } from '@tanstack/react-query';
-import { guardSession, isAuthPath, isFramelessPath, isOfflinePath, isOpenPath, safeRedirect } from '@/lib/session';
+import { guardSession, isAuthPath, isFramelessPath, isOfflinePath, isOpenPath, noSignIn, safeRedirect } from '@/lib/session';
 import { MFA_SETUP_PATH, mfaSetupNeeded } from '@/lib/mfa';
 import { ReauthDialog } from '@/modules/settings/security/reauth-dialog';
 import { AppFrame } from '../frame/app-frame';
@@ -14,7 +14,8 @@ import type { RouterContext } from '../router';
 export const Route = createRootRouteWithContext<RouterContext>()({
   // The session guard (SPEC §7.2): signed-out users go to /login and come back
   // afterwards; signed-in users skip /login and /register. /join is open to
-  // both, so an invite token survives the guard. Once per session the owner of
+  // both, so an invite token survives the guard. With no sign-in on a local
+  // install, guardSession starts the session and /join goes Home too. Once per session the owner of
   // an unfinished workspace goes to /welcome (M12 §3.9).
   beforeLoad: async ({ context, location }) => {
     const path = location.pathname;
@@ -22,6 +23,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     if (isOfflinePath(path)) return;
     // W14-20: offline, the restored session stands in (guardSession).
     const session = await guardSession(context.queryClient);
+    // No sign-in on this install: there is no invite to accept either.
+    if (session && isOpenPath(path) && (await noSignIn(context.queryClient))) throw redirect({ href: '/', replace: true });
     if (isOpenPath(path)) return;
     if (!session && !isAuthPath(path)) {
       throw redirect({ to: '/login', search: { redirect: location.href }, replace: true });
