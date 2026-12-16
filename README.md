@@ -6,7 +6,7 @@ This repo is FounderOS 2.0: a desktop app (Electron) where a business owner runs
 - [`SPEC.md`](SPEC.md): the build spec (v1.2, 2026-11-22), with module specs in `spec/modules/`.
 - [`BUILD-LOG.md`](BUILD-LOG.md): every item's state, date and proof. [`BLOCKERS.md`](BLOCKERS.md): what's waiting, and on what.
 
-Quick start: `FOS_HEADLESS=1 make fos-dev`, then `scripts/fos/dev-verify`, then open `http://127.0.0.1:5300`. Stop with `make fos-stop`.
+Quick start: `FOS_HEADLESS=1 make fos-dev`, then `scripts/fos/dev-verify`, then open `http://127.0.0.1:5300`: no sign-in on a local install, it opens straight on Home as the install's owner. `FOS_SIGN_IN=1` in `desktop/backend-go/.env` brings back accounts and sign-in (tests, hosted installs, a Mac shared between people). Stop with `make fos-stop`.
 
 Upstream's BusinessOS README follows, unchanged.
 

@@ -130,10 +130,15 @@ The FounderOS block of the root `.env.example` lists every name with its default
 ### The first account and workspace
 
 1. Open `http://127.0.0.1:5300`. Use `127.0.0.1`, not `localhost`: the API is on `127.0.0.1:8801`, and a page on `localhost` is another site, so the session cookie isn't sent.
-2. **Create account** (`/register`, upstream auth): name, email, password. Keep it to 72 bytes or fewer: bcrypt reads only 72, and Settings refuses a longer new password.
-3. The app shows **Create your first workspace**. Name it. You're its owner.
-4. An owner with unfinished onboarding goes to `/welcome` once per session. Finish or leave it, and Home (`/`) opens.
-5. The top bar shows **Fakes on** while any fake is active.
+2. **No sign-in on a local install** (the default). The app opens on Home with no sign-in, register or join screen; the desktop app does the same. The first visit makes the install's owner, **Owner** (`owner@localhost`, no password), the way sign-up makes the first account: it becomes the install operator and owns a default workspace. On an install that already has accounts, it's the earliest one (the operator). How it works and what it trusts:
+   - The web app reads `GET /api/v1/auth/config` (`sign_in: false`) and posts `POST /api/v1/auth/local`, which sets the same session cookie a sign-in does. Sign out is hidden.
+   - Only a request from this machine gets it: the socket's peer is loopback, no proxy headers (`X-Forwarded-For`, `X-Forwarded-Host`, `X-Real-IP`, `Forwarded`), `Host` is `127.0.0.1`, `localhost` or `[::1]` on any port, and an `Origin`, when sent, is in `ALLOWED_ORIGINS` or is the server's own. Anything else (another machine, the phone through Tailscale Serve, a proxy, a DNS rebinding page) signs in as before.
+   - Two-step sign-in and fresh sign-in (re-auth) don't apply to this machine's requests, and invites don't apply: there's one person.
+   - **Any process on this Mac can get the owner's session.** On a Mac shared between people, and on every hosted install, set `FOS_SIGN_IN=1`. The phone (PHONE.md) also needs it: its requests come through Tailscale Serve, so they sign in, and the local owner has no password.
+3. **Accounts instead** (`FOS_SIGN_IN=1` in `desktop/backend-go/.env`, then restart the backend): everything below works as it always has. **Create account** (`/register`, upstream auth): name, email, password, 72 bytes or fewer (bcrypt reads only 72, and Settings refuses a longer new password). The test harnesses that boot their own server (`scripts/fos/test-server.mjs` and what uses it, the ZAP scan, the one-box tests and smoke) and the hosted env templates set it.
+4. The app shows **Create your first workspace** if there is none. Name it. You're its owner.
+5. An owner with unfinished onboarding goes to `/welcome` once per session. Finish or leave it, and Home (`/`) opens.
+6. The top bar shows **Fakes on** while any fake is active.
 
 ### Database logins and sign-up (2.1, W01)
 
@@ -185,6 +190,7 @@ Every name the Go server reads goes in `desktop/backend-go/.env` unless the row 
 | `FOS_BIND_ANY_OK` | unset | no | `1` allows a non-loopback `SERVER_HOST` without the hosted triple, for container development where the compose file publishes the port on `127.0.0.1` only (`scripts/fos/compose-lint.mjs`). Logs a warning |
 | `FOS_TRUSTED_PROXIES` | empty (trust none) | for a hosted server | comma-separated IPs or CIDRs of the proxies in front of the API. gin's `ClientIP()` (the rightmost hop that isn't a trusted proxy) is the only client IP: the rate limiter and the terminal use it, and nothing reads `X-Forwarded-For` directly (W01-SEC-02d) |
 | `FOS_SIGNUP` | `invite` | no | `invite`: the first account on an empty install signs up freely and becomes the install operator; every later account needs a live invite link (`/register?invite=` or `/join/<token>`) whose email, when the invite names one, matches. `closed`: no sign-up. `open`: anyone; development and tests only, refused at boot in production. A Google sign-in that would create an account passes the same gate (W01-SEC-02b) |
+| `FOS_SIGN_IN` | unset (no sign-in) | no | `1`: accounts and sign-in as before, everywhere. Unset: a request from this machine (loopback peer, no proxy headers, loopback `Host`, an allowed or same `Origin`) is the install's owner with no sign-in, two-step or fresh sign-in, and any process on the machine can get that session; every other request signs in as before. Set it for tests, hosted installs and shared Macs |
 | `FOS_OPERATOR_SECRET` | generated per backend start by `dev.sh` into `.run/operator-secret` (0600) | no | local operator mode (W01-SEC-07a): with a loopback bind and not production, the install operator's requests carrying `X-FOS-Operator` equal to it may use the host terminal and file routes. In 2.1 the route firewall keeps those routes 404 anyway (CR3). Never put it in a file of your own |
 | `FOS_MEDIA_KEY` | unset (derived from `SECRET_KEY`) | no | signs media links (W01-SEC-11b), so `SECRET_KEY` (session cookies) and the media key rotate apart. Tokens name their key by id. Generate with `openssl rand -base64 48` |
 | `FOS_MEDIA_KEY_PREVIOUS` | unset | no | the media key before a rotation: it still verifies, never signs. A link lives at most 15 minutes, so clear it 15 minutes after the restart that rotated the key |
