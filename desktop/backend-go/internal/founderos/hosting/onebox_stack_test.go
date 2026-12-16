@@ -404,7 +404,7 @@ func startOneBox() (b *oneBox, skip string, err error) {
 		"OPTIMAL_BOOTSTRAP_KEY": b.oeKey, "OE_CONNECTOR_KEY": randHex(32),
 		"FOS_STORAGE": "s3", "FOS_S3_ENDPOINT": b.s3Endpoint, "FOS_S3_BUCKET": bucket,
 		"FOS_S3_KEY": "onebox" + randHex(6), "FOS_S3_SECRET": randHex(20), "FOS_S3_REGION": "us-east-1",
-		"FOS_SIGNUP": "invite", "CONTAINER_MANAGER_ENABLED": "false", "ENABLE_LOCAL_MODELS": "false",
+		"FOS_SIGNUP": "invite", "FOS_SIGN_IN": "1", "CONTAINER_MANAGER_ENABLED": "false", "ENABLE_LOCAL_MODELS": "false",
 		"FOS_BACKUP_AGE_RECIPIENT": b.ageRecipient,
 	}
 	var envText strings.Builder

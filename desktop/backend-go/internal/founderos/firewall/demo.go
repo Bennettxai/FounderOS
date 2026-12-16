@@ -41,6 +41,8 @@ var DemoPolicies = map[string]DemoPolicy{
 	"GET /api/v1/auth/google":                DemoAllow,
 	"GET /api/v1/auth/google/callback/login": DemoAllow,
 	"GET /api/v1/auth/oauth/google/callback": DemoAllow,
+	"GET /api/v1/auth/config":                DemoAllow,
+	"POST /api/v1/auth/local":                DemoAllow,
 
 	// Workspaces: listing and switching are local.
 	"GET /api/v1/workspaces":            DemoAllow,

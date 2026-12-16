@@ -7966,6 +7966,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether this request must sign in
+         * @description sign_in is false for a request from this machine on an install without sign-in (FOS_SIGN_IN unset, see POST /api/v1/auth/local), true otherwise: another machine, a proxy, or FOS_SIGN_IN=1.
+         */
+        get: operations["authConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/local": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign this machine in as the install's owner (no sign-in on a local install)
+         * @description Unless FOS_SIGN_IN=1, a request whose socket peer is loopback, with no proxy headers, a loopback Host and an Origin (when sent) from ALLOWED_ORIGINS or the server's own, gets the install owner's session cookie. An empty install first makes that owner ("Owner", owner@localhost, no password) the way sign-up does: the install operator, with its default workspace. Anything else is 403 sign_in_required.
+         */
+        post: operations["authLocal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/csrf": {
         parameters: {
             query?: never;
@@ -36532,6 +36572,58 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    authConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sign-in options */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        sign_in: boolean;
+                    };
+                };
+            };
+        };
+    };
+    authLocal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Signed in as the owner */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResult"];
+                };
+            };
+            /** @description sign_in_required: not a request from this machine, or FOS_SIGN_IN=1. Sign in instead. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpstreamError"];
+                };
+            };
+            429: components["responses"]["UpstreamError"];
         };
     };
     authCsrf: {

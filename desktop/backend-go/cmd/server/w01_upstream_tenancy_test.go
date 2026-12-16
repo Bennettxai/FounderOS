@@ -235,6 +235,13 @@ func upstreamTenancyCases(r *gin.Engine) map[string]tenancyCase {
 		// ---- auth ----
 		"GET /api/v1/auth/session": {kind: kindOwn, why: "the caller's own session"},
 		"GET /api/v1/auth/csrf":    {kind: kindPublic, why: "a CSRF token, no data"},
+		"GET /api/v1/auth/config":  {kind: kindPublic, why: "whether this request must sign in, no data"},
+		"POST /api/v1/auth/local": {kind: kindPublic, why: "the owner's session for a request from this machine only; another machine's request is 403 and gets no session",
+			after: func(t tb, s *tenancySeed, w *httptest.ResponseRecorder) {
+				if w.Code != http.StatusForbidden || strings.Contains(w.Header().Get("Set-Cookie"), "session_token") {
+					t.Errorf("a request from another machine got a local session: %d", w.Code)
+				}
+			}},
 		"POST /api/v1/auth/sign-out": {kind: kindOwn, why: "ends the caller's own session, never A's",
 			caller: func(s *tenancySeed) fostest.User { return s.freshB("signout") }, after: aStillSignedIn(r)},
 		"POST /api/v1/auth/sign-in/email": {kind: kindPublic, why: "credentials; A's email with a wrong password gets no session",

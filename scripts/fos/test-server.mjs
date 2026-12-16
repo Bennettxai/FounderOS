@@ -264,6 +264,8 @@ export async function startTestServer(opts = {}) {
       // route answers) both seal with it; without it they are Not configured.
       TOKEN_ENCRYPTION_KEY: crypto.randomBytes(32).toString("base64"),
       FOS_FAKES: fakes,
+      // The specs sign up and in with accounts, not as the local owner.
+      FOS_SIGN_IN: "1",
       FOS_LIVE_SPEND_CAP_USD: "0",
       FOS_STORAGE_DIR: path.join(work, "storage"),
       ...(opts.webDir ? { FOS_WEB_DIR: path.resolve(opts.webDir) } : {}),

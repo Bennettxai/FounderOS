@@ -3,11 +3,12 @@
 package firewall
 
 // contractRoutes are the non-fos routes the web app's contract declares
-// (33 today). Regenerate after changing an OpenAPI fragment:
+// (35 today). Regenerate after changing an OpenAPI fragment:
 // node scripts/fos/api-bundle.mjs && node scripts/fos/firewall-gen.mjs
 var contractRoutes = []string{
 	"DELETE /api/v1/workspaces/{}/invites/{}",
 	"DELETE /api/v1/workspaces/{}/members/{}",
+	"GET /api/v1/auth/config",
 	"GET /api/v1/auth/csrf",
 	"GET /api/v1/auth/session",
 	"GET /api/v1/integrations/connected",
@@ -24,6 +25,7 @@ var contractRoutes = []string{
 	"GET /api/v1/workspaces/{}/invites",
 	"GET /api/v1/workspaces/{}/members",
 	"POST /api/v1/auth/forget-password",
+	"POST /api/v1/auth/local",
 	"POST /api/v1/auth/reset-password",
 	"POST /api/v1/auth/sign-in/email",
 	"POST /api/v1/auth/sign-out",

@@ -301,6 +301,8 @@ export async function zapBaseline({ root, allow, env = process.env, log = consol
       BASE_URL: 'https://fos-zap-scan.invalid',
       APP_URL: 'https://fos-zap-scan.invalid',
       ENABLE_LOCAL_MODELS: 'false',
+      // The scan signs up and in with accounts, not as the local owner.
+      FOS_SIGN_IN: '1',
       FOS_WEB_DIR: webDist,
       FOS_STORAGE_DIR: path.join(tmp, 'storage'),
       // W13-04: the desktop listener beside the API.

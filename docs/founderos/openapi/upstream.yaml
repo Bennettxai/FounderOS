@@ -183,6 +183,57 @@ paths:
                           expiresAt:
                             type: string
                             format: date-time
+  /api/v1/auth/config:
+    get:
+      tags:
+        - Auth
+      operationId: authConfig
+      summary: Whether this request must sign in
+      description: >-
+        sign_in is false for a request from this machine on an install without sign-in (FOS_SIGN_IN unset, see
+        POST /api/v1/auth/local), true otherwise: another machine, a proxy, or FOS_SIGN_IN=1.
+      security: []
+      responses:
+        '200':
+          description: Sign-in options
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - sign_in
+                properties:
+                  sign_in:
+                    type: boolean
+  /api/v1/auth/local:
+    post:
+      tags:
+        - Auth
+      operationId: authLocal
+      summary: Sign this machine in as the install's owner (no sign-in on a local install)
+      description: >-
+        Unless FOS_SIGN_IN=1, a request whose socket peer is loopback, with no proxy headers, a loopback Host and
+        an Origin (when sent) from ALLOWED_ORIGINS or the server's own, gets the install owner's session cookie. An
+        empty install first makes that owner ("Owner", owner@localhost, no password) the way sign-up does: the
+        install operator, with its default workspace. Anything else is 403 sign_in_required.
+      security:
+        - csrfHeader: []
+      responses:
+        '200':
+          description: Signed in as the owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResult'
+        '403':
+          description: >-
+            sign_in_required: not a request from this machine, or FOS_SIGN_IN=1. Sign in instead.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpstreamError'
+        '429':
+          $ref: '#/components/responses/UpstreamError'
   /api/v1/auth/csrf:
     get:
       tags:
