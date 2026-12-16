@@ -37,6 +37,12 @@ func (h *Handlers) registerAuthRoutes(api *gin.RouterGroup, auth gin.HandlerFunc
 		authRoutes.POST("/sign-up/email", strictRateLimit, emailAuthHandler.SignUp)
 		authRoutes.POST("/sign-in/email", strictRateLimit, emailAuthHandler.SignIn)
 
+		// FounderOS: no sign-in on a local install (auth_local.go). The
+		// config says whether this request must sign in; the local session
+		// answers only this machine, unless FOS_SIGN_IN=1.
+		authRoutes.GET("/config", authConfig)
+		authRoutes.POST("/local", strictRateLimit, emailAuthHandler.LocalSession)
+
 		// Password reset (public) - strict rate limiting
 		passwordResetHandler := NewPasswordResetHandler(h.pool)
 		authRoutes.POST("/forget-password", strictRateLimit, passwordResetHandler.ForgetPassword)

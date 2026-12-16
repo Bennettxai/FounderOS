@@ -55,7 +55,8 @@ func MFAOf(d *Deps) *security.MFA {
 // mfaGate is RequireWorkspace's D26 check for role. Members and managers
 // pass; an admin or owner passes only with a verified factor.
 func mfaGate(c *gin.Context, d *Deps, role Role, uid string) bool {
-	if !role.AtLeast(RoleAdmin) {
+	// No sign-in on a local install: this machine's requests have no second step.
+	if !role.AtLeast(RoleAdmin) || security.LocalNoSignIn(c.Request) {
 		return true
 	}
 	if MFAOf(d).Enrolled(c.Request.Context(), uid) {
@@ -72,6 +73,11 @@ func RequireFreshAuth(d *Deps) gin.HandlerFunc {
 		user := middleware.GetCurrentUser(c)
 		if user == nil || user.ID == "" {
 			Fail(c, Unauthorized("unauthenticated", "Sign in to continue."))
+			return
+		}
+		// No sign-in on a local install: nothing to re-auth with.
+		if security.LocalNoSignIn(c.Request) {
+			c.Next()
 			return
 		}
 		ok, err := MFAOf(d).Fresh(c.Request.Context(), user.ID, middleware.HashTokens(middleware.SessionTokenCandidates(c.Request)))

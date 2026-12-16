@@ -179,39 +179,9 @@ func (h *EmailAuthHandler) SignUp(c *gin.Context) {
 		return
 	}
 
-	// Begin transaction for atomic user creation
-	tx, err := h.pool.Begin(ctx)
-	if err != nil {
-		utils.RespondInternalError(c, slog.Default(), "begin transaction", err)
-		return
-	}
-	defer tx.Rollback(ctx) // Rollback if not committed
-
-	// Create user
-	userID := generateUserID()
-	_, err = tx.Exec(ctx, `
-		INSERT INTO "user" (id, name, email, "emailVerified", "createdAt", "updatedAt")
-		VALUES ($1, $2, $3, false, NOW(), NOW())
-	`, userID, req.Name, req.Email)
+	userID, err := h.createUser(ctx, req.Name, req.Email, false, "credential", "", string(hashedPassword))
 	if err != nil {
 		utils.RespondInternalError(c, slog.Default(), "create user", err)
-		return
-	}
-
-	// Store password in account table (Better Auth compatible)
-	accountID := generateUserID()
-	_, err = tx.Exec(ctx, `
-		INSERT INTO account (id, "userId", "accountId", "providerId", password, "createdAt", "updatedAt")
-		VALUES ($1, $2, $3, 'credential', $4, NOW(), NOW())
-	`, accountID, userID, userID, string(hashedPassword))
-	if err != nil {
-		utils.RespondInternalError(c, slog.Default(), "create account", err)
-		return
-	}
-
-	// Commit transaction
-	if err := tx.Commit(ctx); err != nil {
-		utils.RespondInternalError(c, slog.Default(), "commit transaction", err)
 		return
 	}
 
@@ -235,46 +205,7 @@ func (h *EmailAuthHandler) SignUp(c *gin.Context) {
 		return
 	}
 
-	// Send welcome notification
-	if h.notificationTriggers != nil {
-		go h.notificationTriggers.OnWelcome(context.Background(), userID, req.Name)
-	}
-
-	// Create default OSA workspace for new user (non-blocking, errors logged)
-	if h.workspaceInit != nil {
-		userUUID, parseErr := uuid.Parse(userID)
-		if parseErr == nil {
-			go func() {
-				wsCtx, wsCancel := context.WithTimeout(context.Background(), 30*time.Second)
-				defer wsCancel()
-
-				_, wsErr := h.workspaceInit.CreateDefaultWorkspace(wsCtx, userUUID)
-				if wsErr != nil {
-					h.logger.Error("Failed to create default workspace for new user",
-						slog.String("user_id", userID),
-						slog.Any("error", wsErr),
-					)
-				} else {
-					h.logger.Info("Default workspace created for new user",
-						slog.String("user_id", userID),
-					)
-				}
-			}()
-		}
-	}
-
-	// Welcome email (best-effort; no-op if Resend isn't configured).
-	go func(to, name string) {
-		emailSvc := templates.NewEmailTemplateService()
-		if emailSvc.IsEnabled() {
-			if mailErr := emailSvc.SendWelcome(context.Background(), to, templates.WelcomeData{
-				UserName:      name,
-				WorkspaceName: "My Workspace",
-			}); mailErr != nil {
-				slog.Warn("[Auth] failed to send welcome email", "error", mailErr, "to", to)
-			}
-		}
-	}(req.Email, req.Name)
+	h.welcome(userID, req.Name, req.Email)
 
 	c.JSON(http.StatusCreated, gin.H{
 		"user": gin.H{
@@ -386,6 +317,83 @@ func (h *EmailAuthHandler) SignIn(c *gin.Context) {
 		},
 		"message": "Signed in successfully",
 	})
+}
+
+// createUser makes the user and its account row in one transaction: a
+// password (providerId credential) for email sign-up, or none for the local
+// owner of an install without sign-in (providerId local). An empty accountID
+// is the user's own id.
+func (h *EmailAuthHandler) createUser(ctx context.Context, name, email string, verified bool, providerID, accountID, password string) (string, error) {
+	tx, err := h.pool.Begin(ctx)
+	if err != nil {
+		return "", err
+	}
+	defer tx.Rollback(ctx) // Rollback if not committed
+
+	userID := generateUserID()
+	if accountID == "" {
+		accountID = userID
+	}
+	if _, err := tx.Exec(ctx, `
+		INSERT INTO "user" (id, name, email, "emailVerified", "createdAt", "updatedAt")
+		VALUES ($1, $2, $3, $4, NOW(), NOW())
+	`, userID, name, email, verified); err != nil {
+		return "", fmt.Errorf("create user: %w", err)
+	}
+	// Better Auth compatible account row; NULL password when there is none.
+	if _, err := tx.Exec(ctx, `
+		INSERT INTO account (id, "userId", "accountId", "providerId", password, "createdAt", "updatedAt")
+		VALUES ($1, $2, $3, $4, NULLIF($5, ''), NOW(), NOW())
+	`, generateUserID(), userID, accountID, providerID, password); err != nil {
+		return "", fmt.Errorf("create account: %w", err)
+	}
+	return userID, tx.Commit(ctx)
+}
+
+// welcome is what a new account gets once it exists: the welcome
+// notification, the default OSA workspace and the welcome email (each
+// best-effort, in the background).
+func (h *EmailAuthHandler) welcome(userID, name, email string) {
+	// Send welcome notification
+	if h.notificationTriggers != nil {
+		go h.notificationTriggers.OnWelcome(context.Background(), userID, name)
+	}
+
+	// Create default OSA workspace for new user (non-blocking, errors logged)
+	if h.workspaceInit != nil {
+		userUUID, parseErr := uuid.Parse(userID)
+		if parseErr == nil {
+			go func() {
+				wsCtx, wsCancel := context.WithTimeout(context.Background(), 30*time.Second)
+				defer wsCancel()
+
+				_, wsErr := h.workspaceInit.CreateDefaultWorkspace(wsCtx, userUUID)
+				if wsErr != nil {
+					h.logger.Error("Failed to create default workspace for new user",
+						slog.String("user_id", userID),
+						slog.Any("error", wsErr),
+					)
+				} else {
+					h.logger.Info("Default workspace created for new user",
+						slog.String("user_id", userID),
+					)
+				}
+			}()
+		}
+	}
+
+	// Welcome email (best-effort; no-op if Resend isn't configured).
+	go func(to, name string) {
+		emailSvc := templates.NewEmailTemplateService()
+		if emailSvc.IsEnabled() {
+			if mailErr := emailSvc.SendWelcome(context.Background(), to, templates.WelcomeData{
+				UserName:      name,
+				WorkspaceName: "My Workspace",
+			}); mailErr != nil {
+				slog.Warn("[Auth] failed to send welcome email", "error", mailErr, "to", to)
+			}
+		}
+	}(email, name)
 }
 
 // createSession creates a new session for the user

@@ -210,7 +210,7 @@ func (h *handlers) status(c *gin.Context) {
 	}
 	c.Header("Cache-Control", "no-store")
 	c.JSON(http.StatusOK, gin.H{"enrolled": s.Enrolled, "pending": s.Pending, "verified_at": s.VerifiedAt,
-		"recovery_codes_left": s.CodesLeft, "required": req, "available": m.Enc != nil})
+		"recovery_codes_left": s.CodesLeft, "required": req && !security.LocalNoSignIn(c.Request), "available": m.Enc != nil})
 }
 
 func (h *handlers) begin(c *gin.Context) {
