@@ -1,0 +1,751 @@
+/*
+ * Our own class-named styles, in FounderOS Glass: the app frame, the chat
+ * inside its card, and APPS. Tokens (--g-*, --gl-*) come from the kit
+ * (../vendor/founderos-glass/styles/glass-base.css); the app's own few are in
+ * glass.css. The Space and the top bar are written with the kit's classes in
+ * their markup (./space, ./shell), not here.
+ *
+ * Class selectors only: a bare element rule here would reach into Paradev's
+ * UI in TERMINAL (tests/css-layers.test.ts).
+ */
+
+/* ---------------------------------------------------------------- type */
+
+.label {
+  font-size: var(--g-fs-cap);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--g-ink);
+}
+
+.eyebrow {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--g-dim);
+}
+
+.dim,
+.tone-dim {
+  color: var(--g-dim);
+}
+
+.muted {
+  color: var(--g-muted);
+}
+
+.tone-ok {
+  color: var(--g-ok);
+}
+
+.tone-warn {
+  color: var(--g-warn);
+}
+
+.tone-err {
+  color: var(--g-err);
+}
+
+/* A status light. Planned or unknown is an empty ring, never a colour. */
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--g-dim);
+}
+
+.dot[data-tone='ok'] {
+  background: var(--g-ok);
+  box-shadow: 0 0 8px -1px var(--g-ok);
+}
+
+.dot[data-tone='warn'] {
+  background: var(--g-warn);
+  box-shadow: 0 0 8px -1px var(--g-warn);
+}
+
+.dot[data-tone='err'] {
+  background: var(--g-err);
+  box-shadow: 0 0 8px -1px var(--g-err);
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+/* Keep control hit areas still. Their light, labels and icons follow the pointer. */
+.desktop-motion {
+  & :where(button, [role='button'], [role='tab'], [role^='menuitem'], summary, [draggable='true']) {
+    position: relative;
+    transition: background-color var(--dur-colour) var(--ease), color var(--dur-colour) var(--ease);
+
+    &:not(:disabled, [aria-disabled='true'], [data-disabled]) {
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(72px 42px at calc(var(--lens-x) * 1%) calc(var(--lens-y) * 1%), rgba(var(--g-accent-rgb), 0.14), transparent);
+        box-shadow: inset 0 0 0 1px rgba(var(--g-accent-rgb), 0.15);
+        opacity: 0;
+        scale: 0.97;
+      }
+      &::after,
+      & > :where(svg, span) {
+        transition: transform var(--dur-lift) var(--ease), scale var(--dur-lift) var(--ease), opacity var(--dur-colour) var(--ease);
+      }
+      &:hover::after,
+      &:hover > :where(svg, span) {
+        transform:
+          perspective(700px)
+          translate(calc((var(--lens-x) - 50) * 0.026px), calc((var(--lens-y) - 50) * 0.02px - 0.5px))
+          rotateX(calc((50 - var(--lens-y)) * 0.03deg))
+          rotateY(calc((var(--lens-x) - 50) * 0.03deg));
+      }
+      &:hover::after {
+        opacity: 1;
+        scale: 1;
+      }
+      &:hover > :where(svg) {
+        scale: 1.09;
+      }
+      &:hover > :where(span) {
+        scale: 1.012;
+      }
+      &:active::after,
+      &:active > :where(svg, span) {
+        transform: translateY(0.5px);
+        scale: 0.98;
+      }
+      &:active::after {
+        opacity: 1;
+        box-shadow: inset 0 2px 6px var(--gl-drop);
+      }
+    }
+  }
+}
+
+/* The kit's convex control, for the screens still written with class names. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--g-r-pill);
+  background-color: var(--g-card-2);
+  background-image: var(--gl-convex);
+  box-shadow: var(--g-shadow-sm);
+  color: var(--g-ink);
+  font-size: var(--g-fs-cap);
+  line-height: 1;
+  white-space: nowrap;
+  transition: box-shadow var(--dur-colour) var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  box-shadow: var(--g-shadow-sm), 0 0 0 1px rgba(var(--g-accent-rgb), 0.18);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+}
+
+.btn[aria-pressed='true'] {
+  box-shadow: var(--g-shadow-sm), inset 0 0 0 1px rgba(var(--g-accent-rgb), 0.55), 0 0 16px -4px var(--gl-glow);
+}
+
+.btn-primary,
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--g-ink);
+  background-image: none;
+  color: var(--g-ink-inverse);
+  box-shadow: var(--g-shadow-sm), 0 0 18px -4px var(--gl-glow);
+}
+
+.btn-icon {
+  width: 28px;
+  padding: 0;
+  font-size: 13px;
+}
+
+/* ---------------------------------------------------------------- shell */
+
+/* The veil over the see-through window; the main sidebar and every screen sit on it. */
+.app {
+  display: flex;
+  height: 100%;
+  background:
+    radial-gradient(90% 70% at 18% 0%, var(--gl-pool-top), transparent 62%),
+    radial-gradient(70% 60% at 92% 100%, var(--gl-pool-bottom), transparent 70%),
+    var(--app-veil);
+  color: var(--g-ink);
+
+  & :where(button, [role='button'], summary):focus-visible {
+    outline: 2px solid var(--g-focus);
+    outline-offset: 2px;
+  }
+}
+
+.panels {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.app [data-main-nav][data-compact] {
+  [data-machine-picker] { justify-content: center; }
+  [data-machine-picker] > :not(:first-child), [data-machine-links] { display: none; }
+}
+
+.app [data-main-nav][data-compact] [data-device-switch] {
+  align-items: center;
+  & > span:first-child { gap: 3px; }
+  & > span:last-child, & > span:first-child > span:not(.dot) { display: none; }
+}
+
+/* These borders remain draggable across terminal and page surfaces. Keep the
+   main grip on its own side when both left panels are folded. */
+.app [data-build-edge] {
+  position: absolute;
+  inset-block: 0;
+  width: 8px;
+  z-index: 35;
+  touch-action: none;
+  -webkit-app-region: no-drag;
+  cursor: col-resize;
+  outline: none;
+
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 4px;
+    background: var(--g-accent);
+    transition: opacity var(--dur-colour) var(--ease);
+  }
+  &::before { inset-block: 4px; width: 2px; opacity: 0; }
+  &::after { top: calc(50% - 18px); width: 3px; height: 36px; opacity: 0.18; }
+  &[data-open='false']::after { opacity: 0.45; }
+  &:is(:hover, :focus-visible)::before { opacity: 0.4; }
+  &:is(:hover, :focus-visible, :active)::after, &:active::before { opacity: 1; }
+}
+.app [data-build-edge='navigation']::before, .app [data-build-edge='navigation']::after { left: calc(100% - 1px); }
+/* A full-width stack shares its left edge with the workspace list. */
+.app [data-overlay-stack] [data-build-edge='workspaces'] { bottom: 50%; }
+.app [data-overlay-stack] [data-build-edge='terminals'] { top: 50%; }
+
+/* The name at the top of a screen's layer of the sidebar; the window drags by it. */
+.layer-head {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 44px;
+  padding: 0 10px;
+  color: var(--g-ink);
+  font-size: var(--g-fs-body);
+  font-weight: 500;
+  -webkit-app-region: drag;
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+}
+
+.boot {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--g-muted);
+}
+
+/* ---------------------------------------------------------------- chat */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  font-size: var(--g-fs-body);
+}
+
+.chat-head,
+.chat-where {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+}
+
+.chat-head {
+  height: 44px;
+}
+
+.chat-head .label {
+  margin-right: auto;
+}
+
+.chat-where {
+  height: 36px;
+  box-shadow: inset 0 -1px 0 var(--g-line);
+  padding-bottom: 8px;
+}
+
+.chat-path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--g-dim);
+  font-size: var(--g-fs-faint);
+}
+
+.chat-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 14px;
+  user-select: text;
+}
+
+.chat-empty {
+  margin: auto 0;
+  color: var(--g-muted);
+  line-height: 1.7;
+}
+
+.chat-empty code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--g-well);
+  font-family: var(--font-code);
+  font-size: 12px;
+}
+
+.msg {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.msg-who {
+  margin-bottom: 3px;
+  font-size: var(--g-fs-faint);
+  font-weight: 500;
+  color: var(--g-muted);
+}
+
+.msg-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Your own message: a convex face on the right, as the kit draws a user message. */
+.msg-user {
+  align-items: flex-end;
+}
+
+.msg-user .msg-who {
+  display: none;
+}
+
+.msg-user .msg-text {
+  max-width: 88%;
+  padding: 8px 14px;
+  border-radius: 20px 20px 8px 20px;
+  background-color: var(--g-card-2);
+  background-image: var(--gl-convex);
+  box-shadow: var(--g-shadow-sm);
+}
+
+.msg-tool {
+  font-size: var(--g-fs-cap);
+  font-family: var(--font-code);
+  color: var(--g-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-tool b {
+  font-weight: 500;
+  color: var(--g-muted);
+}
+
+.msg-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--g-fs-cap);
+}
+
+.chat-input {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+
+.chat-blocked {
+  font-size: var(--g-fs-cap);
+  user-select: text;
+}
+
+/* The kit's sunk field. */
+.chat-input textarea {
+  width: 100%;
+  min-height: 64px;
+  max-height: 220px;
+  resize: vertical;
+  padding: 10px 12px;
+  border-radius: var(--g-r-well);
+  background: var(--g-well);
+  box-shadow: inset 0 1px 3px var(--gl-shade), var(--gl-sunk-lip), var(--gl-sunk-edge);
+  outline: none;
+  user-select: text;
+}
+
+.chat-input textarea:focus {
+  box-shadow:
+    inset 0 1px 3px var(--gl-shade),
+    inset 0 0 0 1px rgba(var(--g-accent-rgb), 0.6),
+    0 0 16px -4px var(--gl-glow);
+}
+
+.chat-input textarea:disabled {
+  opacity: 0.5;
+}
+
+.chat-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-actions .hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--g-fs-faint);
+  color: var(--g-dim);
+}
+
+/* ---------------------------------------------------------------- TERMINAL */
+
+/*
+ * TERMINAL is Paradev's UI: Tailwind classes over Paradev's tokens, scoped to
+ * `.paradev` (paradev/paradev.css), with the colours pointed at the glass
+ * tokens in glass.css. Only the shared control motion above crosses into it.
+ */
+
+/* ---------------------------------------------------------------- APPS */
+
+.apps {
+  display: flex;
+  height: 100%;
+}
+
+/* APPS's layer of the sidebar. The kit's sidebar: one clear slab with a lit edge. */
+.rail {
+  flex: none;
+  width: 220px;
+  overflow-y: auto;
+  padding: 0 8px 18px;
+  box-shadow: inset -1px 0 0 var(--g-line);
+  text-shadow: none;
+}
+
+/* Only on a short window does the list outgrow the rail; keep its bar quiet. */
+.rail::-webkit-scrollbar {
+  width: 4px;
+}
+
+.rail .layer-head {
+  justify-content: space-between;
+}
+
+/* Opens Customize Apps; sits in the header, which drags the window, so it opts out. */
+.rail-customize {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--g-r-pill);
+  color: var(--g-muted);
+  -webkit-app-region: no-drag;
+}
+
+.rail-customize svg {
+  width: 15px;
+  height: 15px;
+}
+
+.rail-customize:hover,
+.rail-customize[data-popup-open] {
+  color: var(--g-ink);
+  background: var(--gl-row-press-bg);
+}
+
+.rail-customize:focus-visible {
+  outline: 2px solid var(--g-accent, currentColor);
+  outline-offset: 1px;
+}
+
+.rail-empty {
+  margin: 4px 6px;
+  color: var(--g-muted);
+  font-size: var(--g-fs-cap, 12px);
+  line-height: 1.5;
+}
+
+.rail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 14px;
+}
+
+.rail-section:first-of-type {
+  margin-top: 0;
+}
+
+.rail-row {
+  position: relative;
+  display: flex;
+}
+
+/* Sends the row's page to the Space as a card; shows with the pointer or the keyboard on the row. */
+.rail-card {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--g-r-pill);
+  color: var(--g-muted);
+}
+
+.rail-card svg {
+  width: 14px;
+  height: 14px;
+}
+
+.rail-row:hover .rail-card,
+.rail-row:focus-within .rail-card {
+  display: inline-flex;
+}
+
+.rail-card:hover {
+  color: var(--g-ink);
+  background: var(--gl-row-press-bg);
+}
+
+.rail-section .eyebrow {
+  padding: 0 10px 5px;
+}
+
+.rail-item {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 32px 0 10px;
+  border-radius: var(--g-r-input);
+  color: var(--g-muted);
+  font-size: var(--g-fs-body);
+  text-align: left;
+}
+
+.rail-item svg {
+  flex: none;
+  opacity: 0.85;
+}
+
+.rail-item span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rail-item:hover {
+  color: var(--g-ink);
+  background: var(--gl-row-hover-bg);
+  box-shadow: inset 0 0 0 1px var(--gl-row-hover-line);
+}
+
+.rail-item[aria-current='page'] {
+  color: var(--g-ink);
+  background: color-mix(in srgb, var(--g-card-2), var(--g-accent) 14%);
+  box-shadow: inset 0 0 0 1px rgba(var(--g-accent-rgb), 0.28);
+}
+
+.apps-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 10px 10px 10px;
+}
+
+.apps-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  flex: none;
+}
+
+.apps-bar .btn,
+.apps-zoom,
+.apps-url {
+  background: color-mix(in srgb, var(--g-card-2), var(--reading-color) var(--reading-tint));
+  box-shadow: inset 0 0 0 1px var(--g-line);
+}
+
+.apps-zoom {
+  display: flex;
+  border-radius: var(--g-r-pill);
+}
+
+.apps-zoom button {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  border-radius: var(--g-r-pill);
+  font-size: var(--g-fs-cap);
+  font-variant-numeric: tabular-nums;
+}
+
+.apps-zoom [data-app-zoom-reset] { min-width: 40px; }
+.apps-zoom button:disabled { opacity: .45; }
+.apps-bar .btn:hover:not(:disabled),
+.apps-bar .btn[aria-pressed='true'],
+.apps-zoom button:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px rgba(var(--g-accent-rgb), .36);
+}
+
+.apps-url {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--g-r-pill);
+  color: var(--g-muted);
+  font-family: var(--font-code);
+  font-size: var(--g-fs-cap);
+  line-height: 28px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: text;
+}
+
+/* The guest paints its glass over the wallpaper. Keep the frame to a single edge. */
+.apps-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--g-r-nested);
+  border: 1px solid var(--g-line);
+}
+
+.apps-webview-host,
+.apps-webview-host webview {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.apps-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 28px;
+  background: var(--gl-layer);
+  user-select: text;
+}
+
+.apps-error .msg {
+  max-width: 640px;
+  word-break: break-word;
+}
+
+.memory-sky {
+  background: linear-gradient(#1a1e23, #13161a);
+}
+
+@keyframes atlas-track {
+  0%, 100% { opacity: 0; }
+  12%, 80% { opacity: 1; }
+}
+
+.atlas-tools {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  background: rgb(27 31 37 / 90%);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgb(177 190 204 / 20%);
+  border-radius: 12px;
+}
+
+/* An orbit and its open branches share the same paths and nodes. */
+@media (prefers-reduced-motion: no-preference) {
+  .memory-graph [data-memory-node], .memory-graph [data-memory-label] { transition: opacity 130ms ease-out; }
+}
+.orbit-map {
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.orbit-change {
+  transition: d 690ms cubic-bezier(.3,.04,.16,1), transform 690ms cubic-bezier(.3,.04,.16,1), opacity 270ms, visibility 270ms;
+}
+
+.orbit-hit { cursor: pointer; outline: none; }
+.orbit-hit:focus-visible { outline: 1px solid var(--g-focus); outline-offset: 3px; }
+.orbit-hit:active { opacity: .8; }
+.orbit-change[aria-hidden="true"] { pointer-events: none; interactivity: inert; }
+.orbit-node { transition: transform 690ms cubic-bezier(.3,.04,.16,1); }
+.orbit-hit:hover .orbit-node, .orbit-hit:focus-visible .orbit-node, .orbit-hit[aria-pressed="true"] .orbit-node { opacity: 1; }
+.orbit-hit:hover .orbit-face, .orbit-hit:focus-visible .orbit-face, .orbit-hit[aria-pressed="true"] .orbit-face {
+  stroke: var(--g-ink);
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+.orbit-caption { animation: orbit-caption 210ms 480ms both; }
+.orbit-result { pointer-events: none; animation: orbit-result 2.8s ease-out both; }
+.orbit-flow { animation: orbit-flow 4.5s linear infinite; }
+@keyframes orbit-result { from { opacity: 1; } to { opacity: 0; transform: scale(1.45); } }
+@keyframes orbit-caption { from { opacity: 0; } to { opacity: 1; } }
+@keyframes orbit-flow { to { stroke-dashoffset: -1; } }
+
+.orbit-map[data-static] :is(.orbit-change, .orbit-caption, .orbit-node, .orbit-flow) {
+  transition: none;
+  animation: none;
+}

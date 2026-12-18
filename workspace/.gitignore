@@ -1,0 +1,18 @@
+# workspace/ is its own package: its own deps and build output.
+node_modules/
+out/
+.vite/
+dist/
+
+# `npm run smoke` writes PNGs, a JSON summary and a throwaway browser profile
+# into smoke-out/ (or any smoke-* folder given with --smoke=<dir>).
+smoke-*/
+
+# Logs
+*.log
+npm-debug.log*
+
+.DS_Store
+
+# The repository root ignores build/; this folder is source (the BUILD screen).
+!src/renderer/build/

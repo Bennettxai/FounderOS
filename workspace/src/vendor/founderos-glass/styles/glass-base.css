@@ -1,0 +1,931 @@
+/* © 2026 Brody Glanville. All rights reserved. Proprietary and confidential; see LICENSE. */
+/* ─────────────────────────────────────────────────────────────────────────────
+   FounderOS Glass: glass-base.css
+   Tokens, grounds, accents, the shadcn token map, and the glass recipe
+   utilities. Import it right after `@import "tailwindcss";`. Don't edit it in
+   the consuming app: put overrides in your own layer after it.
+
+   Glass is shaped by light, never by fill. "On" is light, never paint.
+   Values are ported verbatim from the GladOS FounderOS skin (SPEC §5, §6).
+   Token blocks use `:root[data-ground]`-weight selectors so they win over a
+   shadcn `:root {}` / `.dark {}` block that comes later in the app's CSS.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* ── 1. Static tokens: shape, type, space ─────────────────────────────────── */
+:root {
+  --g-r-card: 28px;
+  --g-r-nested: 20px;
+  --g-r-well: 14px;
+  --g-r-input: 12px;
+  --g-r-pill: 999px;
+
+  --g-fs-display: 44px;
+  --g-fs-title: 28px;
+  --g-fs-section: 26px;
+  --g-fs-card: 15px;
+  --g-fs-body: 13.5px;
+  --g-fs-cap: 11.5px;
+  --g-fs-faint: 11px;
+  --g-fw-light: 300;
+  --g-fw-body: 400;
+  --g-fw-badge: 500;
+
+  --g-space-1: 4px;
+  --g-space-2: 8px;
+  --g-space-3: 12px;
+  --g-space-4: 16px;
+  --g-space-5: 20px;
+  --g-space-6: 24px;
+  --g-space-7: 36px;
+  --g-space-8: 48px;
+
+  --g-font-sans: var(--font-geist-sans, 'Geist'), 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --g-font-mono: var(--font-geist-mono, 'Geist Mono'), 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --ground-swatch-white: #f4f5f7;
+  --ground-swatch-grey: #18191d;
+  --ground-swatch-black: #030304;
+  --ground-dot-size: 26px;
+
+  /* blur strengths (SPEC §5.4) */
+  --gl-blur: blur(3px) saturate(150%);
+  --gl-blur-strong: blur(28px) saturate(160%);
+  --gl-float-blur: blur(32px) saturate(170%);
+  --gl-scrim-blur: blur(10px) saturate(120%);
+}
+
+/* ── 2. Dark: the Grey ground (default) ──────────────────────────────────── */
+:root,
+:root[data-ground] {
+  color-scheme: dark;
+  --g-bg: #18191d;
+  --g-bg-lift: rgba(255, 255, 255, 0.05);
+  --g-ink: #ecf2fa;
+  --g-ink-inverse: #111113;
+  --g-muted: #a8b2c1;
+  --g-dim: #737c8b;
+  --g-line: rgba(205, 215, 232, 0.08);
+  --g-ring: rgba(205, 215, 232, 0.24);
+  --g-track: #32353c;
+  --g-track-soft: #4a4e57;
+  --g-scrim: rgba(0, 0, 0, 0.55);
+  --g-ok: #4fc16f;
+  --g-warn: #f0a24a;
+  --g-err: #f6867b;
+  --g-viz-stage: #1c1d22;
+  --g-diff-del-fg: #ff9a90;
+  --g-diff-add-fg: #74d68f;
+  --g-cat-7: #d9a441;
+  --g-cat-8: #3fb59c;
+  --g-cat-9: #e07aae;
+  --g-cat-10: #a0a656;
+  --g-cat-11: #b48a6a;
+
+  /* glass surfaces (frost tints) */
+  --g-card: rgba(34, 36, 41, 0.34);
+  --g-card-2: rgba(46, 49, 56, 0.46);
+  --g-well: rgba(0, 0, 0, 0.18);
+  --gl-solid: #222429;
+  --gl-layer: rgb(30, 32, 37);
+  --gl-layer-2: rgb(44, 47, 54);
+  --gl-layer-well: rgb(22, 23, 27);
+  --gl-float-face: rgba(34, 36, 41, 0.58);
+
+  /* the light outside a face */
+  --gl-groove: color-mix(in srgb, #000 55%, transparent);
+  --gl-drop: color-mix(in srgb, #000 60%, transparent);
+  --gl-shade: color-mix(in srgb, #000 50%, transparent);
+  --gl-face-drop: 0 8px 18px -8px;
+
+  /* small-control light */
+  --gl-convex: radial-gradient(140% 110% at 50% 0%, transparent 56%, rgba(0, 0, 0, 0.24) 100%);
+  --g-shadow-sm:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.32),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 1px 2px rgba(0, 0, 0, 0.38),
+    0 2px 6px -2px rgba(0, 0, 0, 0.3);
+  --g-shadow:
+    0 0 0 1px var(--gl-groove),
+    0 8px 18px -8px var(--gl-drop),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -18px 26px -18px rgba(255, 255, 255, 0.09),
+    inset 0 12px 18px -14px var(--gl-shade);
+
+  /* ground-dependent state light (so utilities stay ground-agnostic) */
+  --gl-row-hover-bg: rgba(255, 255, 255, 0.05);
+  --gl-row-hover-line: rgba(255, 255, 255, 0.08);
+  --gl-row-press-bg: rgba(255, 255, 255, 0.06);
+  --gl-well-shadow: inset 0 1px 3px var(--gl-shade), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --gl-sunk-lip: inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  --gl-sunk-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --gl-track-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --gl-sidebar-edge: inset -1px 0 0 rgba(255, 255, 255, 0.08);
+  --gl-chrome-edge: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  --gl-highlight: rgba(255, 255, 255, 0.04);
+  --gl-sweep-light: rgba(255, 255, 255, 0.1);
+  --gl-pool-top: rgba(var(--g-accent-rgb), 0.09);
+  --gl-pool-bottom: rgba(var(--g-accent-rgb), 0.05);
+  --ground-dot: rgba(205, 215, 232, 0.12);
+
+  /* accent: Ice (default) */
+  --g-accent: #9fc6ff;
+  --g-accent-rgb: 159, 198, 255;
+  --g-accent-2: #5f86c9;
+  --g-badge: #cfe4ff;
+  --g-series-1: #9fc6ff;
+  --g-series-2: #6ee7ff;
+  --g-series-3: #c7b8ff;
+  --g-series-4: #cfe4ff;
+  --g-series-5: #5f86c9;
+  --g-series-6: #8a939f;
+  --g-series-7: #7fd8c4;
+  --g-series-8: #f2c58c;
+  --gl-glow-a: 0.5;
+  --gl-glow-soft-a: 0.22;
+}
+
+/* ── 3. Dark: Black and Dots grounds ─────────────────────────────────────── */
+:root:is([data-ground='black'], [data-ground='dots']) {
+  --g-bg: #030304;
+  --g-bg-lift: rgba(255, 255, 255, 0.035);
+  --g-track: #26262b;
+  --g-track-soft: #3c3c43;
+  --g-viz-stage: #0c0c0f;
+  --g-card: rgba(20, 20, 24, 0.4);
+  --g-card-2: rgba(30, 30, 35, 0.52);
+  --g-well: rgba(0, 0, 0, 0.3);
+  --gl-solid: #121215;
+  --gl-layer: rgb(17, 17, 21);
+  --gl-layer-2: rgb(28, 28, 33);
+  --gl-layer-well: rgb(9, 9, 11);
+  --gl-float-face: rgba(16, 16, 20, 0.6);
+}
+
+/* ── 4. Light: the White ground ──────────────────────────────────────────── */
+:root[data-ground='white'] {
+  color-scheme: light;
+  --g-bg: #e8e8eb;
+  --g-bg-lift: rgba(255, 255, 255, 0.55);
+  --g-ink: #1d1d1f;
+  --g-ink-inverse: #ffffff;
+  --g-muted: #5c5c61; /* GladOS #636368 read 4.49:1 on wells; 5.0:1 now */
+  --g-dim: #a1a1a6;
+  --g-line: rgba(29, 29, 31, 0.07);
+  --g-ring: rgba(29, 29, 31, 0.18);
+  --g-track: #e9e9ed;
+  --g-track-soft: #c9c9cf;
+  --g-scrim: rgba(29, 29, 31, 0.22);
+  --g-ok: #1b7535;
+  --g-warn: #9c4f00;
+  --g-err: #b9322a;
+  --g-viz-stage: rgba(255, 255, 255, 0.42);
+  --g-diff-del-fg: #9e2a22;
+  --g-diff-add-fg: #17672e;
+  --g-cat-7: #8f6400;
+  --g-cat-8: #13786a;
+  --g-cat-9: #b0407a;
+  --g-cat-10: #66701c;
+  --g-cat-11: #8a5c3c;
+
+  --g-card: rgba(255, 255, 255, 0.42);
+  --g-card-2: rgba(255, 255, 255, 0.64);
+  --g-well: rgba(16, 16, 24, 0.045);
+  --gl-solid: #f6f6f8;
+  --gl-layer: rgb(250, 250, 252);
+  --gl-layer-2: rgb(255, 255, 255);
+  --gl-layer-well: rgb(238, 238, 243);
+  --gl-float-face: rgba(252, 252, 253, 0.62);
+
+  --gl-groove: rgba(16, 16, 24, 0.1);
+  --gl-drop: rgba(16, 16, 24, 0.22);
+  --gl-shade: rgba(16, 16, 24, 0.06);
+
+  --gl-convex: radial-gradient(140% 110% at 50% 0%, transparent 56%, rgba(16, 16, 24, 0.06) 100%);
+  --g-shadow-sm:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(16, 16, 24, 0.08),
+    inset 0 0 0 1px rgba(16, 16, 24, 0.06),
+    0 1px 2px rgba(16, 16, 24, 0.1),
+    0 2px 6px -2px rgba(16, 16, 24, 0.12);
+  --g-shadow:
+    0 0 0 1px var(--gl-groove),
+    0 12px 28px -12px var(--gl-drop),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -18px 26px -18px rgba(255, 255, 255, 0.8),
+    inset 0 12px 18px -14px var(--gl-shade);
+
+  --gl-row-hover-bg: rgba(255, 255, 255, 0.55);
+  --gl-row-hover-line: rgba(16, 16, 24, 0.06);
+  --gl-row-press-bg: rgba(255, 255, 255, 0.7);
+  --gl-well-shadow: inset 0 1px 3px rgba(16, 16, 24, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  --gl-sunk-lip: inset 0 -1px 0 rgba(255, 255, 255, 0.9);
+  --gl-sunk-edge: inset 0 0 0 1px rgba(16, 16, 24, 0.06);
+  --gl-track-edge: inset 0 0 0 1px rgba(16, 16, 24, 0.05);
+  --gl-sidebar-edge: inset -1px 0 0 rgba(255, 255, 255, 0.85);
+  --gl-chrome-edge: inset 0 -1px 0 rgba(255, 255, 255, 0.85);
+  --gl-highlight: rgba(255, 255, 255, 0.7);
+  --gl-sweep-light: rgba(255, 255, 255, 0.6);
+  --gl-pool-top: rgba(var(--g-accent-rgb), 0.12);
+  --gl-pool-bottom: rgba(255, 255, 255, 0.9);
+  --ground-dot: rgba(29, 29, 31, 0.1);
+
+  --g-accent: #3a6fc4;
+  --g-accent-rgb: 58, 111, 196;
+  --g-accent-2: #27416b;
+  --g-series-1: #3a6fc4;
+  --g-series-2: #0a7f9e;
+  --g-series-3: #7458d0;
+  --g-series-4: #6a80a6;
+  --g-series-5: #27416b;
+  --g-series-6: #6b7380;
+  --g-series-7: #2f8f7a;
+  --g-series-8: #a35a8c;
+  --gl-glow-a: 0.42;
+  --gl-glow-soft-a: 0.16;
+}
+
+/* ── 5. Accents (Ice is the default above) ───────────────────────────────── */
+:root[data-accent='lime'] {
+  --g-accent: #2fa84f;
+  --g-accent-rgb: 47, 168, 79;
+  --g-accent-2: #d7ff3c;
+  --g-badge: #d7ff3c;
+  --g-series-1: #2fa84f;
+  --g-series-2: #f0862c;
+  --g-series-3: #8fa6d9;
+  --g-series-4: #ef4b7e;
+  --g-series-5: #d7ff3c;
+  --g-series-6: #8a8a8f;
+  --g-series-7: #4fd1c5;
+  --g-series-8: #b48cff;
+}
+:root[data-accent='ember'] {
+  --g-accent: #ff4557;
+  --g-accent-rgb: 255, 69, 87;
+  --g-accent-2: #ff8a3d;
+  --g-badge: #ffc861;
+  --g-series-1: #ff4557;
+  --g-series-2: #ff8a3d;
+  --g-series-3: #ffc861;
+  --g-series-4: #ffe9c2;
+  --g-series-5: #cf5a2a;
+  --g-series-6: #8a8a8f;
+  --g-series-7: #e07ab8;
+  --g-series-8: #9fb4d6;
+}
+:root[data-accent='mint'] {
+  --g-accent: #00ffab;
+  --g-accent-rgb: 0, 255, 171;
+  --g-accent-2: #0a8f63;
+  --g-badge: #00ffab;
+  --g-series-1: #00ffab;
+  --g-series-2: #6e96f2;
+  --g-series-3: #89cff0;
+  --g-series-4: #bd5fe8;
+  --g-series-5: #4dffc4;
+  --g-series-6: #8a939f;
+  --g-series-7: #ffb86b;
+  --g-series-8: #ff7aa8;
+}
+:root[data-ground='white'][data-accent='lime'] {
+  --g-accent: #1f8a3e;
+  --g-accent-rgb: 31, 138, 62;
+  --g-accent-2: #165c2b;
+  --g-series-1: #1f8a3e;
+  --g-series-2: #c05f10;
+  --g-series-3: #5470b4;
+  --g-series-4: #cc2f63;
+  --g-series-5: #657f00;
+  --g-series-6: #707075;
+  --g-series-7: #0f8a8a;
+  --g-series-8: #7a4fc9;
+}
+:root[data-ground='white'][data-accent='ember'] {
+  --g-accent: #d42a3c;
+  --g-accent-rgb: 212, 42, 60;
+  --g-accent-2: #8f1522;
+  --g-series-1: #d42a3c;
+  --g-series-2: #b8540e;
+  --g-series-3: #946a00;
+  --g-series-4: #8a6a4a;
+  --g-series-5: #9c3a14;
+  --g-series-6: #707075;
+  --g-series-7: #4a6fb0;
+  --g-series-8: #8e4a9c;
+}
+:root[data-ground='white'][data-accent='mint'] {
+  --g-accent: #00845a;
+  --g-accent-rgb: 0, 132, 90;
+  --g-accent-2: #04603f;
+  --g-series-1: #00845a;
+  --g-series-2: #3d66d4;
+  --g-series-3: #2a7fae;
+  --g-series-4: #9a3fc9;
+  --g-series-5: #00705a;
+  --g-series-6: #6b7380;
+  --g-series-7: #c0621a;
+  --g-series-8: #c03a6e;
+}
+
+/* ── 6. Derived tokens (every ground and accent) ─────────────────────────── */
+:root,
+:root[data-ground] {
+  --g-ok-soft: color-mix(in srgb, var(--g-ok) 12%, transparent);
+  --g-warn-soft: color-mix(in srgb, var(--g-warn) 12%, transparent);
+  --g-err-soft: color-mix(in srgb, var(--g-err) 12%, transparent);
+  --g-accent-soft: color-mix(in srgb, var(--g-accent) 12%, transparent);
+  --gl-glow: rgba(var(--g-accent-rgb), var(--gl-glow-a));
+  --gl-glow-soft: rgba(var(--g-accent-rgb), var(--gl-glow-soft-a));
+  --g-viz-ink: color-mix(in srgb, var(--g-ink) 55%, transparent);
+  --g-viz-hud: color-mix(in srgb, var(--g-card-2) 72%, transparent);
+  --g-diff-del-bg: color-mix(in srgb, var(--g-err) 14%, transparent);
+  --g-diff-add-bg: color-mix(in srgb, var(--g-ok) 14%, transparent);
+  --g-focus: rgba(var(--g-accent-rgb), 0.7);
+  /* the accent as text: on White it darkens 20% so every accent reaches 5:1 */
+  --g-accent-ink: var(--g-accent);
+  /* The Dots ground's pre-baked frost: the ground's colour, just shy of opaque,
+     hides the dots inside a face the way a 3px blur did, at no cost per frame. */
+  --gl-dots-veil: color-mix(in srgb, var(--g-bg) 94%, transparent);
+  /* QR codes stay dark on light on every ground, so any camera reads them */
+  --g-qr-ink: var(--g-ink-inverse);
+  --g-qr-ground: var(--g-ink);
+
+  /* ── 7. shadcn token map (SPEC §5.7). Note: shadcn's --accent is a hover
+     background; the FounderOS accent is --g-accent. ── */
+  --background: var(--g-bg);
+  --foreground: var(--g-ink);
+  --card: var(--g-card);
+  --card-foreground: var(--g-ink);
+  --popover: var(--gl-float-face);
+  --popover-foreground: var(--g-ink);
+  --primary: var(--g-ink);
+  --primary-foreground: var(--g-ink-inverse);
+  --secondary: var(--g-card-2);
+  --secondary-foreground: var(--g-ink);
+  --muted: var(--g-well);
+  --muted-foreground: var(--g-muted);
+  --accent: var(--gl-row-hover-bg);
+  --accent-foreground: var(--g-ink);
+  --destructive: var(--g-err);
+  --border: var(--g-line);
+  --input: var(--g-line);
+  --ring: rgba(var(--g-accent-rgb), 0.6);
+  --chart-1: var(--g-series-1);
+  --chart-2: var(--g-series-2);
+  --chart-3: var(--g-series-3);
+  --chart-4: var(--g-series-4);
+  --chart-5: var(--g-series-5);
+  --chart-6: var(--g-series-6);
+  --chart-7: var(--g-series-7);
+  --chart-8: var(--g-series-8);
+  --sidebar: transparent;
+  --sidebar-foreground: var(--g-ink);
+  --sidebar-primary: var(--g-accent);
+  --sidebar-primary-foreground: var(--g-ink-inverse);
+  --sidebar-accent: var(--gl-row-hover-bg);
+  --sidebar-accent-foreground: var(--g-ink);
+  --sidebar-border: var(--g-line);
+  --sidebar-ring: rgba(var(--g-accent-rgb), 0.6);
+  --radius: 0.75rem;
+}
+
+/* White: accent text darkens so it reads at 5:1 or better on the light ground.
+   The solid (count) badge carries --g-ink-inverse (white) text here, so it takes
+   the darkened accent too: 6.3:1 or better for every accent. This rule comes
+   after the accent blocks, so it beats their dark-ground badge colours. */
+:root[data-ground='white'] {
+  --g-accent-ink: color-mix(in srgb, var(--g-accent) 80%, #000);
+  --g-badge: var(--g-accent-ink);
+  --g-qr-ink: var(--g-ink);
+  --g-qr-ground: var(--g-ink-inverse);
+}
+
+/* ── 8. Tailwind bridge ──────────────────────────────────────────────────── */
+@theme inline {
+  --font-sans: var(--g-font-sans);
+  --font-mono: var(--g-font-mono);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* FounderOS colours as utilities: text-g-muted, bg-g-well, text-g-accent … */
+  --color-g-bg: var(--g-bg);
+  --color-g-ink: var(--g-ink);
+  --color-g-ink-inverse: var(--g-ink-inverse);
+  --color-g-muted: var(--g-muted);
+  --color-g-dim: var(--g-dim);
+  --color-g-line: var(--g-line);
+  --color-g-accent: var(--g-accent);
+  --color-g-accent-ink: var(--g-accent-ink);
+  --color-g-accent-2: var(--g-accent-2);
+  --color-g-ok: var(--g-ok);
+  --color-g-warn: var(--g-warn);
+  --color-g-err: var(--g-err);
+  --color-g-card: var(--g-card);
+  --color-g-card-2: var(--g-card-2);
+  --color-g-well: var(--g-well);
+  --color-g-track: var(--g-track);
+  --color-g-layer: var(--gl-layer);
+  --color-g-layer-2: var(--gl-layer-2);
+  --color-g-badge: var(--g-badge);
+  --color-g-accent-soft: var(--g-accent-soft);
+  --color-g-ok-soft: var(--g-ok-soft);
+  --color-g-warn-soft: var(--g-warn-soft);
+  --color-g-err-soft: var(--g-err-soft);
+  --color-g-series-1: var(--g-series-1);
+  --color-g-series-2: var(--g-series-2);
+  --color-g-series-3: var(--g-series-3);
+  --color-g-series-4: var(--g-series-4);
+  --color-g-series-5: var(--g-series-5);
+  --color-g-series-6: var(--g-series-6);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-3xl: 28px;
+  --radius-4xl: 28px;
+  --radius-card: var(--g-r-card);
+  --radius-nested: var(--g-r-nested);
+  --radius-well: var(--g-r-well);
+  --radius-input: var(--g-r-input);
+  --radius-pill: var(--g-r-pill);
+
+  --text-display: var(--g-fs-display);
+  --text-title: var(--g-fs-title);
+  --text-section: var(--g-fs-section);
+  --text-card-title: var(--g-fs-card);
+  --text-body: var(--g-fs-body);
+  --text-cap: var(--g-fs-cap);
+  --text-faint: var(--g-fs-faint);
+}
+
+/* ── 9. Base ─────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    background: var(--g-bg);
+    color: var(--g-ink);
+  }
+  body {
+    position: relative; /* iOS 26: modal backdrops are absolute inside a relative body (R8) */
+    font-family: var(--g-font-sans);
+    font-size: var(--g-fs-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: rgba(var(--g-accent-rgb), 0.32);
+    color: var(--g-ink);
+  }
+}
+
+/* ── 10. The recipe: faces ───────────────────────────────────────────────── */
+
+/* One face for every surface. Knobs: --gl-tint (the light's colour), --gl-rim-a,
+   --gl-low-a, --gl-pool-a, --gl-edge-a (groove/drop/shade strength), --gl-frost
+   (blur radius), --gl-sat (saturation). glass-motion.css registers them so
+   light can animate. */
+@utility glass-face {
+  --gl-tint: #fff;
+  --gl-rim-a: 15%;
+  --gl-low-a: 30%;
+  --gl-pool-a: 9%;
+  --gl-edge-a: 100%;
+  --gl-frost: 3px;
+  --gl-sat: 150%;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--gl-groove) var(--gl-edge-a), transparent),
+    var(--gl-face-drop) color-mix(in srgb, var(--gl-drop) var(--gl-edge-a), transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--gl-tint) var(--gl-rim-a), transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--gl-tint) var(--gl-low-a), transparent),
+    inset 0 -18px 26px -18px color-mix(in srgb, var(--gl-tint) var(--gl-pool-a), transparent),
+    inset 0 12px 18px -14px color-mix(in srgb, var(--gl-shade) var(--gl-edge-a), transparent),
+    var(--gl-face-extra, 0 0 #0000);
+  /* Frost is pre-baked (L-W03-1): a face over still content draws no
+     backdrop-filter, because a 3px blur of a smooth ground changes it by under 4
+     levels. On the Dots ground the face hides the dots with the ground's own
+     colour instead. A face over content that really moves opts in with
+     glass-frost. */
+  :root[data-ground='dots'] &:not(.glass-frost) {
+    background-color: var(--gl-dots-veil);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--gl-solid);
+  }
+  :root[data-transparency='reduced'] & {
+    background-color: var(--gl-solid);
+  }
+}
+
+/* Real frost, opt-in: only for a face that sits over moving content (a canvas,
+   video, a scrolling list underneath). Floats, sticky and fixed chrome and the
+   scrim frost on their own. --gl-frost and --gl-sat come from the face
+   (3px / 150%) or chrome (28px / 160%) and can animate. */
+@utility glass-frost {
+  -webkit-backdrop-filter: blur(var(--gl-frost, 3px)) saturate(var(--gl-sat, 150%));
+  backdrop-filter: blur(var(--gl-frost, 3px)) saturate(var(--gl-sat, 150%));
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--gl-solid);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--gl-solid);
+  }
+  :root[data-transparency='reduced'] & {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--gl-solid);
+  }
+}
+
+/* Nested cards: thinner glass. */
+@utility glass-raised {
+  --gl-rim-a: 12%;
+  --gl-low-a: 24%;
+  --gl-pool-a: 7%;
+}
+
+/* Clickable faces: hover raises the light and lifts 1px. */
+@utility glass-interactive {
+  cursor: pointer;
+  transition:
+    --gl-rim-a var(--dur-lift, 180ms) var(--ease, ease),
+    --gl-low-a var(--dur-lift, 180ms) var(--ease, ease),
+    translate var(--dur-lift, 180ms) var(--ease, ease);
+  &:hover {
+    --gl-rim-a: 26%;
+    --gl-low-a: 48%;
+    translate: 0 -1px;
+  }
+}
+
+/* The hero: accent-tinted light and an accent glow behind the frost (no fill). */
+@utility glass-hero {
+  --gl-tint: var(--g-accent);
+  --gl-rim-a: 26%;
+  --gl-low-a: 50%;
+  --gl-pool-a: 16%;
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: var(--gl-glow-left, 12%);
+    right: var(--gl-glow-right, 12%);
+    bottom: -10%;
+    height: 70%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--gl-glow), transparent);
+    filter: blur(28px);
+    opacity: 0.8;
+    pointer-events: none;
+  }
+  &[data-glow='b'] {
+    --gl-glow-left: 30%;
+    --gl-glow-right: -6%;
+  }
+  &[data-glow='c'] {
+    --gl-glow-left: -6%;
+    --gl-glow-right: 30%;
+  }
+  /* Card pairs this with glass-face, which Tailwind emits after glass-hero at
+     the same specificity, so its white 15 / 30 / 9 light would win. The doubled
+     class keeps the hero's accent light. */
+  &.glass-face {
+    --gl-tint: var(--g-accent);
+    --gl-rim-a: 26%;
+    --gl-low-a: 50%;
+    --gl-pool-a: 16%;
+  }
+  &:is(a, button, [data-interactive]):hover {
+    --gl-rim-a: 34%;
+    --gl-low-a: 60%;
+  }
+}
+
+/* A selected face: the light turns to the accent. Never a fill. */
+@utility glass-face-on {
+  --gl-tint: var(--g-accent);
+  --gl-rim-a: 45%;
+  --gl-low-a: 60%;
+  --gl-pool-a: 14%;
+}
+
+/* Dimmed (past, out of range): lower the light, dim the contents. Never opacity on the face. */
+@utility glass-dimmed {
+  --gl-rim-a: 11%;
+  --gl-low-a: 20%;
+  --gl-pool-a: 6%;
+  & > * {
+    opacity: 0.72;
+  }
+  &[data-dimmed='strong'] {
+    --gl-rim-a: 7%;
+    --gl-low-a: 12%;
+    --gl-pool-a: 3%;
+  }
+  &[data-dimmed='strong'] > * {
+    opacity: 0.4;
+  }
+}
+
+/* Anything floating over the page: dialogs, sheets, popovers, menus, lists. */
+@utility glass-float {
+  --gl-tint: #fff;
+  --gl-rim-a: 18%;
+  --gl-low-a: 34%;
+  --gl-pool-a: 9%;
+  --gl-edge-a: 100%;
+  --gl-frost: 32px;
+  --gl-sat: 170%;
+  background-color: var(--gl-float-face);
+  -webkit-backdrop-filter: blur(var(--gl-frost)) saturate(var(--gl-sat));
+  backdrop-filter: blur(var(--gl-frost)) saturate(var(--gl-sat));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--gl-groove) var(--gl-edge-a), transparent),
+    var(--gl-face-drop) color-mix(in srgb, var(--gl-drop) var(--gl-edge-a), transparent),
+    0 24px 48px -24px color-mix(in srgb, var(--gl-drop) var(--gl-edge-a), transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--gl-tint) var(--gl-rim-a), transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--gl-tint) var(--gl-low-a), transparent),
+    inset 0 -18px 26px -18px color-mix(in srgb, var(--gl-tint) var(--gl-pool-a), transparent),
+    inset 0 12px 18px -14px color-mix(in srgb, var(--gl-shade) var(--gl-edge-a), transparent),
+    var(--gl-face-extra, 0 0 #0000);
+  color: var(--g-ink);
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--gl-layer);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--gl-layer);
+  }
+  :root[data-transparency='reduced'] & {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--gl-layer);
+  }
+}
+
+/* Solid layers: for anything small over dense content (tooltips, toasts, sticky heads). */
+@utility glass-layer {
+  background-color: var(--gl-layer);
+  color: var(--g-ink);
+  box-shadow:
+    0 0 0 1px var(--gl-groove),
+    var(--gl-face-drop) var(--gl-drop),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.16);
+  :root[data-ground='white'] & {
+    box-shadow:
+      0 0 0 1px var(--gl-groove),
+      var(--gl-face-drop) var(--gl-drop),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0 rgba(255, 255, 255, 1);
+  }
+}
+@utility glass-layer-2 {
+  background-color: var(--gl-layer-2);
+  color: var(--g-ink);
+  box-shadow:
+    0 0 0 1px var(--gl-groove),
+    var(--gl-face-drop) var(--gl-drop),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+  :root[data-ground='white'] & {
+    box-shadow:
+      0 0 0 1px var(--gl-groove),
+      var(--gl-face-drop) var(--gl-drop),
+      inset 0 0 0 1px rgba(16, 16, 24, 0.04),
+      inset 0 -1px 0 rgba(255, 255, 255, 1);
+  }
+}
+
+/* Chrome: top bar, dock, tab bars, menubar. Light only where it meets the page.
+   It frosts only when content scrolls under it: sticky or fixed (or glass-frost).
+   In-flow chrome (a menubar, a tab bar in a card) sits over still content. */
+@utility glass-chrome {
+  --gl-frost: 28px;
+  --gl-sat: 160%;
+  background-color: transparent;
+  &:is(.sticky, .fixed) {
+    -webkit-backdrop-filter: blur(var(--gl-frost)) saturate(var(--gl-sat));
+    backdrop-filter: blur(var(--gl-frost)) saturate(var(--gl-sat));
+  }
+  :root[data-ground='dots'] &:not(:is(.sticky, .fixed, .glass-frost)) {
+    background-color: var(--gl-dots-veil);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--gl-layer);
+  }
+  :root[data-transparency='reduced'] & {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--gl-layer);
+  }
+}
+
+/* The sidebar: one glass slab. Nothing scrolls under it, so its frost is
+   pre-baked like the face's (L-W03-1). */
+@utility glass-sidebar {
+  background-color: transparent;
+  box-shadow: var(--gl-sidebar-edge), 1px 0 0 var(--gl-groove), 12px 0 28px -20px var(--gl-drop);
+  :root[data-ground='dots'] & {
+    background-color: var(--gl-dots-veil);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--gl-layer);
+  }
+  :root[data-transparency='reduced'] & {
+    background-color: var(--gl-layer);
+  }
+}
+
+/* The scrim under a modal: dims and blurs the page. */
+@utility glass-scrim {
+  background-color: var(--g-scrim);
+  -webkit-backdrop-filter: var(--gl-scrim-blur);
+  backdrop-filter: var(--gl-scrim-blur);
+  @media (prefers-reduced-transparency: reduce) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root[data-transparency='reduced'] & {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ── 11. The recipe: controls ────────────────────────────────────────────── */
+
+/* Convex: buttons, chips, badges, toggles, segment options, keys.
+   Composable light: --gl-hl (hover hairline), --gl-on-rim and --gl-on-glow
+   (the "on" light), --gl-extra (variant light such as the primary glow). */
+@utility glass-convex {
+  background-image: var(--gl-convex);
+  box-shadow:
+    var(--g-shadow-sm),
+    var(--gl-hl, 0 0 #0000),
+    var(--gl-on-rim, 0 0 #0000),
+    var(--gl-on-glow, 0 0 #0000),
+    var(--gl-extra, 0 0 #0000);
+}
+/* The hover hairline for convex controls. */
+@utility glass-hl {
+  --gl-hl: 0 0 0 1px rgba(var(--g-accent-rgb), 0.18);
+}
+/* "On": the accent rim and the accent glowing behind. Never a fill. */
+@utility glass-on {
+  background-color: var(--g-card-2);
+  --gl-on-rim: inset 0 0 0 1px rgba(var(--g-accent-rgb), 0.55);
+  --gl-on-glow: 0 0 16px -4px var(--gl-glow);
+}
+/* A softer "on" for the current nav item. */
+@utility glass-current {
+  background-color: var(--g-card-2);
+  --gl-on-rim: inset 0 0 0 1px rgba(var(--g-accent-rgb), 0.35);
+  --gl-on-glow: 0 0 18px -6px var(--gl-glow);
+}
+
+/* The one solid face per view (the primary button). */
+@utility glass-ink {
+  background-color: var(--g-ink);
+  background-image: none;
+  color: var(--g-ink-inverse);
+  box-shadow: var(--g-shadow-sm), 0 0 18px -4px var(--gl-glow), var(--gl-hl, 0 0 #0000);
+}
+
+/* Danger: the err-solid face, lit by an err glow (GladOS parity). */
+@utility glass-danger {
+  background-color: var(--g-err);
+  background-image: var(--gl-convex);
+  color: var(--g-ink-inverse);
+  box-shadow: var(--g-shadow-sm), 0 0 16px -4px color-mix(in srgb, var(--g-err) 45%, transparent), var(--gl-hl, 0 0 #0000);
+}
+
+/* Sunk: inputs, select triggers, OTP cells. Focus and invalid compose on top. */
+@utility glass-sunk {
+  background-color: var(--g-well);
+  box-shadow:
+    inset 0 1px 3px var(--gl-shade),
+    var(--gl-sunk-state, var(--gl-sunk-lip)),
+    var(--gl-sunk-ring, var(--gl-sunk-edge)),
+    var(--gl-sunk-glow, 0 0 #0000);
+}
+@utility glass-sunk-focus {
+  --gl-sunk-state: 0 0 #0000;
+  --gl-sunk-ring: inset 0 0 0 1px rgba(var(--g-accent-rgb), 0.6);
+  --gl-sunk-glow: 0 0 16px -4px var(--gl-glow);
+}
+@utility glass-sunk-invalid {
+  --gl-sunk-ring: inset 0 0 0 1px var(--g-err);
+}
+
+/* Wells: sink, never fill. */
+@utility glass-well {
+  background-color: transparent;
+  box-shadow: var(--gl-well-shadow);
+}
+
+/* Tracks: switch, slider, progress, segmented, tab list. */
+@utility glass-track {
+  background-color: var(--g-well);
+  box-shadow: inset 0 1px 3px var(--gl-shade), var(--gl-track-edge), var(--gl-track-glow, 0 0 #0000);
+}
+@utility glass-track-on {
+  --gl-track-glow: 0 0 14px -2px var(--gl-glow);
+}
+
+/* Rows (menu items, list rows, command items, options): clear, lit on hover. */
+@utility glass-row {
+  background-color: transparent;
+  box-shadow: var(--gl-row-ring, 0 0 #0000), var(--gl-row-glow, 0 0 #0000);
+}
+@utility glass-row-hover {
+  background-color: var(--gl-row-hover-bg);
+  --gl-row-ring: inset 0 0 0 1px var(--gl-row-hover-line);
+}
+@utility glass-row-selected {
+  background-color: transparent;
+  --gl-row-ring: inset 0 0 0 1px rgba(var(--g-accent-rgb), 0.4);
+  --gl-row-glow: 0 0 14px -6px var(--gl-glow);
+}
+
+/* Tone light: moves the rim only (accent / ok / warn / err). */
+@utility glass-tone-* {
+  --gl-tone: --value(--color-g-*);
+  --gl-hl: inset 0 0 0 1px color-mix(in srgb, var(--gl-tone) 40%, transparent);
+}
+@utility glass-tone-glow {
+  --gl-on-glow: 0 0 12px -4px var(--gl-glow-soft);
+}
+
+/* Focus: an accent ring outside the shape, visible on every ground. */
+@utility glass-focus {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
+}
+
+/* ── 12. The page ground ─────────────────────────────────────────────────── */
+/* A fixed full-viewport layer under the content. Never sized to content, never
+   transformed (R7). Dots on the Dots ground. */
+@utility glass-ground {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 70% at 18% 0%, var(--gl-pool-top), transparent 62%),
+    radial-gradient(70% 60% at 92% 100%, var(--gl-pool-bottom), transparent 70%),
+    var(--g-bg);
+  :root[data-ground='dots'] &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--ground-dot) 1px, transparent 1.4px);
+    background-size: var(--ground-dot-size) var(--ground-dot-size);
+  }
+}

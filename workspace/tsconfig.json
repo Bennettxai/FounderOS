@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@superset/panes": ["./src/vendor/paradev/panes/index.ts"],
+      "@superset/ui/utils": ["./src/vendor/paradev/ui/lib/utils.ts"],
+      "@superset/ui/lib/*": ["./src/vendor/paradev/ui/lib/*.ts"],
+      "@superset/ui/hooks/*": ["./src/vendor/paradev/ui/hooks/*.ts"],
+      "@superset/ui/overflow-fade-container": ["./src/vendor/paradev/ui/components/overflow-fade/OverflowFadeContainer/index.ts"],
+      "@superset/ui/overflow-fade-text": ["./src/vendor/paradev/ui/components/overflow-fade/OverflowFadeText/index.ts"],
+      "@superset/ui/*": ["./src/vendor/paradev/ui/components/ui/*.tsx"],
+      "@lingui/react/macro": ["./src/renderer/paradev/lingui-macro.tsx"],
+      "@/components/ui/*": ["./src/vendor/founderos-glass/components/ui/*.tsx"],
+      "@/hooks/*": ["./src/vendor/founderos-glass/hooks/*.ts"],
+      "@/lib/*": ["./src/vendor/founderos-glass/lib/*.ts"],
+      "bun:test": ["./tests/shims/bun-test.ts"]
+    }
+  },
+  "include": ["src", "tests", "scripts", "forge.config.ts", "vite.*.config.ts", "vitest.config.mts"],
+  "exclude": ["node_modules", ".vite", "out", "dist", "smoke-out"]
+}

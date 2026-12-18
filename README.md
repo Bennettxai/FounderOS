@@ -8,6 +8,8 @@ This repo is FounderOS 2.0: a desktop app (Electron) where a business owner runs
 
 Quick start: `FOS_HEADLESS=1 make fos-dev`, then `scripts/fos/dev-verify`, then open `http://127.0.0.1:5300`: no sign-in on a local install, it opens straight on Home as the install's owner. `FOS_SIGN_IN=1` in `desktop/backend-go/.env` brings back accounts and sign-in (tests, hosted installs, a Mac shared between people). Stop with `make fos-stop`.
 
+**Desktop workspace (glass).** [`workspace/`](workspace/README.md) is a second Electron app: the glass desktop with Build (a canvas of chats, terminals, machines and the agent map), Terminal, Apps, Agents, Memory and Computers, one theme for all of it (a photo, a glass color, transparency and light-to-dark sliders) and per-project canvases. `cd workspace && npm install && npm start` (Node 22.13 or newer, macOS). It sits beside the FounderOS 2.0 app in `desktop/` and replaces nothing; its Apps and agent data read from a FounderOS operator server at `FOUNDEROS_URL`, see its README.
+
 Upstream's BusinessOS README follows, unchanged.
 
 ---
@@ -232,6 +234,7 @@ Core directories:
 
 ```text
 desktop/             Electron shell and Go backend
+workspace/           Glass desktop workspace (Build, Terminal, Apps, Agents, Memory, Computers)
 frontend/            SvelteKit application
 optimal-engine/      Optimal Engine subtree and SDKs
 workspaces/          Workspace templates and private projections

@@ -1,0 +1,39 @@
+/*
+ * The renderer's one stylesheet. The whole app wears FounderOS Glass (the
+ * vendored kit in ../vendor/founderos-glass); TERMINAL keeps Paradev's
+ * components and layout, with its colours pointed at the glass tokens.
+ *
+ * Cascade layers, in this order (later wins):
+ *
+ *   theme      Tailwind's variables on :root. All namespaced (--color-*,
+ *              --text-*, --font-*).
+ *   base       resets and tokens: Tailwind's preflight, the kit's html/body
+ *              rules, Paradev's tokens under its scope, and our own
+ *              document rules (glass.css).
+ *   founderos    our own class-named styles (styles.css, build/chat.css). After
+ *              base so a class beats the reset; class names only, never a
+ *              bare element, so nothing here reaches into Paradev's UI.
+ *   components (unused)
+ *   utilities  Tailwind's classes and the kit's glass recipes
+ *              (glass-face, glass-float, glass-convex, …).
+ *
+ * Outside every layer: only the kit's token blocks on :root (custom
+ * properties and color-scheme, nothing that paints). Unlayered CSS beats
+ * every layer, so nothing of ours may be unlayered.
+ *
+ * So: import a new stylesheet of ours HERE, with layer(founderos), never from a
+ * component. tests/css-layers.test.ts fails otherwise.
+ */
+@layer theme, base, founderos, components, utilities;
+
+@import './styles.css' layer(founderos);
+@import './build/chat.css' layer(founderos);
+
+@import './paradev/paradev.css';
+
+/* The glass kit, as written. Its @utility and @theme rules need Tailwind, which paradev.css loads. */
+@import '../vendor/founderos-glass/styles/glass-base.css';
+@import '../vendor/founderos-glass/styles/glass-motion.css';
+
+/* Ours, after the kit: the app's own tokens, document rules, and Paradev's colours re-pointed at glass. */
+@import './glass.css';

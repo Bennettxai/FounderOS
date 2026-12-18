@@ -1,0 +1,75 @@
+{
+  "name": "founderos-workspace",
+  "productName": "FounderOS Workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The FounderOS desktop workspace: Build, Terminal, Apps, Agents, Memory and Computers.",
+  "main": ".vite/build/main.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "electron-forge start",
+    "build": "vite build -c vite.main.config.ts && vite build -c vite.preload.config.ts && vite build -c vite.renderer.config.ts",
+    "smoke": "npm run build && electron . --smoke=smoke-out",
+    "smoke:packaged": "npm run package && FOUNDEROS_WORKSPACE_PACKAGED=1 vitest run tests/packaged-smoke.test.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "rebuild:native": "electron-rebuild -f -o node-pty",
+    "postinstall": "electron-rebuild -f -o node-pty",
+    "package": "electron-forge package",
+    "make": "electron-forge make"
+  },
+  "author": {
+    "name": "FounderOS"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@pierre/diffs": "1.6.2",
+    "@pierre/trees": "1.0.0-beta.6",
+    "@radix-ui/react-context-menu": "2.2.16",
+    "@radix-ui/react-dropdown-menu": "2.1.16",
+    "@radix-ui/react-slot": "1.2.4",
+    "@radix-ui/react-tooltip": "1.2.8",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/addon-web-links": "0.12.0",
+    "@xterm/xterm": "6.0.0",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "0.563.0",
+    "node-pty": "1.1.0",
+    "react": "19.3.0",
+    "react-dnd": "16.0.1",
+    "react-dnd-html5-backend": "16.0.1",
+    "react-dom": "19.3.0",
+    "react-markdown": "10.1.0",
+    "react-resizable-panels": "3.0.6",
+    "remark-gfm": "4.0.1",
+    "tailwind-merge": "3.5.0",
+    "zod": "4.6.7",
+    "zustand": "5.0.12"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "8.0.1",
+    "@electron-forge/maker-zip": "8.0.1",
+    "@electron-forge/plugin-vite": "8.0.1",
+    "@electron/rebuild": "4.2.1",
+    "@tailwindcss/node": "4.2.2",
+    "@tailwindcss/vite": "4.2.2",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.3.0",
+    "electron": "45.7.0",
+    "tailwindcss": "4.2.2",
+    "tw-animate-css": "1.4.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.1"
+  },
+  "allowScripts": {
+    "node-pty@1.1.0": true
+  }
+}

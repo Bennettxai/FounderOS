@@ -1,0 +1,268 @@
+/*
+ * Ours, on top of FounderOS Glass (the kit's stylesheets are never edited;
+ * this file is where the app adjusts them, the way FounderOS uses fos.css).
+ * Loaded last from index.css. Everything here is inside a layer.
+ */
+
+/* Tailwind looks for class names in the kit and in the screens written with it. */
+@source '../vendor/founderos-glass';
+@source './space';
+@source './shell';
+@source './build';
+@source './apps';
+@source './machines';
+
+@layer base {
+  /* Tailwind's reset for the whole window; Paradev's scope repeats it for its own root. */
+  @import 'tailwindcss/preflight.css';
+
+  :root {
+    /*
+     * The window is see-through on macOS (main/window-options.ts). This veil
+     * over the blurred desktop leaves text and interactive surfaces at full contrast.
+     */
+    --window-transparency: 20%;
+    --window-photo: none;
+    --app-veil: color-mix(in srgb, var(--g-bg), transparent var(--window-transparency));
+    --reading-tint: 0%;
+    --reading-color: #000;
+    /* The dots of the Space's ground. */
+    --space-dot: rgba(205, 215, 232, 0.1);
+    /* The hover light rests at the centre until the pointer moves. */
+    --lens-x: 50;
+    --lens-y: 50;
+    /* Code and terminals keep JetBrains Mono (bundled); the UI uses the kit's sans. */
+    --font-code: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+
+  [data-transparency-note] { display: none; }
+  [data-window-photo] { display: none; }
+  [data-theme-preview] {
+    background: radial-gradient(ellipse at 20% 0%, rgba(var(--g-accent-rgb), .5), transparent 80%), var(--g-bg);
+  }
+  [data-slot='popover-content'] [data-theme-settings] {
+    max-height: calc(100dvh - 100px);
+    margin-inline: -8px;
+    padding-inline: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  [data-theme-color]::-webkit-color-swatch-wrapper { padding: 0; }
+  [data-theme-color]::-webkit-color-swatch { border: none; border-radius: 4px; }
+
+  /* Keep a single edge over the wallpaper, including when hovering or pressed. */
+  :is([data-space-controls], [data-canvas-tools], [data-space-status], [data-space-ui][data-sidebar-toggle], [data-dock-add]) {
+    --gl-drop: transparent;
+    --gl-groove: transparent;
+    --gl-shade: transparent;
+    &:not(:focus-visible) { box-shadow: inset 0 0 0 1px var(--g-line) !important; }
+    &, & button, & svg { filter: none; text-shadow: none; }
+    & button:not(:focus-visible) { box-shadow: none; }
+    &::after,
+    & button::after { display: none; }
+  }
+  [data-canvas-tools] {
+    & [aria-pressed='true']::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      width: 2px;
+      height: 10px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+    & [aria-pressed='true'] svg { stroke-width: 2.5; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    :root { --app-veil: var(--g-bg); }
+    [data-transparency-note] { display: block; }
+  }
+
+  :root[data-ground='white'] {
+    --map-contrast: 38%;
+    --reading-color: #fff;
+    --space-dot: var(--ground-dot);
+  }
+
+  :root[data-ground='white'] .founderos-mark {
+    filter: brightness(0.12);
+  }
+
+  :is([data-main-nav], [data-space-sidebar], [data-panel='terminal'], .rail, [data-settings-page]) {
+    background-color: color-mix(in srgb, var(--reading-color) var(--reading-tint), transparent);
+  }
+
+  /* The file and diff highlighters still use Ember syntax colors. */
+  :is([data-file-scroll], [data-diff-scroll]) {
+    --background: #151110;
+    --foreground: #eae8e6;
+    --muted-foreground: #c5c2c0;
+  }
+
+  :root[data-ground='white'] :is([data-space-terminal], [data-pane-kind='terminal']) {
+    background-color: #f7f8fa !important;
+  }
+
+  /* The pane and xterm both paint solid backgrounds inline. Leave ANSI cells alone. */
+  @media (prefers-reduced-transparency: no-preference) {
+    /* The one local backdrop sits below both .app and the Settings portal. */
+    :root[data-window-translucent] [data-window-photo] {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      object-fit: cover;
+      filter: blur(3px);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Fixed layers line up with the wallpaper as the canvas pans or a menu resizes. */
+    :root[data-window-translucent][data-theme-photo-active] {
+      --photo-rim: color-mix(in srgb, var(--g-bg), transparent calc(2 * var(--window-transparency)));
+      --photo-shade: color-mix(in srgb, var(--app-veil), var(--reading-color) calc(.8 * var(--reading-tint)));
+      & [data-nav-gap] {
+        background: linear-gradient(var(--photo-rim), var(--photo-rim)), var(--window-photo) center / cover fixed;
+        mask-image: radial-gradient(ellipse closest-side, #000b, transparent);
+      }
+      & [data-space]:not([data-columns]):not(:has([data-expanded]))::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: min(22%, 190px);
+        pointer-events: none;
+        background: linear-gradient(var(--photo-rim), var(--photo-rim)), var(--window-photo) center / cover fixed;
+        mask-image: linear-gradient(black, transparent);
+      }
+      & :is([data-space-controls], [data-space-status], [data-space-ui][data-sidebar-toggle], [data-dock-add], [data-canvas-tools]) {
+        --tool-photo: var(--g-bg);
+        --tool-clarity: min(84%, calc(2 * var(--window-transparency)));
+        --tool-face: color-mix(in srgb, var(--g-bg), transparent var(--tool-clarity));
+        backdrop-filter: none !important;
+        background: linear-gradient(var(--tool-face), var(--tool-face)), var(--window-photo) center / cover fixed;
+      }
+      & [data-canvas-tools] {
+        --tool-clarity: min(72%, calc(1.5 * var(--window-transparency)));
+        & [aria-pressed='true'] svg { color: var(--g-ink); }
+      }
+      & :is([data-space-controls] button, [data-space-status], [data-space-ui][data-sidebar-toggle], [data-canvas-tools] button, [data-dock-add]) {
+        --g-ink: contrast-color(color-mix(in srgb, var(--g-bg), var(--tool-photo) var(--tool-clarity)));
+        --g-muted: var(--g-ink);
+        --g-accent: color-mix(in srgb, var(--g-ink) 80%, var(--g-accent-2));
+      }
+      & :is([data-main-nav], [data-space-sidebar], [data-workspace-sidebar], .rail) {
+        background: linear-gradient(var(--photo-rim), var(--photo-shade) var(--photo-header, 24px)),
+          var(--window-photo) center / cover fixed;
+        text-shadow: 0 1px 3px var(--reading-color);
+      }
+      & [data-main-nav] { --photo-header: 56px; }
+    }
+    /* Limit the blur to overlapping cards. Sampling the native window a second
+       time multiplies the veil's opacity in Chromium. */
+    :root[data-window-translucent] [data-space-world] { will-change: filter; }
+    [data-space-world]:has([data-expanded]) > [data-tile]:not([data-expanded]) { visibility: hidden; }
+    :root[data-window-translucent] :is([data-tile-kind], [data-stack-pane]) {
+      --gl-float-face: color-mix(in srgb, var(--reading-color) var(--reading-tint), transparent);
+    }
+    :root[data-window-translucent] [data-stack-pane] { backdrop-filter: none !important; }
+    :root[data-window-translucent] :is([data-space-terminal], [data-pane-kind='terminal']) {
+      &, & .xterm-viewport, & .xterm-scrollable-element {
+        background-color: transparent !important;
+      }
+      & .xterm-rows { color: var(--g-ink) !important; }
+    }
+  }
+
+  /* The kit paints <html> with its ground; here the page stays clear and .app carries the veil. */
+  html {
+    background: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    overflow: hidden;
+    user-select: none;
+    background: transparent;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--g-track);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /*
+   * TERMINAL keeps Paradev's components and layout, with its colours pointed
+   * at the glass tokens: clear surfaces over the same veil, the kit's ink,
+   * lines and accent. Same scope as paradev.css, later in the layer, so these
+   * win over Paradev's own values.
+   */
+  :where(.paradev, body > [data-radix-popper-content-wrapper]) {
+    --background: transparent;
+    --foreground: var(--g-ink);
+    --card: var(--g-card);
+    --card-foreground: var(--g-ink);
+    --popover: var(--gl-layer);
+    --popover-foreground: var(--g-ink);
+    --primary: var(--g-ink);
+    --primary-foreground: var(--g-ink-inverse);
+    --secondary: var(--g-card-2);
+    --secondary-foreground: var(--g-ink);
+    --muted: var(--gl-row-hover-bg);
+    --muted-foreground: var(--g-muted);
+    --accent: var(--gl-row-press-bg);
+    --accent-foreground: var(--g-ink);
+    --tertiary: var(--g-well);
+    --tertiary-active: var(--gl-row-hover-bg);
+    --destructive: var(--g-err);
+    --warning: var(--g-warn);
+    --success: var(--g-ok);
+    --border: var(--g-line);
+    --input: var(--g-line);
+    --ring: var(--g-ring);
+    --link: var(--g-accent);
+    --link-hover: var(--g-badge);
+    --sidebar: transparent;
+    --sidebar-foreground: var(--g-ink);
+    --sidebar-primary: var(--g-accent);
+    --sidebar-primary-foreground: var(--g-ink-inverse);
+    --sidebar-accent: var(--gl-row-hover-bg);
+    --sidebar-accent-foreground: var(--g-ink);
+    --sidebar-border: var(--g-line);
+    --sidebar-ring: var(--g-ring);
+    --highlight-match: rgba(var(--g-accent-rgb), 0.2);
+    --highlight-active: rgba(var(--g-accent-rgb), 0.5);
+    --highlight: var(--g-accent);
+    --highlight-foreground: var(--g-ink-inverse);
+    /* Paradev mixes these three from --background, which is clear now. */
+    --shell-frame: var(--gl-row-hover-bg);
+    --shell-sidebar: transparent;
+    --shell-tab-selected: var(--g-card-2);
+    font-family: var(--g-font-sans);
+  }
+}

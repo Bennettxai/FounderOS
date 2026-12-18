@@ -1,0 +1,82 @@
+.content-access {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font: 14px/1.55 Geist, system-ui, sans-serif;
+  background: radial-gradient(ellipse at 48% 42%, #5f86c934, transparent 65%);
+}
+.content-access section {
+  box-sizing: border-box;
+  width: min(390px, 92%);
+  color: #ecf2fa;
+  background: linear-gradient(145deg, #203756ed, #18191df2 72%);
+  border: 1px solid #9fc6ff54;
+  border-radius: 24px;
+  padding: 32px;
+}
+.content-access img { display: block; height: auto; }
+.content-access h1 { font-size: 26px; font-weight: 550; margin: 26px 0 4px; letter-spacing: -.035em; }
+.content-access p { color: #c5d1e2; margin: 0 0 22px; }
+.content-access form { display: grid; gap: 7px; }
+.content-access input, .content-access button { font: inherit; border-radius: 12px; padding: 10px 14px; }
+.content-access input { min-width: 0; color: inherit; background: #10172280; border: 1px solid #9fc6ff60; }
+.content-access button { margin-top: 10px; cursor: pointer; background: #9fc6ff; color: #18191d; border: 0; font-weight: 600; }
+.content-access :focus-visible { outline: 2px solid #6ee7ff; outline-offset: 3px; }
+.content-access button:hover { background: #b8d7ff; }
+
+/* Apps already has its own sidebar. Keep the calendar's sections on one scrollable row. */
+#root .fos-root.cc {
+  --g-bg: var(--bg);
+  --g-ink: var(--text);
+  --g-muted: var(--text-2);
+  --g-accent: var(--desktop-accent);
+  --g-card: var(--surface);
+  --g-line: var(--border);
+}
+#root .cc-shell { display: block; position: relative; }
+#root .cc-side {
+  position: static;
+  flex-direction: row;
+  align-items: center;
+  height: auto;
+  gap: 8px;
+  padding: 0 110px 0 12px;
+  border-bottom: 1px solid var(--g-line);
+}
+#root :is(.cc-logo, .cc-nav-label, .cc-nav-out, .cc-mode, .cc-live, .cc-topbar .g-crumb) { display: none; }
+#root :is(.cc-nav, .cc-nav-group, .cc-side-foot) { flex-direction: row; align-items: center; gap: 4px; }
+#root .cc-nav { min-width: 0; overflow-x: auto; padding: 10px 0; scrollbar-width: thin; }
+#root .cc-nav-group + .cc-nav-group { padding-left: 6px; border-left: 1px solid var(--g-line); }
+#root .cc-nav-group a { position: relative; }
+@media (max-width: 1470px) {
+  #root .cc-nav-group a span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+}
+#root .cc-side-foot { flex: none; padding: 0; margin: 0 0 0 auto; }
+#root .cc-me { padding: 0 4px; max-width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#root .cc-nav-item { min-height: 36px; padding: 0 10px; gap: 7px; white-space: nowrap; font-size: 13px; }
+#root .cc-topbar { position: absolute; inset: 0 0 auto auto; width: auto; height: 56px; padding: 0 12px 0 0; background: transparent; border: none; }
+#root .cc-page { padding: 16px 20px 0; gap: 14px; }
+#root .cc-head { gap: 12px; }
+#root .cc-title { font-size: 21px; }
+#root .cc-range { gap: 6px; margin-left: auto; }
+#root :is(.cc-queue, .cc-week-card) { padding: 14px 16px; gap: 9px; }
+#root .cc-add-big { padding: 12px 18px; gap: 12px; }
+#root .cc-add-big b { font-size: 17px; }
+#root .cc-week { min-width: 0; grid-template-columns: 18px repeat(7, minmax(82px, 1fr)); gap: 6px; }
+@media (min-width: 901px) {
+  #root .cc-cal { grid-template-columns: clamp(226px, 23vw, 264px) minmax(0, 1fr); gap: 14px; }
+}
+@media (max-width: 1240px) {
+  #root .cc-dayhead { padding: 8px 3px; }
+  #root .cc-cell { padding: 4px; }
+  #root .cc-cell .cc-card { padding: 7px 5px; }
+  #root .cc-card-title { overflow-wrap: anywhere; }
+  #root .cc-tray-tabs { gap: 2px; }
+}
+@media (max-width: 1150px) {
+  #root .cc-me { display: none; }
+  #root .cc-nav-item { gap: 5px; padding: 0 7px; }
+}
+@media (max-width: 900px) {
+  #root .cc-page { padding: 12px 14px 0; }
+}

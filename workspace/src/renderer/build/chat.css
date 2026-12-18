@@ -1,0 +1,396 @@
+/*
+ * The chat's answer: Markdown, the streaming caret and the "Latest" button.
+ * FounderOS Glass like the rest of the app (tokens from the kit, the few of
+ * ours from ../glass.css): soft corners, sunk wells for code, the kit's sans
+ * for prose and JetBrains Mono for code, colour for status only.
+ *
+ * Class selectors only, as in ../styles.css: everything here hangs off .md,
+ * .md-* or .chat-*.
+ */
+
+/* Keep the floating bar distinct even over a terminal or with motion turned off. */
+.chat-prompt {
+  outline: 1px solid color-mix(in srgb, var(--g-ink) 46%, transparent);
+  transition: outline-color 150ms ease;
+}
+
+.chat-prompt:focus-within {
+  outline-color: var(--g-ink);
+}
+
+.chat-input textarea::placeholder,
+.chat-prompt textarea::placeholder {
+  color: color-mix(in srgb, var(--g-ink) 86%, var(--gl-layer-2));
+}
+
+/* Blueprint's AskBar light, behind the controls in both Build composers. */
+.chat-orbit {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: var(--g-r-well);
+}
+
+.chat-orbit::before,
+.chat-orbit::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.chat-orbit::before {
+  inset: -45%;
+  background: conic-gradient(from 0deg, transparent 0deg 250deg, color-mix(in oklab, var(--g-ink) 70%, transparent) 300deg, var(--g-ink) 322deg, color-mix(in oklab, var(--g-ink) 70%, transparent) 344deg, transparent 360deg);
+  filter: blur(20px);
+  animation: gl-orbit 6s linear infinite;
+}
+
+.chat-orbit[data-running='true']::before {
+  animation-duration: 1.6s;
+}
+
+.chat-orbit::after {
+  inset: 0;
+  background: color-mix(in srgb, var(--gl-layer-2) 66%, transparent);
+  backdrop-filter: blur(24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-orbit::before {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- log */
+
+/* The log scrolls inside this box, so the LATEST button can sit over it. */
+.chat-log-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/*
+ * The log is a flex column that scrolls. A line that may shrink is squashed
+ * once the log holds more than fits, and one that clips its overflow (a tool
+ * line) is squashed to nothing: every line keeps its own height.
+ */
+.chat-log > * {
+  flex-shrink: 0;
+}
+
+.chat-latest {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  height: 26px;
+  padding: 0 12px;
+  border-radius: var(--g-r-pill);
+  background: var(--gl-layer);
+  box-shadow: var(--g-shadow-sm), inset 0 0 0 1px var(--g-line);
+  color: var(--g-ink);
+  font-size: var(--g-fs-cap);
+  white-space: nowrap;
+}
+
+.chat-latest:hover {
+  box-shadow: var(--g-shadow-sm), inset 0 0 0 1px rgba(var(--g-accent-rgb), 0.45), 0 0 14px -4px var(--gl-glow);
+}
+
+.chat-smoke {
+  margin-top: 10px;
+  color: var(--g-muted);
+}
+
+/* Off-screen scratch field for the copy fallback. */
+.copy-scratch {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- caret */
+
+/* A thin lit bar at the end of the text while a run streams, as the kit draws a caret. */
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  border-radius: 1px;
+  background: var(--g-accent);
+  box-shadow: 0 0 6px var(--gl-glow);
+  vertical-align: text-bottom;
+  animation: caret-blink 1.06s steps(1, end) infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}
+
+/* Between a tool line and the next text the caret waits on its own line. */
+.chat-caret-line {
+  display: flex;
+  align-items: center;
+  height: 18px;
+}
+
+.chat-caret-line .caret {
+  margin-left: 0;
+}
+
+/* ---------------------------------------------------------------- markdown */
+
+.md {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.md > :first-child {
+  margin-top: 0;
+}
+
+.md > :last-child {
+  margin-bottom: 0;
+}
+
+.md p {
+  margin: 0 0 9px;
+}
+
+.md strong {
+  font-weight: 600;
+  color: var(--g-ink);
+}
+
+.md del {
+  color: var(--g-dim);
+}
+
+.md a {
+  color: var(--g-accent-ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--g-accent-rgb), 0.4);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.md a:hover {
+  text-decoration-color: var(--g-accent);
+}
+
+.md h1,
+.md h2,
+.md h3,
+.md h4,
+.md h5,
+.md h6 {
+  margin: 16px 0 7px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--g-ink);
+}
+
+.md h1 {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--g-line);
+  font-size: 18px;
+}
+
+.md h2 {
+  font-size: 15.5px;
+}
+
+.md h3 {
+  font-size: 14px;
+}
+
+.md h4,
+.md h5,
+.md h6 {
+  font-size: var(--g-fs-body);
+  color: var(--g-muted);
+}
+
+.md ul,
+.md ol {
+  margin: 0 0 9px;
+  padding-left: 20px;
+}
+
+.md ul {
+  list-style: disc;
+}
+
+.md ol {
+  list-style: decimal;
+}
+
+.md li {
+  margin: 2px 0;
+}
+
+.md li::marker {
+  color: var(--g-dim);
+}
+
+.md li > ul,
+.md li > ol {
+  margin: 2px 0 0;
+}
+
+.md li > p {
+  margin: 0 0 4px;
+}
+
+/* GFM task lists: a box instead of a bullet. */
+.md li:has(> input[type='checkbox']) {
+  margin-left: -16px;
+  list-style: none;
+}
+
+.md input[type='checkbox'] {
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  margin: 0 7px 0 0;
+  border: 1px solid var(--g-dim);
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.md input[type='checkbox']:checked {
+  border-color: var(--g-accent);
+  background: var(--g-accent);
+}
+
+.md blockquote {
+  margin: 0 0 9px;
+  padding: 1px 0 1px 11px;
+  border-left: 2px solid var(--g-ring);
+  color: var(--g-muted);
+}
+
+.md hr {
+  margin: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--g-line);
+}
+
+.md :not(pre) > code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--g-well);
+  font-family: var(--font-code);
+  font-size: 12px;
+  color: var(--g-ink);
+}
+
+/* Fenced code: a sunk well, a label bar with Copy, the code in mono. */
+.md-code {
+  margin: 0 0 9px;
+  overflow: hidden;
+  border-radius: var(--g-r-input);
+  background: var(--g-well);
+  box-shadow: inset 0 1px 3px var(--gl-shade), var(--gl-sunk-lip), var(--gl-sunk-edge);
+}
+
+.md-code-bar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  height: 26px;
+  border-bottom: 1px solid var(--g-line);
+}
+
+.md-code-lang {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-family: var(--font-code);
+  font-size: var(--g-fs-faint);
+  color: var(--g-dim);
+  user-select: none;
+}
+
+.md-copy {
+  padding: 0 12px;
+  border-left: 1px solid var(--g-line);
+  font-size: var(--g-fs-faint);
+  color: var(--g-muted);
+}
+
+.md-copy:hover {
+  color: var(--g-ink);
+  background: var(--g-accent-soft);
+}
+
+.md-copy[data-state='copied'] {
+  color: var(--g-ok);
+}
+
+.md-copy[data-state='failed'] {
+  color: var(--g-err);
+}
+
+.md-code pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  font: 12px/1.6 var(--font-code);
+  color: var(--g-ink);
+  white-space: pre;
+  tab-size: 2;
+}
+
+.md-code pre code {
+  font: inherit;
+  color: inherit;
+}
+
+.md-table {
+  margin: 0 0 9px;
+  overflow-x: auto;
+}
+
+.md table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--g-fs-cap);
+}
+
+.md th {
+  padding: 5px 9px;
+  border-bottom: 1px solid var(--g-ring);
+  font-size: var(--g-fs-faint);
+  font-weight: 600;
+  text-align: left;
+  color: var(--g-dim);
+  white-space: nowrap;
+}
+
+.md td {
+  padding: 5px 9px;
+  border-bottom: 1px solid var(--g-line);
+  vertical-align: top;
+}
+
+.md tr:last-child td {
+  border-bottom: 0;
+}

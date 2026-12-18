@@ -1,0 +1,226 @@
+/*
+ * Paradev's look, for the vendored pane engine and UI kit (src/vendor/paradev)
+ * and the chrome we build around them in TERMINAL. Loaded from ../index.css,
+ * which explains the layers.
+ *
+ * Paradev's own app loads Tailwind whole and puts its theme on :root. Here it
+ * shares a window with Monolith Signal, so three things differ:
+ *
+ *   1. No global preflight. Tailwind's reset is imported INSIDE the scope
+ *      rule below, so it resets Paradev's UI and nothing else.
+ *   2. The theme tokens sit on the scope, not on :root. Two of their names
+ *      (--accent, --border) are also ours; outside the scope they stay ours.
+ *   3. Tailwind scans only the Paradev files (source(none) plus the @source
+ *      lines), so nothing in BUILD or APPS can conjure a utility.
+ *
+ * The scope is the `.paradev` root (ParadevRoot.tsx) and, because Radix mounts
+ * menus and tooltips on <body> outside that root, each Radix popper wrapper.
+ *
+ * Token values, the @theme map and the base rules are Paradev's, from
+ * apps/desktop/src/renderer/globals.css at e86e70da (MIT, see
+ * THIRD_PARTY_NOTICES.md): its default dark theme, values as written.
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import 'tw-animate-css';
+@import '../../vendor/paradev/ui/components/overflow-fade/fade-edge.css';
+
+@source '../../vendor/paradev';
+@source '../terminal';
+@source '.';
+
+/* Paradev's dark theme is the only one here, so `dark:` always applies in scope. */
+@custom-variant dark (&:where(.paradev, .paradev *, [data-radix-popper-content-wrapper] *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-active: var(--tertiary-active);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-shell-frame: var(--shell-frame);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-match: var(--highlight-match);
+  --color-fill-hover: var(--fill-hover);
+  --color-fill-selected: var(--fill-selected);
+}
+
+@layer base {
+  :where(.paradev, body > [data-radix-popper-content-wrapper]) {
+    /* Paradev's default dark theme ("ember"). */
+    --background: #151110;
+    --foreground: #eae8e6;
+    --card: #201e1c;
+    --card-foreground: #eae8e6;
+    --popover: #201e1c;
+    --popover-foreground: #eae8e6;
+    --primary: #eae8e6;
+    --primary-foreground: #151110;
+    --secondary: #2a2827;
+    --secondary-foreground: #eae8e6;
+    --muted: #2a2827;
+    --muted-foreground: #a8a5a3;
+    --accent: #2a2827;
+    --accent-foreground: #eae8e6;
+    --tertiary: #1a1716;
+    --tertiary-active: #252220;
+    --destructive: #cc4444;
+    --destructive-foreground: #ffcccc;
+    --warning: #e5c07b;
+    --warning-foreground: #000000;
+    --success: #5fb37f;
+    --border: #2a2827;
+    --input: #2a2827;
+    --ring: #3a3837;
+    --link: oklch(0.754 0.139 232.661 / 90%);
+    --link-hover: oklch(0.828 0.101 230.318);
+    --chart-1: #e07850;
+    --chart-2: #50a878;
+    --chart-3: #d4a84b;
+    --chart-4: #7b68ee;
+    --chart-5: #dc6b6b;
+    --radius: 0.625rem;
+    --sidebar: #1a1716;
+    --sidebar-foreground: #eae8e6;
+    --sidebar-primary: #e07850;
+    --sidebar-primary-foreground: #151110;
+    --sidebar-accent: #252220;
+    --sidebar-accent-foreground: #eae8e6;
+    --sidebar-border: #2a2827;
+    --sidebar-ring: #3a3837;
+    --highlight-match: rgba(224, 120, 80, 0.2);
+    --highlight-active: rgba(224, 120, 80, 0.5);
+    --highlight: #e07850;
+    --highlight-foreground: #151110;
+    --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+    --fill-selected: color-mix(in oklab, var(--foreground) 10%, transparent);
+    --shell-frame: color-mix(in oklab, var(--foreground) 15%, var(--background));
+    --shell-sidebar: color-mix(in oklab, var(--foreground) 5%, var(--background));
+    --shell-tab-selected: color-mix(in oklab, var(--foreground) 15%, var(--shell-frame));
+
+    /*
+     * What Paradev's <html> and <body> give its UI. The scope root stands in
+     * for them: preflight's `html` rule cannot match in here, and our own
+     * <body> hands down Monolith's type (12px JetBrains Mono), which stops
+     * at this line.
+     */
+    box-sizing: border-box;
+    border: 0 solid;
+    line-height: 1.5;
+    tab-size: 4;
+    font-family: --theme(
+      --default-font-family,
+      ui-sans-serif,
+      system-ui,
+      sans-serif,
+      'Apple Color Emoji',
+      'Segoe UI Emoji',
+      'Segoe UI Symbol',
+      'Noto Color Emoji'
+    );
+    font-feature-settings: --theme(--default-font-feature-settings, normal);
+    font-variation-settings: --theme(--default-font-variation-settings, normal);
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--foreground);
+    color-scheme: dark;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: rgb(63 63 70 / 0.5) transparent;
+    @apply border-border antialiased;
+
+    /* Tailwind's reset, for the elements in scope only. */
+    @import 'tailwindcss/preflight.css';
+
+    * {
+      @apply border-border antialiased;
+      scrollbar-width: thin;
+    }
+
+    button,
+    [role='button'] {
+      cursor: pointer;
+    }
+
+    /* Ours greys out any disabled button and paints <code> white; Paradev's UI styles both itself. */
+    button:disabled {
+      cursor: default;
+    }
+
+    code {
+      color: inherit;
+      user-select: text;
+      cursor: text;
+    }
+
+    /* xterm 6.0.0+ requires explicit sizing due to VS Code scrollbar integration */
+    .xterm,
+    .xterm .xterm-scrollable-element,
+    .xterm .xterm-viewport,
+    .xterm .xterm-screen {
+      height: 100%;
+      width: 100%;
+    }
+
+    /* xterm.css (unlayered) paints the viewport black; the pane's own background shows instead. */
+    .xterm .xterm-viewport {
+      background-color: transparent !important;
+    }
+
+    .xterm .xterm-rows a {
+      color: inherit;
+      cursor: pointer;
+    }
+
+    /* Hide scrollbar for workspace carousel and tabs */
+    .hide-scrollbar {
+      scrollbar-width: none;
+    }
+
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
