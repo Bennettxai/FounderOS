@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b0c">
+<meta name="robots" content="noindex, nofollow">
+<title>FounderOS</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span><b>FounderOS</b><span class="sub">NRC glass surface</span></div>
+  <button id="refresh" class="ghost" type="button" aria-label="Refresh">Refresh</button>
+</header>
+
+<main id="app">
+  <section class="panel" id="ps">
+    <div class="ph"><h2>PowerSports</h2><span class="tag">TopRep Beta Client 1</span></div>
+    <div class="grid" id="ps-grid"></div>
+    <p class="meta" id="ps-meta"></p>
+  </section>
+
+  <section class="panel" id="close">
+    <div class="ph"><h2>Close CRM</h2><span class="tag ro">read only</span></div>
+    <div class="cols">
+      <div class="lane"><h3>PowerSports</h3><div class="grid" id="close-ps"></div></div>
+      <div class="lane"><h3>RV</h3><div class="grid" id="close-rv"></div></div>
+    </div>
+    <p class="meta" id="close-meta"></p>
+  </section>
+
+  <section class="panel" id="jobs">
+    <div class="ph"><h2>Hermes live jobs</h2><span class="tag">live</span></div>
+    <div id="jobs-list" class="list"></div>
+    <p class="meta" id="jobs-meta"></p>
+  </section>
+
+  <section class="panel" id="ads">
+    <div class="ph"><h2>Ad Spend</h2><span class="tag ro">read only</span></div>
+    <div class="grid" id="ads-grid"></div>
+    <p class="meta" id="ads-meta"></p>
+  </section>
+
+  <section class="panel" id="chat">
+    <div class="ph"><h2>Hermes chat</h2><span class="tag">ask Hermes</span></div>
+    <div id="chat-log" class="log" aria-live="polite"></div>
+    <form id="chat-form" class="composer">
+      <input id="chat-input" type="text" autocomplete="off" placeholder="Ask Hermes about anything..." aria-label="Message Hermes">
+      <button type="submit">Send</button>
+    </form>
+    <p class="meta" id="chat-meta"></p>
+  </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>
