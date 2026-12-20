@@ -1534,10 +1534,17 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
       await press('[data-app-zoom-reset]');
       await zoomed(90);
       // Legacy links switch to Memory and keep the business page ready for the return.
+      let replaced = false;
+      const trackReturn = (e: {isMainFrame:boolean; isSameDocument:boolean}) => {
+        if (e.isMainFrame && !e.isSameDocument) replaced = true;
+      };
+      guest.on('did-start-navigation', trackReturn);
       await guest.executeJavaScript(`history.pushState({}, '', ${JSON.stringify(KEEPS_OS_MARK_ROUTE)}), true`);
       await visible('[data-panel="memory"] [data-memory-atlas]');
       await press('[data-tab="apps"]');
       await waitFor('Finances after the Memory link', () => !guest.isLoading() && new URL(guest.getURL()).pathname === '/finances', 4_000);
+      guest.off('did-start-navigation', trackReturn);
+      if (replaced) throw new Error('Opening Memory from a page should preserve the original app document');
       await emblem('the FounderOS mark on the business page');
       await singleSidebar();
       const previous = await guest.executeJavaScript('performance.timeOrigin');

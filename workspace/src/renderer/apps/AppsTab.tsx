@@ -96,14 +96,21 @@ export function AppsTab({
       if (ready.current) wv.setZoomFactor(appZoom.getState() / 100);
     };
     const stopZoom = appZoom.subscribe(applyZoom);
+    let returnFrame = 0;
     // Internal links can still point to the former standalone system pages.
     const redirect = (next: string) => {
       const route = routeOfUrl(next, base);
       const target = route && appDestination(route);
       if (!route || !target || target.tab === 'apps') return false;
-      onSystemLink(route);
-      if (wv.canGoBack()) wv.goBack();
-      else void wv.loadURL(appUrl(base, firstRoute)).catch(() => undefined);
+      // The app router can publish a push and a replace for the same link.
+      // Undo the settled entry once, without reloading an open business page.
+      cancelAnimationFrame(returnFrame);
+      returnFrame = requestAnimationFrame(() => {
+        if (wv.getURL() !== next) return;
+        onSystemLink(route);
+        if (wv.canGoToOffset(-1)) wv.goToOffset(-1);
+        else void wv.loadURL(appUrl(base, firstRoute)).catch(() => undefined);
+      });
       return true;
     };
 
@@ -161,6 +168,7 @@ export function AppsTab({
     wv.addEventListener('did-fail-load', onFail);
     wv.addEventListener('dom-ready', onReady);
     return () => {
+      cancelAnimationFrame(returnFrame);
       theme.dispose();
       stopShortcuts();
       stopZoom();
