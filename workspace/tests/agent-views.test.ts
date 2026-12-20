@@ -62,7 +62,7 @@ test('the default view is a single orbit with one clickable department per team 
   expect(html).not.toMatch(/Timeline|Demo activity|data-agent-view="branches"/);
 });
 
-test('departments and workspaces use the same quiet colors, with tone reserved for status', () => {
+test('departments stay muted while workspaces can be identified by blue, violet and rose', () => {
   const names = Array.from({ length: 10 }, (_, i) => 'Group ' + i);
   const graph = graphLayout(names.map(name => ({
     name, total: 1, nodes: [{ id: name, title: name, folder: 'Notes' }], edges: [],
@@ -70,10 +70,11 @@ test('departments and workspaces use the same quiet colors, with tone reserved f
   const teams = buildTeams({ ...data, departments: names.map(name => DepartmentSchema.parse({ id: name, name })), agents: [] });
   const colors = graph.nodes.map(n => n.color);
   expect(new Set(colors).size).toBe(names.length);
-  colors.forEach((color, i) => {
+  expect(new Set(teams.map(t=>t.color)).size).toBe(names.length);
+  colors.forEach(color => {
     const channels = color.slice(1).match(/../g)!.map(c => parseInt(c, 16));
     expect(Math.max(...channels) - Math.min(...channels)).toBeLessThanOrEqual(64);
-    expect(teams[i]!.color).toContain(color);
+
   });
 });
 

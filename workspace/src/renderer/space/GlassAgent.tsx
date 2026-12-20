@@ -3,26 +3,31 @@ import { CONDUCTOR_ID } from '../../shared/org';
 
 type Props = { id: string; size?: number; running?: boolean; moving?: boolean; selected?: boolean };
 
-// Identity follows the agent between views, even when the roster changes order.
-function tint(id: string) {
-  if (id === CONDUCTOR_ID) return 'white';
-  let hash = 0;
-  for (const letter of id) hash = (31 * hash + letter.charCodeAt(0)) >>> 0;
-  return `var(--g-series-${1 + hash % 8})`;
-}
+const shapes = [
+  { name: 'drop', path: 'M51 5C64 5 92 37 92 56C92 80 73 93 50 93S8 79 8 55C8 34 37 5 51 5Z' },
+  { name: 'pebble', path: 'M50 6a43 43 0 1 0 .1 0Z' },
+  { name: 'facet', path: 'M22 16L58 9Q80 5 85 24L91 59Q95 78 77 83L42 91Q20 95 15 76L8 40Q5 21 22 16Z' },
+  { name: 'bloom', path: 'M50 12C73 0 90 20 87 39C103 56 91 82 70 82C57 97 33 95 25 80C4 75 0 51 14 39C11 18 30 3 50 12Z' },
+] as const;
 
 export function GlassAgent({ id, size = 32, running, moving, selected }: Props) {
   const lens = useId();
   const animate = running && moving;
+  // Keep each face consistent across the sidebar, board and map.
+  let hash = 0;
+  for (const letter of id) hash = (31 * hash + letter.charCodeAt(0)) >>> 0;
+  const conductor = id === CONDUCTOR_ID;
+  const shape = shapes[conductor ? 0 : (hash >>> 3) % shapes.length]!;
+  const color = conductor ? 'var(--g-accent-2)' : `var(--g-series-${1 + hash % 8})`;
   return <svg data-glass-agent={id} aria-hidden="true" width={size} height={size} viewBox="0 0 100 100"
-    data-running={running || undefined} data-moving={animate || undefined}
-    className="pointer-events-none shrink-0" style={{ color: tint(id) }}>
+    data-running={running || undefined} data-moving={animate || undefined} data-agent-shape={shape.name}
+    className="pointer-events-none shrink-0" style={{ color }}>
     <defs>
       <radialGradient id={lens} cx=".32" cy=".22" r=".78">
         <stop stopColor="color-mix(in srgb, currentColor 43%, white)" />
-        <stop offset=".43" stopColor="currentColor" />
-        <stop offset=".74" stopColor="color-mix(in srgb, currentColor 76%, var(--g-series-5))" />
-        <stop offset=".92" stopColor="color-mix(in srgb, currentColor 42%, black)" />
+        <stop offset=".27" stopColor="currentColor" />
+        <stop offset=".52" stopColor="color-mix(in srgb, currentColor 62%, #071525)" />
+        <stop offset=".81" stopColor="color-mix(in srgb, currentColor 38%, #071525)" />
         <stop offset="1" stopColor="color-mix(in srgb, currentColor 72%, var(--g-series-4))" />
       </radialGradient>
       <radialGradient id={lens + '-rim'}>
@@ -33,13 +38,13 @@ export function GlassAgent({ id, size = 32, running, moving, selected }: Props) 
     </defs>
     {selected && <circle cx="50" cy="50" r="48" fill="none" stroke="var(--g-ink)" strokeWidth="3" />}
     <g className={animate ? 'motion-safe:animate-[gl-rise-sm_1.4s_ease-in-out_infinite_alternate]' : undefined}>
-      <circle cx="50" cy="49" r="43" fill={`url(#${lens})`} />
-      <circle cx="50" cy="49" r="43" fill={`url(#${lens}-rim)`} />
-      <path d="M12 34C23 2 75 1 86 31Q59 14 12 34Z" fill="white" opacity=".22" />
-      <ellipse cx="32" cy="22" rx="7" ry="3" transform="rotate(-32 32 22)" fill="white" opacity=".87" />
-      <circle cx="42" cy="17" r="1.6" fill="white" />
-      <path d="M38 46v10M62 46v10" stroke="color-mix(in srgb, var(--g-series-5) 19%, black)" strokeWidth="8" strokeLinecap="round" />
-      <path d="M37 45v2M61 45v2" stroke="white" strokeWidth="2" strokeOpacity=".65" strokeLinecap="round" />
+      <path d={shape.path} fill={`url(#${lens})`} />
+      <path d={shape.path} fill={`url(#${lens}-rim)`} stroke="white" strokeOpacity=".42" strokeWidth="1.5" />
+      <path d="M25 36Q37 12 66 23Q46 22 25 36Z" fill="white" opacity=".38" />
+      <ellipse cx="35" cy="25" rx="7" ry="3" transform="rotate(-35 35 25)" fill="white" opacity=".9" />
+      <circle cx="45" cy="19" r="1.7" fill="white" />
+      <path d="M41 46v13M62 46v13" transform={hash % 2 ? 'rotate(7 51 52)' : 'rotate(-8 51 52)'}
+        stroke="white" strokeWidth="9" strokeLinecap="round" />
     </g>
     {running && <circle cx="82" cy="78" r="10" fill="var(--g-ok)" stroke="var(--g-bg)" strokeWidth="4" />}
   </svg>;

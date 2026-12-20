@@ -4,6 +4,7 @@ import { expect, test, vi } from 'vitest';
 import { AgentSchema, DepartmentSchema } from '../src/shared/org';
 import { MainSidebar } from '../src/renderer/shell/MainSidebar';
 import { AgentViews } from '../src/renderer/space/AgentViews';
+import { GlassAgent } from '../src/renderer/space/GlassAgent';
 import { buildTeams } from '../src/renderer/space/agent-map';
 import { Orbit } from '../src/renderer/space/Orbit';
 import type { BuildSession } from '../src/renderer/space/sessions';
@@ -35,6 +36,16 @@ test('the same conductor identifies the Agents tab and the hub that opens memory
   }));
   expect(sidebar.split('data-tab="agents"')[1]?.split('</button>')[0]?.includes('data-glass-agent="conductor"')).toBe(true);
   expect(orbit(false).split('aria-label="Explore memory"')[1]?.includes('data-glass-agent="conductor"')).toBe(true);
+});
+
+test('agents have recognizable silhouettes that survive a roster reorder and a change of size', () => {
+  const face = (id: string, size: number) => renderToStaticMarkup(createElement(GlassAgent, { id, size }))
+    .match(/data-agent-shape="([^"]+)"/)?.[1];
+  const ids = ['conductor', 'editor', 'proof', 'guide', 'scribe', 'librarian', 'operations', 'atlas'];
+  const shapes = ids.map(id => face(id, 20));
+  expect(shapes[0]).toBe('drop');
+  expect(new Set(shapes).size).toBeGreaterThanOrEqual(3);
+  expect([...ids].reverse().map(id => face(id, 56)).reverse()).toEqual(shapes);
 });
 
 test('only reported work animates, pausing retains its status and stale readings clear it', () => {

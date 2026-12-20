@@ -4,42 +4,65 @@ import { oneLine } from '../../shared/activity';
 export type MemoryLayout = ReturnType<typeof graphLayout>;
 export type MemoryItem = MemoryLayout['nodes'][number];
 type Point = { x: number; y: number };
-export type Camera = Point & { k: number; flat: boolean; spread?: Map<string, Point>; progress?: number };
-export const atlasCamera: Camera = { x: 540, y: 320, k: 1, flat: false };
-export const flightMs = 1400;
+export type Camera = Point & {
+  k: number; flat: boolean; pitch?: number; yaw?: number; spread?: Map<string, Point>; progress?: number;
+};
+export const atlasCamera: Camera = { x:540, y:320, k:1, flat:false, pitch:27, yaw:0 };
+export const flightMs = 1900;
 
 export function wheelFactor(delta: number, pinch: boolean) {
-  return Math.exp(Math.max(-.2, Math.min(.2, -delta * (pinch ? .006 : .0015))));
+  return Math.exp(Math.max(-.08, Math.min(.08, -delta * (pinch ? .0026 : .00065))));
 }
 
-// The map stays on the ground. A 45 degree camera has equal vertical and depth components.
-const focal = 1260, horizonOffset = 276, depth = 1.2 * Math.SQRT1_2, width = .85;
-export function projectPoint(p: Point & { id?: string }, v: Camera) {
-  const delta = p.id ? v.spread?.get(p.id) : undefined;
-  const x = (p.x + (delta?.x ?? 0) - v.x) * v.k;
-  const y = (p.y + (delta?.y ?? 0) - v.y) * v.k;
-  if (v.flat) return { x: 540 + x, y: 320 + y, scale: 1 };
-  // Clip below the near edge so points behind the camera cannot wrap back into view.
-  const scale = focal / Math.max(1, focal - y * depth);
-  return { x: 540 + x * width * scale, y: horizonOffset + y * depth * scale, scale };
+export const ratio = 510 / 290;
+const degrees = Math.PI / 180;
+export function orbitBy(v:Camera, dx:number, dy:number): Camera {
+  return {...v, flat:false, yaw:(v.yaw ?? 0)+dx*.105,
+    pitch:Math.min(90,Math.max(5,(v.flat ? 90 : v.pitch ?? 27)+dy*.09))};
 }
 
-/** Ray intersection with the plane, relative to the camera's ground target. */
-export function groundOffset(p: Point, flat: boolean) {
-  if (flat) return { x: p.x - 540, y: p.y - 320 };
-  const y = p.y - horizonOffset, scale = Math.max(.1, 1 + y / focal);
-  return { x: (p.x - 540) / (width * scale), y: y / (depth * scale) };
+// Both rendering and picking use this camera, including at the shallowest viewing angle.
+function lens(v:Camera) {
+  const yaw=(v.yaw ?? 0)*degrees, pitch=(v.pitch ?? 27)*degrees;
+  const tilt=Math.sin(pitch), rise=Math.cos(pitch);
+  const width=Math.min(.95,.57/tilt), height=width*tilt;
+  return {sin:Math.sin(yaw),cos:Math.cos(yaw),width,height,rise,
+    cy:320-59*rise, depth:Math.min(width*rise,2.4*height)/1900};
 }
 
-export function atlasPan(v: Camera, start: Point, end: Point) {
-  const a = groundOffset(start, v.flat), b = groundOffset(end, v.flat);
-  return { ...v, x: v.x + (a.x-b.x)/v.k, y: v.y + (a.y-b.y)/v.k };
+export function projectPoint(p:Point & {id?:string; z?:number}, v:Camera) {
+  const delta=p.id ? v.spread?.get(p.id) : undefined;
+  const x=(p.x+(delta?.x ?? 0)-v.x)*v.k, y=(p.y+(delta?.y ?? 0)-v.y)*v.k;
+  if (v.flat) return {x:540+x,y:320+y,scale:1};
+  const {sin,cos,width,height,cy,rise,depth}=lens(v);
+  const u=x*cos-y*ratio*sin, row=x*sin+y*ratio*cos;
+  const scale=1/Math.max(.07,1-row*depth);
+  const elevation=delta ? 0 : (p.z ?? 0)*Math.min(2,v.k);
+  return {x:540+u*width*scale,y:cy+(row*height-elevation*rise)*scale,scale};
 }
 
-export function atlasZoom(v: Camera, factor: number, at: Point = { x: 540, y: 320 }) {
-  const k = Math.min(40, Math.max(.5, v.k * factor));
-  const a = groundOffset(at, v.flat);
-  return { ...v, x: v.x + a.x * (1/v.k - 1/k), y: v.y + a.y * (1/v.k - 1/k), k };
+export function groundOffset(p:Point, v:Camera) {
+  if (v.flat) return {x:p.x-540,y:p.y-320};
+  const {sin,cos,width,height,cy,depth}=lens(v);
+  const row=(p.y-cy)/Math.max(.01,height+(p.y-cy)*depth);
+  const u=(p.x-540)*(1-row*depth)/width;
+  return {x:u*cos+row*sin,y:(row*cos-u*sin)/ratio};
+}
+
+function inside(v:Camera) {
+  const r=Math.hypot(v.x-540,(v.y-320)*ratio);
+  if (r<=510 || v.spread?.size) return v;
+  return {...v,x:540+(v.x-540)*510/r,y:320+(v.y-320)*510/r};
+}
+
+export function atlasPan(v:Camera,start:Point,end:Point) {
+  const a=groundOffset(start,v), b=groundOffset(end,v);
+  return inside({...v,x:v.x+(a.x-b.x)/v.k,y:v.y+(a.y-b.y)/v.k});
+}
+
+export function atlasZoom(v:Camera,factor:number,at:Point={x:540,y:320}) {
+  const k=Math.max(.5,Math.min(40,v.k*factor)), d=groundOffset(at,v);
+  return inside({...v,k,x:v.x+d.x*(1/v.k-1/k),y:v.y+d.y*(1/v.k-1/k)});
 }
 
 export function atlasSections(nodes: MemoryItem[], workspace = '') {
@@ -103,8 +126,8 @@ export function frameSection(section?: Section, flat = false): Camera {
   for (const node of nodes) {
     const anchor = projectPoint({ x: 540 + (node.x-x)*extent*880/(w || 1),
       y: 320 + (node.y-y)*extent*470/(h || 1) }, { ...atlasCamera, flat });
-    const row = Math.round((anchor.y-304)/(gap*.87) + (rows-1)/2);
-    const col = Math.round((anchor.x-540)/gap + (cols-1)/2 - (row%2-.5)/2);
+    const row = Math.max(0, Math.min(rows-1, Math.round((anchor.y-304)/(gap*.87) + (rows-1)/2)));
+    const col = Math.max(0, Math.min(cols-1, Math.round((anchor.x-540)/gap + (cols-1)/2 - (row%2-.5)/2)));
     const origin = row*cols+col;
     for (let i = searched[origin] ?? 0; ; i++) {
       if (i === offsets.length) {
@@ -120,7 +143,7 @@ export function frameSection(section?: Section, flat = false): Camera {
         x: 540 + (a-(cols-1)/2 + (b%2-.5)/2 + .13*Math.sin(slot*238.1))*gap,
         y: 304 + ((b-(rows-1)/2)*.87 + .13*Math.cos(slot*67.3))*gap,
       };
-      const d = groundOffset(p, flat);
+      const d = groundOffset(p, {...atlasCamera,flat});
       spread.set(node.id, { x: x + d.x/k - node.x, y: y + d.y/k - node.y });
       break;
     }
@@ -145,7 +168,10 @@ export function atlasFlight(from: Camera, to: Camera, progress: number): Camera 
     const a = spread.get(id);
     spread.set(id, { x: (a?.x ?? 0) + p.x*t, y: (a?.y ?? 0) + p.y*t });
   });
-  return { x:from.x+dx*t, y:from.y+dy*t, k, flat:to.flat, spread, progress };
+  const turn = (to.yaw ?? 0)-(from.yaw ?? 0);
+  return { x:from.x+dx*t, y:from.y+dy*t, k, flat:to.flat, spread, progress,
+    yaw:(from.yaw ?? 0) + (turn-360*Math.round(turn/360))*t,
+    pitch:(from.pitch ?? 27)*(1-t)+(to.pitch ?? 27)*t };
 }
 
 /** Keep the departing nodes lit until the surrounding ground comes into view. */
@@ -155,53 +181,9 @@ export function atlasLight(camera: Camera, id?: string) {
   return 4*t*(1-t);
 }
 
-export function scatterPoints(nodes: MemoryItem[]) {
-  const groups = new Map<string, { inbound: number; outbound: number; members: MemoryItem[] }>();
-  for (const node of nodes) {
-    const { inbound } = node;
-    const outbound = node.degree - inbound;
-    const key = inbound + ':' + outbound;
-    const group = groups.get(key) ?? { inbound, outbound, members: [] };
-    group.members.push(node);
-    groups.set(key, group);
-  }
-  return [...groups.values()];
-}
-
-function axis(max: number) {
-  const ticks = [0, 1];
-  for (let step = 1; ticks.at(-1)! < max; step *= 10) ticks.push(2 * step, 5 * step, 10 * step);
-  while (ticks.length > 2 && ticks.at(-2)! >= max) ticks.pop();
-  return { ticks, scale: (n: number) => Math.log1p(n) / Math.log1p(ticks.at(-1)!) };
-}
-
-/** Keep a point's exact anchor and separate only circles that obscure one another. */
-export function scatterLayout(nodes: MemoryItem[]) {
-  const groups = scatterPoints(nodes).sort((a, b) => b.members.length - a.members.length);
-  const horizontal = axis(Math.max(1, ...groups.map(p => p.inbound)));
-  const vertical = axis(Math.max(1, ...groups.map(p => p.outbound)));
-  const x = (n: number) => 96 + 913 * horizontal.scale(n);
-  const y = (n: number) => 510 - 434 * vertical.scale(n);
-  const points: (typeof groups[number] & Point & { r: number; anchor: Point })[] = [];
-  for (const group of groups) {
-    const anchor = { x: x(group.inbound), y: y(group.outbound) };
-    const r = Math.min(23, 3.5 + Math.log2(group.members.length + 1) * 2);
-    const close = points.filter(p => Math.abs(p.x - anchor.x) < 150 && Math.abs(p.y - anchor.y) < 150);
-    let at = anchor;
-    for (let i = 1; i < 200 && close.some(p => Math.hypot(p.x-at.x, p.y-at.y) < r + p.r + 3); i++) {
-      const angle = i * 2.39996, distance = Math.sqrt(i) * 7;
-      const a = anchor.x + distance * Math.cos(angle), b = anchor.y + distance * Math.sin(angle);
-      if (a > 67 + r && a < 1060 - r && b > 39 + r && b < 545 - r) at = { x: a, y: b };
-    }
-    points.push({ ...group, anchor, ...at, r });
-  }
-  return { horizontal, vertical, points, x, y };
-}
-
-/** Keep labels upright and lay them out in screen space after projection. */
 export function atlasLabels(graph: MemoryLayout, view: Camera, section?: Section, topics: Section[] = [],
   matched?: Set<MemoryItem>) {
-  const placed: (Point & { w: number; text: string; workspace: string; folder?: string; color: string; nodeId?: string; anchor: Point })[] = [];
+  const placed: (Point & { w: number; text: string; workspace: string; folder?: string; color: string; nodeId?: string; anchor: Point; world: Point; hidden:boolean })[] = [];
   // Reserve the actual screen positions of the opened notes before placing any labels.
   const cells = new Uint8Array(136*80);
   for (const n of section?.nodes ?? []) {
@@ -215,6 +197,7 @@ export function atlasLabels(graph: MemoryLayout, view: Camera, section?: Section
         if (cells[j*136+i]) return true;
     return false;
   };
+  const hub=projectPoint(atlasCamera,view);
   const put = (p: Point, title: string, workspace: string, color: string, folder?: string, nodeId?: string) => {
     if (p.x < -24 || p.x > 1104 || p.y < -24 || p.y > 664) return;
     const text = oneLine(title, folder || nodeId ? 23 : 26);
@@ -226,7 +209,10 @@ export function atlasLabels(graph: MemoryLayout, view: Camera, section?: Section
       const y = p.y + dy;
       if (y < 45 || y > 581 || placed.some(b => Math.abs(b.y-y) < 26 && Math.abs(b.x-x) < (b.w+w)/2+10)) continue;
       if (section && blocked(x,y,w,nodeId ? 10 : 14)) continue;
-      placed.push({ x, y, w, text, workspace, color, folder, nodeId, anchor: p });
+      if (!section && Math.abs(x-hub.x)<w/2+33 && Math.abs(y-hub.y)<54) continue;
+      const d=groundOffset(p,view);
+      const world={x:view.x+d.x/view.k,y:view.y+d.y/view.k};
+      placed.push({ x, y, w, text, workspace, color, folder, nodeId, anchor:p, world, hidden:false });
       break;
     }
   };
@@ -243,8 +229,9 @@ export function atlasLabels(graph: MemoryLayout, view: Camera, section?: Section
       }
     }
   }
+  if (!section) for (const team of graph.departments) put(projectPoint(team,view),team.title,team.workspace,team.color,team.folder);
   if (!section) for (const c of graph.clusters) put(projectPoint(c, view), c.name, c.name, c.color);
-  const bySize = section ? [] : [...graph.clouds].sort((a,b) => b.count - a.count);
+  const bySize = section || view.k >= 1.8 ? [] : [...graph.clouds].sort((a,b) => b.count - a.count);
   for (const first of [true, false]) {
     for (const c of bySize) {
       if (placed.length >= Math.min(24, 19 * view.k)) break;
@@ -265,6 +252,22 @@ export function atlasLabels(graph: MemoryLayout, view: Camera, section?: Section
     }
   }
   return placed;
+}
+
+// Keep the chosen caption and its offset fixed while the camera turns.
+export function anchorLabels(labels:ReturnType<typeof atlasLabels>,view:Camera) {
+  const occupied:typeof labels=[];
+  const hub=projectPoint(atlasCamera,view);
+  return labels.map(l=>{
+    const p=projectPoint(l.world,view);
+    const x=p.x+l.x-l.anchor.x, y=p.y+l.y-l.anchor.y;
+    const hidden=x<l.w/2 || x>1080-l.w/2 || y<32 || y>596 ||
+      (!view.spread && Math.abs(x-hub.x)<l.w/2+31 && Math.abs(y-hub.y)<52) ||
+      occupied.some(b=>Math.abs(b.y-y)<24 && Math.abs(b.x-x)<(b.w+l.w)/2+5);
+    const next={...l,x,y,hidden,anchor:p};
+    if (!hidden) occupied.push(next);
+    return next;
+  });
 }
 
 /** Contour segments of the projected density, kept separate from actual links. */

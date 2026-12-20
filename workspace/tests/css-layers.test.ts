@@ -23,12 +23,11 @@ import { readTransparency } from '../src/renderer/shell/WindowTransparency';
 const DESKTOP = join(__dirname, '..');
 const RENDERER = join(DESKTOP, 'src', 'renderer');
 const read = (...p: string[]) => readFileSync(join(RENDERER, ...p), 'utf8');
-test('the atlas has a dark field and the tool groups are clickable through their overlay', () => {
+test('the atlas uses the shell theme and the tool groups are clickable through their overlay', () => {
   const css = read('styles.css');
   expect(css).toMatch(/\.atlas-tools\s*\{[^}]*pointer-events:\s*auto/);
-  expect(css).toMatch(/\.memory-sky\s*\{[^}]*background/);
-  // The projected ground is the only grid. Static dots slide against it during a pan.
-  expect(css.match(/\.memory-sky\s*\{[^}]*\}/)?.[0]).not.toContain('radial-gradient(circle,');
+  expect(css).not.toContain('.memory-sky');
+  expect(css.match(/\.atlas-tools\s*\{[^}]*\}/)?.[0]).toContain('var(--g-bg)');
 });
 test('department links move continuously and reduced motion can skip the transition', () => {
   const css = read('styles.css');

@@ -2,11 +2,11 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test, vi } from 'vitest';
 import { graphLayout } from '../src/renderer/space/agent-map';
-import { atlasCamera, projectPoint, scatterPoints, atlasZoom, atlasLabels, scatterLayout, terrain,
+import { atlasCamera, projectPoint, atlasZoom, atlasLabels, terrain,
   atlasPan, atlasFlight, atlasLight, frameSection, atlasSections, adjacentSection, atlasHit, flightMs, wheelFactor } from '../src/renderer/space/memory-atlas';
 import { smokeOptimalMap } from '../src/main/smoke-space';
 import { MemoryGraph } from '../src/renderer/space/MemoryGraph';
-import { MemoryList, MemoryScatter } from '../src/renderer/space/MemoryData';
+import { MemoryList } from '../src/renderer/space/MemoryData';
 
 vi.mock('../src/renderer/api', () => ({ founderos: {}, isMac: true }));
 
@@ -17,15 +17,16 @@ const sample = {
   name: 'Business', total: 6, nodes: items(6), edges: ['10', '20', '03', '34'].map(([source, target]) => ({ source: source!, target: target! })),
 };
 
-test('Company Brain has three connected views with level navigation and a way home', () => {
+test('Company Brain has Atlas and List with level navigation and a way home', () => {
   const html = renderToStaticMarkup(createElement(MemoryGraph, { workspaces: [sample] }));
   expect(html).toContain('Company Brain');
-  for (const mode of ['atlas', 'scatter', 'list']) expect(html).toContain('data-memory-mode="' + mode + '"');
-  expect(html).not.toContain('data-memory-orbit');
+  for (const mode of ['atlas', 'list']) expect(html).toContain('data-memory-mode="' + mode + '"');
+  expect(html.includes('data-memory-mode="scatter"')).toBe(false);
+  expect(html.includes('data-memory-orbit')).toBe(true);
   expect(html).toContain('data-memory-overview');
   expect(html).toContain('aria-label="Previous section"');
   expect(html).toContain('aria-label="Next section"');
-  expect(html).toContain('data-memory-elevation="45"');
+  expect(html).toContain('data-memory-elevation="27"');
   expect(html).toContain('data-memory-search');
   expect(html).toContain('data-memory-filters');
 });
@@ -68,8 +69,8 @@ test('wheel and pinch zoom make small, reversible changes and limit large device
   for (const pinch of [false, true]) {
     const delta = pinch ? 25 : 100;
     const zoom = wheelFactor(-delta, pinch);
-    expect(zoom).toBeGreaterThan(1.08);
-    expect(zoom).toBeLessThan(1.2);
+    expect(zoom).toBeGreaterThan(1.03);
+    expect(zoom).toBeLessThan(1.1);
     expect(wheelFactor(delta, pinch) * zoom).toBeCloseTo(1);
     expect(wheelFactor(-1000, pinch)).toBeLessThan(1.25);
   }
@@ -170,7 +171,7 @@ test('large graphs place real memories together by topic, spread them in depth a
   expect(nodes).toHaveLength(4400);
   expect(edges).toHaveLength(4);
   expect(nodes.every(n => Number.isFinite(n.z) && n.x >= 0 && n.x <= 1080 && n.y >= 0 && n.y <= 640)).toBe(true);
-  expect(new Set(nodes.map(n => Math.round(n.z))).size).toBeGreaterThan(50);
+  expect(nodes.every(n=>n.degree ? n.z>0 : n.z===0)).toBe(true);
   const center = (folder: string) => {
     const group = nodes.filter(n => n.folder === folder);
     return [group.reduce((s, n) => s + n.x, 0) / group.length, group.reduce((s, n) => s + n.y, 0) / group.length] as const;
@@ -237,16 +238,13 @@ test('expanded labels keep the underlying nodes clickable across workspace and t
   }
 });
 
-test('scatter preserves inbound and outbound counts and exposes every overlapping and isolated point', () => {
+test('List preserves incoming and outgoing link totals after removing scatter', () => {
   const { nodes } = graphLayout([sample]);
-  const groups = scatterPoints(nodes);
-  expect(groups.flatMap(g => g.members)).toHaveLength(nodes.length);
-  expect(groups.find(p => p.inbound === 0 && p.outbound === 1)?.members.map(n => n.id).sort()).toEqual(['1', '2']);
-  expect(groups.find(p => p.inbound === 0 && p.outbound === 0)?.members[0]?.id).toBe('5');
-  expect(groups.find(p => p.inbound === 2 && p.outbound === 1)?.members[0]?.id).toBe('0');
+  expect(nodes.find(n=>n.id==='0')).toMatchObject({inbound:2,degree:3});
+  expect(nodes.find(n=>n.id==='5')?.degree).toBe(0);
 });
 
-test('the same records can be scanned by path or inspected as shared scatter positions', () => {
+test('the same records can be scanned by path with sortable link counts', () => {
   const { nodes } = graphLayout([sample]);
   const rows = nodes.map((n,i) => ({...n, path: 'test/' + i + '.md', kind: 'markdown' as const}));
   const common = { nodes: rows, pick() {}, hover() {} };
@@ -254,11 +252,7 @@ test('the same records can be scanned by path or inspected as shared scatter pos
   expect(list.match(/data-memory-row=/g)).toHaveLength(6);
   expect(list).toContain('test/2.md');
   expect(list).toContain('Incoming');
-  const scatter = renderToStaticMarkup(createElement(MemoryScatter, {...common, onGroup() {}}));
-  expect(scatter).toContain('Outgoing links');
-  expect(scatter).toContain('Incoming links');
-  expect(scatter).toContain('data-scatter-count="2"');
-  expect(scatter).toContain('data-scatter-point="0,0"');
+  expect(list).toContain('Outgoing');
 });
 
 test('workspace and topic labels never cover one another when moving across a dense atlas', () => {
@@ -303,18 +297,4 @@ test('small collections with several topics have direct, selectable labels for t
   const html = renderToStaticMarkup(createElement(MemoryGraph, { workspaces: [sample] }));
   expect(html).toContain('data-memory-label="0"');
   expect(html).toContain('data-memory-label="1"');
-});
-
-test('scatter leaves room for counts and ticks when neighboring bins are full', async () => {
-  const fixture = await smokeOptimalMap();
-  if (!fixture.ok) throw Error(fixture.error);
-  const graph = graphLayout(fixture.workspaces);
-  const { points } = scatterLayout(graph.nodes);
-  expect(points.flatMap(p => p.members)).toHaveLength(graph.nodes.length);
-  for (const [i,a] of points.entries()) {
-    expect(a.y + a.r).toBeLessThan(548);
-    for (const b of points.slice(i + 1)) {
-      expect(Math.hypot(a.x-b.x,a.y-b.y)).toBeGreaterThanOrEqual(a.r + b.r);
-    }
-  }
 });

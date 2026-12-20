@@ -70,6 +70,8 @@ test('merges only the three roster GETs with local people and SOPs, retaining re
   expect(calls.sort()).toEqual(Object.keys(routes).map(route => base + route).sort());
   const group = result.workspaces[0]!;
   expect(group.source).toBe('organization');
+  expect(group.nodes.find(n=>n.title==='Writer')?.agentId).toBe('writer');
+  expect(group.nodes.find(n=>n.title==='Alex')?.agentId).toBeUndefined();
   expect(links(group)).toEqual(expect.arrayContaining([
     ['Alex', 'member', 'Growth'], ['Alex', 'uses', 'Press'], ['Writer', 'uses', 'Press'],
     ['Writer', 'reports', 'Chief'], ['Writer', 'member', 'Growth'], ['Growth', 'sop', 'Edit releases'],

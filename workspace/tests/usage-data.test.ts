@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createUsageReader } from '../src/main/usage';
+import { smokeUsage } from '../src/main/smoke-space';
 import { planRings } from '../src/renderer/shell/plan-usage';
 import type { Exec } from '../src/main/exec';
 import type { UsagePlan } from '../src/shared/usage';
@@ -41,6 +42,13 @@ function fixture(body: unknown, rows: unknown[], host?: UsagePlan[]) {
 }
 
 describe('usage readings for the desktop', () => {
+  test('packaged smoke exercises a current quota and daily tokens without live usage credentials', async () => {
+    const read = createUsageReader({ base, fetcher: smokeUsage });
+    const { history, plans } = await read();
+    expect(history[0]?.days[0]?.in).toBeGreaterThan(0);
+    expect(plans[0]?.windows[0]?.label).toBe('Weekly');
+  });
+
   test('a different active login takes priority over the default even after matching a named profile', async () => {
     const primary: UsagePlan = {
       provider: 'claude', source: 'paradev', account: 'other@example.test', label: 'Claude Code', active: true,

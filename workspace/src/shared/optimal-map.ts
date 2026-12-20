@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { usageLabel } from './usage-label';
+import { WORKSPACE_ID_RE } from './ids';
 
 export const MAX_ENGINE_NODES = 5_000;
 export const MAX_ENGINE_EDGES = 30_000;
@@ -22,6 +23,7 @@ const label = z.string().min(1).max(160).refine(value => !!optimalLabel(value, '
 const id = z.string().min(1).max(64);
 const node = z.strictObject({
   id, title: label, folder: label, modifiedAt: OptimalModifiedAtSchema, path: OptimalPathSchema.optional(),
+  agentId: z.string().regex(WORKSPACE_ID_RE).optional(),
   kind: z.enum(['folder', 'document', 'markdown', 'file', 'person', 'team', 'agent', 'tool', 'offer',
     'task', 'branch', 'repository', 'workspace', 'context']).optional(),
 });

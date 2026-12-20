@@ -20,6 +20,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { BrowserWindow, WebContents } from 'electron';
 import type { MenuCommand } from '../shared/channels';
+import { OPERATOR_SECTIONS } from '../shared/apps';
 import { KEEPS_OS_MARK_ROUTE, OS_MARK_SELECTOR, OS_SIDEBAR_SELECTOR } from '../shared/guest-chrome';
 import { smokeAde } from './smoke-ade';
 import { smokeChat } from './smoke-chat';
@@ -882,7 +883,7 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
         const tracking = marker?.textContent?.includes('Growth') && Number(getComputedStyle(marker).opacity) > .5 &&
           parseFloat(getComputedStyle(marker).animationDuration) >= 1.25;
         await new Promise(r => setTimeout(r, 820));
-        return svg.isConnected && svg.dataset.memoryElevation === '45' && svg.dataset.ground !== before &&
+        return svg.isConnected && svg.dataset.memoryElevation === '27' && svg.dataset.ground !== before &&
           (svg.hasAttribute('data-static') || (tracking && middle !== before && middle !== svg.dataset.ground));
       })()`);
       if (!tracked) throw new Error('Atlas replaced or jumped between views');
@@ -934,9 +935,24 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
         await js(priorMotion === null ? `document.documentElement.removeAttribute('data-motion')` :
           `document.documentElement.dataset.motion = ${JSON.stringify(priorMotion)}`);
       }
-      await press(memory + '[data-memory-mode="scatter"]');
-      await visible(memory + '[data-scatter-point="0,0"]');
-      await snapshot('scatter');
+      await input(memory + '[aria-label="Table angle"]','5');
+      await visible(memory + '[data-memory-elevation="5"]');
+      await press(memory + '[aria-label="Fit graph"]');
+      await visible(memory + '[data-memory-elevation="27"]');
+      await mapEvent(memory + '[data-memory-conductor]', 'click');
+      const field=memory + '[aria-label="Message Conductor"]';
+      await visible(field);
+      await input(field,'Show me Growth');
+      await press(memory + '[aria-label="Send to Conductor"]');
+      await arrived('Growth');
+      await snapshot('atlas-conductor');
+      await press(memory + '[data-chat-home]');
+      await arrived('');
+      await mapEvent(field,'Escape');
+      await press(memory + '[data-memory-ask]');
+      if (!await js<boolean>(`document.querySelector('${memory}[role="log"]').textContent.includes('Growth · 380 items')`))
+        throw new Error('Missing map result after closing Conductor');
+      await press(memory + '[aria-label="Close Conductor"]');
       await press(memory + '[data-memory-mode="list"]');
       await visible(memory + '[data-memory-base="Growth"]');
       if (await js<boolean>(`!!document.querySelector('${memory}[data-memory-row]')`))
@@ -965,15 +981,13 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
       await visible(memory + '[aria-label="Next page"]');
       await snapshot('memory-list');
       await chooseTestProject(memory);
-      await press(memory + '[data-memory-mode="scatter"]');
-      await visible(memory + '[data-scatter-count="4"]');
-      await mapEvent(memory + '[data-scatter-count="4"] [role="button"]', 'click');
-      await waitFor('all four memories at one position', () => js<boolean>(`
-        document.querySelectorAll('${memory}[data-memory-result]').length === 4`), 2_000);
-      await press(memory + '[data-memory-mode="list"]');
-      await visible(memory + '[data-memory-row]');
+      await input(memory + '[data-memory-search]','Release brief');
+      await waitFor('only the requested record',()=>js<boolean>(`
+        document.querySelectorAll('${memory}[data-memory-row]').length===1 &&
+        document.querySelector('${memory}[data-memory-row]').textContent.includes('Release brief')`),2000);
       await press(memory + '[aria-label="Clear filters"]');
-      await waitFor('all five rows after clearing the group', () => js<boolean>(`
+      await press(memory + '[data-memory-all]');
+      await waitFor('all five rows after clearing the search', () => js<boolean>(`
         document.querySelectorAll('${memory}[data-memory-row]').length === 5`), 2_000);
       await press(memory + '[data-memory-row]');
       await press(memory + '[data-memory-mode="atlas"]');
@@ -1484,20 +1498,23 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
           !!document.querySelector('[data-app-route="/finances"][aria-current="page"] svg.lucide-wallet') &&
           pages.every(page => page.querySelector('svg[aria-hidden="true"]') && page.scrollWidth <= page.clientWidth);
       })()`)) throw new Error('Apps should have one rail of labeled icons with Finances selected');
-      // The page's old emblem draws the FounderOS mark in here; the Optimal Engine keeps its own.
-      const emblem = (what: string, swapped: boolean) =>
+      // The v3 operator renders the brand directly. Older operators need the inline replacement.
+      const emblem = (what: string) =>
         waitFor(
           what,
           async () => {
-            const content = (await guest.executeJavaScript(
-              `(() => { const img = document.querySelector(${JSON.stringify(OS_MARK_SELECTOR)}); return img ? getComputedStyle(img).content : null; })()`,
-            )) as string | null;
-            if (content === null) throw new Fatal(`no ${OS_MARK_SELECTOR} in the page: the root emblem markup changed`);
-            return content.startsWith('url("data:image/png') === swapped;
+            const branded = await guest.executeJavaScript(`(() => {
+              const img = document.querySelector(${JSON.stringify(OS_MARK_SELECTOR)});
+              if (img) return getComputedStyle(img).content.startsWith('url("data:image/png');
+              const mark = document.querySelector('.os-shell img[data-l="OsMark"]');
+              return mark ? mark.complete && mark.naturalWidth > 0 && decodeURIComponent(mark.src).includes('/brand/founderos-mark.png') : null;
+            })()`);
+            if (branded === null) throw new Fatal('The operator has no recognized brand image');
+            return branded;
           },
           10_000,
         );
-      await emblem('the FounderOS mark in place of the old emblem', true);
+      await emblem('the FounderOS mark in Apps');
       const zoomed = (pct: number) => waitFor('embedded zoom ' + pct, () => js<boolean>(`
         document.querySelector('[data-app-zoom-reset]').textContent === '${pct}%' &&
         Math.abs(document.querySelector('.apps webview').getZoomFactor() - ${pct / 100}) < .001`), 4_000);
@@ -1511,8 +1528,8 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
       await guest.executeJavaScript(`history.pushState({}, '', ${JSON.stringify(KEEPS_OS_MARK_ROUTE)}), true`);
       await visible('[data-panel="memory"] [data-memory-atlas]');
       await press('[data-tab="apps"]');
-      await waitFor('Finances after the Memory link', () => new URL(guest.getURL()).pathname === '/finances', 4_000);
-      await emblem('the FounderOS mark on the business page', true);
+      await waitFor('Finances after the Memory link', () => !guest.isLoading() && new URL(guest.getURL()).pathname === '/finances', 4_000);
+      await emblem('the FounderOS mark on the business page');
       await singleSidebar();
       const previous = await guest.executeJavaScript('performance.timeOrigin');
       ctx.send({ type: 'reload-app' });
@@ -1532,7 +1549,7 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
         const footer = document.querySelector('[data-apps-settings]')?.getBoundingClientRect();
         return box && box.left >= document.querySelector('nav.rail').getBoundingClientRect().right &&
           box.right <= innerWidth && box.bottom <= innerHeight && box.top >= 0 && footer?.bottom <= box.bottom &&
-          document.querySelectorAll('${options} [data-app-option] input[type="checkbox"]').length === 13 &&
+          document.querySelectorAll('${options} [data-app-option] input[type="checkbox"]').length === ${OPERATOR_SECTIONS.flatMap(s => s.apps).length} &&
           ['/agents', '/org', '/skills', '/brain', '/personas', '/doctor', '/blueprint', '/usage', '/integrations', '/analytics']
             .every(route => !document.querySelector('[data-app-route="' + route + '"], [data-app-option="' + route + '"]'));
       })()`);
@@ -1649,14 +1666,16 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
         const tile = document.querySelector(${JSON.stringify(selector)});
         if (!tile) return false;
         const s = getComputedStyle(tile);
-        const glass = s.backgroundImage.includes('linear-gradient') && s.boxShadow.includes('inset');
-        return glass && (${!palette} || s.backdropFilter.includes('blur') || matchMedia('(prefers-reduced-transparency: reduce)').matches);
+        const frosted = s.backdropFilter.includes('blur') || matchMedia('(prefers-reduced-transparency: reduce)').matches;
+        const v3 = tile.matches('.glass-face, .glass-face--strong');
+        return s.boxShadow.includes('inset') && (v3 ? frosted : s.backgroundImage.includes('linear-gradient') && (${!palette} || frosted));
       })()`);
-      await waitFor('Social cards on glass', () => glassSurface('.rise.bg-os-surface'), 5_000);
+      await waitFor('Social cards on glass', () => glassSurface('.rise.bg-os-surface, .l-rise-card.glass-face'), 5_000);
       await settle(500);
       await fs.writeFile(path.join(ctx.dir, 'social.png'), (await wc.capturePage()).toPNG());
-      await guest.executeJavaScript("window.dispatchEvent(new Event('founderos:palette'))");
-      await waitFor('the glass command palette', () => glassSurface('.rounded-tile[data-spot]', true), 4_000);
+      await guest.executeJavaScript("window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',metaKey:true,cancelable:true}))");
+      await waitFor('the glass command palette', () =>
+        glassSurface('.rounded-tile[data-spot], .glass-face--strong[aria-label="Command palette"]', true), 4_000);
       await settle(350);
       await fs.writeFile(path.join(ctx.dir, 'apps-palette.png'), (await wc.capturePage()).toPNG());
       await guest.executeJavaScript("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))");

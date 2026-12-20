@@ -11,7 +11,7 @@ Memory and Computers use the full panel.
 | **TERMINAL** | ⌘2 | Paradev's workspace screen, on Paradev's own pane engine: a workspaces sidebar, tabs of real login shells or plain `claude` / `codex` sessions, each tab splittable into panes, and a side panel with the workspace's changes and files. |
 | **APPS** | ⌘3 | FounderOS itself (Home, Comms, Funnel, Finances, …), page by page, inside the app. |
 | **AGENTS** | ⌘4 | See active projects, expand departments, open Skills and Org Chart, or jump to Memory. |
-| **MEMORY** | ⌘6 | Explore Company Brain in Atlas, Scatter or List. |
+| **MEMORY** | ⌘6 | Explore Company Brain in Atlas or List. |
 | **COMPUTERS** | ⌘5 | Watch live machines, create and resize macOS VMs, place them on the canvas and check MIOSA usage. |
 
 The whole app wears **FounderOS Glass**, the glass component kit from
@@ -21,9 +21,8 @@ window is see-through: the desktop behind it shows, blurred, under a dark
 veil. Its icon is the FounderOS mark.
 
 The app lives in `workspace/` with its own `package.json`, lockfile,
-`node_modules`, TypeScript config and tests. Nothing else in this repository
-builds, typechecks or tests it, and it does not replace the FounderOS 2.0
-desktop app in `workspace/`.
+`node_modules`, TypeScript config and tests. Run its checks from this directory.
+The FounderOS 2.0 desktop app lives separately in `desktop/`.
 
 **What it connects to.** Build, Terminal, Memory, Computers, Usage and Theme
 run on this Mac. Apps and the agent data in Build and Agents read from a
@@ -122,7 +121,8 @@ non-zero if a step fails:
 - **AGENTS** and **COMPUTERS** run during the Build step. The checks cover
   expansion along the same SVG paths, the shared roster, Memory, Studio,
   the MIOSA meter, list and Live controls, power confirmation and the idle
-  switch. Machine inventory, power, billing and the local graph use fixtures.
+  switch. Machine inventory, power, billing, account quotas, daily token
+  counts and the local graph use fixtures.
   A temporary image tests the shared wallpaper and color on the canvas and
   in an open app. See `theme-photo.png` and `apps-photo.png`.
 - **BUILD** opens Board and checks that each agent has a card, then
@@ -286,7 +286,7 @@ Claude Code adds the server at user scope. See the
 [Doop setup guide](https://doop.design/docs/get-started) for account access.
 The separate Terminal > Plugins section still opens Paradev organization settings.
 
-**Main sidebar.** `src/renderer/shell/MainSidebar.tsx` holds the mark, the five
+**Main sidebar.** `src/renderer/shell/MainSidebar.tsx` holds the mark, the six
 screens, and which FounderOS the app reads. It replaces the bar that ran
 across the top, so the window is dragged by the sidebar's empty parts and by
 the name at the top of each layer. The app keeps two facts (`shell/nav.ts`):
@@ -603,9 +603,10 @@ input connection to that terminal.
 In Orbit, click a department to open its paths.
 The department name appears behind its agents. Wide Board views also show
 the names behind each column. Hover an agent to see its name and status.
-Select it for tools and recent results. Each circle shows the agent's
-initials. A green dot marks work in progress. Use the named arrows in an
-open department to go directly to the next or previous team.
+Select it for tools and recent results. Each agent keeps the same glass
+face across views. A green dot marks work in progress. Use the named arrows
+to move between teams. In a large department, the arrows next to the page
+number cycle through groups of nine agents.
 Studio groups agents by team, Relay
 lists roles and tools, and Board shows the roster. Escape closes details
 first, then returns to the view that opened the department. On Build,
@@ -624,29 +625,30 @@ Pause motion and the system's Reduce Motion preference stop animation.
 
 **Memory.** Press ⌘6, choose Memory inside Agents or start with
 `--agent-memory`. Company Brain opens to Atlas with all available
-workspaces grouped by topic. The camera looks down at 45 degrees.
-Hover a section to see its name and item count. Click the section or
-its label to fly closer and spread out the nodes. Choose a topic on
-the map or in the topic menu to open it. The arrows beside the section
-name move between workspaces or between topics in an open workspace.
-Escape backs out one level. Overview or Home returns to the whole map.
+workspaces grouped by topic. Sectors are sized by record count.
+The inner ring shows the teams, agents, tasks and tools connected by
+the organization directory. Select a connection to inspect its record.
 
-Drag to pan, scroll to zoom around the pointer and click the percentage
-to fit the current section. With the map focused, use the arrow keys to
-pan, + and - to zoom and 0 to fit. Switch to 2D for a top-down view.
-A pan between sections takes 1.4 seconds. Reduced motion skips camera travel.
+Choose Conductor at the center or Ask above the map. Try “Show me”
+followed by a workspace name, “Show connections” on a selected item,
+or “Overview”. This local guide reads the current index and follows
+its links. It does not send questions or document contents outside
+the workspace. Click a result to open its details.
 
-Search titles, topics and paths. Switch views to carry the current
-selection and filters into Scatter or List. Scatter plots incoming links
-against outgoing links on logarithmic scales that include zero. Select a
-circle to inspect items with the same counts. Isolated items have no links.
-Hubs have at least ten. Counts include folder membership.
+Hover a sector or choose its label to explore it. Click a topic or
+use the topic menu to see individual records. The arrows move between
+sections. Escape steps back. Overview or Home returns to the whole map.
 
-List opens to the knowledge bases. Choose one to browse folders. Use the
-breadcrumb to move up a level or return to Knowledge bases. Spreadsheets
-lists tables under the current folder, including its subfolders. All items
-shows every indexed record in scope in a sortable table. Choose Browse to
-return to folders. Search and Scatter selections go straight to matching rows.
+Drag to pan. Orbit or Shift-drag turns the table and tilts it from
+5 to 90 degrees. Scroll to zoom around the pointer. With the map focused,
+use the arrow keys to pan, Shift and the arrows to turn, + and - to zoom
+and 0 to fit. Reduced motion skips camera travel.
+
+List opens a grid of folders. Follow the breadcrumb to move back up.
+Spreadsheets lists tables under the selected folder, including its
+subfolders. All items opens a sortable table. Browse returns to folders.
+Search names and paths, or filter for isolated records and hubs with
+at least ten links. Counts include folder membership.
 
 The overview draws fewer lines for dense graphs. Hover a topic to trace
 its connections, then click to pin it. Backlinks lead to topics that

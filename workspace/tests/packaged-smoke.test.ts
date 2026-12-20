@@ -96,7 +96,7 @@ describe.skipIf(!RUN)('the packaged app', () => {
     };
     expect(summary.steps.filter((s) => !s.ok).map((s) => `${s.name}: ${s.error}`)).toEqual([]);
     expect(summary.ok).toBe(true);
-    for (const view of ['agents', 'branches', 'memory', 'atlas', 'atlas-section', 'atlas-topic', 'scatter',
+    for (const view of ['agents', 'branches', 'memory', 'atlas', 'atlas-section', 'atlas-topic', 'atlas-conductor',
       'memory-bases', 'memory-folders', 'memory-sheets', 'memory-list', 'studio', 'board', 'computers', 'live', 'mac-vms', 'social', 'apps-palette']) {
       expect(existsSync(join(dir, view + '.png'))).toBe(true);
     }

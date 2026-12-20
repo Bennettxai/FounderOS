@@ -1,7 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Folder, Folders, Sheet } from 'lucide-react';
-import { MapButton } from './Orbit';
-import { type MemoryItem, scatterLayout } from './memory-atlas';
+import type { MemoryItem } from './memory-atlas';
 
 type Props = {
   nodes: MemoryItem[]; selected?: MemoryItem;
@@ -22,15 +21,16 @@ type Library = {
 // Directory profiles and git refs point to backing files. Their visible folders are topics.
 function foldersOf(n: MemoryItem) {
   if (n.origin === 'organization' || n.kind === 'branch') return [n.folder];
-  if (!n.path) return n.folder === n.workspace ? [] : [n.folder];
+  if (!n.path?.includes('/')) return n.kind === 'folder' || n.folder !== n.workspace ? [n.folder] : [];
   const parts = n.path.split('/');
   if (n.kind !== 'folder') parts.pop();
-  if (parts.length) parts[0] = n.folder;
+  parts[0] = n.folder;
   return parts;
 }
 
 export function inFolder(n: MemoryItem, path: string[]) {
-  if (path.length < 2) return !path.length || n.folder === path[0];
+  if (!path.length) return true;
+  if (n.folder !== path[0]) return false;
   const parts = foldersOf(n);
   return path.every((name, i) => parts[i] === name);
 }
@@ -44,21 +44,22 @@ function directory(nodes: MemoryItem[], workspace: string, depth: number) {
   for (const n of nodes) {
     const parts = foldersOf(n);
     const name = workspace ? parts[depth] : n.workspace;
+    const root = !n.path && (n.kind === 'workspace' || n.kind === 'repository') && n.title === n.workspace;
     if (!name) {
-      if (n.kind !== 'folder') items.push(n);
+      if (!root && n.kind !== 'folder') items.push(n);
       continue;
     }
     let group = groups.get(name);
     if (!group) {
-      const source = n.origin && !workspace ? n.origin[0]!.toUpperCase() + n.origin.slice(1) : undefined;
+      const source = n.origin ? n.origin[0]!.toUpperCase() + n.origin.slice(1) : undefined;
       group = {name, source, folders: new Set(), kinds: new Set(), count: 0};
       groups.set(name, group);
     }
     const child = parts[workspace ? depth + 1 : 0];
-    if (workspace && !child && n.kind === 'folder') continue;
-    group.count++;
     if (child) group.folders.add(child);
-    else if (n.kind !== 'folder') group.kinds.add(plural(kindName(n)));
+    if (root || n.kind === 'folder') continue;
+    group.count++;
+    if (!child) group.kinds.add(plural(kindName(n)));
   }
   return { items, folders: [...groups.values()].sort((a, b) => compare.compare(a.name, b.name)) };
 }
@@ -124,12 +125,38 @@ export function MemoryList({library, ...data}: Props & {library?: Library}) {
     {browsing && data.nodes.length > 0 && !folders.length && !items.length &&
       <p className="p-4 text-center">This folder is empty.</p>}
     <MemoryRows key={JSON.stringify([library.tableKey, kind, browsing])} {...data} nodes={items}
-      folders={folders} base={!workspace} enter={name => workspace ? open(workspace, [...path, name]) : open(name, [])} />
+      folders={folders} prefix={workspace && [workspace, ...path].join('/') + '/'}
+      enter={name => workspace ? open(workspace, [...path, name]) : open(name, [])} />
   </>;
 }
 
-function MemoryRows({ nodes, selected, pick, hover, folders = [], base, enter }: Props & {
-  folders?: ReturnType<typeof directory>['folders']; base?: boolean; enter?(name: string): void;
+function FolderIcon({ filled }: { filled: boolean }) {
+  const id = useId();
+  return <svg aria-hidden="true" viewBox="0 0 120 96"
+    className="w-24 max-w-full drop-shadow-[0_4px_4px_var(--gl-shade)] motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-focus-visible:-translate-y-0.5">
+    <defs>
+      <linearGradient id={id} x2="0" y2="1">
+        <stop stopColor="color-mix(in srgb, var(--g-series-2), white 36%)" />
+        <stop offset=".4" stopColor="var(--g-series-1)" />
+        <stop offset="1" stopColor="var(--g-series-5)" />
+      </linearGradient>
+      <linearGradient id={id + '-back'} x2="0" y2="1">
+        <stop stopColor="var(--g-series-1)" />
+        <stop offset=".4" stopColor="var(--g-series-5)" />
+        <stop offset="1" stopColor="var(--gl-layer-well)" />
+      </linearGradient>
+    </defs>
+    <path d="M7 18Q7 9 16 9H42Q47 9 50 12L55 17Q58 20 63 20H104Q113 20 113 29V76Q113 85 104 85H16Q7 85 7 76Z"
+      fill={`url(#${id}-back)`} stroke="var(--g-series-4)" strokeOpacity=".6" />
+    {filled && <rect x="14" y="25" width="92" height="45" rx="5" fill="white" fillOpacity=".85" />}
+    <path d="M5 39Q5 31 13 31H107Q115 31 115 39L113 78Q112 87 103 87H17Q8 87 7 78Z"
+      fill={`url(#${id})`} stroke="var(--g-series-4)" strokeOpacity=".7" />
+    <path d="M7 40Q7 33 14 33H106Q113 33 113 40" fill="none" stroke="white" strokeOpacity=".58" strokeWidth="2" />
+  </svg>;
+}
+
+function MemoryRows({ nodes, selected, pick, hover, folders = [], prefix = '', enter }: Props & {
+  folders?: ReturnType<typeof directory>['folders']; prefix?: string; enter?(name: string): void;
 }) {
   const [sort, setSort] = useState<Column>('Name');
   const [asc, setAsc] = useState(true);
@@ -143,36 +170,39 @@ function MemoryRows({ nodes, selected, pick, hover, folders = [], base, enter }:
   const pages = Math.max(1, Math.ceil(count / pageSize));
   const first = Math.min(pages - 1, page) * pageSize;
   const files = ordered.slice(Math.max(first - folders.length, 0), Math.max(first + pageSize - folders.length, 0));
-  const folderRow = 'grid grid-cols-[minmax(0,1fr)_60px_56px_16px] items-center gap-2 px-4 text-end tabular-nums @[600px]/memory:grid-cols-[minmax(150px,4fr)_minmax(0,5fr)_70px_70px_16px]';
   return <div data-memory-list className="flex min-h-0 flex-1 flex-col text-cap">
-    <div key={sort + asc + first} className="min-h-0 flex-1 overflow-auto [scrollbar-width:thin]" onMouseLeave={() => hover('')}>
-      {first < folders.length && <div className={folderRow + ' h-10 border-b border-g-line'}>
-        <span className="text-start">{base ? 'Knowledge base' : 'Folder'}</span>
-        <span className="hidden text-start @[600px]/memory:block">Contents</span>
-        <span>Folders</span><span>Items</span>
+    <div key={sort + asc + first} className="min-h-0 flex-1 overflow-auto [scrollbar-width:thin]">
+      {first < folders.length && <div role="group" aria-label={prefix ? 'Folders' : 'Knowledge bases'}
+        className="grid grid-cols-[repeat(auto-fill,minmax(min(144px,100%),1fr))] gap-x-1 gap-y-3 p-4">
+        {folders.slice(first, first + pageSize).map(f => {
+          const children = f.folders.size;
+          const folderCount = children.toLocaleString() + (children === 1 ? ' folder' : ' folders');
+          const itemCount = f.count.toLocaleString() + (f.count === 1 ? ' item' : ' items');
+          const preview = [...f.folders, ...f.kinds].slice(0, 6).join(', ');
+          return <button key={f.name} type="button" data-memory-base={prefix ? undefined : f.name}
+            data-memory-folder={prefix ? f.name : undefined} aria-label={`Open ${f.name}, ${folderCount}, ${itemCount}`}
+            aria-description={f.source} title={[prefix + f.name, preview].filter(Boolean).join('\n')}
+            className="group glass-row glass-transition flex min-w-0 flex-col items-center gap-1 rounded-nested px-1 py-3 text-center hover:glass-row-hover focus-visible:glass-focus"
+            onClick={() => enter?.(f.name)}>
+            <FolderIcon filled={!!(f.count || children)} />
+            <span className="line-clamp-2 max-w-full break-words text-body font-medium text-g-ink">{f.name}</span>
+            <span className="tabular-nums">{folderCount} · {itemCount}</span>
+            {f.source && <span className="text-faint text-g-muted">{f.source}</span>}
+          </button>;
+        })}
       </div>}
-      {folders.slice(first, first + pageSize).map(f => <button key={'folder:' + f.name} type="button"
-        data-memory-base={base ? f.name : undefined} data-memory-folder={base ? undefined : f.name}
-        aria-label={`Open ${f.name}, ${f.folders.size} folder${f.folders.size === 1 ? '' : 's'}, ${f.count} item${f.count === 1 ? '' : 's'}`}
-        className={folderRow + ' w-full border-b border-g-line py-3 hover:bg-g-card-2 focus-visible:glass-focus'} onClick={() => enter?.(f.name)}>
-        <span className="flex min-w-0 items-center gap-2 text-start font-medium text-g-ink">
-          <Folder className="size-4 shrink-0 text-g-accent" /><span className="truncate" title={f.name}>{f.name}</span>
-          {f.source && <span className="hidden text-faint text-g-muted @[600px]/memory:inline">{f.source}</span>}
-        </span>
-        <span className="hidden truncate text-start @[600px]/memory:block">{[...f.folders, ...f.kinds].slice(0, 6).join(', ')}</span>
-        <span>{f.folders.size.toLocaleString()}</span><span className="text-g-ink">{f.count.toLocaleString()}</span>
-        <ChevronRight className="size-3.5" />
-      </button>)}
       {!!files.length && <div className={row + ' sticky top-0 z-10 h-10 border-b border-g-line bg-g-bg/95 backdrop-blur-md'}>
         {columns.map((col,i) => <button key={col} type="button" data-memory-sort={col}
-          className={'inline-flex items-center gap-1 px-1 hover:text-g-ink ' + (i > 2 ? 'justify-end' : '')}
+          className={'inline-flex items-center gap-1 rounded-input px-1 hover:text-g-ink focus-visible:glass-focus ' + (i > 2 ? 'justify-end' : '')}
           onClick={() => { setPage(0); setAsc(col === sort ? !asc : i < 3); setSort(col); }}>
           {col}{col === sort && (asc ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />)}
         </button>)}
       </div>}
       {files.map(n => <button key={n.id} type="button" data-memory-row={n.id}
         aria-pressed={n === selected} className={row + ' w-full border-b border-g-line py-2.5 hover:bg-g-card-2 focus-visible:glass-focus aria-pressed:bg-g-accent/15'}
-        onClick={() => pick(n.id)} onMouseEnter={() => hover(n.id)} title={n.title + ' · ' + (n.path ?? n.folder)}>
+        onClick={() => pick(n.id)} onMouseEnter={() => hover(n.id)} onMouseLeave={() => hover('')}
+        onFocus={() => hover(n.id)} onBlur={() => hover('')}
+        title={n.title + ' · ' + (n.path ?? n.folder)}>
         <span className="flex min-w-0 items-center gap-2 px-1">
           <span className="size-1.5 shrink-0 rounded-full" style={{ background: n.color }} />
           <span className="min-w-0">
@@ -188,55 +218,10 @@ function MemoryRows({ nodes, selected, pick, hover, folders = [], base, enter }:
     </div>
     {pages > 1 && <div className="flex h-10 shrink-0 items-center justify-end gap-3 border-t border-g-line px-4 tabular-nums">
       {first + 1} to {Math.min(count, first + pageSize)} of {count.toLocaleString()}
-      <button type="button" aria-label="Previous page" className="p-1 hover:text-g-ink disabled:opacity-30" disabled={!first}
+      <button type="button" aria-label="Previous page" className="rounded-input p-1 hover:text-g-ink focus-visible:glass-focus disabled:opacity-30" disabled={!first}
         onClick={() => setPage(first / pageSize - 1)}><ChevronLeft className="size-4" /></button>
-      <button type="button" aria-label="Next page" className="p-1 hover:text-g-ink disabled:opacity-30" disabled={first + pageSize >= count}
+      <button type="button" aria-label="Next page" className="rounded-input p-1 hover:text-g-ink focus-visible:glass-focus disabled:opacity-30" disabled={first + pageSize >= count}
         onClick={() => setPage(first / pageSize + 1)}><ChevronRight className="size-4" /></button>
     </div>}
-  </div>;
-}
-
-export function MemoryScatter({ nodes, selected, pick, hover, onGroup }: Props & {
-  onGroup(ids: string[]): void;
-}) {
-  const { points, horizontal, vertical, x, y } = useMemo(() => scatterLayout(nodes), [nodes]);
-  const [over, setOver] = useState<typeof points[number]>();
-  return <div data-memory-scatter className="relative flex min-h-0 flex-1 flex-col">
-    <div className="flex min-h-0 flex-1">
-      <svg viewBox="0 0 1080 600" className="h-full w-full text-[#a8baca]" role="group" aria-label="Memory connections" fontSize="15" fill="currentColor">
-        {horizontal.ticks.map(t => <g key={t}>
-          <path d={'M' + x(t) + ' 42V540'} stroke="currentColor" strokeOpacity=".13" />
-          <text x={x(t)} y={559} textAnchor="middle">{t}</text>
-        </g>)}
-        {vertical.ticks.map(t => <g key={t}>
-          <path d={'M74 ' + y(t) + 'H1035'} stroke="currentColor" strokeOpacity=".13" />
-          <text x={63} y={y(t) + 5} textAnchor="end">{t}</text>
-        </g>)}
-        <text x="553" y="588" textAnchor="middle" fill="#ebf2ff">Incoming links</text>
-        <text transform="translate(21 294) rotate(-90)" textAnchor="middle" fill="#ebf2ff">Outgoing links</text>
-        {points.map(p => {
-          const n = p.members[0]!;
-          const count = p.members.length;
-          const active = !!selected && p.members.includes(selected);
-          const selectedColor = active ? '#fff' : !p.inbound && !p.outbound ? '#ffbf8d' : count === 1 ? n.color : '#9fc6ff';
-          const { r, anchor } = p;
-          const label = (count === 1 ? n.title : count + ' memories') + ' · ' + p.inbound + ' incoming · ' + p.outbound + ' outgoing';
-          return <g key={p.inbound + ':' + p.outbound} transform={'translate(' + p.x + ' ' + p.y + ')'}
-            data-scatter-count={count} data-scatter-point={p.inbound + ',' + p.outbound}
-            onMouseEnter={() => { setOver(p); hover(count === 1 ? n.id : ''); }} onMouseLeave={() => { setOver(undefined); hover(''); }}>
-            {(p.x !== anchor.x || p.y !== anchor.y) && <line x2={anchor.x-p.x} y2={anchor.y-p.y} stroke={selectedColor} strokeOpacity=".6" />}
-            <MapButton label={label} onClick={() => count === 1 ? pick(n.id) : onGroup(p.members.map(m => m.id))}>
-              <circle r={Math.max(7,r)} fill="transparent" />
-              <circle r={r} fill={selectedColor} fillOpacity={active || over === p ? 1 : .8} stroke={selectedColor} strokeWidth={active ? 2 : .8} />
-              {count >= 8 && <text textAnchor="middle" y="4" fontSize="11" fill="#0a1420" fontWeight="600">{count}</text>}
-            </MapButton>
-          </g>;
-        })}
-      </svg>
-    </div>
-    <div className="absolute inset-x-3 top-3 truncate text-center text-cap text-[#afc0d6]">{over ?
-      (over.members.length === 1 ? over.members[0]!.title : over.members.length + ' memories') + ' · ' + over.inbound + ' incoming · ' + over.outbound + ' outgoing'
-      : 'Larger circles hold more memories. Select a circle to see them.'}</div>
-    <p className="px-4 pb-3 text-center text-faint text-[#afc0d6]">Log scale · Counts include folder links and shared entities. Isolated memories sit at zero.</p>
   </div>;
 }

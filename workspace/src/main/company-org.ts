@@ -6,6 +6,7 @@ import { optimalLabel, OptimalPathSchema, type OptimalNode, type OptimalWorkspac
 import { AgentsResponseSchema, DepartmentsResponseSchema } from '../shared/org';
 import { BACKEND_PATHS, getJson, type Fetcher } from './backend';
 import { readHead } from './files/read';
+import { WORKSPACE_ID_RE } from '../shared/ids';
 
 function validRoster(rows: { id: string }[]) {
   return rows.length <= 512 && new Set(rows.map(row => row.id)).size === rows.length;
@@ -133,6 +134,8 @@ export async function fetchCompanyOrg(fetcher: Fetcher, baseUrl: string, home: s
   for (const w of workers) {
     const doc = (w.human ? staff : bots).get(w.id);
     add('worker:' + w.id, w.human ? 'person' : 'agent', w.name, w.human ? 'People' : 'Agents', doc?.path);
+    const worker = nodes.get('worker:' + w.id);
+    if (worker && !w.human && WORKSPACE_ID_RE.test(w.id)) worker.agentId = w.id;
   }
   for (const w of workers) {
     const key = 'worker:' + w.id;

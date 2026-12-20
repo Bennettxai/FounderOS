@@ -15,6 +15,14 @@ import type { OptimalMapResult } from '../shared/optimal-map';
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+// The public demo exposes aggregate usage only. Exercise the daily view without reading an operator's accounts.
+export async function smokeUsage() {
+  const generatedAt = new Date().toISOString();
+  const days = [{ day: generatedAt.slice(0, 10), in: 40, out: 15, cacheRead: 30, cacheWrite: 20 }];
+  const official = { weekly: { usedPercent: 14, resetsAt: null } };
+  return Response.json({ generatedAt, claude: { plan: 'Sample', days, official }, codex: null, ollama: null });
+}
+
 export async function smokeOptimalMap(): Promise<OptimalMapResult> {
   const nodes = ['Release brief', 'Prototype', 'Review', 'Test notes', 'Launch'].map((title, i) => ({
     title, folder: 'Development', id: String(i),

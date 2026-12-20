@@ -1,9 +1,10 @@
 import { latestPerAgent, oneLine } from '../../shared/activity';
-import { buildOrg, flattenNodes } from '../../shared/org';
+import { buildOrg, CONDUCTOR_ID, flattenNodes } from '../../shared/org';
 import type { OptimalMapResult } from '../../shared/optimal-map';
 import type { OkOrg } from './tiles/AgentsBoard';
 
 const atlasColors = ['#96b3d2', '#99b8ad', '#c6b69d', '#a9b3c6', '#94b7bd', '#b5bfaa', '#bfaea9', '#b2adbf', '#a3bac8', '#93b0ac'];
+const mapColors = ['#aebeec','#b99fde','#ca8d98','#93c3d0','#c5bfd4','#dc9ca2','#9db5da','#b1c5d8','#b8a7c9','#91c5b1'];
 const palette = atlasColors.map(color => 'color-mix(in srgb, ' + color + ', var(--g-ink) var(--map-contrast, 0%))');
 const positions = ['sales', 'finances', 'clients', 'marketing', 'tech', 'communications'];
 
@@ -66,14 +67,7 @@ type Workspaces = Extract<OptimalMapResult, { ok: true }>['workspaces'];
 
 type Area = Point & { w: number; h: number };
 
-// Soften the rectangular partition without moving any point outside the map.
-function relief(x: number, y: number) {
-  const u = (x - 540) / 510, v = (y - 320) / 290;
-  return {
-    x: x - 60 * u * v * v + (1 - u*u) * (42 * Math.sin(y*.014) + 17 * Math.cos((x-y)*.023)),
-    y: y - 46 * v * u * u + (1 - v*v) * (26 * Math.sin(x*.013) + 11 * Math.sin((x+y)*.031)),
-  };
-}
+const ellipse = (angle:number,r:number) => ({x:540+r*Math.cos(angle),y:320+r*Math.sin(angle)*290/510});
 
 // Divide the long edge at a weighted median. Small groups keep enough room for a label.
 function regions<T extends { nodes: unknown[] }>(groups: T[], area: Area, place: (group: T, area: Area) => void) {
@@ -93,18 +87,18 @@ function regions<T extends { nodes: unknown[] }>(groups: T[], area: Area, place:
 // A deterministic starting layout keeps the same neighborhood in view after a refresh.
 export function graphLayout(workspaces: Workspaces, workspace = '', localId = '', depth = 1) {
   const all = workspaces.filter(w => w.nodes.length).sort((a, b) => b.nodes.length - a.nodes.length || a.name.localeCompare(b.name));
-  const groups = workspace ? all.filter(w => w.name === workspace) : all;
-  let nodes = groups.flatMap((w, i) => {
-    const color = atlasColors[all.indexOf(w) % atlasColors.length]!;
-    const side = i % 2 ? -1 : 1;
-    const columns = Math.floor((groups.length + (side < 0 ? 0 : -1)) / 2);
-    const cx = i ? 540 + side * 382 : 540;
-    const cy = i ? 64 + 512 * (Math.floor((i - 1) / 2) + .5) / columns : 320;
+  const groups = workspace ? all.filter(w=>w.name===workspace) :
+    all.filter((_,i)=>!(i%2)).concat(all.filter((_,i)=>i%2===1));
+  let nodes = groups.flatMap(w => {
+    const color = mapColors[all.indexOf(w) % mapColors.length]!;
+    const cx=540,cy=320;
     return [...w.nodes].sort((a,b) => a.id.localeCompare(b.id)).map((node, j) => {
-      const r = Math.sqrt(j / w.nodes.length) * (i ? 112 : 247);
+      // A single topic still needs a clear center for Conductor. Larger groups fill the annulus evenly.
+      const small = w.nodes.length <= 9;
+      const angle = small ? j * 2 * Math.PI / w.nodes.length : j * 2.399963;
+      const radius = small ? 362 : Math.sqrt(178 ** 2 + j / w.nodes.length * (450 ** 2 - 178 ** 2));
       return { ...node, workspace: w.name, origin: w.source, color, cx, cy, degree: 0, inbound: 0,
-        z: 72 * Math.sin(j * 52.19),
-        x: cx + 1.32 * r * Math.cos(j * 2.4), y: cy + r * Math.sin(j * 2.4) };
+        z: 0, ...ellipse(angle, radius) };
     });
   });
   const byId = new Map(nodes.map(n => [n.id, n]));
@@ -142,85 +136,70 @@ export function graphLayout(workspaces: Workspaces, workspace = '', localId = ''
     edges = edges.filter(e => (levels.get(e.source) ?? Infinity) <= depth && (levels.get(e.target) ?? Infinity) <= depth);
   }
   const clouds: (Point & { z: number; rx: number; ry: number; name: string; workspace: string; color: string; count: number })[] = [];
-  const dense = !center && (nodes.length > 160 || groups.some(g => new Set(g.nodes.map(n => n.folder)).size > 1));
-  if (dense) {
-    regions(groups, { x: 30, y: 30, w: 1020, h: 580 }, (ws, area) => {
-      const folders = new Map<string, typeof nodes>();
-      for (const node of ws.nodes) {
-        const members = folders.get(node.folder) ?? [];
-        members.push(byId.get(node.id)!);
-        folders.set(node.folder, members);
-      }
-      const topics = [...folders].map(([name, nodes]) => ({name, nodes}))
-        .sort((a,b) => b.nodes.length - a.nodes.length || a.name.localeCompare(b.name));
-      regions(topics, area, (topic, box) => {
-        const x = box.x + box.w / 2, y = box.y + box.h / 2;
-        const rx = box.w * .48, ry = box.h * .48;
-        const z = 56 * Math.sin(x * .09 + y * .13);
-        const members = topic.nodes.sort((a,b) => b.degree - a.degree || a.id.localeCompare(b.id));
-        clouds.push({ ...relief(x, y), z, rx, ry, workspace: ws.name, name: topic.name, count: members.length, color: members[0]!.color });
-        members.forEach((n, i) => {
-          const angle = i * 2.39996 + z;
-          const radius = Math.sqrt(i / members.length) * (.72 + .15 * Math.sin(3 * angle + z) + .08 * Math.sin(7 * angle) + .09 * Math.sin(i * 13.7));
-          n.cx = area.x + area.w / 2;
-          n.cy = area.y + area.h / 2;
-          const p = relief(x + rx * radius * Math.cos(angle), y + ry * radius * Math.sin(angle));
-          n.x = p.x;
-          n.y = p.y;
-          n.z = z + Math.min(110, Math.sqrt(rx * ry)) * Math.cos(i * 41.2) * (1 - radius * .63);
+  const roster = !center && groups.find(g=>g.source==='organization' && g.nodes.some(n=>n.kind==='team'));
+  const sectors = center ? [] : groups.filter(w=>w!==roster);
+  const dense = !center && (Boolean(roster) || groups.length>1 || nodes.length>160 || groups.some(g=>g.nodes.some(n=>n.folder!==g.nodes[0]!.folder)));
+  const departments = roster ? nodes.filter(n=>n.workspace===roster.name && n.kind==='team').sort((a,b)=>a.title.localeCompare(b.title)) : [];
+  const inner = roster ? 300 : 103;
+  const pinned = new Set<typeof nodes[number]>();
+  if (roster) {
+    const staff = nodes.filter(n=>n.workspace===roster.name);
+    const conductor = staff.find(n=>n.agentId===CONDUCTOR_ID);
+    if (conductor) { Object.assign(conductor,ellipse(0,0)); pinned.add(conductor); }
+    const slice = Math.PI*2/departments.length;
+    departments.forEach((head,i)=>{
+      const color = atlasColors[i%atlasColors.length]!;
+      const centerAngle = i*slice - Math.PI/2;
+      Object.assign(head,ellipse(centerAngle,123),{color});
+      pinned.add(head);
+      const members = staff.filter(n=>n!==head && n!==conductor && n.folder===head.folder);
+      const tier = (kind:string|undefined)=>kind==='task' ? 0 : kind==='tool' ? 2 : 1;
+      [169,222,278].forEach((r,index)=>{
+        const row = members.filter(n=>tier(n.kind)===index);
+        const step = Math.min(.29,slice*.92/Math.max(1,row.length));
+        row.forEach((n,j)=>{
+          Object.assign(n,ellipse(centerAngle+step*(j-(row.length-1)/2),r+(row.length>6 && j%2 ? 10:0)),{color});
+          pinned.add(n);
         });
       });
     });
   }
-  // Pairwise relaxation is for small, single-topic maps only.
-  for (let step = 0; !center && !dense && step < 34; step++) {
-    for (const { source: a, target: b } of edges) {
-      const dx = (b.x - a.x) * .0017, dy = (b.y - a.y) * .0017;
-      a.x += dx; b.x -= dx; a.y += dy; b.y -= dy;
+  // Map each topic's partition to angular distance and squared radius, so records occupy equal areas.
+  const floor = Math.max(15,nodes.length/100);
+  const weights = sectors.map(w=>Math.pow(Math.max(w.nodes.length,floor),.92));
+  const total = weights.reduce((a,b)=>a+b,0);
+  let start=0;
+  const clusters = (dense ? sectors : []).map((ws,i)=>{
+    const span=2*Math.PI*weights[i]!/total;
+    const gap=Math.min(.01,span*.05), from=start+gap, to=start+span-gap;
+    start+=span;
+    const width=(to-from)*(inner+485)/2;
+    const at = (u:number,v:number)=>ellipse(from+(to-from)*u/width,Math.sqrt(inner**2+v*(485+inner)));
+    const cluster=at(width/2,(485-inner)/2);
+    const folders=new Map<string,typeof nodes>();
+    for (const item of ws.nodes) {
+      const set=folders.get(item.folder) ?? [];
+      set.push(byId.get(item.id)!);
+      folders.set(item.folder,set);
     }
-    for (const [i,a] of nodes.entries()) {
-      for (let j = i + 1; j < nodes.length; j++) {
-        const b = nodes[j]!;
-        if (a.cx !== b.cx || a.cy !== b.cy) continue;
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const strength = 55 / Math.max(90, dx * dx + dy * dy);
-        a.x -= strength * dx; b.x += strength * dx;
-        a.y -= strength * dy; b.y += strength * dy;
-      }
-    }
-    for (const p of nodes) {
-      p.x += .032 * (p.cx - p.x);
-      p.y += .045 * (p.cy - p.y);
-    }
-  }
-  // Fit each neighborhood as a whole. Clamping single points leaves a line of nodes against the window.
-  for (const [i,group] of (center || dense ? [] : groups).entries()) {
-    const members = group.nodes.map(n => byId.get(n.id)!);
-    if (groups.length === 1 && members.length <= 9) {
-      members.sort((a,b) => b.degree - a.degree || a.id.localeCompare(b.id)).forEach((n, j) => {
-        const angle = (j - 1) * 2 * Math.PI / Math.max(1, members.length - 1) - Math.PI / 4;
-        n.x = members.length === 2 ? 340 + j * 400 : 540 + (j ? Math.cos(angle) * 392 : 0);
-        n.y = 320 + (j && members.length > 2 ? Math.sin(angle) * 212 : 0);
+    const topics=Array.from(folders,([name,nodes])=>({name,nodes})).sort((a,b)=>b.nodes.length-a.nodes.length || a.name.localeCompare(b.name));
+    const color=byId.get(ws.nodes[0]!.id)!.color;
+    regions(topics,{x:0,y:0,w:width,h:485-inner},(topic,box)=>{
+      const cx=box.x+box.w/2,cy=box.y+box.h/2;
+      const members=topic.nodes.sort((a,b)=>b.degree-a.degree || a.id.localeCompare(b.id));
+      const rx=box.w*.48,ry=box.h*.48;
+      clouds.push({...at(cx,cy),rx,ry,z:0,workspace:ws.name,name:topic.name,count:members.length,color});
+      members.forEach((node,j)=>{
+        const angle=j*2.399963;
+        const radius=Math.sqrt(j/members.length);
+        Object.assign(node,at(cx+rx*radius*Math.cos(angle),cy+ry*radius*Math.sin(angle)),{
+          cx:cluster.x,cy:cluster.y,z:Math.min(65,10*Math.log2(node.degree+1)),
+        });
       });
-      continue;
-    }
-    if (groups.length === 1) {
-      for (const axis of ['x', 'y'] as const) {
-        const values = members.map(n => n[axis]);
-        const lo = Math.min(...values), hi = Math.max(...values);
-        const center = axis === 'x' ? 540 : 320;
-        for (const p of members) p[axis] = center + (p[axis] - (hi + lo)/2) * center * 1.55 / Math.max(1, hi - lo);
-      }
-      continue;
-    }
-    const rx = i ? 104 : 260;
-    const ry = i ? Math.min(100, 192 / Math.floor(groups.length / 2)) : 239;
-    const size = Math.max(1, ...members.map(n => Math.hypot((n.x - n.cx) / rx, (n.y - n.cy) / ry)));
-    for (const p of members) {
-      p.x = p.cx + (p.x - p.cx) / size;
-      p.y = p.cy + (p.y - p.cy) / size;
-    }
-  }
+    });
+    return {...cluster,name:ws.name,color,from,to,count:ws.nodes.length};
+  });
+  const relations=edges.filter(e=>pinned.has(e.source) && pinned.has(e.target));
   // The overview traces short local links. Selection always uses the full set.
   const distance = (e: typeof edges[number]) => Math.hypot(e.source.x - e.target.x, e.source.y - e.target.y);
   const lineCount = new Map(nodes.map(n => [n, 0]));
@@ -234,13 +213,8 @@ export function graphLayout(workspaces: Workspaces, workspace = '', localId = ''
     });
 
   // Reserve label space once, independently of the pointer and search selection.
-  const clusters = center || groups.length < 2 ? [] : groups.map(g => {
-    const first = byId.get(g.nodes[0]!.id)!;
-    const y = Math.min(...g.nodes.map(n => byId.get(n.id)!.y)) - 40;
-    return { name: g.name, color: first.color, x: first.cx, y: Math.max(18,y) };
-  });
   const ranked = [...nodes].sort((a,b) => Number(b === center) - Number(a === center) || b.degree - a.degree);
-  return { nodes, edges, overview, clusters, clouds,
+  return { nodes, edges, overview, clusters, clouds, pinned, departments, relations, inner,
     labels: dense ? [] : memoryLabels(ranked, clusters, false), detailLabels: dense ? [] : memoryLabels(ranked, clusters, true) };
 }
 

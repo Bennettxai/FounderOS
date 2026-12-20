@@ -694,10 +694,6 @@
   word-break: break-word;
 }
 
-.memory-sky {
-  background: linear-gradient(#1a1e23, #13161a);
-}
-
 @keyframes atlas-track {
   0%, 100% { opacity: 0; }
   12%, 80% { opacity: 1; }
@@ -708,9 +704,9 @@
   display: flex;
   flex-wrap: wrap;
   padding: 3px;
-  background: rgb(27 31 37 / 90%);
+  background: color-mix(in srgb, var(--g-bg) 72%, var(--g-card-2));
   backdrop-filter: blur(14px);
-  border: 1px solid rgb(177 190 204 / 20%);
+  border: 1px solid var(--g-line);
   border-radius: 12px;
 }
 

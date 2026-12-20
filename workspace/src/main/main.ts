@@ -50,7 +50,7 @@ import { PtyManager } from './pty/manager';
 import { createTerminalMedia } from './terminal-media';
 import { candidateDirs, findBinary, parsePathProbe, pathProbeArgs } from './shell-path';
 import { runSmoke, simulatedContent, smokeContent, type GuestLoad, type SmokeContext } from './smoke';
-import { smokeDevices, smokeOptimalMap } from './smoke-space';
+import { smokeDevices, smokeOptimalMap, smokeUsage } from './smoke-space';
 import { parseSmokeDir } from './smoke-util';
 import { checkWebviewAttach, lockDownWebPreferences } from './webview-guard';
 import { locateTools } from './workspaces/list';
@@ -311,7 +311,7 @@ function registerIpc(): void {
     revealMemory: memory.reveal,
     usage: createUsageReader({
       base: BASE.url,
-      fetcher: (url, init) => net.fetch(url, { ...init, redirect: 'error' }),
+      fetcher: SMOKE ? smokeUsage : (url, init) => net.fetch(url, { ...init, redirect: 'error' }),
       local: SMOKE ? undefined : { home: HOME, pathValue: probeLoginPath, isExecutable, exec: createExec() },
       paradevQuota: SMOKE ? undefined : paradevUsage.quota,
     }),
