@@ -600,7 +600,10 @@ and shows Claude's own shell activity. Sharing a snapshot gives Claude no
 input connection to that terminal.
 
 **Agent map.** Open Agents or add Agent map in Build.
-In Orbit, click a department to open its paths.
+In Orbit, the web behind Conductor shows how the visible agents
+share tools, belong to departments and report to each other.
+Each tool has one point in the web. Larger points have more connections.
+Click a department to open its paths.
 The department name appears behind its agents. Wide Board views also show
 the names behind each column. Hover an agent to see its name and status.
 Select it for tools and recent results. Each agent keeps the same glass
@@ -626,8 +629,9 @@ Pause motion and the system's Reduce Motion preference stop animation.
 **Memory.** Press ⌘6, choose Memory inside Agents or start with
 `--agent-memory`. Company Brain opens to Atlas with all available
 workspaces grouped by topic. Sectors are sized by record count.
-The inner ring shows the teams, agents, tasks and tools connected by
-the organization directory. Select a connection to inspect its record.
+The Agents sector groups the people, agents, tasks and tools linked
+to teams in the company directory, along with unassigned agents.
+Open the sector and choose a point to inspect its record and links.
 
 Choose Conductor at the center or Ask above the map. Try “Show me”
 followed by a workspace name, “Show connections” on a selected item,

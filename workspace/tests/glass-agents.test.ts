@@ -5,7 +5,7 @@ import { AgentSchema, DepartmentSchema } from '../src/shared/org';
 import { MainSidebar } from '../src/renderer/shell/MainSidebar';
 import { AgentViews } from '../src/renderer/space/AgentViews';
 import { GlassAgent } from '../src/renderer/space/GlassAgent';
-import { buildTeams } from '../src/renderer/space/agent-map';
+import { arm, buildTeams } from '../src/renderer/space/agent-map';
 import { Orbit } from '../src/renderer/space/Orbit';
 import type { BuildSession } from '../src/renderer/space/sessions';
 import { AgentsBoard, type OkOrg } from '../src/renderer/space/tiles/AgentsBoard';
@@ -92,6 +92,62 @@ test('a path and its actual tool satellites belong to the same keyboard-accessib
     expect(controls[0]?.match(/data-agent-tool="[^"]+"/g)).toEqual(['data-agent-tool="calendar"', 'data-agent-tool="drive"']);
     expect(controls[1]?.includes('data-agent-tool')).toBe(false);
     expect(html.match(/role="button" [^>]*tabindex="0" [^>]*data-map-agent/g)).toHaveLength(2);
+  }
+});
+
+test('only the Orbit overview draws a quiet web behind the existing avatars from actual roster links', () => {
+  const teams = buildTeams({ ...data, agents: [
+    { ...data.agents[0]!, parentId: 'absent' },
+    { ...data.agents[1]!, parentId: 'editor', tools: ['calendar', 'calendar', ' '] },
+  ] });
+  const render = (studio: boolean, open = false) => renderToStaticMarkup(createElement(Orbit, {
+    teams, studio, focus: open ? teams[0] : undefined, live: [], moving: true,
+    onFocus() {}, onAgent() {}, onMemory() {}, onReveal() {},
+  }));
+  const html = render(false);
+  const web = html.match(/<g data-orbit-network[^]*?<\/g>/)?.[0];
+  expect(web).toBeDefined();
+  expect(web).toContain('pointer-events="none"');
+  expect(web).not.toMatch(/<text|data-glass-agent|role="button"/);
+  expect(web?.match(/data-network-node="tool"/g)).toHaveLength(2);
+  expect(web?.match(/data-network-link="uses"/g)).toHaveLength(3);
+  expect(web?.match(/data-network-link="reports"/g)).toHaveLength(1);
+  expect(web?.match(/data-network-link="member"/g)).toHaveLength(2);
+  expect(html.indexOf('data-orbit-network')).toBeLessThan(html.indexOf('data-glass-agent'));
+  expect(html.match(/data-glass-agent=/g)).toHaveLength(3);
+  expect(render(true).includes('data-orbit-network')).toBe(false);
+  expect(render(false, true).includes('data-orbit-network')).toBe(false);
+});
+
+test.each([null, 'missing', 'unassigned'])('a missing department (%s) cannot create a membership link', departmentId => {
+  const teams = buildTeams({ ...data, agents: [{ ...data.agents[1]!, departmentId }] });
+  const html = renderToStaticMarkup(createElement(Orbit, {
+    teams, studio:false, live:[], moving:false, onFocus() {}, onAgent() {}, onMemory() {}, onReveal() {},
+  }));
+  expect(html.includes('data-orbit-network')).toBe(false);
+  expect(html.includes('data-map-agent="proof"')).toBe(true);
+});
+
+test('the center only participates when the roster supplies Conductor and the relevant links', () => {
+  const teams = buildTeams({ ...data, agents: [{ ...data.agents[1]!, parentId: 'conductor' }] });
+  const render = (present: boolean) => renderToStaticMarkup(createElement(Orbit, {
+    teams, studio:false, live:[], moving:false, onFocus() {}, onAgent() {}, onMemory() {}, onReveal() {},
+    conductor: present ? {...data.agents[2]!, tools:['calendar']} : undefined,
+  }));
+  expect(render(false)).not.toMatch(/data-network-link="(uses|reports)"/);
+  const html=render(true);
+  expect(html.match(/data-network-link="reports"/g)).toHaveLength(1);
+  expect(html.match(/data-network-link="uses"/g)).toHaveLength(1);
+  expect(html.match(/data-glass-agent="conductor"/g)).toHaveLength(1);
+});
+
+test('overview agents and tool paths leave the central network visible', () => {
+  for (let i=0; i<9; i++) {
+    const {head,knee,tip}=arm(0,i,9,false);
+    const radius=(p:typeof head)=>Math.hypot(p.x-540,p.y-320);
+    expect(radius(head)).toBeGreaterThan(154);
+    expect(radius(knee)).toBeGreaterThan(radius(head));
+    expect(radius(tip)).toBeGreaterThan(radius(knee));
   }
 });
 

@@ -740,6 +740,8 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
       await js(`document.querySelector('[data-agents-tab] [data-map-agent]').dispatchEvent(new MouseEvent('mouseout', {bubbles:true}))`);
       const continuous = await js<boolean>(`(async () => {
         const root = document.querySelector('[data-agents-tab] [data-orbit]');
+        if (root.querySelector('[data-agent-tool]') && !root.querySelector('[data-orbit-network] [data-network-link="uses"]'))
+          throw new Error('Orbit lost the visible tool connections');
         const team = [...root.querySelectorAll('[data-orbit-team]')]
           .filter(t => t.parentElement.parentElement.querySelector('[data-agent-path]'))
           .sort((a,b) => b.ariaLabel.length - a.ariaLabel.length)[0];
@@ -756,6 +758,8 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
       if (!continuous) throw new Error('The department did not open along its existing paths');
       await visible(suite + '[data-branch-name]');
       await visible(suite + '[data-orbit] [data-department-backdrop]');
+      if (await js<boolean>(`!!document.querySelector('[data-agents-tab] [data-orbit-network]')`))
+        throw new Error('An expanded department kept the overview network');
       await capture('branches');
       if (await js<boolean>(`(() => {
         const root = document.querySelector('[data-agents-tab] [data-orbit]');
@@ -830,6 +834,8 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
       await press(suite + '[data-agent-view="studio"]');
       await visible(suite + '[data-agent-studio]');
       await settle(320);
+      if (await js<boolean>(`!!document.querySelector('[data-agents-tab] [data-orbit-network]')`))
+        throw new Error('Studio kept the overview network');
       await capture('studio');
       await mapEvent(suite + '[data-agent-studio] [aria-label^="Open "]:not([data-live-project])', 'click');
       await visible(suite + '[data-branch-name]');
@@ -865,6 +871,9 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
         await fs.writeFile(path.join(ctx.dir, name + '.png'), (await wc.capturePage()).toPNG());
       };
       await snapshot('atlas');
+      if (await js<number>(`document.querySelectorAll('${memory}[data-memory-atlas] [data-glass-agent]').length`) !== 1)
+        throw new Error('The Memory overview should have just one Conductor badge');
+      await visible(memory + '[data-memory-conductor] [data-glass-agent="conductor"]');
       const arrived = (name: string) => visible(memory + '[data-memory-section="' + name + '"][data-flight="idle"]');
       const growth = memory + '[data-memory-workspace="Growth"]';
       const campaign = memory + '[data-memory-folder="Campaigns"]';

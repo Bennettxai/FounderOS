@@ -1,5 +1,4 @@
 import type { OptimalWorkspace } from '../../shared/optimal-map';
-import { CONDUCTOR_ID } from '../../shared/org';
 import type { MemoryItem, MemoryLayout } from './memory-atlas';
 
 // The directory is a view of the existing workspace. Shared tools keep all their links.
@@ -7,17 +6,20 @@ export function directoryMap(sources: OptimalWorkspace[]): OptimalWorkspace[] {
   return sources.flatMap(w=>{
     if (w.source!=='organization') return [w];
     const team = new Map(w.nodes.filter(n=>n.kind==='team').map(n=>[n.id,n.title]));
-    if (!team.size) return [w];
     for (const e of w.edges) {
       if (e.kind==='member' && team.has(e.target)) team.set(e.source,team.get(e.target)!);
       if (e.kind==='sop' && team.has(e.source)) team.set(e.target,team.get(e.source)!);
     }
+    // Keep workers with no department in their original folder, including a roster with no teams.
+    for (const n of w.nodes)
+      if ((n.kind==='agent' || n.agentId) && !team.has(n.id)) team.set(n.id,n.folder);
+    if (!team.size) return [w];
     for (const e of w.edges)
       if (e.kind==='uses' && team.has(e.source) && !team.has(e.target)) team.set(e.target,team.get(e.source)!);
-    const roster = w.nodes.filter(n=>team.has(n.id) || n.agentId===CONDUCTOR_ID);
+    const roster = w.nodes.filter(n=>team.has(n.id));
     const members = new Set(roster.map(n=>n.id));
-    const name = sources.some(s=>s.name==='Agents') ? w.name+' · Agents' : 'Agents';
     const rest = w.nodes.filter(n=>!members.has(n.id));
+    const name = sources.some(s=>s.name==='Agents' && (s!==w || rest.length>0)) ? w.name+' · Agents' : 'Agents';
     return [
       {...w,name,nodes:roster.map(n=>({...n,folder:team.get(n.id) ?? n.folder})),
         total:roster.length,edges:w.edges.filter(e=>members.has(e.source))},

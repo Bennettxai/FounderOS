@@ -229,13 +229,17 @@ export function atlasLabels(graph: MemoryLayout, view: Camera, section?: Section
       }
     }
   }
-  if (!section) for (const team of graph.departments) put(projectPoint(team,view),team.title,team.workspace,team.color,team.folder);
-  if (!section) for (const c of graph.clusters) put(projectPoint(c, view), c.name, c.name, c.color);
+  if (!section) {
+    // Reserve the directory's one overview caption before other sectors compete for space.
+    const first = graph.clusters.find(c=>c.name===graph.agentWorkspace);
+    if (first) put(projectPoint(first,view),first.name,first.name,first.color);
+    for (const c of graph.clusters) if (c!==first) put(projectPoint(c, view), c.name, c.name, c.color);
+  }
   const bySize = section || view.k >= 1.8 ? [] : [...graph.clouds].sort((a,b) => b.count - a.count);
   for (const first of [true, false]) {
     for (const c of bySize) {
       if (placed.length >= Math.min(24, 19 * view.k)) break;
-      if (c.count < 3 && view.k < 2 || c.workspace === c.name) continue;
+      if (c.workspace===graph.agentWorkspace || c.count < 3 && view.k < 2 || c.workspace === c.name) continue;
       if (first && placed.some(l => l.folder && l.workspace === c.workspace)) continue;
       if (!first && placed.some(l => l.folder === c.name && l.workspace === c.workspace)) continue;
       const p = projectPoint(c, view);
@@ -246,6 +250,7 @@ export function atlasLabels(graph: MemoryLayout, view: Camera, section?: Section
     const members = section?.nodes ?? graph.nodes;
     for (const n of [...members].sort((a,b) => b.degree - a.degree)) {
       if (placed.length >= (section?.folder ? 24 : 18)) break;
+      if (!section && n.workspace===graph.agentWorkspace) continue;
       if (matched && !matched.has(n)) continue;
       const p = projectPoint(n, view);
       if (p.x > 60 && p.x < 1020 && p.y > 18 && p.y < 585) put(p, n.title, n.workspace, n.color, undefined, n.id);

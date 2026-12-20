@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, X } from 'lucide-react';
-import { CONDUCTOR_ID } from '../../shared/org';
-import { GlassAgent } from './GlassAgent';
 import type { MemoryLayout } from './memory-atlas';
 import { askAtlas, type Destination } from './memory-query';
 
@@ -30,7 +28,7 @@ export function AtlasGuide({ open, graph, selected, go, close }: {
   };
   return <aside data-memory-chat aria-label="Conductor" className="glass-well flex max-h-[45%] shrink-0 flex-col gap-2 border-s border-g-line p-3 @[700px]/memory:max-h-none @[700px]/memory:w-[clamp(245px,27%,345px)]">
     <header className="flex items-center gap-2 text-body font-medium text-g-ink">
-      <GlassAgent id={CONDUCTOR_ID} size={25}/>Conductor
+      Conductor
       <button type="button" className={action+' ms-auto'} aria-label="Close Conductor" onClick={close}><X className="size-4"/></button>
     </header>
     <div role="log" ref={list} className="flex-1 space-y-3 overflow-auto [scrollbar-width:thin]">

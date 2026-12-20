@@ -17,7 +17,7 @@ function point(svg: SVGSVGElement, e: { clientX: number; clientY: number }) {
 
 type Positions = Map<MemoryItem, ReturnType<typeof projectPoint>>;
 
-// All rings, sector boundaries and hit areas share the graph's world coordinates.
+// Sector boundaries and hit areas share the graph's world coordinates.
 function onTable(angle:number, r:number) {
   return {x:540+r*Math.cos(angle),y:320+r*Math.sin(angle)/ratio};
 }
@@ -26,7 +26,7 @@ function drawGround(c:CanvasRenderingContext2D, v:Camera, graph:MemoryLayout) {
   c.save();
   c.strokeStyle='#94a8c0';
   c.lineWidth=.85;
-  c.globalAlpha=.22;
+  c.globalAlpha=.11;
   const line=(x:number,y:number,start=false)=>{
     const p=projectPoint({x:540+x,y:320+y/ratio},v);
     if (start) c.moveTo(p.x,p.y); else c.lineTo(p.x,p.y);
@@ -39,11 +39,9 @@ function drawGround(c:CanvasRenderingContext2D, v:Camera, graph:MemoryLayout) {
   }
   c.stroke();
   c.beginPath();
-  for (const r of [graph.inner,500,510]) {
-    for (let i=0;i<=144;i++) {
-      const theta=i*Math.PI/72;
-      line(Math.cos(theta)*r,Math.sin(theta)*r,i===0);
-    }
+  for (let i=0;i<=144;i++) {
+    const theta=i*Math.PI/72;
+    line(Math.cos(theta)*510,Math.sin(theta)*510,i===0);
   }
   c.stroke();
   c.globalAlpha=.55;
@@ -87,6 +85,7 @@ function draw(canvas: HTMLCanvasElement, graph: MemoryLayout, camera: Camera, po
     c.strokeStyle = color;
     c.lineWidth = width;
     for (const link of links) {
+      if (!focus && filtering && (!matched.has(link.source) || !matched.has(link.target))) continue;
       const a = points.get(link.source)!, b = points.get(link.target)!;
       c.moveTo(a.x, a.y);
       c.lineTo(b.x, b.y);
@@ -97,8 +96,8 @@ function draw(canvas: HTMLCanvasElement, graph: MemoryLayout, camera: Camera, po
   const filtering = matched.size < points.size;
   const links = focus ? graph.edges.filter(e => e.source === focus || e.target === focus) : [];
   for (const e of links) near.add(e.source === focus ? e.target : e.source);
-  lines(graph.overview, focus || filtering ? '#b4cceb07' : dense ? '#b4cceb12' : '#b4cceb4f', dense ? .52 : 1);
-  if (focus) lines(links, focus.color + (links.length > 50 ? '58' : 'ad'), 1);
+  lines(graph.overview, focus ? '#b6bfce14' : dense ? '#b6bfce32' : '#b6bfce58', dense ? .75 : 1);
+  if (focus) lines(links, links.length > 50 ? '#d6dfeb64' : '#d6dfebba', 1);
   for (const [node, { x, y, scale }] of points) {
     if (x < -20 || y < -20 || x > 1100 || y > 660) continue;
     const spot = focus === node;
@@ -318,21 +317,6 @@ export function MemoryViewport({ graph, local, workspace, folder, focus, matched
       onClickCapture={e=>{if (moved.current && e.detail) e.stopPropagation();}}
       onPointerLeave={()=>{if (!moved.current) end();}}
       onPointerCancel={end} onLostPointerCapture={end}>
-      {!flying && graph.relations.map(({source,target,kind})=>{
-        if (!matched.has(source) || !matched.has(target)) return null;
-        const a=points.get(source)!,b=points.get(target)!;
-        const cx=(a.x+b.x)*.5+(b.y-a.y)*.09, cy=(a.y+b.y)*.5-(b.x-a.x)*.09;
-        const path='M'+a.x+' '+a.y+' Q'+cx+' '+cy+' '+b.x+' '+b.y;
-        const selected=source.agentId ? source : target;
-        const bright=focus===source || focus===target;
-        const verb=kind==='does' ? 'assigned to' : kind==='sop' ? 'includes' : kind==='member' ? 'belongs to' : kind==='reports' ? 'reports to' : 'uses';
-        return <MapButton key={JSON.stringify([source.id,target.id,kind])} data-memory-relation={kind}
-          label={source.title+' '+verb+' '+target.title} onClick={()=>pick(selected.id)}>
-          <path fill="none" d={path} stroke={bright?'var(--g-accent)':source.color}
-            strokeWidth={bright?2:1} opacity={bright?1:focus ? .12 : .48}/>
-          <path fill="none" d={path} stroke="transparent" strokeWidth="7" onMouseEnter={()=>show(undefined,selected.id)} onMouseLeave={()=>show()}/>
-        </MapButton>;
-      })}
       {destination && <g key={selected} data-memory-tracking aria-hidden pointerEvents="none"
         color={section?.color ?? '#9fc6ff'} style={{animation: `atlas-track ${flightMs}ms both`}}
         transform={`translate(${Math.max(half+8,Math.min(1072-half,destination.x))},${Math.max(70,Math.min(555,destination.y))})`}>
@@ -343,15 +327,15 @@ export function MemoryViewport({ graph, local, workspace, folder, focus, matched
       </g>}
       {!flying && (section?.nodes ?? graph.nodes).map(n => {
         if (!matched.has(n) || (overview && n.agentId===CONDUCTOR_ID)) return null;
-        if ((section?.nodes ?? graph.nodes).length>160 && !n.agentId && !graph.pinned.has(n)) return null;
+        // Large maps use canvas picking. Keep agents keyboard accessible inside their sector.
+        if ((section?.nodes ?? graph.nodes).length>160 && !(section && (n.kind==='agent' || n.agentId))) return null;
         const p = points.get(n)!;
-        const area = !section && !graph.pinned.has(n) && sections.length > 1 ? sections.find(s => s.name === n.workspace) : undefined;
+        const area = !section && sections.length > 1 ? sections.find(s => s.name === n.workspace) : undefined;
         return <g key={n.id} data-memory-node={n.id} transform={'translate(' + p.x + ' ' + p.y + ')'}
           onMouseEnter={() => show(area, area ? '' : n.id)} onMouseLeave={() => show()}
           onFocus={() => show(area, area ? '' : n.id)} onBlur={() => show()}>
           <MapButton label={n.title + ' · ' + n.workspace} onClick={() => area ? visit(area) : pick(n.id)}>
             <circle r="10" fill="transparent" />
-            {n.agentId && <g transform="translate(-11 -11)"><GlassAgent id={n.agentId} size={22} selected={focus===n}/></g>}
           </MapButton>
         </g>;
       })}

@@ -118,7 +118,7 @@ export function AgentViews({ feed, sessions, active, onReveal, warning }: Props)
           onMouseOver={e => setPreview((e.target as Element).closest('[data-map-agent]')?.ariaLabel ?? '')}
           onMouseOut={() => setPreview('')}>
           {map ? <Orbit teams={teams} focus={focus} selected={member?.id} studio={view === 'studio'} moving={moving}
-            conductorRunning={!feed.error && !!conductor && isAgentRunning(conductor.status)}
+            conductor={conductor} conductorRunning={!feed.error && !!conductor && isAgentRunning(conductor.status)}
             onFocus={choose} onAgent={select} onMemory={() => { setView('memory'); select(null); }} live={live} onReveal={onReveal} />
           : <div className="h-full overflow-auto px-5 pb-4 text-body">
             {teams.map(t => <section key={t.id} className="mb-4">

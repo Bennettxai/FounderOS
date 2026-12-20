@@ -18,14 +18,14 @@ export function buildTeams(data: OkOrg, stale = false) {
   const org = buildOrg(data.departments, data.agents);
   const now = Date.parse(data.fetchedAt);
   const last = new Map(latestPerAgent(data.activity ?? [], data.agents.length).map(e => [e.agentId, e]));
-  const groups = org.pillars.map(p => ({ id: p.department.id, name: p.department.name, roots: p.roots }));
-  if (org.unassigned.length) groups.push({ id: 'unassigned', name: 'Unassigned', roots: org.unassigned });
+  const groups = org.pillars.map(p => ({ id: p.department.id, name: p.department.name, roots: p.roots, isDepartment: true }));
+  if (org.unassigned.length) groups.push({ id: 'unassigned', name: 'Unassigned', roots: org.unassigned, isDepartment: false });
   const rank = (name: string) => {
     const i = positions.findIndex(p => name.toLowerCase().startsWith(p));
     return i === -1 ? positions.length : i;
   };
-  return groups.sort((a,b) => rank(a.name) - rank(b.name)).map(({ id, name, roots }, index) => ({
-    id, name, color: palette[index % palette.length]!, angle: index * 360 / groups.length,
+  return groups.sort((a,b) => rank(a.name) - rank(b.name)).map(({ id, name, roots, isDepartment }, index) => ({
+    id, name, isDepartment, color: palette[index % palette.length]!, angle: index * 360 / groups.length,
     agents: flattenNodes(roots).map(({ agent }) => {
       const event = last.get(agent.id);
       const age = now - Date.parse(event?.at ?? '');
@@ -54,11 +54,11 @@ export function arm(angle: number, index: number, count: number, open: boolean, 
   const t = count > 1 ? (2 * index / (count - 1) - 1) : 0;
   const a = angle + t * (span - 3);
   const inner = count > 3 && index % 2 === 1;
-  const start = open ? { x: 540, y: 549 } : orbitPoint(63, a);
-  const head = open ? { x: 540 + t * 264, y: 365 + t*t * 102 } : orbitPoint(inner ? 103 : 144, a);
-  const knee = open ? { x: 540 + t * 402, y: 244 + t*t * 139 } : orbitPoint(188, a);
+  const start = open ? { x: 540, y: 549 } : orbitPoint(147, a);
+  const head = open ? { x: 540 + t * 264, y: 365 + t*t * 102 } : orbitPoint(inner ? 160 : 190, a);
+  const knee = open ? { x: 540 + t * 402, y: 244 + t*t * 139 } : orbitPoint(213, a);
   const tip = open ? { x: 540 + t * 452, y: 114 + t*t * 199 } : orbitPoint(index % 3 === 1 ? 255 : 235, a + (inner ? -2 : 2));
-  const control = open ? { x: knee.x, y: head.y - 16 } : orbitPoint(172, a);
+  const control = open ? { x: knee.x, y: head.y - 16 } : orbitPoint(203, a);
   const path = 'M' + pair(start) + 'L' + pair(head) + 'Q' + pair(control) + ' ' + pair(knee) + 'L' + pair(tip);
   return { head, knee, tip, path };
 }
@@ -136,34 +136,11 @@ export function graphLayout(workspaces: Workspaces, workspace = '', localId = ''
     edges = edges.filter(e => (levels.get(e.source) ?? Infinity) <= depth && (levels.get(e.target) ?? Infinity) <= depth);
   }
   const clouds: (Point & { z: number; rx: number; ry: number; name: string; workspace: string; color: string; count: number })[] = [];
-  const roster = !center && groups.find(g=>g.source==='organization' && g.nodes.some(n=>n.kind==='team'));
-  const sectors = center ? [] : groups.filter(w=>w!==roster);
-  const dense = !center && (Boolean(roster) || groups.length>1 || nodes.length>160 || groups.some(g=>g.nodes.some(n=>n.folder!==g.nodes[0]!.folder)));
-  const departments = roster ? nodes.filter(n=>n.workspace===roster.name && n.kind==='team').sort((a,b)=>a.title.localeCompare(b.title)) : [];
-  const inner = roster ? 300 : 103;
-  const pinned = new Set<typeof nodes[number]>();
-  if (roster) {
-    const staff = nodes.filter(n=>n.workspace===roster.name);
-    const conductor = staff.find(n=>n.agentId===CONDUCTOR_ID);
-    if (conductor) { Object.assign(conductor,ellipse(0,0)); pinned.add(conductor); }
-    const slice = Math.PI*2/departments.length;
-    departments.forEach((head,i)=>{
-      const color = atlasColors[i%atlasColors.length]!;
-      const centerAngle = i*slice - Math.PI/2;
-      Object.assign(head,ellipse(centerAngle,123),{color});
-      pinned.add(head);
-      const members = staff.filter(n=>n!==head && n!==conductor && n.folder===head.folder);
-      const tier = (kind:string|undefined)=>kind==='task' ? 0 : kind==='tool' ? 2 : 1;
-      [169,222,278].forEach((r,index)=>{
-        const row = members.filter(n=>tier(n.kind)===index);
-        const step = Math.min(.29,slice*.92/Math.max(1,row.length));
-        row.forEach((n,j)=>{
-          Object.assign(n,ellipse(centerAngle+step*(j-(row.length-1)/2),r+(row.length>6 && j%2 ? 10:0)),{color});
-          pinned.add(n);
-        });
-      });
-    });
-  }
+  const sectors = center ? [] : groups;
+  const agentWorkspace = sectors.find(w=>w.source==='organization' &&
+    w.nodes.some(n=>n.kind==='team' || n.kind==='agent' || n.agentId))?.name;
+  const dense = !center && (agentWorkspace!==undefined || groups.length>1 || nodes.length>160 || groups.some(g=>g.nodes.some(n=>n.folder!==g.nodes[0]!.folder)));
+  const inner = 103;
   // Map each topic's partition to angular distance and squared radius, so records occupy equal areas.
   const floor = Math.max(15,nodes.length/100);
   const weights = sectors.map(w=>Math.pow(Math.max(w.nodes.length,floor),.92));
@@ -199,7 +176,9 @@ export function graphLayout(workspaces: Workspaces, workspace = '', localId = ''
     });
     return {...cluster,name:ws.name,color,from,to,count:ws.nodes.length};
   });
-  const relations=edges.filter(e=>pinned.has(e.source) && pinned.has(e.target));
+  // Only Conductor leaves its sector. Its real links meet the central Ask button.
+  const hub=agentWorkspace && nodes.find(n=>n.workspace===agentWorkspace && n.agentId===CONDUCTOR_ID);
+  if (hub) Object.assign(hub,ellipse(0,0),{z:0});
   // The overview traces short local links. Selection always uses the full set.
   const distance = (e: typeof edges[number]) => Math.hypot(e.source.x - e.target.x, e.source.y - e.target.y);
   const lineCount = new Map(nodes.map(n => [n, 0]));
@@ -214,7 +193,7 @@ export function graphLayout(workspaces: Workspaces, workspace = '', localId = ''
 
   // Reserve label space once, independently of the pointer and search selection.
   const ranked = [...nodes].sort((a,b) => Number(b === center) - Number(a === center) || b.degree - a.degree);
-  return { nodes, edges, overview, clusters, clouds, pinned, departments, relations, inner,
+  return { nodes, edges, overview, clusters, clouds, agentWorkspace,
     labels: dense ? [] : memoryLabels(ranked, clusters, false), detailLabels: dense ? [] : memoryLabels(ranked, clusters, true) };
 }
 

@@ -3,8 +3,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { OptimalWorkspace } from '../src/shared/optimal-map';
 import { graphLayout } from '../src/renderer/space/agent-map';
-import { atlasCamera, atlasLabels, projectPoint, orbitBy, atlasZoom, atlasPan, anchorLabels } from '../src/renderer/space/memory-atlas';
+import { atlasCamera, atlasLabels, atlasSections, projectPoint, orbitBy, atlasZoom, atlasPan, anchorLabels } from '../src/renderer/space/memory-atlas';
 import { MemoryGraph } from '../src/renderer/space/MemoryGraph';
+import { MemoryViewport } from '../src/renderer/space/MemoryViewport';
 import { directoryMap, askAtlas } from '../src/renderer/space/memory-query';
 
 vi.mock('../src/renderer/api', () => ({ founderos:{}, isMac:true }));
@@ -71,20 +72,67 @@ test('orbit stops at the rim and above ground, zoom sticks to the cursor, and ca
   }
 });
 
-test('the hub and directory use the same identities, records and connections as Agents',()=>{
+test('the directory occupies one labeled Agents sector and leaves the rest of the graph filled in',()=>{
   const groups=directoryMap([org,...sources]);
   const graph=graphLayout(groups);
   expect(graph.edges).toHaveLength(5);
   expect(graph.nodes.filter(n=>n.folder==='Editorial')).toHaveLength(4);
   expect(graph.nodes.find(n=>n.id==='other')?.folder).toBe('Tools');
   expect(graph.nodes.find(n=>n.id==='hub')).toMatchObject({x:540,y:320});
+  expect(graph.clusters.find(c=>c.name==='Agents')?.count).toBe(5);
+  const inner = graph.nodes.filter(n=>n.origin!=='organization' && Math.hypot(n.x-540,(n.y-320)*510/290)<270);
+  expect(inner.length).toBeGreaterThan(100);
+  expect(atlasLabels(graph,atlasCamera).filter(l=>l.workspace==='Agents').map(l=>l.text)).toEqual(['Agents']);
   const html=renderToStaticMarkup(createElement(MemoryGraph,{workspaces:[org,...sources]}));
-  for (const attr of ['data-memory-conductor','data-glass-agent="scribe"','data-memory-folder="Editorial"','data-memory-relation="uses"'])
+  for (const attr of ['data-memory-conductor','data-memory-workspace="Agents"','data-memory-ask'])
     expect(html.includes(attr),attr).toBe(true);
+  expect([...html.matchAll(/data-glass-agent="([^"]+)"/g)].map(m=>m[1])).toEqual(['conductor']);
+  expect(html.includes('data-memory-folder="Editorial"')).toBe(false);
+  expect(html.includes('data-memory-relation')).toBe(false);
   expect(html.includes('memory-sky')).toBe(false);
   expect(html.includes('data-memory-mode="scatter"')).toBe(false);
   expect(html.includes('Drag to pan')).toBe(true);
   expect(html.includes('Shift-drag to orbit')).toBe(true);
+});
+
+test('opening the Agents sector exposes ordinary selectable points and their real links',()=>{
+  const graph=graphLayout(directoryMap([org]));
+  const section=atlasSections(graph.nodes).find(s=>s.workspace==='Agents')!;
+  const html=renderToStaticMarkup(createElement(MemoryViewport, {
+    graph, workspace:'Agents', folder:'', local:false, matched:new Set(section.nodes),
+    ask(){}, back(){}, hover(){}, pick(){}, choose(){},
+  }));
+  expect(html.includes('data-memory-node="writer"')).toBe(true);
+  expect(html.includes('aria-label="Editor · Agents"')).toBe(true);
+  expect(html.includes('data-glass-agent')).toBe(false);
+  expect(graph.nodes.find(n=>n.id==='writer')?.degree).toBe(4);
+  expect(atlasLabels(graph,atlasCamera).filter(l=>l.workspace==='Agents').map(l=>l.text)).toEqual(['Agents']);
+});
+
+test('workers without a team have the same sector, even if no departments were returned',()=>{
+  const workers:OptimalWorkspace = {...org, total:3, nodes:[
+    {id:'a',kind:'agent',folder:'Agents',title:'Researcher'},
+    {id:'b',kind:'agent',agentId:'designer',folder:'Agents',title:'Designer'},
+    {id:'c',kind:'tool',folder:'Tools',title:'Sketch'},
+  ],edges:[{source:'b',target:'c',kind:'uses'}]};
+  const groups=directoryMap([workers]);
+  const graph=graphLayout(groups);
+  expect(graph.nodes.filter(n=>n.workspace==='Agents').map(n=>n.id)).toEqual(['a','b','c']);
+  expect(atlasLabels(graph,atlasCamera).map(l=>l.text)).toEqual(['Agents']);
+  expect(askAtlas(graph,'Which tools does Designer use?').items.map(n=>n.id)).toEqual(['c']);
+});
+
+test('an existing Agents directory keeps its name and every worker can be reached by keyboard',()=>{
+  const workers:OptimalWorkspace={...org,name:'Agents',total:161,edges:[],nodes:Array.from({length:161},(_,i)=>({
+    id:String(i),agentId:'worker-'+i,folder:'Agents',title:'Writer '+i,
+  }))};
+  const graph=graphLayout(directoryMap([workers]));
+  expect(atlasLabels(graph,atlasCamera).map(l=>l.text)).toEqual(['Agents']);
+  const html=renderToStaticMarkup(createElement(MemoryViewport, {
+    graph, workspace:'Agents', folder:'', local:false, matched:new Set(graph.nodes),
+    ask(){}, back(){}, hover(){}, pick(){}, choose(){},
+  }));
+  expect(html.match(/data-memory-node="/g)).toHaveLength(workers.total);
 });
 
 test('Conductor finds real records, follows actual links and does not move on ambiguous or unknown requests',()=>{

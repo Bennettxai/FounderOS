@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Compass, FolderOpen, List, Network, RefreshCw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, Compass, FolderOpen, List, MessageCircle, Network, RefreshCw, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { OptimalMapResult, OptimalWorkspace } from '../../shared/optimal-map';
 import { founderos } from '../api';
 import { graphLayout } from './agent-map';
@@ -8,8 +8,6 @@ import { MemoryViewport } from './MemoryViewport';
 
 import { AtlasGuide } from './AtlasGuide';
 import { directoryMap, type Destination } from './memory-query';
-import { GlassAgent } from './GlassAgent';
-import { CONDUCTOR_ID } from '../../shared/org';
 
 const modes = [['atlas', 'Atlas', Compass], ['list', 'List', List]] as const;
 const control = 'glass-row inline-flex h-8 items-center justify-center gap-1.5 rounded-input px-2 hover:glass-row-hover focus-visible:glass-focus aria-pressed:bg-g-card-2 aria-pressed:text-g-ink';
@@ -130,7 +128,7 @@ export function MemoryGraph({ workspaces:index, refresh, reading, warnings }: {
       </span>
       <button type="button" className={control} aria-label="Ask Conductor about Memory" data-memory-ask
         aria-expanded={chat} onClick={()=>{ setMode('atlas');setChat(!chat); }}>
-        <GlassAgent id={CONDUCTOR_ID} size={18}/> Ask
+        <MessageCircle className="size-4" aria-hidden/> Ask
       </button>
       {refresh && <button type="button" aria-label="Refresh Memory" title="Refresh Memory" disabled={reading}
         className={control} onClick={refresh}><RefreshCw className={'size-3.5 ' + (reading ? 'motion-safe:animate-spin' : '')} /></button>}

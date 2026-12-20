@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { memo, useState, type ReactNode } from 'react';
 import { oneLine } from '../../shared/activity';
-import { CONDUCTOR_ID } from '../../shared/org';
+import { CONDUCTOR_ID, type Agent } from '../../shared/org';
 import { GlassAgent } from './GlassAgent';
 import { arc, arm, isAgentRunning, orbitPoint, pair, type Member, type Team } from './agent-map';
 import { sessionLabel, type BuildSession } from './sessions';
@@ -41,9 +41,57 @@ export function MapButton({ label, onClick, children, ...attributes }: {
 }
 
 type Props = {
-  teams: Team[]; focus?: Team; selected?: string; studio: boolean; moving: boolean; live: BuildSession[]; conductorRunning?: boolean;
+  teams: Team[]; focus?: Team; selected?: string; studio: boolean; moving: boolean; live: BuildSession[];
+  conductor?: Agent; conductorRunning?: boolean;
   onFocus(id: string | null): void; onAgent(id: string): void; onReveal(id: string): void; onMemory(): void;
 };
+
+// Reuse the visible agents as endpoints. Only departments and tools need new dots.
+const RelationshipWeb = memo(function RelationshipWeb({teams, conductor, span}: Pick<Props,'teams'|'conductor'> & {span:number}) {
+  const agents = new Map<string,{agent:Agent; point:Point}>();
+  const tools = new Map<string,Point[]>();
+  const links: {kind:'member'|'reports'|'uses'; from:Point; to:Point}[]=[];
+  const dots: {kind:'department'|'tool'; point:Point; count:number; color:string}[]=[];
+  if (conductor) agents.set(conductor.id,{agent:conductor,point:orbitPoint(0,0)});
+  teams.forEach((team,index)=>{
+    const visible=team.agents.slice(0,PAGE_SIZE);
+    const department=orbitPoint(92+index*19%39,team.angle+span*(index%2 ? -.35 : .35));
+    let count=0;
+    visible.forEach((agent,i)=>{
+      const point=arm(team.angle,i,visible.length,false,span).head;
+      agents.set(agent.id,{agent,point});
+      if (team.isDepartment && agent.departmentId===team.id) {
+        links.push({kind:'member',from:point,to:department});
+        count++;
+      }
+    });
+    if (count) dots.push({kind:'department',point:department,count,color:team.color});
+  });
+  for (const {agent,point} of agents.values()) {
+    const manager=agent.parentId && agents.get(agent.parentId);
+    if (manager && manager.point!==point) links.push({kind:'reports',from:point,to:manager.point});
+    for (const name of new Set(agent.tools.map(t=>t.trim()).filter(Boolean))) {
+      const users=tools.get(name);
+      if (users) users.push(point);
+      else tools.set(name,[point]);
+    }
+  }
+  // A golden angle distributes unique tools evenly. Shared tools sit closer to the hub.
+  const ranked=[...tools].sort(([a,x],[b,y])=>y.length-x.length || a.localeCompare(b));
+  ranked.forEach(([,users],i)=>{
+    const radius=Math.sqrt(76**2+(i+.5)/ranked.length*(140**2-76**2));
+    const point=orbitPoint(radius,i*137.508-67);
+    dots.push({kind:'tool',point,count:users.length,color:'var(--g-ink)'});
+    for (const from of users) links.push({kind:'uses',from,to:point});
+  });
+  if (!links.length) return null;
+  return <g data-orbit-network="" aria-hidden="true" pointerEvents="none" stroke="var(--g-muted)"
+    strokeWidth=".85" strokeOpacity={Math.min(.42,3.5/Math.sqrt(links.length))}>
+    {links.map(({kind,from,to},i)=><line key={i} data-network-link={kind} x1={from.x} y1={from.y} x2={to.x} y2={to.y}/>)}
+    {dots.map(({kind,point,count,color},i)=><circle key={i} data-network-node={kind} cx={point.x} cy={point.y}
+      r={1.4+Math.min(3,Math.sqrt(count))} stroke="none" fill={color} fillOpacity={kind==='tool' ? .56 : .88}/>)}
+  </g>;
+});
 
 function Branch({ team, span, open, agent, i, count, onAgent, moving, selected }: {
   team: Team; span: number; open: boolean; agent: Member; i: number; count: number;
@@ -225,9 +273,7 @@ export function Orbit(props: Props) {
   return <svg data-orbit="" data-agent-studio={studio || undefined} role="group" aria-label={focus?.name ?? (studio ? 'Studio' : 'Department orbit')}
     className="orbit-map h-full w-full bg-[radial-gradient(ellipse_at_center,var(--gl-pool-top),transparent_67%)]" data-static={!moving || undefined} textAnchor="middle"
     viewBox={row ? '0 0 1080 760' : '0 0 1080 640'}>
-    {!focus && !studio && teams.length > 0 && <g fill="none" stroke="var(--g-line)" pointerEvents="none">
-      <circle cx="540" cy="320" r="67" /><circle cx="540" cy="320" r="188" />
-    </g>}
+    {!focus && !studio && <RelationshipWeb teams={teams} conductor={props.conductor} span={span}/>}
     {!focus && <ProjectPaths studio={studio} row={row} live={live} moving={moving} onReveal={onReveal} />}
     {focus && teams.length > 1 && [-1, 1].map(step => {
       const target = teams[(teams.indexOf(focus) + step + teams.length) % teams.length]!;
