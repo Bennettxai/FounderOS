@@ -3,9 +3,11 @@ import { useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { cn } from '@/lib/utils';
 import { recentFor } from '../../shared/activity';
+import { CONDUCTOR_ID } from '../../shared/org';
 import { ago, timeOfDay } from '../format';
 import { agentProjects, projectTask } from './agent-projects';
-import { buildTeams, type Member } from './agent-map';
+import { buildTeams, isAgentRunning, type Member } from './agent-map';
+import { GlassAgent } from './GlassAgent';
 import { MemoryView } from './MemoryGraph';
 import { Orbit } from './Orbit';
 import type { BuildSession } from './sessions';
@@ -22,22 +24,26 @@ type Props = {
   warning?: string | null;
 };
 
-function Profile({ member, feed, close }: { member: Member; feed: OrgFeed; close(): void }) {
+function Profile({ member, feed, close, moving }: { member: Member; feed: OrgFeed; close(): void; moving: boolean }) {
   const recent = recentFor(feed.data?.activity ?? [], member.id, 5);
   return <aside aria-label="Agent details" data-orbit-profile
     className="glass-float absolute inset-y-3 end-3 z-10 w-[min(310px,90%)] overflow-y-auto rounded-card p-4 text-cap text-g-muted [--gl-float-face:var(--gl-solid)]">
     <div className="flex items-center gap-2">
-      <h3 className="min-w-0 flex-1 break-words text-[16px] font-medium text-g-ink">{member.name}</h3>
+      <GlassAgent id={member.id} size={54} running={member.running} moving={moving} />
+      <div className="min-w-0 flex-1 break-words">
+        <h3 className="text-[16px] font-medium text-g-ink">{member.name}</h3>
+        {member.role && <p>{member.role}</p>}
+      </div>
       <button type="button" autoFocus className={button} onClick={close} aria-label="Close agent details"><X /></button>
     </div>
-    <p className="mb-4 mt-1">{member.role}</p>
-    <div className="flex items-center gap-1.5 capitalize">
-      <span className="dot" data-tone={member.running && !feed.error ? 'ok' : undefined} />
+    <div className="mt-3 flex items-center gap-1.5 capitalize">
+      <span className="dot" data-tone={member.running ? 'ok' : undefined} />
       {feed.error ? 'Last reported · ' : ''}{member.status === 'active' ? 'Enabled' : member.status} · {member.tier}
     </div>
     <p className="my-3 select-text break-words leading-relaxed">{member.description}</p>
-    {member.tools.length > 0 && <><h4 className="mb-1 text-g-ink">Tools</h4>
-      <p className="break-words">{member.tools.join(' · ')}</p></>}
+    {member.tools.length > 0 && <><h4 className="mb-2 text-g-ink">Tools</h4>
+      <ul className="flex flex-wrap gap-1.5 select-text">{member.tools.map((tool, i) =>
+        <li key={i} className="glass-well max-w-full break-words rounded-input px-2 py-1">{tool}</li>)}</ul></>}
     <h4 className="mb-1 mt-5 text-g-ink">Recent activity</h4>
     {recent.map((e,i) => <div key={i} className="border-t border-g-line py-2.5">
       <span className={e.ok === false ? 'text-g-err' : 'text-g-dim'}>{ago(e.at, Date.now())} · {e.kind}{e.ok === false && ' failed'}</span>
@@ -55,7 +61,9 @@ export function AgentViews({ feed, sessions, active, onReveal, warning }: Props)
   const [preview, setPreview] = useState('');
   const [paused, setPaused] = useState(false);
   const reduce = useReducedMotion();
+  const moving = active && !reduce && !paused;
   const teams = useMemo(() => feed.data ? buildTeams(feed.data, !!feed.error) : [], [feed.data, feed.error]);
+  const conductor = feed.data?.agents.find(agent => agent.id === CONDUCTOR_ID);
   const focus = teams.find(t => t.id === department);
   const member = teams.flatMap(t => t.agents).find(a => a.id === selected);
   const { live } = agentProjects(sessions);
@@ -91,7 +99,7 @@ export function AgentViews({ feed, sessions, active, onReveal, warning }: Props)
         {map && preview ? <span data-agent-preview className="text-cap text-g-ink">{preview}</span>
           : view !== 'memory' && feed.data && 'Updated ' + timeOfDay(feed.data.fetchedAt)}
       </span>
-      {map && !reduce && <button type="button" className={button} aria-label={paused ? 'Resume motion' : 'Pause motion'}
+      {view !== 'memory' && !reduce && <button type="button" className={button} aria-label={paused ? 'Resume motion' : 'Pause motion'}
         title={paused ? 'Resume motion' : 'Pause motion'} onClick={() => setPaused(!paused)}>{paused ? <Play /> : <Pause />}</button>}
       {view !== 'board' && view !== 'memory' && <button type="button" aria-label="Refresh" title="Refresh"
         className={button} onClick={() => feed.refresh()}>
@@ -99,27 +107,33 @@ export function AgentViews({ feed, sessions, active, onReveal, warning }: Props)
     </div>
     {warning && map && <p role="status" className="truncate px-4 py-1 text-cap text-g-warn" title={warning}>{warning}</p>}
     {view === 'memory' ? <MemoryView active={active} />
-      : view === 'board' || (!feed.data && (!map || !live.length)) ? <div className="min-h-0 flex-1 pt-1"><AgentsBoard active={active} feed={feed} /></div>
+      : view === 'board' || (!feed.data && (!map || !live.length)) ? <div className="min-h-0 flex-1 pt-1"><AgentsBoard active={active} feed={feed} moving={moving} /></div>
       : <>
         {(feed.error || feed.data?.activityError) && <p role="status" className="px-4 py-1 text-cap text-g-warn">
           {feed.error ? feed.data ? 'Refresh failed. Showing the last roster.' : 'Roster offline. Showing connected projects.' : 'Recent activity unavailable.'}
         </p>}
         <div className="relative min-h-0 flex-1"
+          onFocus={e => setPreview(e.target.closest('[data-map-agent]')?.ariaLabel ?? '')}
+          onBlur={() => setPreview('')}
           onMouseOver={e => setPreview((e.target as Element).closest('[data-map-agent]')?.ariaLabel ?? '')}
           onMouseOut={() => setPreview('')}>
-          {map ? <Orbit teams={teams} focus={focus} selected={member?.id} studio={view === 'studio'} moving={active && !reduce && !paused}
+          {map ? <Orbit teams={teams} focus={focus} selected={member?.id} studio={view === 'studio'} moving={moving}
+            conductorRunning={!feed.error && !!conductor && isAgentRunning(conductor.status)}
             onFocus={choose} onAgent={select} onMemory={() => { setView('memory'); select(null); }} live={live} onReveal={onReveal} />
           : <div className="h-full overflow-auto px-5 pb-4 text-body">
             {teams.map(t => <section key={t.id} className="mb-4">
               <button type="button" className={button} onClick={() => choose(t.id)}><span className="size-2 rounded-full" style={{ background: t.color }} />{t.name}<ChevronRight /></button>
               {t.agents.map(a => <button type="button" key={a.id} data-map-agent={a.id} aria-pressed={a.id === selected} onClick={() => select(a.id)}
-                className="glass-row grid w-full grid-cols-[1fr_20px_1.6fr_20px_1.1fr] items-center gap-2 rounded-input px-3 py-2.5 text-start text-cap text-g-muted hover:glass-row-hover [&_svg]:size-3.5">
-                <span className="truncate text-g-ink">{a.name}</span><ChevronRight /><span className="truncate">{a.role || a.tier}</span><ChevronRight />
+                className="glass-row grid w-full grid-cols-[1.4fr_20px_1.6fr_20px_1.1fr] items-center gap-2 rounded-input px-3 py-2.5 text-start text-cap text-g-muted hover:glass-row-hover focus-visible:glass-focus [&>svg]:size-3.5">
+                <span className="flex min-w-0 items-center gap-2 text-g-ink">
+                  <GlassAgent id={a.id} size={28} running={a.running} moving={moving} selected={a.id === selected} />
+                  <span className="truncate">{a.name}</span>
+                </span><ChevronRight /><span className="truncate">{a.role || a.tier}</span><ChevronRight />
                 <span className="truncate">{a.tools.join(' · ') || 'No tool listed'}</span>
               </button>)}
             </section>)}
           </div>}
-          {member && <Profile key={member.id} member={member} feed={feed} close={close} />}
+          {member && <Profile key={member.id} member={member} feed={feed} close={close} moving={moving} />}
         </div>
         {map && <div className="flex min-h-10 shrink-0 items-center gap-2 overflow-x-auto border-t border-g-line px-4 text-cap text-g-muted [scrollbar-width:thin]">
           {live.length ? live.map(s => {

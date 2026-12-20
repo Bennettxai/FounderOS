@@ -1,12 +1,13 @@
 /**
  * Build, Terminal and Apps can fold their own lists. Agents, Memory and Computers use the full panel.
  */
-import { Blocks, Brain, Orbit, LayoutGrid, Monitor, Settings, SquareTerminal } from 'lucide-react';
+import { Blocks, Brain, LayoutGrid, Monitor, Settings, SquareTerminal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { AppConfig, TabId } from '../../shared/channels';
 import { isMac } from '../api';
 import mark from '../assets/founderos-mark.png';
 import { hostOf } from '../format';
+import { GlassAgent } from '../space/GlassAgent';
 import type { ReactNode } from 'react';
 import { hasLayer, type Nav } from './nav';
 import { MiosaMeter } from '../machines/ComputersTab';
@@ -17,7 +18,7 @@ const TABS: ReadonlyArray<{ id: TabId; label: string; key: string; icon: React.R
   { id: 'build', label: 'Build', key: '1', icon: <LayoutGrid /> },
   { id: 'terminal', label: 'Terminal', key: '2', icon: <SquareTerminal /> },
   { id: 'apps', label: 'Apps', key: '3', icon: <Blocks /> },
-  { id: 'agents', label: 'Agents', key: '4', icon: <Orbit /> },
+  { id: 'agents', label: 'Agents', key: '4', icon: <GlassAgent id="conductor" size={16} /> },
   { id: 'memory', label: 'Memory', key: '6', icon: <Brain /> },
   { id: 'computers', label: 'Computers', key: '5', icon: <Monitor /> },
 ];

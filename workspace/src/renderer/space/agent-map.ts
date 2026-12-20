@@ -9,6 +9,10 @@ const positions = ['sales', 'finances', 'clients', 'marketing', 'tech', 'communi
 
 export const ACTIVE_ORG_MS = 15_000;
 
+export function isAgentRunning(status: string) {
+  return /^(working|running)$/i.test(status.trim());
+}
+
 export function buildTeams(data: OkOrg, stale = false) {
   const org = buildOrg(data.departments, data.agents);
   const now = Date.parse(data.fetchedAt);
@@ -25,7 +29,7 @@ export function buildTeams(data: OkOrg, stale = false) {
       const event = last.get(agent.id);
       const age = now - Date.parse(event?.at ?? '');
       return { ...agent, event, recent: !stale && age >= 0 && age < ACTIVE_ORG_MS,
-        running: !stale && /^(working|running)$/i.test(agent.status.trim()) };
+        running: !stale && isAgentRunning(agent.status) };
     }),
   }));
 }

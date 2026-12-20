@@ -82,8 +82,8 @@ test('the map identifies agents by initials and only traces active work', () => 
   for (const studio of [false, true]) {
     const props = { teams, studio, live: [], onFocus() {}, onReveal() {}, onAgent() {}, onMemory() {} };
     const html = renderToStaticMarkup(createElement(Orbit, { ...props, moving: false }));
-    expect(html).toContain('>SD</text>');
-    expect(html).toContain('>N</text>');
+    expect(html).toContain('data-glass-agent="desk"');
+    expect(html).toContain('data-glass-agent="writer"');
     expect(html).toContain('1 working');
     expect(html).not.toMatch(/stroke-dasharray|orbit-flow/);
     const moving = renderToStaticMarkup(createElement(Orbit, { ...props, moving: true }));
@@ -271,7 +271,7 @@ test('Orbit and Studio use the FounderOS hub, identify each agent and keep worki
     const html = renderToStaticMarkup(createElement(Orbit, {
       teams, studio, moving: false, live: [], onFocus() {}, onReveal() {}, onAgent() {}, onMemory() {},
     }));
-    expect(html).toContain('class="founderos-mark"');
+    expect(html).toContain('data-glass-agent="conductor"');
     expect(html.match(/data-map-agent=/g)).toHaveLength(2);
     expect(html).toContain('Sales desk · Running');
     expect(html).toContain('Newsletter · Planned');

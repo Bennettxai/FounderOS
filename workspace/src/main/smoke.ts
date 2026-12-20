@@ -1032,7 +1032,8 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
       await input('#window-shade', '0');
       await waitFor('light canvas with a visible chat edge', () => js<boolean>(`
         document.documentElement.dataset.ground === 'white' &&
-        ['[data-main-nav] img', '[data-orbit] image', '.chat-prompt img'].every(selector => {
+        document.querySelector('[data-orbit] [data-glass-agent="conductor"]') &&
+        ['[data-main-nav] img', '.chat-prompt img'].every(selector => {
           const mark = document.querySelector(selector + '.founderos-mark');
           return mark && getComputedStyle(mark).filter.startsWith('brightness');
         }) &&

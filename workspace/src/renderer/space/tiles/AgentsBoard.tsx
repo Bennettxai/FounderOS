@@ -8,7 +8,7 @@
  * that was.
  */
 import { RotateCw, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { activityTone, latestPerAgent, oneLine, recentFor, type ActivityEvent } from '../../../shared/activity';
@@ -16,6 +16,8 @@ import type { OrgResult } from '../../../shared/channels';
 import { buildOrg, flattenNodes, type Agent, type AgentNode, type Department } from '../../../shared/org';
 import { agentTone, statusLabel } from '../../../shared/status';
 import { ago, hostOf, timeOfDay } from '../../format';
+import { isAgentRunning } from '../agent-map';
+import { GlassAgent } from '../GlassAgent';
 
 export type OkOrg = Extract<OrgResult, { ok: true }>;
 export type FailedOrg = Extract<OrgResult, { ok: false }>;
@@ -39,7 +41,7 @@ type Column = { id: string; name: string; tagline: string; agents: Agent[] };
 
 const rosterStatus = (status: string) => status.trim().toLowerCase() === 'active' ? 'Enabled' : statusLabel(status);
 
-export function AgentsBoard({ feed, active }: { feed: OrgFeed; active: boolean }) {
+export function AgentsBoard({ feed, active, moving = active }: { feed: OrgFeed; active: boolean; moving?: boolean }) {
   const { data, error, loading, refresh } = feed;
   const model = useMemo(() => (data ? buildOrg(data.departments, data.agents) : null), [data]);
   const agentsById = useMemo(() => new Map((data?.agents ?? []).map((a) => [a.id, a])), [data]);
@@ -81,6 +83,8 @@ export function AgentsBoard({ feed, active }: { feed: OrgFeed; active: boolean }
 
   const state = model ? (error ? 'stale' : 'ok') : error ? 'unreachable' : 'loading';
   const selectedAgent = selected ? (agentsById.get(selected) ?? null) : null;
+  const portrait = (agent: Agent, size: number) => <GlassAgent id={agent.id} size={size} selected={selected === agent.id}
+    running={!error && isAgentRunning(agent.status)} moving={moving} />;
 
   return (
     <div className="flex h-full min-h-0 flex-col text-body" data-org-state={state} data-agent-total={model?.totalAgents ?? 0}
@@ -112,12 +116,12 @@ export function AgentsBoard({ feed, active }: { feed: OrgFeed; active: boolean }
 
       {model && data ? (
         <>
-          <div className="flex flex-none items-center gap-3 px-4 pb-2 text-cap text-g-muted">
+          <div className="flex flex-none flex-wrap items-center gap-3 px-4 pb-2 text-cap text-g-muted">
             <span className="text-g-ink">
               {model.totalAgents} {model.totalAgents === 1 ? 'agent' : 'agents'} · {model.activeAgents} enabled · {model.pillars.length} {model.pillars.length === 1 ? 'pillar' : 'pillars'}
             </span>
             {model.conductor ? (
-              <AgentChip agent={model.conductor} selected={selected === model.conductor.id} onSelect={setSelected} />
+              <AgentChip agent={model.conductor} portrait={portrait(model.conductor, 23)} selected={selected === model.conductor.id} onSelect={setSelected} />
             ) : null}
             <span className="flex-1" />
             <span className="truncate text-faint text-g-dim">
@@ -167,6 +171,7 @@ export function AgentsBoard({ feed, active }: { feed: OrgFeed; active: boolean }
                       <AgentCard
                         key={a.id}
                         agent={a}
+                        portrait={portrait(a, 34)}
                         last={last.get(a.id) ?? null}
                         now={now}
                         selected={selected === a.id}
@@ -181,6 +186,7 @@ export function AgentsBoard({ feed, active }: { feed: OrgFeed; active: boolean }
             {selectedAgent ? (
               <AgentDetails
                 agent={selectedAgent}
+                portrait={portrait(selectedAgent, 42)}
                 department={selectedAgent.departmentId ? (deptById.get(selectedAgent.departmentId) ?? null) : null}
                 parent={selectedAgent.parentId ? (agentsById.get(selectedAgent.parentId) ?? null) : null}
                 activity={data.activity ? recentFor(data.activity, selectedAgent.id, DETAIL_ROWS) : null}
@@ -198,6 +204,7 @@ export function AgentsBoard({ feed, active }: { feed: OrgFeed; active: boolean }
 
 function AgentCard(props: {
   agent: Agent;
+  portrait: ReactNode;
   last: ActivityEvent | null;
   now: number;
   selected: boolean;
@@ -217,11 +224,15 @@ function AgentCard(props: {
       )}
     >
       <span className="flex items-center gap-2">
-        <span className="dot" data-tone={agentTone(a.status)} />
-        <span className="min-w-0 flex-1 truncate text-g-ink">{a.name}</span>
-        <span className="flex-none text-faint text-g-dim">{a.tier}</span>
+        {props.portrait}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium text-g-ink">{a.name}</span>
+          <span className={cn('block truncate text-faint text-g-muted', agentTone(a.status) === 'err' && 'text-g-err')}>
+            {a.tier} · {rosterStatus(a.status)}
+          </span>
+        </span>
       </span>
-      <span className="truncate text-cap text-g-muted">{a.role || rosterStatus(a.status)}</span>
+      {a.role && <span className="truncate text-cap text-g-muted">{a.role}</span>}
       {last ? (
         <span className="flex items-center gap-1.5 text-faint text-g-dim">
           <span className="dot" data-tone={activityTone(last)} />
@@ -234,7 +245,7 @@ function AgentCard(props: {
 }
 
 /** The Conductor sits above the pillars, so it is a chip in the board's header. */
-function AgentChip({ agent, selected, onSelect }: { agent: Agent; selected: boolean; onSelect(id: string): void }) {
+function AgentChip({ agent, portrait, selected, onSelect }: { agent: Agent; portrait: ReactNode; selected: boolean; onSelect(id: string): void }) {
   return (
     <button
       type="button"
@@ -247,7 +258,7 @@ function AgentChip({ agent, selected, onSelect }: { agent: Agent; selected: bool
         selected && 'glass-on',
       )}
     >
-      <span className="dot" data-tone={agentTone(agent.status)} />
+      {portrait}
       {agent.name}
     </button>
   );
@@ -255,6 +266,7 @@ function AgentChip({ agent, selected, onSelect }: { agent: Agent; selected: bool
 
 function AgentDetails(props: {
   agent: Agent;
+  portrait: ReactNode;
   department: Department | null;
   parent: Agent | null;
   activity: ActivityEvent[] | null;
@@ -281,7 +293,7 @@ function AgentDetails(props: {
       className="glass-well me-4 mb-4 flex w-[290px] flex-none flex-col gap-3 overflow-y-auto rounded-well p-3 text-cap select-text"
     >
       <div className="flex items-center gap-2">
-        <span className="dot" data-tone={agentTone(agent.status)} />
+        {props.portrait}
         <span className="min-w-0 flex-1 truncate text-body font-medium text-g-ink">{agent.name}</span>
         <Button autoFocus size="icon-sm" variant="ghost" aria-label="Close details" onClick={props.onClose}>
           <X />
