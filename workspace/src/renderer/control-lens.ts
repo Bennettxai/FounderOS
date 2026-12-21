@@ -1,4 +1,4 @@
-/** Screen bounds include the canvas zoom. Keep the light in control-local percentages. */
+/** Screen bounds include the canvas zoom. Calculate tilt relative to the control. */
 export function lensPoint(box: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>, x: number, y: number) {
   const percent = (offset: number, length: number) =>
     length ? Math.max(0, Math.min(100, Math.round(100 * offset / length))) : 50;

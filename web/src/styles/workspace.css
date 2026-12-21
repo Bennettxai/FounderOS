@@ -1,3 +1,8 @@
+/* Completed runs use the dashboard series. Keep warning and error ticks distinct. */
+[data-slot='tick-strip'] {
+  --g-ok: var(--chart-1);
+}
+
 /* One stationary image under the entire workspace. Keep the reading area
    quiet, opening up the sky behind the controls on the Work canvas. */
 @media not (prefers-reduced-transparency: reduce) {

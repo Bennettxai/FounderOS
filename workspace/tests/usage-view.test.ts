@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
 import type { LocalHistory, UsagePlan } from '../src/shared/usage';
 import { PlanCards } from '../src/renderer/shell/UsageCenter';
-import { HistoryPanel, TokenActivity } from '../src/renderer/shell/UsageChart';
+import { COLORS, HistoryPanel, TokenActivity } from '../src/renderer/shell/UsageChart';
 
 vi.mock('../src/renderer/api', () => ({ founderos: {} }));
 
@@ -18,6 +18,14 @@ const plans: UsagePlan[] = [
 ];
 
 describe('the desktop usage view', () => {
+  test('the chart uses the blue palette and preserves usage warning thresholds', () => {
+    expect(COLORS.antigravity).toBe('var(--dashboard-blue)');
+    expect(COLORS.agy).toBe(COLORS.antigravity);
+    expect(COLORS.omp).toBe('var(--dashboard-reply)');
+    const windows = [12, 75, 90].map(usedPercent => ({ label: String(usedPercent), usedPercent, resetsAt: null }));
+    const html = renderToStaticMarkup(createElement(PlanCards, { plans: [{ ...plan, windows }], showEmails: false, now: 0 }));
+    for (const token of ['dashboard-blue', 'g-warn', 'g-err']) expect(html).toContain(`background:var(--${token})`);
+  });
   test('account cards distinguish the live CLI login, default account, and source times', () => {
     const capturedAt = '2026-12-12T06:00:00.000Z';
     const html = renderToStaticMarkup(createElement(PlanCards, { plans: [

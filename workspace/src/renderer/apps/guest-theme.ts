@@ -4,8 +4,8 @@ import { appearance, appearanceTokens } from '../shell/appearance';
 // Keep the wallpaper in the desktop. The embedded page gets only CSS colors
 // and levels, so its own data-theme and saved web preference stay untouched.
 export function guestThemeCss(tokens: ReturnType<typeof appearanceTokens>) {
-  const { light, ground, accent, ink, muted, dim, transparency, tint } = tokens;
-  if (![ground, accent, ink, muted, dim].every(c => typeof c === 'string' && /^#[\da-f]{6}$/i.test(c)) ||
+  const { light, ground, accent, dashboardBlue, ink, muted, dim, transparency, tint } = tokens;
+  if (![ground, accent, dashboardBlue, ink, muted, dim].every(c => typeof c === 'string' && /^#[\da-f]{6}$/i.test(c)) ||
       ![transparency, tint].every(n => Number.isFinite(n) && n >= 0 && n <= 100)) {
     throw new Error('Invalid desktop palette');
   }
@@ -17,6 +17,7 @@ html:root[data-theme] ${OS_MARK_SELECTOR} { filter: ${light ? 'invert(1)' : 'non
 .mark-adaptive { filter: brightness(0) invert(${light ? 0 : 1}) !important; }
 :root, .os-glass, .gbrain-mono {
   color-scheme: ${light ? 'light' : 'dark'} !important;
+  --dashboard-blue: ${dashboardBlue} !important;
   --desktop-accent: ${accent} !important;
   --bg: ${ground} !important;
   --bg-2: color-mix(in srgb, var(--bg) 96%, var(--desktop-accent)) !important;
@@ -46,14 +47,14 @@ html:root[data-theme] ${OS_MARK_SELECTOR} { filter: ${light ? 'invert(1)' : 'non
   --brain-1: var(--accent) !important;
   --brain-2: var(--text-2) !important;
   --brain-3: var(--text-3) !important;
-  --funnel-hot: var(--ok) !important;
+  --funnel-hot: var(--dashboard-blue) !important;
   --funnel-warm: var(--warn) !important;
   --funnel-cold: var(--dim) !important;
   --funnel-s0: var(--text) !important;
   --funnel-s1: var(--accent-2) !important;
   --funnel-s2: var(--accent) !important;
   --funnel-s3: var(--muted) !important;
-  --funnel-s4: var(--ok) !important;
+  --funnel-s4: var(--dashboard-blue) !important;
   --funnel-s5: var(--dim) !important;
   --funnel-s6: var(--border-strong) !important;
 }

@@ -40,7 +40,7 @@ export async function copyText(text: string): Promise<void> {
   }
 }
 
-export function ChatPanel({ config, chat }: { config: AppConfig; chat: ChatController }) {
+export function ChatPanel({ config, chat, compact = false }: { config: AppConfig; chat: ChatController; compact?: boolean }) {
   const { state, status, indicator, cwd, cwdPath, blocked } = chat;
   const orbit = useStore(buildPrefs, p => p.orbit);
   const [input, setInput] = useState('');
@@ -114,21 +114,23 @@ export function ChatPanel({ config, chat }: { config: AppConfig; chat: ChatContr
 
   return (
     <aside className="chat" aria-label="Chat with Claude" data-chat-running={state.running} data-chat-indicator={indicator}>
-      <div className="chat-head">
+      {!compact && <div className="chat-head">
         <span className="label">Chat · Claude</span>
         <button type="button" className="btn" onClick={reset} disabled={state.items.length === 0 && !state.running}>
           New chat
         </button>
-      </div>
+      </div>}
 
       <div className="chat-where">
-        <span className="eyebrow">In</span>
-        <button type="button" className="btn" aria-pressed={cwd === 'repo'} onClick={() => choose('repo')} disabled={state.running}>
-          Repo
-        </button>
-        <button type="button" className="btn" aria-pressed={cwd === 'home'} onClick={() => choose('home')} disabled={state.running}>
-          Home
-        </button>
+        {compact ? <span className="shrink-0 text-cap">Build chat · Claude</span> : <>
+          <span className="eyebrow">In</span>
+          <button type="button" className="btn" aria-pressed={cwd === 'repo'} onClick={() => choose('repo')} disabled={state.running}>
+            Repo
+          </button>
+          <button type="button" className="btn" aria-pressed={cwd === 'home'} onClick={() => choose('home')} disabled={state.running}>
+            Home
+          </button>
+        </>}
         <span className="chat-path" title={cwdPath}>
           {tildify(cwdPath, config.home)}
         </span>
@@ -138,9 +140,11 @@ export function ChatPanel({ config, chat }: { config: AppConfig; chat: ChatContr
         <div className="chat-log" ref={logRef} onScroll={onScroll} data-chat-log>
           {state.items.length === 0 && (
             <div className="chat-empty">
-              Each message runs <code>claude -p</code> in the folder above and streams the answer here as it is written. Follow-ups
-              continue the same conversation. Tools that need your approval are refused in this mode; open Claude in TERMINAL for
-              those.
+              {compact ? 'This chat is shared with Build. Claude runs in the folder above.' : <>
+                Each message runs <code>claude -p</code> in the folder above and streams the answer here as it is written. Follow-ups
+                continue the same conversation. Tools that need your approval are refused in this mode; open Claude in TERMINAL for
+                those.
+              </>}
               {config.smoke && (
                 <div className="chat-smoke">Smoke run: a message here plays back a recorded answer. claude is not started.</div>
               )}
@@ -167,8 +171,10 @@ export function ChatPanel({ config, chat }: { config: AppConfig; chat: ChatContr
         <textarea
           data-chat-input
           value={input}
-          rows={3}
-          placeholder="Ask Claude…"
+          rows={compact ? 1 : 3}
+          aria-label={compact ? 'Message Conductor' : undefined}
+          autoFocus={compact}
+          placeholder={compact ? 'Ask it anything.' : 'Ask Claude…'}
           disabled={!!blocked}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
@@ -180,7 +186,7 @@ export function ChatPanel({ config, chat }: { config: AppConfig; chat: ChatContr
         />
         <div className="chat-actions">
           <span className="hint">
-            {status?.claudePath ? `${tildify(status.claudePath, config.home)} · Enter sends, Shift+Enter new line` : ''}
+            {compact ? 'Enter sends' : status?.claudePath ? `${tildify(status.claudePath, config.home)} · Enter sends, Shift+Enter new line` : ''}
           </span>
           {state.running ? (
             <button type="button" className="btn" onClick={cancel} disabled={!state.runId}>

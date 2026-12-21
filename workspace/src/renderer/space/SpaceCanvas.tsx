@@ -395,7 +395,9 @@ export function SpaceCanvas(props: {
               }}
             >
               {tile.kind === 'chat' ? <ChatPanel config={config} chat={props.chat} /> : null}
-              {tile.kind === 'agents' ? <AgentViews feed={props.org} sessions={props.agentSessions} warning={props.agentWarning} onReveal={props.onReveal}
+              {tile.kind === 'agents' ? <AgentViews feed={props.org}
+                chatPanel={<ChatPanel config={config} chat={props.chat} compact />} chatRunning={props.chat.state.running}
+                sessions={props.agentSessions} warning={props.agentWarning} onReveal={props.onReveal}
                 active={props.active && !state.columns && (!state.expandedId || tile.id === state.expandedId)} /> : null}
               {session && <TerminalBody session={session} active={props.active && !inactive} focused={focused} />}
               {tile.kind === 'machine' && <MachineBody machineKey={tile.machineKey} focused={focused}

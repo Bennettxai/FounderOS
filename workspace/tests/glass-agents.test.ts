@@ -43,7 +43,7 @@ test('agents have recognizable silhouettes that survive a roster reorder and a c
     .match(/data-agent-shape="([^"]+)"/)?.[1];
   const ids = ['conductor', 'editor', 'proof', 'guide', 'scribe', 'librarian', 'operations', 'atlas'];
   const shapes = ids.map(id => face(id, 20));
-  expect(shapes[0]).toBe('drop');
+  expect(shapes[0]).toBe('pebble');
   expect(new Set(shapes).size).toBeGreaterThanOrEqual(3);
   expect([...ids].reverse().map(id => face(id, 56)).reverse()).toEqual(shapes);
 });
@@ -51,7 +51,8 @@ test('agents have recognizable silhouettes that survive a roster reorder and a c
 test('only reported work animates, pausing retains its status and stale readings clear it', () => {
   const faces = (html: string) => [...html.matchAll(/<svg [^>]*data-glass-agent="([^"]+)"[^>]*>/g)];
   const active = faces(orbit(true));
-  expect(active.map(m => m[1]).sort()).toEqual(['conductor', 'editor', 'proof']);
+  expect(active.map(m => m[1]).sort()).toEqual(['conductor', 'editor']);
+  expect(faces(orbit(true, true)).map(m => m[1]).sort()).toEqual(['conductor', 'editor', 'proof']);
   expect(active.filter(m => m[0].includes('data-moving')).map(m => m[1])).toEqual(['editor']);
   expect(faces(orbit(false)).filter(m => m[0].includes('data-running')).map(m => m[1])).toEqual(['editor']);
   expect(orbit(false).includes('data-moving')).toBe(false);
@@ -95,7 +96,7 @@ test('a path and its actual tool satellites belong to the same keyboard-accessib
   }
 });
 
-test('only the Orbit overview draws a quiet web behind the existing avatars from actual roster links', () => {
+test('the overview groups agents on paired guides and connects each tool once at its own branch', () => {
   const teams = buildTeams({ ...data, agents: [
     { ...data.agents[0]!, parentId: 'absent' },
     { ...data.agents[1]!, parentId: 'editor', tools: ['calendar', 'calendar', ' '] },
@@ -105,49 +106,47 @@ test('only the Orbit overview draws a quiet web behind the existing avatars from
     onFocus() {}, onAgent() {}, onMemory() {}, onReveal() {},
   }));
   const html = render(false);
-  const web = html.match(/<g data-orbit-network[^]*?<\/g>/)?.[0];
-  expect(web).toBeDefined();
-  expect(web).toContain('pointer-events="none"');
-  expect(web).not.toMatch(/<text|data-glass-agent|role="button"/);
-  expect(web?.match(/data-network-node="tool"/g)).toHaveLength(2);
-  expect(web?.match(/data-network-link="uses"/g)).toHaveLength(3);
-  expect(web?.match(/data-network-link="reports"/g)).toHaveLength(1);
-  expect(web?.match(/data-network-link="member"/g)).toHaveLength(2);
-  expect(html.indexOf('data-orbit-network')).toBeLessThan(html.indexOf('data-glass-agent'));
-  expect(html.match(/data-glass-agent=/g)).toHaveLength(3);
-  expect(render(true).includes('data-orbit-network')).toBe(false);
-  expect(render(false, true).includes('data-orbit-network')).toBe(false);
+  expect(html).not.toMatch(/data-orbit-network|data-network-link/);
+  expect(html.match(/data-orbit-guide="\d+"/g)).toEqual(['data-orbit-guide="174"', 'data-orbit-guide="222"']);
+  expect(html.match(/data-agent-tool="calendar"/g)).toHaveLength(2);
+  expect(html.match(/data-agent-tool="drive"/g)).toHaveLength(1);
+  expect(render(true)).not.toContain('data-orbit-guide');
+  expect(render(false, true)).not.toContain('data-orbit-guide');
 });
 
-test.each([null, 'missing', 'unassigned'])('a missing department (%s) cannot create a membership link', departmentId => {
+test.each([null, 'missing', 'unassigned'])('a missing department (%s) leaves the agent reachable under Unassigned', departmentId => {
   const teams = buildTeams({ ...data, agents: [{ ...data.agents[1]!, departmentId }] });
   const html = renderToStaticMarkup(createElement(Orbit, {
     teams, studio:false, live:[], moving:false, onFocus() {}, onAgent() {}, onMemory() {}, onReveal() {},
   }));
-  expect(html.includes('data-orbit-network')).toBe(false);
-  expect(html.includes('data-map-agent="proof"')).toBe(true);
+  expect(html).toMatch(/data-orbit-team="unassigned"[^]*?data-map-agent="proof"/);
 });
 
-test('the center only participates when the roster supplies Conductor and the relevant links', () => {
-  const teams = buildTeams({ ...data, agents: [{ ...data.agents[1]!, parentId: 'conductor' }] });
-  const render = (present: boolean) => renderToStaticMarkup(createElement(Orbit, {
-    teams, studio:false, live:[], moving:false, onFocus() {}, onAgent() {}, onMemory() {}, onReveal() {},
-    conductor: present ? {...data.agents[2]!, tools:['calendar']} : undefined,
-  }));
-  expect(render(false)).not.toMatch(/data-network-link="(uses|reports)"/);
-  const html=render(true);
-  expect(html.match(/data-network-link="reports"/g)).toHaveLength(1);
-  expect(html.match(/data-network-link="uses"/g)).toHaveLength(1);
-  expect(html.match(/data-glass-agent="conductor"/g)).toHaveLength(1);
+test('only the Orbit overview offers Ask Conductor when a handler is available', () => {
+  const teams = buildTeams(data);
+  const props = { teams, studio: false, live: [], moving: false, onFocus() {}, onAgent() {}, onMemory() {}, onReveal() {} };
+  const render = (extra: Partial<Parameters<typeof Orbit>[0]>) =>
+    renderToStaticMarkup(createElement(Orbit, { ...props, ...extra }));
+  const onAsk = vi.fn();
+  expect(render({ onAsk })).toMatch(/aria-label="Ask Conductor"[^]*?<circle [^>]*data-orbit-conductor/);
+  expect(render({})).toContain('aria-label="Explore memory"');
+  expect(render({ onAsk, studio: true })).toContain('aria-label="Explore memory"');
+  expect(render({ onAsk, focus: teams[0] })).toContain('aria-label="All departments"');
 });
 
-test('overview agents and tool paths leave the central network visible', () => {
-  for (let i=0; i<9; i++) {
-    const {head,knee,tip}=arm(0,i,9,false);
-    const radius=(p:typeof head)=>Math.hypot(p.x-540,p.y-320);
-    expect(radius(head)).toBeGreaterThan(154);
-    expect(radius(knee)).toBeGreaterThan(radius(head));
-    expect(radius(tip)).toBeGreaterThan(radius(knee));
+test('neighboring branches share a joint at the inner guide and split into aligned tool forks at the outer one', () => {
+  const branches = Array.from({ length: 6 }, (_, i) => arm(61, i, 6, false));
+  expect(new Set(branches.map(({ head }) => JSON.stringify(head))).size).toBe(1);
+  expect(new Set(branches.map(({ knee }) => JSON.stringify(knee))).size).toBe(2);
+  expect(new Set(branches.map(({ tip }) => JSON.stringify(tip))).size).toBe(6);
+  for (const open of [false, true]) {
+    const { knee, path, tools } = arm(61, 1, 3, open, 24, 2);
+    if (!open) expect(Math.hypot(knee.x - 540, knee.y - 320)).toBeCloseTo(174);
+    expect(tools).toHaveLength(2);
+    for (const tool of tools) {
+      expect(tool.path?.startsWith('M' + path.split(' ').slice(-2).join(' '))).toBe(true);
+      expect(tool.path?.endsWith(tool.point.x.toFixed(1) + ' ' + tool.point.y.toFixed(1))).toBe(true);
+    }
   }
 });
 
@@ -163,10 +162,16 @@ test('large departments keep a readable set of labels and offer every page of th
   expect(html.includes('aria-label="Previous agents')).toBe(true);
   expect(html.includes('1 of 3')).toBe(true);
   expect(html.includes('23 agents')).toBe(true);
+  const overview = renderToStaticMarkup(createElement(Orbit, {
+    teams, moving: false, studio: false, live: [], onFocus() {}, onAgent() {}, onMemory() {}, onReveal() {},
+  }));
+  expect(overview.match(/data-map-agent=/g)).toHaveLength(23);
+  expect(overview.match(/data-glass-agent=/g)).toHaveLength(2);
+  expect(overview).toContain('23 agents');
 });
 
-test('live projects stay clear of the outer labels on an eight-department map', () => {
-  const teams = buildTeams({ ...data, departments: Array.from({ length: 8 }, (_, i) =>
+test.each([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12])('four projects connect through the gaps between %i department sectors', count => {
+  const teams = buildTeams({ ...data, departments: Array.from({ length: count }, (_, i) =>
     DepartmentSchema.parse({ id: String(i), name: 'Department ' + i })), agents: [] });
   const live = ['A', 'B', 'C', 'D'].map<BuildSession>(project => ({
     paneId: project, project, agent: 'codex', title: 'Review', state: 'working', workspace: project,
@@ -175,7 +180,34 @@ test('live projects stay clear of the outer labels on an eight-department map', 
   const html = renderToStaticMarkup(createElement(Orbit, {
     teams, moving: false, studio: false, live, onFocus() {}, onAgent() {}, onMemory() {}, onReveal() {},
   }));
-  const cards = [...html.matchAll(/data-live-project="[^"]+"[^]*?transform="translate\([\d.]+ ([\d.]+)\)"/g)];
+  const cards = [...html.matchAll(/data-live-project="[^"]+"[^]*?transform="translate\(([-\d.]+) ([\d.]+)\)"/g)];
+  const labels = [...html.matchAll(/data-orbit-team="[^"]+"[^]*?transform="translate\(([\d.]+) ([\d.]+)\)" text-anchor="(start|end)"/g)];
+  const routes = [...html.matchAll(/data-project-route="working" d="M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)C([^"]+)"/g)];
+  const [, left, width] = html.match(/viewBox="(-?\d+) 0 (\d+) 640"/)!;
   expect(cards).toHaveLength(4);
-  for (const [, y] of cards) expect(Number(y) - 54).toBeGreaterThan(640);
+  expect(labels).toHaveLength(count);
+  expect(routes).toHaveLength(4);
+  expect(html).not.toContain('data-project-flow');
+  routes.forEach(([, x, y, dx, dy, curve], i) => {
+    expect(Math.hypot(Number(x) - 540, Number(y) - 320)).toBeCloseTo(48, 0);
+    expect(Math.hypot(Number(dx) - 540, Number(dy) - 320)).toBeGreaterThan(270);
+    const direction = Math.atan2(Number(dy) - 320, Number(dx) - 540) * 180 / Math.PI;
+    for (const team of teams) {
+      const distance = Math.abs((direction - team.angle + 540) % 360 - 180);
+      expect(distance).toBeGreaterThan(Math.min(26, 157 / count) + 1);
+    }
+    const cx = Number(cards[i]![1]), cy = Number(cards[i]![2]);
+    expect(curve!.split(' ').slice(-2).map(Number)).toEqual([cx + (cx < 540 ? 114 : -114), cy]);
+    expect(cx - 114).toBeGreaterThan(Number(left));
+    expect(cx + 114).toBeLessThan(Number(left) + Number(width));
+    expect(cy).toBeGreaterThan(54);
+    expect(cy).toBeLessThan(606);
+    for (const [, lx, ly, anchor] of labels) {
+      const labelCenter = Number(lx) + (anchor === 'start' ? 103 : -103);
+      if (Math.abs(labelCenter - cx) < 217) {
+        // Include the status line above the card and the label's full click target.
+        expect(Math.abs(Number(ly) - (cy - 8))).toBeGreaterThan(77);
+      }
+    }
+  });
 });

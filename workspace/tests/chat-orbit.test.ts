@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createElement } from 'react';
+import { cloneElement, createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test, vi } from 'vitest';
 import { ChatPanel } from '../src/renderer/build/ChatPanel';
@@ -18,13 +18,20 @@ test.each([false, true])('Build keeps the Blueprint light on both prompts when r
   const dock = renderToStaticMarkup(createElement(ConductorDock, {
     chat, home: '/home', sessions: [], cards: 1, onNewTerminal() {}, onShare() {}, onJump() {}, onAdd() {}, onOpenChat() {},
   }));
-  const panel = renderToStaticMarkup(createElement(ChatPanel, {
+  const panelElement = createElement(ChatPanel, {
     chat, config: {
       baseUrl: 'https://example.test', baseUrlSource: 'default', baseUrlWarning: null, home: '/home', repoPath: null,
       chatCwd: '/home', platform: 'darwin', smoke: true, versions: { app: '1', electron: '1', chrome: '1', node: '22' },
     },
-  }));
-  for (const html of [dock, panel]) {
+  });
+  const panel = renderToStaticMarkup(panelElement);
+  const compact = renderToStaticMarkup(cloneElement(panelElement, { compact: true }));
+  expect(panel).toContain('New chat');
+  expect(compact).toContain('Build chat · Claude');
+  expect(compact).toContain('aria-label="Message Conductor"');
+  expect(compact).not.toContain('New chat');
+  expect(compact).toContain(running ? 'Cancel' : 'Send');
+  for (const html of [dock, panel, compact]) {
     const prompt = html.match(/<div [^>]*\bchat-orbit\b[^>]*>/g) ?? [];
     expect(prompt).toHaveLength(1);
     expect(prompt[0]).toContain(`data-running="${running}"`);

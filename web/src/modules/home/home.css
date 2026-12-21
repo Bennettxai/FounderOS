@@ -162,3 +162,40 @@
 .kg-legend-dot[data-status='paused'] {
   background: var(--kg-muted);
 }
+
+/* Leave room for the Conductor shortcut inside the shared Ask face. */
+.fos-home-query > .glass-face {
+  gap: 0;
+  padding: 12px 14px 8px 70px;
+}
+.fos-home-query [data-slot='ask-input'] {
+  min-width: 0;
+  padding-block: 4px;
+}
+.fos-home-query [data-slot='ask-input']::placeholder {
+  color: var(--g-muted);
+}
+.fos-home-query [data-slot='button'] {
+  translate: 0 -8px;
+}
+.fos-home-conductor {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 13% 5% at 33% 15%, white, transparent),
+    radial-gradient(circle at 48% 55%, black 42%, transparent 75%),
+    linear-gradient(155deg, var(--g-muted), black 43%, var(--g-accent-2));
+  box-shadow: inset 0 0 0 1px var(--g-line), 0 0 0 3px var(--g-line), 0 0 0 4px color-mix(in srgb, var(--g-accent) 32%, transparent);
+}
+.fos-home-conductor::before {
+  content: '';
+  width: 4px;
+  height: 11px;
+  border-radius: 4px;
+  background: white;
+  box-shadow: 10px 0 white;
+  transform: translate(-1px, -2px) rotate(-28deg);
+}

@@ -31,6 +31,7 @@ test('Machine resources is live and usable without waiting for the token request
 test('hardware displays real per-core values, GPU counter scope and resident-memory workload breakdowns', () => {
   const html = renderToStaticMarkup(createElement(HardwareDetails, { reading }));
   expect(html.match(/data-cpu-core=/g)).toHaveLength(4);
+  expect(html).toContain('width:82%;background-color:var(--dashboard-blue)');
   for (const value of ['Apple M4 Pro', '70%', '16 cores', '82%', '24 GB', 'Resident', 'GPU share', 'RenderFarm', 'Game', 'Art']) {
     expect(html).toContain(value);
   }

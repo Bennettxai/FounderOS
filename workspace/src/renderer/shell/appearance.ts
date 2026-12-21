@@ -120,6 +120,7 @@ export function appearanceTokens({ shade, transparency, color, photo }: Appearan
   const secondary = depth * (1 - Math.min(transparency, 46) / 52) * (color || photo ? .72 : 1);
   return {
     light, shade, transparency, tint, ground: hex(ground), accent: hex(accent),
+    dashboardBlue: light ? '#3a6fc4' : '#9fc6ff',
     ink: hex(blend(ink, light ? [29, 29, 31] : [236, 242, 250], depth)),
     muted: hex(blend(ink, light ? [75, 75, 83] : [168, 178, 193], secondary)),
     dim: hex(blend(ink, light ? [90, 90, 95] : [121, 129, 144], secondary)),
@@ -128,13 +129,14 @@ export function appearanceTokens({ shade, transparency, color, photo }: Appearan
 
 export function applyAppearance(state = appearance.getState()) {
   const root = document.documentElement;
-  const { light, shade, transparency, tint, ground, accent, ink, muted, dim } = appearanceTokens(state);
+  const { light, shade, transparency, tint, ground, accent, dashboardBlue, ink, muted, dim } = appearanceTokens(state);
   const depth = shadeDepth(shade);
   const tinted = !!(state.color || state.photo);
   root.dataset.ground = light ? 'white' : 'black';
   root.toggleAttribute('data-theme-photo-active', !!state.photo);
   root.style.setProperty('--window-shade', shade + '%');
   root.style.setProperty('--g-bg', ground);
+  root.style.setProperty('--dashboard-blue', dashboardBlue);
   root.style.setProperty('--g-accent', accent);
   root.style.setProperty('--g-accent-rgb', channels(accent).join(', '));
   root.style.setProperty('--g-badge', tinted ? 'color-mix(in srgb, var(--g-accent) 70%, var(--g-ink))' : '');

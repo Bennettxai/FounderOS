@@ -12,7 +12,7 @@ test('pointer light stays under the mouse at any canvas zoom', () => {
   }
 });
 
-test('a moving or hidden control cannot send the light outside its face', () => {
+test('a moving or hidden control limits its tilt to the control bounds', () => {
   const box = { left: 60, top: 40, width: 120, height: 32 };
   expect(lensPoint(box, 10, 100)).toEqual([0, 100]);
   expect(lensPoint({ ...box, width: 0, height: 0 }, 60, 40)).toEqual([50, 50]);
@@ -34,10 +34,10 @@ test('one delegated listener for the window, none after unmount or with Reduce M
   expect(classList.add).toHaveBeenCalledTimes(1);
 });
 
-test('tilt is confined to the light and child content, keeping drag and click targets stationary', () => {
+test('only child content tilts and no light tracks the pointer', () => {
   const css = readFileSync(new URL('../src/renderer/styles.css', import.meta.url), 'utf8');
   const tilted = [...css.matchAll(/([^{}]+)\{[^{}]*perspective\(/g)].map(rule => rule[1]!);
   expect(tilted.length).toBeGreaterThan(0);
-  for (const selector of tilted) expect(selector).toMatch(/::after|>\s/);
-  expect(css).toMatch(/&::after\s*\{[^}]*pointer-events:\s*none/);
+  for (const selector of tilted) expect(selector).toMatch(/>\s/);
+  expect(css).not.toMatch(/radial-gradient\([^;]*var\(--lens-/);
 });

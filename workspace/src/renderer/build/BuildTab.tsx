@@ -35,6 +35,7 @@ import type { FailedOrg, OkOrg, OrgFeed } from '../space/tiles/AgentsBoard';
 import { guessSize, useSpace } from '../space/use-space';
 import { zoomAt } from './viewport';
 import { useChat } from './use-chat';
+import { ChatPanel } from './ChatPanel';
 
 const REFRESH_MS = 60_000;
 
@@ -551,7 +552,8 @@ export function BuildTab({
           {...agentNav} base={config.baseUrl} reloadSeq={reloadSeq}
           onReveal={showSession} onGraph={onGraph}>
           <div className="glass-well mx-4 h-[calc(100%-1rem)] rounded-nested p-1">
-            <AgentViews feed={org} active={agentsOpen} sessions={currentAgents} onReveal={showSession} warning={agents.warning} />
+            <AgentViews feed={org} active={agentsOpen} chatPanel={<ChatPanel config={config} chat={chat} compact />} chatRunning={chat.state.running}
+              sessions={currentAgents} onReveal={showSession} warning={agents.warning} />
           </div>
         </AgentsTab>
       </section>

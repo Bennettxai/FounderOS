@@ -22,13 +22,15 @@
      * over the blurred desktop leaves text and interactive surfaces at full contrast.
      */
     --window-transparency: 20%;
+    --dashboard-blue: #9fc6ff;
+    --dashboard-reply: color-mix(in srgb, var(--dashboard-blue) 58%, #6ee7ff);
     --window-photo: none;
     --app-veil: color-mix(in srgb, var(--g-bg), transparent var(--window-transparency));
     --reading-tint: 0%;
     --reading-color: #000;
     /* The dots of the Space's ground. */
     --space-dot: rgba(205, 215, 232, 0.1);
-    /* The hover light rests at the centre until the pointer moves. */
+    /* Start with neutral tilt until the pointer moves. */
     --lens-x: 50;
     --lens-y: 50;
     /* Code and terminals keep JetBrains Mono (bundled); the UI uses the kit's sans. */
@@ -79,6 +81,7 @@
   }
 
   :root[data-ground='white'] {
+    --dashboard-reply: color-mix(in srgb, var(--dashboard-blue) 75%, var(--g-ink));
     --map-contrast: 38%;
     --reading-color: #fff;
     --space-dot: var(--ground-dot);

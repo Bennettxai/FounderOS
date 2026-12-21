@@ -3,7 +3,7 @@ import { buildOrg, CONDUCTOR_ID, flattenNodes } from '../../shared/org';
 import type { OptimalMapResult } from '../../shared/optimal-map';
 import type { OkOrg } from './tiles/AgentsBoard';
 
-const atlasColors = ['#96b3d2', '#99b8ad', '#c6b69d', '#a9b3c6', '#94b7bd', '#b5bfaa', '#bfaea9', '#b2adbf', '#a3bac8', '#93b0ac'];
+const atlasColors = ['#96b3d2', '#adc8eb', '#c6b69d', '#a9b3c6', '#a9c9e5', '#9db5dc', '#bfaea9', '#b2adbf', '#a3bac8', '#90aed0'];
 const mapColors = ['#aebeec','#b99fde','#ca8d98','#93c3d0','#c5bfd4','#dc9ca2','#9db5da','#b1c5d8','#b8a7c9','#91c5b1'];
 const palette = atlasColors.map(color => 'color-mix(in srgb, ' + color + ', var(--g-ink) var(--map-contrast, 0%))');
 const positions = ['sales', 'finances', 'clients', 'marketing', 'tech', 'communications'];
@@ -18,18 +18,19 @@ export function buildTeams(data: OkOrg, stale = false) {
   const org = buildOrg(data.departments, data.agents);
   const now = Date.parse(data.fetchedAt);
   const last = new Map(latestPerAgent(data.activity ?? [], data.agents.length).map(e => [e.agentId, e]));
-  const groups = org.pillars.map(p => ({ id: p.department.id, name: p.department.name, roots: p.roots, isDepartment: true }));
-  if (org.unassigned.length) groups.push({ id: 'unassigned', name: 'Unassigned', roots: org.unassigned, isDepartment: false });
+  const groups = org.pillars.map(p => ({ id: p.department.id, name: p.department.name, roots: p.roots }));
+  if (org.unassigned.length) groups.push({ id: 'unassigned', name: 'Unassigned', roots: org.unassigned });
   const rank = (name: string) => {
     const i = positions.findIndex(p => name.toLowerCase().startsWith(p));
     return i === -1 ? positions.length : i;
   };
-  return groups.sort((a,b) => rank(a.name) - rank(b.name)).map(({ id, name, roots, isDepartment }, index) => ({
-    id, name, isDepartment, color: palette[index % palette.length]!, angle: index * 360 / groups.length,
+  return groups.sort((a,b) => rank(a.name) - rank(b.name)).map(({ id, name, roots }, index) => ({
+    id, name, color: palette[index % palette.length]!, angle: index * 360 / groups.length,
     agents: flattenNodes(roots).map(({ agent }) => {
       const event = last.get(agent.id);
       const age = now - Date.parse(event?.at ?? '');
-      return { ...agent, event, recent: !stale && age >= 0 && age < ACTIVE_ORG_MS,
+      const tools = [...new Set(agent.tools.map(tool => tool.trim()).filter(Boolean))];
+      return { ...agent, tools, event, recent: !stale && age >= 0 && age < ACTIVE_ORG_MS,
         running: !stale && isAgentRunning(agent.status) };
     }),
   }));
@@ -49,18 +50,44 @@ export function arc(r: number, angle: number, span: number) {
   return 'M' + pair(orbitPoint(r, angle - span)) + 'A' + r + ' ' + r + ' 0 0 1 ' + pair(orbitPoint(r, angle + span));
 }
 
-// Both shapes use identical path commands. Chromium interpolates the existing SVG paths in either direction.
-export function arm(angle: number, index: number, count: number, open: boolean, span = 24) {
+export const guides = [174, 222] as const;
+const cubic = (a: Point, b: Point, end: Point) => 'C' + pair(a) + ' ' + pair(b) + ' ' + pair(end);
+
+function vertical(from: Point, to: Point) {
+  const y = (from.y + to.y) / 2;
+  return cubic({ x: from.x, y }, { x: to.x, y }, to);
+}
+
+// Keep the same three curves in both layouts so the existing paths can open in place.
+export function arm(angle: number, index: number, count: number, open: boolean, span = 24, toolCount = 0) {
   const t = count > 1 ? (2 * index / (count - 1) - 1) : 0;
-  const a = angle + t * (span - 3);
-  const inner = count > 3 && index % 2 === 1;
-  const start = open ? { x: 540, y: 549 } : orbitPoint(147, a);
-  const head = open ? { x: 540 + t * 264, y: 365 + t*t * 102 } : orbitPoint(inner ? 160 : 190, a);
-  const knee = open ? { x: 540 + t * 402, y: 244 + t*t * 139 } : orbitPoint(213, a);
-  const tip = open ? { x: 540 + t * 452, y: 114 + t*t * 199 } : orbitPoint(index % 3 === 1 ? 255 : 235, a + (inner ? -2 : 2));
-  const control = open ? { x: knee.x, y: head.y - 16 } : orbitPoint(203, a);
-  const path = 'M' + pair(start) + 'L' + pair(head) + 'Q' + pair(control) + ' ' + pair(knee) + 'L' + pair(tip);
-  return { head, knee, tip, path };
+  const spread = Math.max(1, span - 4);
+  const direction = angle + spread * t;
+  const groups = Math.ceil(count / 3);
+  const group = Math.floor(index * groups / count);
+  const fork = angle + spread * 1.6 * ((group + .5) / groups - .5);
+  const radius = open ? 21 : Math.min(16, span * .78);
+  const start = open ? { x: 540, y: 549 } : orbitPoint(110 + radius, angle);
+  const head = open ? { x: 540 + t * 264, y: 365 + t*t * 102 } : orbitPoint(111, angle);
+  const knee = open ? { x: 540 + t * 402, y: 244 + t*t * 139 } : orbitPoint(guides[0], fork);
+  const tip = open ? { x: 540 + t * 452, y: 114 + t*t * 199 } : orbitPoint(count > 9 && index % 2 ? guides[1] : 246, direction);
+
+  // Project tools and their shared junction on the branch axis, including during expansion.
+  const axis = (open ? -90 : direction) * Math.PI / 180;
+  const dx = Math.cos(axis), dy = Math.sin(axis);
+  const at = (back: number, side = 0) => ({ x: tip.x - dx * back - dy * side, y: tip.y - dy * back + dx * side });
+  const end = toolCount > 1 ? at(open ? 20 : 24) : tip;
+  const tools = Array.from({ length: toolCount }, (_, i) => {
+    const side = (i - (toolCount - 1) / 2) * (open ? 24 : 14);
+    const point = at(0, side);
+    return { point, path: toolCount > 1 ? 'M' + pair(end) + cubic(at(11), at(12, side), point) : undefined };
+  });
+  const path = 'M' + pair(start) + (open
+    ? vertical(start, head) + vertical(head, knee) + vertical(knee, end)
+    : cubic(start, start, orbitPoint(132, angle))
+      + cubic(orbitPoint(142, angle), orbitPoint(148, fork), knee)
+      + cubic(orbitPoint(195, fork), orbitPoint(203, direction), end));
+  return { head, knee, tip, path, tools, radius };
 }
 
 type Workspaces = Extract<OptimalMapResult, { ok: true }>['workspaces'];

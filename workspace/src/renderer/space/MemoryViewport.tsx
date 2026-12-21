@@ -1,11 +1,11 @@
-import { ChevronLeft, ChevronRight, Hand, Orbit, Map as MapIcon, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Hand, Orbit, Map as MapIcon, Minus, Pause, Play, Plus } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { oneLine } from '../../shared/activity';
 import { CONDUCTOR_ID } from '../../shared/org';
 import { GlassAgent } from './GlassAgent';
 import { MapButton } from './Orbit';
-import { adjacentSection, atlasCamera, atlasFlight, atlasHit, atlasLabels, atlasLight, atlasPan, atlasSections, atlasZoom,
+import { adjacentSection, advanceOrbit, atlasCamera, atlasFlight, atlasHit, atlasLabels, atlasLight, atlasPan, atlasSections, atlasZoom, easeView,
   flightMs, frameSection, groundOffset, anchorLabels, orbitBy, ratio, projectPoint, terrain, wheelFactor, type Camera, type MemoryItem, type MemoryLayout, type Section } from './memory-atlas';
 
 const button = 'inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-input px-2 text-g-muted hover:bg-g-card-2 hover:text-g-ink focus-visible:glass-focus aria-pressed:bg-g-card-2 aria-pressed:text-g-ink';
@@ -22,32 +22,48 @@ function onTable(angle:number, r:number) {
   return {x:540+r*Math.cos(angle),y:320+r*Math.sin(angle)/ratio};
 }
 
-function drawGround(c:CanvasRenderingContext2D, v:Camera, graph:MemoryLayout) {
+function drawGround(c:CanvasRenderingContext2D, v:Camera, graph:MemoryLayout, ink:string, blue:string, area?:Section) {
   c.save();
-  c.strokeStyle='#94a8c0';
+  c.strokeStyle=ink;
   c.lineWidth=.85;
-  c.globalAlpha=.11;
   const line=(x:number,y:number,start=false)=>{
     const p=projectPoint({x:540+x,y:320+y/ratio},v);
     if (start) c.moveTo(p.x,p.y); else c.lineTo(p.x,p.y);
   };
-  const grid=60 / 2**Math.floor(Math.log2(v.k));
+  const zoom=Math.log2(v.k), grid=64 / 2**Math.floor(zoom);
+  for (const step of [grid,grid/2]) {
+    const blend=zoom-Math.floor(zoom);
+    c.globalAlpha=.12*(step===grid ? 1-blend : blend);
+    if (!c.globalAlpha) continue;
+    c.beginPath();
+    for (let a=-Math.floor(510/step)*step;a<510;a+=step) {
+      const b=Math.sqrt(510**2-a**2);
+      line(a,-b,true);line(a,b);line(-b,a,true);line(b,a);
+    }
+    c.stroke();
+  }
+  c.globalAlpha=.32;
   c.beginPath();
-  for (let a=-Math.floor(510/grid)*grid;a<510;a+=grid) {
-    const b=Math.sqrt(510**2-a**2);
-    line(a,-b,true);line(a,b);line(-b,a,true);line(b,a);
+  for (let x=-448;x<=448;x+=64) for (let y=-448;y<=448;y+=64) {
+    if (x*x+y*y>500**2) continue;
+    const p=projectPoint({x:540+x,y:320+y/ratio},v);
+    const arm=Math.min(3,p.scale*v.k*1.6);
+    c.moveTo(p.x-arm,p.y); c.lineTo(p.x+arm,p.y);
+    c.moveTo(p.x,p.y-arm); c.lineTo(p.x,p.y+arm);
   }
   c.stroke();
+  c.globalAlpha=.16;
   c.beginPath();
   for (let i=0;i<=144;i++) {
     const theta=i*Math.PI/72;
     line(Math.cos(theta)*510,Math.sin(theta)*510,i===0);
   }
   c.stroke();
-  c.globalAlpha=.55;
-  c.lineWidth=2.25;
   for (const sector of graph.clusters) {
-    c.strokeStyle=sector.color;
+    const highlighted=sector.name===area?.workspace;
+    c.globalAlpha=highlighted ? .94 : .48;
+    c.lineWidth=highlighted ? 3 : 1.6;
+    c.strokeStyle=highlighted ? blue : sector.color;
     c.beginPath();
     const steps=Math.ceil((sector.to-sector.from)*36);
     for (let i=0;i<=steps;i++) {
@@ -65,7 +81,9 @@ function draw(canvas: HTMLCanvasElement, graph: MemoryLayout, camera: Camera, po
   if (!c) return;
   c.setTransform(2, 0, 0, 2, 0, 0);
   c.clearRect(0, 0, 1080, 640);
-  drawGround(c,camera,graph);
+  const style = getComputedStyle(canvas);
+  const blue = style.color, ink = style.getPropertyValue('--g-ink'), muted = style.getPropertyValue('--g-muted');
+  drawGround(c,camera,graph,ink,blue,area);
   const near = new Set<MemoryItem>();
   if (contours.length) {
     c.beginPath();
@@ -74,7 +92,7 @@ function draw(canvas: HTMLCanvasElement, graph: MemoryLayout, camera: Camera, po
       c.lineTo(contours[i+2]!, contours[i+3]!);
     }
     c.globalAlpha = focus ? .05 : area ? .18 : .12;
-    c.strokeStyle = area?.color ?? '#b0becb';
+    c.strokeStyle = area?.color ?? muted;
     c.lineWidth = .75;
     c.stroke();
   }
@@ -96,22 +114,26 @@ function draw(canvas: HTMLCanvasElement, graph: MemoryLayout, camera: Camera, po
   const filtering = matched.size < points.size;
   const links = focus ? graph.edges.filter(e => e.source === focus || e.target === focus) : [];
   for (const e of links) near.add(e.source === focus ? e.target : e.source);
-  lines(graph.overview, focus ? '#b6bfce14' : dense ? '#b6bfce32' : '#b6bfce58', dense ? .75 : 1);
-  if (focus) lines(links, links.length > 50 ? '#d6dfeb64' : '#d6dfebba', 1);
+  c.globalAlpha = focus ? .05 : !dense ? .42 : matched.size > 800 ? .1 : .21;
+  lines(graph.overview, muted, dense ? .75 : 1);
+  if (focus) {
+    c.globalAlpha = links.length > 50 ? .48 : .84;
+    lines(links, blue, 1.3);
+  }
   for (const [node, { x, y, scale }] of points) {
     if (x < -20 || y < -20 || x > 1100 || y > 660) continue;
     const spot = focus === node;
     const bright = spot || near.has(node) || (!focus && filtering && matched.has(node));
-    const size = dense ? .8 + Math.min(2.3, Math.log1p(node.degree) * .41) : 3.8 + Math.min(4, Math.sqrt(node.degree));
+    const size = dense ? 1.18 + Math.min(2.4, Math.log1p(node.degree) * .41) : 3.8 + Math.min(4, Math.sqrt(node.degree));
     const r = size * scale * Math.min(2.1, Math.sqrt(camera.k)) + (spot || near.has(node) ? 1.6 : bright ? .8 : 0);
     const dim = !bright && (filtering || !!focus);
     c.globalAlpha = dim ? .12 + .7 * atlasLight(camera, node.id) : Math.min(1, scale);
-    c.fillStyle = node.color;
+    c.fillStyle = spot || (bright && !area && !focus) ? blue : !bright && node.degree < 2 ? muted : node.color;
     c.beginPath();
     c.arc(x, y, r, 0, Math.PI * 2);
     c.fill();
     if (spot || near.has(node) || (node.degree > 10 && !dim)) {
-      c.fillStyle = '#f0f8ff';
+      c.fillStyle = ink;
       c.beginPath();
       c.arc(x, y, r * .56, 0, Math.PI * 2);
       c.fill();
@@ -120,29 +142,44 @@ function draw(canvas: HTMLCanvasElement, graph: MemoryLayout, camera: Camera, po
   c.globalAlpha = 1;
 }
 
-function useCamera(section: Section | undefined, local: boolean) {
+function useCamera(section: Section | undefined, local: boolean, active: boolean, automatic: boolean) {
   const reduced = useReducedMotion();
+  const [visible, setVisible] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const [easing, setEasing] = useState(false);
+  useEffect(() => {
+    const sync = () => setVisible(!document.hidden);
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, []);
+  const live = active && visible;
   const target = useMemo(() => frameSection(section), [section]);
   const [view, setView] = useState(target);
   const [nearby, setNearby] = useState(atlasCamera);
   const flying = !local && view.progress !== undefined;
   const frame = useRef(0);
   const manual = useRef(false);
+  const position = useRef(target);
+  const goal = useRef<Camera | null>(null);
+  useLayoutEffect(() => { position.current = local ? nearby : view; }, [view, nearby, local]);
   const key = JSON.stringify([section?.workspace, section?.folder]);
   const previous = useRef(key);
 
   const move = useCallback((update: (camera: Camera) => Camera) => {
-    // Stop tracking the route on input, but let nodes finish separating.
+    if (!section && !local) setPaused(true);
     manual.current = true;
-    if (local) setNearby(update);
-    else setView(update);
-  }, [local]);
+    goal.current = update(goal.current ?? position.current);
+    setEasing(true);
+  }, [local, section]);
 
   useLayoutEffect(() => {
+    goal.current = null;
+    setEasing(false);
     if (local) return;
     const changed = previous.current !== key;
     previous.current = key;
-    if (!changed || reduced) {
+    if (!changed || reduced || !live) {
       // A source refresh must not take the user back to the start of their pan.
       const next = !changed && !flying ? { ...view, spread: target.spread } : target;
       setView(next);
@@ -161,24 +198,60 @@ function useCamera(section: Section | undefined, local: boolean) {
     };
     frame.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame.current);
-  }, [target, key, reduced, local]);
+  }, [target, key, reduced, local, live]);
+
+  const rotating = live && automatic && !local && !section && !paused && !reduced && !flying && !easing;
+  useLayoutEffect(() => {
+    if (!rotating && !easing) return;
+    let last = performance.now(), id = 0;
+    const tick = (now: number) => {
+      const elapsed = now - last;
+      if (easing) {
+        if (!goal.current) return;
+        const next = reduced || !live ? goal.current : easeView(position.current, goal.current, elapsed);
+        // Input takes over the camera while any incoming section continues to open.
+        if (local) setNearby(next);
+        else setView(v => ({...next, spread:v.spread, progress:v.progress}));
+        if (next === goal.current) {
+          goal.current = null;
+          setEasing(false);
+          return;
+        }
+        last = now;
+      } else if (elapsed >= 1000/30 - 1 && !document.hidden) {
+        setView(v => advanceOrbit(v, elapsed));
+        last = now;
+      }
+      id = requestAnimationFrame(tick);
+    };
+    if (reduced || !live) tick(last);
+    else id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [rotating, easing, live, local, reduced]);
 
   return {
-    view: local ? nearby : view, flying, reduced, move,
+    view: local ? nearby : view, flying, reduced, move, live, rotating, paused, easing,
+    toggle: () => {
+      if (paused) move(v => ({...v, x:target.x, y:target.y}));
+      setPaused(!paused);
+    },
     fit: () => {
       cancelAnimationFrame(frame.current);
+      if (flying) setView(v => ({...v, progress:undefined, spread:target.spread}));
       move(v => local ? { ...atlasCamera, flat: v.flat } : target);
     },
     percent: Math.round((local ? nearby.k : view.k / target.k) * 100),
   };
 }
 
-export function MemoryViewport({ graph, local, workspace, folder, focus, matched, hover, pick, choose, ask, back }: {
+export function MemoryViewport({ graph, active=true, automatic=true, local, workspace, folder, focus, matched, resultIds, hover, pick, choose, ask, back }: {
   graph: MemoryLayout; local: boolean; workspace: string; folder: string; focus?: MemoryItem; matched: Set<MemoryItem>;
+  active?: boolean; automatic?: boolean; resultIds?: string[];
   ask():void; back():void; hover(id: string): void; pick(id: string): void; choose(workspace: string, folder?: string): void;
 }) {
   const svg = useRef<SVGSVGElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const pointer = useRef<DOMPoint | undefined>(undefined);
   const drag = useRef<{ start:DOMPoint; orbit:boolean } | null>(null);
   const moved = useRef(false);
   const [orbit,setOrbit]=useState(false);
@@ -196,14 +269,22 @@ export function MemoryViewport({ graph, local, workspace, folder, focus, matched
   const siblings = section?.folder || sections.length === 1 ? topics : sections;
   const index = section ? siblings.indexOf(section) : -1;
   const [preview, setPreview] = useState<Section>();
-  const { view, flying, reduced, fit, move, percent } = useCamera(section, local);
+  const { view, flying, reduced, fit, move, percent, live, rotating, easing, paused, toggle } = useCamera(section, local, active, automatic);
+  const orbitLabel = paused ? 'Resume automatic orbit' : 'Pause automatic orbit';
+  const pitch = Math.round(view.pitch ?? 27);
+  const tilt = (pitch:number) => {pin(pinned ?? labels); move(v=>({...v,pitch}));};
   const zoom = (factor:number) => {pin(undefined);move(v=>atlasZoom(v,factor));};
   const points = useMemo(() => new Map(graph.nodes.map(n => [n, projectPoint(n, view)])), [graph, view]);
   const hub=projectPoint(atlasCamera,view);
   const overview=!section && !local;
   const labels=useMemo(()=>flying ? [] : pinned ? anchorLabels(pinned,view) : atlasLabels(graph,view,section,topics,matched),
     [graph,view,section,topics,matched,flying,pinned]);
+  useLayoutEffect(() => {
+    if (rotating && !pinned) pin(labels);
+  }, [rotating, pinned, labels]);
   const dense = graph.nodes.length > 160;
+  const filtering = overview && matched.size < graph.nodes.length;
+  const results = useMemo(() => resultIds?.length ? graph.nodes.filter(n=>resultIds.includes(n.id)) : [], [graph, resultIds]);
   const highlighted = useMemo(() => preview ? new Set(preview.nodes.filter(n => matched.has(n))) : matched, [preview, matched]);
   const contours=useMemo(()=>dense && preview ? terrain(Array.from(highlighted,n=>points.get(n)!)) : [],[points,dense,highlighted,preview]);
   const hit=(p:DOMPoint)=>{
@@ -213,12 +294,23 @@ export function MemoryViewport({ graph, local, workspace, folder, focus, matched
       if (Math.abs(Math.hypot(x,y)-505)*view.k<15) {
         const angle=(Math.atan2(y,x)+2*Math.PI)%(2*Math.PI);
         const sector=graph.clusters.find(s=>angle>=s.from && angle<=s.to);
-        if (sector) return {section:sections.find(a=>a.name===sector.name),node:undefined};
+        const area = sector && sections.find(a=>a.name===sector.name);
+        if (area?.nodes.some(n=>matched.has(n))) return {section:area,node:undefined};
       }
     }
     return atlasHit(p,points,matched,section?.folder ? [] : region ? topics : sections,section);
   };
-  const show = (next?: Section, id = '') => { setPreview(next); hover(id); };
+  const show = (next?: Section, id = '', at?: DOMPoint) => {
+    pointer.current = at;
+    setPreview(next);
+    hover(id);
+  };
+  // A stationary pointer can cross sectors as the canvas moves beneath it.
+  useLayoutEffect(() => {
+    if (!live || !pointer.current || flying) return;
+    const item = hit(pointer.current);
+    if (item.section !== preview || item.node !== focus) show(item.section, item.node?.id, pointer.current);
+  }, [view, live, flying]);
   const visit = (next?: Section) => {
     show();
     svg.current?.focus({ preventScroll:true });
@@ -226,11 +318,11 @@ export function MemoryViewport({ graph, local, workspace, folder, focus, matched
     choose(next?.workspace ?? '', next?.folder);
   };
   const step = (direction: 1 | -1) => visit(adjacentSection(siblings, section, direction));
-  useLayoutEffect(()=>{ setPreview(undefined); pin(undefined); },[graph,section,matched]);
+  useLayoutEffect(()=>{ pointer.current=undefined; setPreview(undefined); pin(undefined); },[graph,section,matched]);
   const reset=()=>{pin(undefined);fit();};
   useLayoutEffect(() => {
-    draw(canvas.current!, graph, view, points, contours, highlighted, focus, preview ?? section);
-  }, [graph, points, contours, view, focus, highlighted, preview, section]);
+    if (live) draw(canvas.current!, graph, view, points, contours, highlighted, focus, preview ?? section);
+  }, [graph, points, contours, view, focus, highlighted, preview, section, live]);
   useEffect(() => {
     const el = svg.current!;
     const wheel = (e: WheelEvent) => {
@@ -251,11 +343,13 @@ export function MemoryViewport({ graph, local, workspace, folder, focus, matched
   const half = 14 + name.length * 4.5;
   return <div className="@container/atlas relative min-h-0 flex-1 overflow-hidden" data-memory-atlas data-memory-hover={preview?.name}
     data-memory-section={selected} data-spread={view.spread?.size ?? 0} data-flight={flying ? 'moving' : 'idle'}>
-    <canvas ref={canvas} width="2160" height="1280" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
+    <canvas ref={canvas} width="2160" height="1280" aria-hidden style={{color:'var(--dashboard-blue)'}}
+      className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
     <svg ref={svg} className={'memory-graph absolute inset-0 h-full w-full touch-none outline-none active:cursor-grabbing focus-visible:glass-focus ' +
       (preview || hot ? 'cursor-pointer' : 'cursor-grab')}
       role="group" aria-label="Company Brain tabletop map" viewBox="0 0 1080 640" tabIndex={0}
-      data-memory-zoom={percent} data-memory-elevation={Math.round(view.pitch ?? 27)} data-bearing={Math.round(view.yaw ?? 0)} data-static={reduced || undefined}
+      aria-description="Arrow keys pan. Shift and arrow keys turn or tilt. Plus and minus zoom. Escape goes back."
+      data-moving={rotating || easing || undefined} data-memory-zoom={percent} data-memory-elevation={pitch} data-bearing={Math.round(view.yaw ?? 0)} data-static={reduced || undefined}
       data-ground={[view.x,view.y,view.k].map(v => v.toFixed(3)).join(',')} onMouseLeave={() => show()}
       onKeyDown={e => {
         const distance=40;
@@ -282,6 +376,7 @@ export function MemoryViewport({ graph, local, workspace, folder, focus, matched
       }}
       onPointerDown={e => {
         if (e.button!==0) return;
+        pointer.current=undefined;
         moved.current=false;
         drag.current={start:point(e.currentTarget,e),orbit:orbit!==e.shiftKey};
       }}
@@ -290,7 +385,7 @@ export function MemoryViewport({ graph, local, workspace, folder, focus, matched
         if (!d) {
           if (!flying && e.target === e.currentTarget) {
             const item = hit(p);
-            show(item.section, item.node?.id);
+            show(item.section, item.node?.id, p);
           }
           return;
         }
@@ -330,7 +425,7 @@ export function MemoryViewport({ graph, local, workspace, folder, focus, matched
         // Large maps use canvas picking. Keep agents keyboard accessible inside their sector.
         if ((section?.nodes ?? graph.nodes).length>160 && !(section && (n.kind==='agent' || n.agentId))) return null;
         const p = points.get(n)!;
-        const area = !section && sections.length > 1 ? sections.find(s => s.name === n.workspace) : undefined;
+        const area = !section && !filtering && sections.length > 1 ? sections.find(s => s.name === n.workspace) : undefined;
         return <g key={n.id} data-memory-node={n.id} transform={'translate(' + p.x + ' ' + p.y + ')'}
           onMouseEnter={() => show(area, area ? '' : n.id)} onMouseLeave={() => show()}
           onFocus={() => show(area, area ? '' : n.id)} onBlur={() => show()}>
@@ -339,7 +434,7 @@ export function MemoryViewport({ graph, local, workspace, folder, focus, matched
           </MapButton>
         </g>;
       })}
-      {!flying && !section && !dense && (view.k >= 1.55 ? graph.detailLabels : graph.labels).map(({ node, text, x, y }) => {
+      {!flying && !section && !dense && !filtering && (view.k >= 1.55 ? graph.detailLabels : graph.labels).map(({ node, text, x, y }) => {
         const p = points.get(node)!;
         return <text key={node.id} data-memory-label={node.id} x={p.x + x - node.x} y={p.y + y - node.y}
           textAnchor="middle" dominantBaseline="central" className="cursor-pointer"
@@ -355,7 +450,7 @@ export function MemoryViewport({ graph, local, workspace, folder, focus, matched
         if (l.hidden) return null;
         if (l.nodeId) return <MapButton key={l.nodeId} data-memory-label={l.nodeId} label={'Open ' + l.text}
           onClick={() => pick(l.nodeId!)}>
-          <text x={l.x} y={l.y} textAnchor="middle" dominantBaseline="central" fontSize="12" fill="var(--g-ink)"
+          <text x={l.x} y={l.y} textAnchor="middle" dominantBaseline="central" fontSize={filtering ? 14 : 12} fill={filtering ? 'var(--dashboard-blue)' : 'var(--g-ink)'}
             onMouseEnter={() => show(undefined, l.nodeId)} onMouseLeave={() => show()}
             stroke="var(--g-bg)" strokeWidth="4" strokeLinejoin="round" paintOrder="stroke">{l.text}</text>
         </MapButton>;
@@ -372,20 +467,30 @@ export function MemoryViewport({ graph, local, workspace, folder, focus, matched
           </MapButton>
         </g>;
       })}
+      {!flying && results.map(n => {
+        const p = points.get(n)!;
+        return <circle key={n.id} data-memory-match={n.id} cx={p.x} cy={p.y} r={dense ? 7 : 12} pointerEvents="none"
+          fill="var(--dashboard-blue)" fillOpacity=".24" stroke="var(--dashboard-blue)" strokeWidth="1.7" />;
+      })}
       {overview && !flying && <g transform={'translate('+hub.x+' '+hub.y+')'}>
         <MapButton label="Ask Conductor about Memory" data-memory-conductor="" onClick={ask}>
-          <circle r="34" fill="var(--g-bg)" stroke="var(--g-accent)" strokeOpacity=".62"/>
-          <g transform="translate(-26 -26)"><GlassAgent id={CONDUCTOR_ID} size={52}/></g>
-          <text y="49" fontSize="12" textAnchor="middle" fill="var(--g-ink)" paintOrder="stroke" stroke="var(--g-bg)" strokeWidth="4">Ask Conductor</text>
+          <circle className="orbit-face" r="34" fill="var(--g-bg)" fillOpacity=".9" stroke="var(--dashboard-blue)" strokeOpacity=".7"/>
+          <g transform="translate(-26 -26)"><GlassAgent id={CONDUCTOR_ID} size={52} moving={live && !paused && !reduced}/></g>
+          <text y="51" fontSize="13" textAnchor="middle" fill="var(--g-ink)" paintOrder="stroke" stroke="var(--g-bg)" strokeWidth="4">Ask Conductor</text>
         </MapButton>
       </g>}
-      {hot && <circle cx={hot.x} cy={hot.y} r="11" fill="none" stroke="white" strokeOpacity=".8" pointerEvents="none" />}
+      {hot && <circle cx={hot.x} cy={hot.y} r="11" fill="none" stroke="var(--dashboard-blue)" strokeWidth="2" pointerEvents="none" />}
     </svg>
+    {!overview && <button type="button" aria-label="Back one level" data-memory-back
+      className="atlas-tools absolute start-3 top-3 items-center gap-1.5 !px-3 !py-1.5 text-g-ink hover:text-[var(--dashboard-blue)] focus-visible:glass-focus"
+      onClick={() => { show(); svg.current?.focus({preventScroll:true}); back(); }}>
+      <ArrowLeft className="size-3.5" />Back
+    </button>}
     {overview && !preview && !focus && !flying &&
       <p className="pointer-events-none absolute inset-x-0 top-3 hidden text-center text-cap text-g-muted @[480px]/atlas:block">
         {orbit ? 'Drag to orbit · Shift-drag to pan' : 'Drag to pan · Shift-drag to orbit'} · Scroll to zoom
       </p>}
-    {preview && !focus && <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center px-4">
+    {preview && !focus && <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center pe-4 ps-24">
       <div className="atlas-tools pointer-events-none max-w-full flex-nowrap items-center gap-2 px-3 py-1.5">
         <span className="size-2 shrink-0 rounded-full" style={{backgroundColor:preview.color}} />
         <strong className="truncate font-medium text-g-ink">{preview.name}</strong>
@@ -395,7 +500,9 @@ export function MemoryViewport({ graph, local, workspace, folder, focus, matched
     <div className="pointer-events-none absolute inset-x-2 bottom-2 flex items-center justify-between gap-1 text-cap @max-[560px]/atlas:flex-wrap">
       <div role="group" aria-label="Map view" className="atlas-tools shrink-0">
         <button type="button" data-memory-overview aria-label="Overview" title="Return to overview (Home)"
-          className={button} onClick={() => visit()}><MapIcon className="size-3.5" /><span className="hidden @[310px]/atlas:inline">Overview</span></button>
+          className={button} onClick={() => visit()}><MapIcon className="size-3.5" /><span className="hidden @[740px]/atlas:inline">Overview</span></button>
+        {overview && live && automatic && !flying && !reduced && <button type="button" aria-label={orbitLabel}
+          title={orbitLabel} onClick={toggle} className={button}>{paused ? <Play className="size-3.5"/> : <Pause className="size-3.5"/>}</button>}
         <button type="button" data-memory-orbit aria-label="Orbit" aria-pressed={orbit}
           title="Drag to turn and tilt, or hold Shift while panning" className={button} onClick={()=>setOrbit(true)}><Orbit className="size-4"/></button>
         <button type="button" aria-label="Pan" aria-pressed={!orbit} title="Drag across the map"
@@ -423,10 +530,11 @@ export function MemoryViewport({ graph, local, workspace, folder, focus, matched
           className={button} onClick={() => step(1)}><ChevronRight className="size-4" /></button>}
       </div>}
       <div role="group" aria-label="Graph zoom" className="atlas-tools shrink-0 items-center">
-        <span className="hidden w-9 text-center tabular-nums @[460px]/atlas:inline">{Math.round(view.pitch ?? 27)}°</span>
-        <input type="range" min={5} max={90} value={Math.round(view.pitch ?? 27)} aria-label="Table angle"
-          className="hidden w-16 cursor-ew-resize accent-current @[460px]/atlas:block"
-          onChange={e=>{const pitch=e.target.valueAsNumber;pin(pinned ?? labels);move(v=>({...v,pitch}));}}/>
+        <button type="button" className={button+' w-11 tabular-nums'} aria-label={pitch===90 ? 'Return to tabletop' : 'View from above'}
+          onClick={()=>tilt(pitch===90 ? 27 : 90)}>{pitch}°</button>
+        <input type="range" min={5} max={90} value={pitch} aria-label="Table angle"
+          className="hidden w-16 cursor-ew-resize accent-[var(--dashboard-blue)] focus-visible:glass-focus @[460px]/atlas:block"
+          onChange={e=>tilt(e.target.valueAsNumber)}/>
         <button type="button" aria-label="Zoom out" title="Zoom out (-)" className={button} onClick={() => zoom(.8)}><Minus className="size-3.5" /></button>
         <button type="button" aria-label="Fit graph" title="Fit graph (0)" className={button + ' w-14 tabular-nums'} onClick={reset}>{percent}%</button>
         <button type="button" aria-label="Zoom in" title="Zoom in (+)" className={button} onClick={() => zoom(1.25)}><Plus className="size-3.5" /></button>

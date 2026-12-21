@@ -15,8 +15,8 @@ export const PROVIDERS: Record<string, string> = {
   grok: 'Grok', opencode: 'OpenCode', cursor: 'Cursor', copilot: 'Copilot', pi: 'Pi', omp: 'Oh My Pi', muse: 'Muse Code', devin: 'Devin',
 };
 export const COLORS: Record<string, string> = {
-  claude: '#d97350', codex: '#259fde', antigravity: '#6bd3bd', agy: '#6bd3bd', ollama: '#b4a4fb',
-  grok: '#51be86', opencode: '#e8bf67', cursor: '#a082df', copilot: '#22a5b8', pi: '#d86c9e', omp: '#95b639',
+  claude: '#d97350', codex: '#259fde', antigravity: 'var(--dashboard-blue)', agy: 'var(--dashboard-blue)', ollama: '#b4a4fb',
+  grok: '#5f86c9', opencode: '#e8bf67', cursor: '#a082df', copilot: '#22a5b8', pi: '#d86c9e', omp: 'var(--dashboard-reply)',
   fx: '#7888ef', muse: '#ea8ca8', devin: '#a986cd', hermes: '#c4984e',
 };
 
@@ -33,7 +33,7 @@ const usd = (value: number) => value >= 100 ? dollars.format(value) : preciseUsd
 const share = (value: number, total: number) => total > 0 ? Math.round(100 * value / total) + '%' : 'N/A';
 const choice = (active: boolean) => cn('glass-row glass-transition h-7 rounded-input px-2.5 text-cap text-g-muted hover:glass-row-hover focus-visible:glass-focus',
   active && 'glass-convex glass-current text-g-ink');
-const colorFor = (id: string) => COLORS[id] ?? 'var(--g-accent)';
+const colorFor = (id: string) => COLORS[id] ?? 'var(--dashboard-blue)';
 
 function Breakdowns({ local, totalUsd, tokens }: { local: LocalHistory; totalUsd: number; tokens: number }) {
   const [expanded, expand] = useState(false);
@@ -99,7 +99,7 @@ function Breakdowns({ local, totalUsd, tokens }: { local: LocalHistory; totalUsd
                 <span>{usd(row.usd)}</span>
               </div>
               <div className="h-0.5 overflow-hidden rounded-full bg-g-line">
-                <div className="h-full rounded-full bg-g-ok/60" style={{ width: (peak > 0 ? 100 * row.usd / peak : 0) + '%' }} />
+                <div className="h-full rounded-full bg-[var(--dashboard-blue)]/60" style={{ width: (peak > 0 ? 100 * row.usd / peak : 0) + '%' }} />
               </div>
             </li>
           ))}
