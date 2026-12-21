@@ -52,6 +52,7 @@ import { setupTerminals, terminalsHandle } from "./terminals/setup";
 import { createReadGuard } from "./security/read-guard";
 import { isBypassFlag } from "./security/bypass-flags";
 import { createAppProtocolHandler, rendererCsp } from "./app-protocol";
+import { liftLoopbackConnectionLimit } from "./connection-limit";
 import {
   APP_PROTOCOL_SCHEME,
   WEB_ROUTES,
@@ -285,6 +286,10 @@ const appPath = app.getAppPath();
 const resourcesPath = isDev
   ? path.join(appPath, "resources")
   : process.resourcesPath;
+
+// The windows' long-lived API streams must not fill Chromium's six
+// connections per host and queue every other request (connection-limit.ts).
+liftLoopbackConnectionLimit(app.commandLine);
 
 // Register the app:// scheme that serves the packaged web app (web/dist), so
 // the SPA runs on a standard, secure origin instead of file://.
