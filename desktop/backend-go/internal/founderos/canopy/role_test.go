@@ -8,6 +8,9 @@ package canopy_test
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
 	"fmt"
 	"net/url"
 	"os"
@@ -18,9 +21,40 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/rhl/businessos-backend/internal/founderos/fostest"
 	"github.com/rhl/businessos-backend/internal/founderos/platform"
 )
+
+// randomPassword is a per-test secret for the Canopy role (hex, 24 bytes).
+func randomPassword(t *testing.T) string {
+	t.Helper()
+	b := make([]byte, 24)
+	if _, err := rand.Read(b); err != nil {
+		t.Fatal(err)
+	}
+	return hex.EncodeToString(b)
+}
+
+// isAuthFailure reports whether err is Postgres refusing the login itself
+// (SQLSTATE 28P01 invalid_password), as opposed to a privilege error after it.
+func isAuthFailure(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == "28P01"
+}
+
+// loopbackTrusts reports whether pg_hba.conf has a valid host-type "trust"
+// rule, in which case a wrong password is accepted and cannot be asserted on.
+// Needs a superuser connection (pg_hba_file_rules is superuser-only).
+func loopbackTrusts(ctx context.Context, t *testing.T, superuser *pgxpool.Pool) bool {
+	t.Helper()
+	var trusts bool
+	if err := superuser.QueryRow(ctx, `SELECT count(*) > 0 FROM pg_hba_file_rules WHERE type LIKE 'host%' AND auth_method = 'trust' AND error IS NULL`).Scan(&trusts); err != nil {
+		t.Fatalf("reading pg_hba_file_rules: %v", err)
+	}
+	return trusts
+}
 
 func TestCanopyRoleIsolated(t *testing.T) {
 	owner := fostest.DB(t)
@@ -40,12 +74,20 @@ func TestCanopyRoleIsolated(t *testing.T) {
 	if superuser == "" {
 		superuser = "postgres"
 	}
+	rolePassword := randomPassword(t)
+	adminPassword, _ := admin.User.Password()
 	run := func(args ...string) string {
 		t.Helper()
 		cmd := exec.Command(script, args...)
+		// CANOPY_DB_PASSWORD is set below, so canopy-db.sh needs psql 15+ (\getenv);
+		// it uses BUSINESSOS_PG_BIN, default postgresql@18.
+		// Passwords go in the child's environment only, never its argv.
 		cmd.Env = append(os.Environ(),
 			"CANOPY_PG_HOST="+admin.Hostname(), "CANOPY_PG_PORT="+admin.Port(), "CANOPY_PG_SUPERUSER="+superuser,
-			"CANOPY_DB_NAME="+db, "CANOPY_DB_ROLE="+role, "FOS_DB_NAME="+fosDB)
+			"CANOPY_DB_NAME="+db, "CANOPY_DB_ROLE="+role, "FOS_DB_NAME="+fosDB,
+			"CANOPY_DB_PASSWORD="+rolePassword)
+		// Always set, so an ambient PGPASSWORD never leaks into the child.
+		cmd.Env = append(cmd.Env, "PGPASSWORD="+adminPassword)
 		out, err := cmd.CombinedOutput()
 		if err != nil {
 			t.Fatalf("canopy-db.sh %v: %v\n%s", args, err, out)
@@ -88,9 +130,9 @@ func TestCanopyRoleIsolated(t *testing.T) {
 		t.Fatalf("%d roles are members of %s", inherited, role)
 	}
 
-	connect := func(dbname string) error {
+	connectWith := func(dbname, password string) error {
 		u := *admin
-		u.User = url.User(role)
+		u.User = url.UserPassword(role, password)
 		u.Path = "/" + dbname
 		c, err := pgx.Connect(ctx, u.String())
 		if err == nil {
@@ -99,6 +141,24 @@ func TestCanopyRoleIsolated(t *testing.T) {
 			err = c.QueryRow(ctx, `SELECT 1`).Scan(&one)
 		}
 		return err
+	}
+	connect := func(dbname string) error { return connectWith(dbname, rolePassword) }
+	// The script stored a password (checked without reading the hash).
+	var hasPassword bool
+	if err := owner.QueryRow(ctx, `SELECT rolpassword IS NOT NULL AND (rolpassword LIKE 'SCRAM-SHA-256$%' OR rolpassword LIKE 'md5%') FROM pg_authid WHERE rolname = $1`, role).Scan(&hasPassword); err != nil {
+		t.Fatal(err)
+	}
+	if !hasPassword {
+		t.Fatalf("%s has no stored password: canopy-db.sh did not apply CANOPY_DB_PASSWORD", role)
+	}
+	// A wrong password is refused for the role, unless the cluster trusts
+	// loopback, where any password is accepted and there is nothing to assert.
+	if loopbackTrusts(ctx, t, owner) {
+		t.Log("cluster trusts host connections; skipping the wrong-password assertion")
+	} else if err := connectWith(db, rolePassword+"x"); err == nil {
+		t.Fatalf("wrong password for %s was accepted on a cluster that does not trust loopback", role)
+	} else if !isAuthFailure(err) {
+		t.Fatalf("wrong password for %s: want an authentication failure, got %v", role, err)
 	}
 	// CONNECT on FounderOS's database is refused.
 	if err := connect(fosDB); err == nil || !strings.Contains(err.Error(), "permission denied") {
