@@ -114,18 +114,18 @@ func TestZernioLiveHealth(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "Bearer zk" {
 			w.WriteHeader(401)
-			_, _ = w.Write([]byte(`{"error":"invalid key zk-wrong"}`))
+			_, _ = w.Write([]byte(`{"error":{"code":"unauthorized","message":"invalid key zk-wrong"}}`))
 			return
 		}
-		_, _ = w.Write([]byte(`{"accounts":[{"_id":"a1","platform":"instagram","username":"x"},{"_id":"a2","platform":"facebook","name":"y"}]}`))
+		_, _ = w.Write([]byte(`{"data":[{"id":"a1","platform":"instagram","username":"x"},{"id":"a2","platform":"facebook","displayName":"y"}],"pagination":{"nextCursor":null,"hasMore":false}}`))
 	}))
 	defer srv.Close()
 	z := httpZernio{key: "zk", base: srv.URL, hc: platform.RedactingClient(&http.Client{Timeout: time.Second})}
-	if h := z.Health(context.Background()); h.State != platform.StateLive {
+	if h := z.Health(context.Background()); h.State != platform.StateLive || h.Detail != "Posts to @x (instagram) and y (facebook)." {
 		t.Fatalf("live: %+v", h)
 	}
 	z.key = "zk-wrong"
-	if h := z.Health(context.Background()); h.State != platform.StateError {
+	if h := z.Health(context.Background()); h.State != platform.StateError || !strings.Contains(h.Detail, "invalid key") || strings.Contains(h.Detail, "zk-wrong") {
 		t.Fatalf("refused: %+v", h)
 	}
 }

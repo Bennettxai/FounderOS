@@ -30,7 +30,7 @@ func (s *Service) SweepOnce(ctx context.Context) {
 		try("grade", s.gradeTimeouts(ctx))
 		_, err := s.expireUploads(ctx)
 		try("uploads", err)
-		try("claims", s.staleClaims(ctx))
+		try("claims", s.publishesOnce(ctx))
 		_, err = s.cancelStaleProposals(ctx)
 		try("proposals", err)
 		try("post_runs", s.postRunsOnce(ctx))

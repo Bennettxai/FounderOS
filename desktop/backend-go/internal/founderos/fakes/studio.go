@@ -153,15 +153,16 @@ type ZernioAccount struct{ ID, Name, Platform string }
 // ZernioPost is a created post's state.
 type ZernioPost struct {
 	ID        string
-	Status    string // scheduled, publishing, published, failed
+	Status    string // scheduled, publishing, published, partial, failed
 	URLs      map[string]string
+	Errors    map[string]string // the platforms that failed, and why
 	polls     int
 	Scheduled string
 }
 
 // ZernioFake is the `zernio` fake: accounts, presign to a local sink,
 // idempotent posts (the same key returns the same post), published after
-// one poll, and the error scenario.
+// one poll (Hold and FailOn change that), and the error scenario.
 type ZernioFake struct {
 	*Service
 	mu       sync.Mutex
@@ -169,7 +170,13 @@ type ZernioFake struct {
 	posts    map[string]*ZernioPost
 	byKey    map[string]string
 	media    map[string][]byte
+	failOn   map[string]string
+	hold     bool
 	n        int
+
+	loseAnswer  bool
+	keyRevoked  bool
+	duringRetry func()
 }
 
 // NewZernio builds the fake with an Instagram and a Facebook account.
@@ -223,6 +230,9 @@ func (z *ZernioFake) Put(ctx context.Context, url string, r io.Reader) error {
 // ErrZernioUnknownPost is GetPost for an id it never made.
 var ErrZernioUnknownPost = errors.New("zernio fake: unknown post")
 
+// ErrZernioKeyRevoked is a read of a post with a key that no longer works.
+var ErrZernioKeyRevoked = errors.New("zernio fake: key revoked")
+
 // CreatePost is POST /posts with idempotency-key.
 func (z *ZernioFake) CreatePost(ctx context.Context, key string, platforms []string, scheduled string) (string, error) {
 	if err := z.Do(ctx, "post", key); err != nil {
@@ -240,7 +250,20 @@ func (z *ZernioFake) CreatePost(ctx context.Context, key string, platforms []str
 	}
 	z.posts[id] = &ZernioPost{ID: id, Status: "publishing", URLs: urls, Scheduled: scheduled}
 	z.byKey[key] = id
+	if z.loseAnswer {
+		return "", errors.New("zernio fake: timeout after the post was made")
+	}
 	return id, nil
+}
+
+// FindPost is GET /posts?externalId=key: the post made for key.
+func (z *ZernioFake) FindPost(ctx context.Context, key string) (string, error) {
+	if err := z.Do(ctx, "find", key); err != nil {
+		return "", err
+	}
+	z.mu.Lock()
+	defer z.mu.Unlock()
+	return z.byKey[key], nil
 }
 
 // GetPost is GET /posts/:id: published after one poll.
@@ -250,15 +273,77 @@ func (z *ZernioFake) GetPost(ctx context.Context, id string) (ZernioPost, error)
 	}
 	z.mu.Lock()
 	defer z.mu.Unlock()
+	if z.keyRevoked {
+		return ZernioPost{}, ErrZernioKeyRevoked
+	}
 	p, ok := z.posts[id]
 	if !ok {
 		return ZernioPost{}, ErrZernioUnknownPost
 	}
 	p.polls++
-	if p.polls >= 1 {
-		p.Status = "published"
+	if p.polls >= 1 && p.Status == "publishing" && !z.hold {
+		p.Errors = map[string]string{}
+		for name, msg := range z.failOn {
+			if _, ok := p.URLs[name]; ok {
+				p.Errors[name] = msg
+			}
+		}
+		switch len(p.Errors) {
+		case 0:
+			p.Status = "published"
+		case len(p.URLs):
+			p.Status = "failed"
+		default:
+			p.Status = "partial"
+		}
 	}
 	return *p, nil
+}
+
+// RetryPost is POST /posts/:id/retries.
+func (z *ZernioFake) RetryPost(ctx context.Context, id string) error {
+	if err := z.Do(ctx, "retry", id); err != nil {
+		return err
+	}
+	z.mu.Lock()
+	during := z.duringRetry
+	z.mu.Unlock()
+	if during != nil {
+		during()
+	}
+	z.mu.Lock()
+	defer z.mu.Unlock()
+	p, ok := z.posts[id]
+	if !ok {
+		return ErrZernioUnknownPost
+	}
+	p.Status = "publishing"
+	if z.loseAnswer {
+		return errors.New("zernio fake: timeout after the retry was taken")
+	}
+	return nil
+}
+
+// SetStatus moves a post by hand, as someone in Zernio's dashboard does.
+func (z *ZernioFake) SetStatus(id, status string) {
+	z.mu.Lock()
+	defer z.mu.Unlock()
+	z.posts[id].Status = status
+}
+
+// Hold keeps posts publishing, as a slow platform does, until it's off.
+func (z *ZernioFake) Hold(on bool) {
+	z.mu.Lock()
+	defer z.mu.Unlock()
+	z.hold = on
+}
+
+// FailOn makes the platforms in errs refuse the posts published from now on;
+// nil goes back to publishing everywhere.
+func (z *ZernioFake) FailOn(errs map[string]string) {
+	z.mu.Lock()
+	defer z.mu.Unlock()
+	z.failOn = errs
 }
 
 // Post returns a post (tests: the schedule it was made with).
@@ -277,4 +362,25 @@ func (z *ZernioFake) PostCount() int {
 	z.mu.Lock()
 	defer z.mu.Unlock()
 	return len(z.posts)
+}
+
+// LoseAnswers makes the posts that follow, and times out before saying so.
+func (z *ZernioFake) LoseAnswers(on bool) {
+	z.mu.Lock()
+	defer z.mu.Unlock()
+	z.loseAnswer = on
+}
+
+// RevokeKey refuses to read posts, as a revoked key does, until it's off.
+func (z *ZernioFake) RevokeKey(on bool) {
+	z.mu.Lock()
+	defer z.mu.Unlock()
+	z.keyRevoked = on
+}
+
+// DuringRetry runs fn while Zernio is taking a retry.
+func (z *ZernioFake) DuringRetry(fn func()) {
+	z.mu.Lock()
+	defer z.mu.Unlock()
+	z.duringRetry = fn
 }

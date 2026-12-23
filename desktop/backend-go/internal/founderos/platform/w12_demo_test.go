@@ -349,7 +349,7 @@ func TestDemoEgressLogged(t *testing.T) {
 	e := newEnv(t)
 	p := e.demoPair("w12-egress-log")
 	ctx := WithRoute(JobScope(context.Background(), p.demo, "demo.advance"), "POST /api/v1/fos/studio/edits/:id/post-runs")
-	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, "https://zernio.com/api/v1/posts", strings.NewReader(`{"caption":"secret caption"}`))
+	req, _ := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.zernio.com/v2/posts", strings.NewReader(`{"caption":"secret caption"}`))
 	if _, err := OutboundClient("zernio", 0).Do(req); !errors.Is(err, ErrDemoEgress) {
 		t.Fatalf("post from demo: %v", err)
 	}

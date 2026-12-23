@@ -525,9 +525,9 @@ export function createPostRun(editId: string, body: S['StudioPostRunCreate']) {
   return studio<S['StudioPostRunCreated']>('POST', '/api/v1/fos/studio/edits/{id}/post-runs', { path: { id: editId }, body, idem: true, what: 'Starting the post' });
 }
 export const postRunQuery = (id: string) => queryOptions({ queryKey: studioKeys.postRun(id), queryFn: () => studio<PostRun>('GET', '/api/v1/fos/studio/post-runs/{id}', { path: { id }, what: 'Loading the post' }) });
-export function postRunAction(id: string, action: 'retry' | 'cancel') {
+export function postRunAction(id: string, action: 'retry' | 'cancel', confirm?: boolean) {
   const path = action === 'retry' ? '/api/v1/fos/studio/post-runs/{id}/retry' : '/api/v1/fos/studio/post-runs/{id}/cancel';
-  return studio<PostRun>('POST', path, { path: { id }, what: action === 'retry' ? 'Retrying' : 'Cancelling' });
+  return studio<PostRun>('POST', path, { path: { id }, body: confirm ? { confirm } : undefined, what: action === 'retry' ? 'Retrying' : 'Cancelling' });
 }
 export function publishPreview(editId: string, platforms: string[]) {
   return studio<PublishPreview>('POST', '/api/v1/fos/studio/edits/{id}/publish/preview', { path: { id: editId }, body: { platforms }, what: 'Checking the accounts' });

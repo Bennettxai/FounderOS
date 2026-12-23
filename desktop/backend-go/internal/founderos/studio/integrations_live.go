@@ -51,11 +51,16 @@ func (z httpZernio) Health(ctx context.Context) platform.ServiceHealth {
 	if err != nil {
 		return platform.ServiceHealth{State: platform.StateError, Detail: platform.AsError(err).Message}
 	}
-	n := 0
-	for range accts {
-		n++
+	names := []string{}
+	for _, p := range []string{"instagram", "facebook"} {
+		if a, ok := accts[p]; ok {
+			names = append(names, a.Name+" ("+p+")")
+		}
 	}
-	return platform.ServiceHealth{State: platform.StateLive, Detail: fmt.Sprintf("%d connected account(s).", n)}
+	if len(names) == 0 {
+		return platform.ServiceHealth{State: platform.StateLive, Detail: "No Instagram or Facebook account connected."}
+	}
+	return platform.ServiceHealth{State: platform.StateLive, Detail: "Posts to " + strings.Join(names, " and ") + "."}
 }
 
 // ---- Apify (live) ----
