@@ -11,7 +11,7 @@ const percent = (n: number | null) => n === null ? 'N/A' : n > 0 && n < 0.1 ? '<
 const size = (n: number) => n >= 1024 ** 3 ? Math.round(n / 1024 ** 3 * 10) / 10 + ' GB' :
   n >= 1024 ** 2 ? Math.round(n / 1024 ** 2) + ' MB' : Math.round(n / 1024) + ' KB';
 const columns = { cpu: 'CPU', gpu: 'GPU share', memory: 'Resident' };
-const colors = { cpu: '#68b4f8', gpu: '#51cfaa', memory: '#e7ad62' };
+const colors = { cpu: '#68b4f8', gpu: 'var(--dashboard-blue)', memory: '#e7ad62' };
 type Metric = keyof typeof columns;
 type Filter = { metric: Metric; descending: boolean; query: string; session: boolean };
 

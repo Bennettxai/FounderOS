@@ -78,7 +78,7 @@ test('departments stay muted while workspaces can be identified by blue, violet 
   });
 });
 
-test('the map identifies agents by initials and only traces active work', () => {
+test('the map identifies agents by face and only traces active work', () => {
   const teams = buildTeams({ ...data, agents: [{ ...data.agents[0]!, status: 'running' }, data.agents[1]!] });
   for (const studio of [false, true]) {
     const props = { teams, studio, live: [], onFocus() {}, onReveal() {}, onAgent() {}, onMemory() {} };
@@ -90,6 +90,18 @@ test('the map identifies agents by initials and only traces active work', () => 
     const moving = renderToStaticMarkup(createElement(Orbit, { ...props, moving: true }));
     expect(moving.match(/orbit-flow/g) ?? []).toHaveLength(1);
   }
+});
+
+test('an active branch stays blue when paused and goes quiet with a stale roster', () => {
+  const agents = [data.agents[0]!, { ...data.agents[0]!, id: 'runner', name: 'Second', status: 'running' }];
+  const render = (stale: boolean) => renderToStaticMarkup(createElement(Orbit, {
+    teams: buildTeams({ ...data, agents }, stale), moving: false, studio: false, live: [],
+    onFocus() {}, onReveal() {}, onAgent() {}, onMemory() {},
+  }));
+  const paused = render(false);
+  expect(paused).toMatch(/data-agent-path="runner"[^>]*stroke="var\(--dashboard-blue\)"/);
+  expect(paused).not.toMatch(/data-agent-path="desk"[^>]*stroke="var\(--dashboard-blue\)"|orbit-flow/);
+  expect(render(true)).not.toMatch(/--dashboard-blue|orbit-flow|1 working/);
 });
 
 test('department links name the neighbors and wrap around without leaving the map', () => {
@@ -112,6 +124,11 @@ test('agent selection uses a visible edge for pointer and keyboard input without
   expect(css).not.toMatch(/\.orbit-hit:hover[^{]*\{[^}]*drop-shadow/);
   for (const state of [':hover', ':focus-visible', '[aria-pressed="true"]'])
     expect(css).toContain('.orbit-hit' + state + ' .orbit-face');
+});
+
+test('a system preference for reduced motion disables flow, including before the map mounts', () => {
+  const css = readFileSync(new URL('../src/renderer/styles.css', import.meta.url), 'utf8');
+  expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.orbit-flow\s*\{[^}]*animation: none/);
 });
 
 test('an offline roster still shows available work and lets the operator choose Memory', () => {
@@ -285,6 +302,7 @@ test('a blocked session is reachable on the map with no green or moving project 
   const map = (sessions: BuildSession[]) => renderToStaticMarkup(createElement(AgentViews, { feed, active: true, sessions, onReveal() {} }));
   const blocked = map([waiting]);
   expect(blocked).toContain('>Action required</text>');
+  expect(blocked).toContain('data-project-route="waiting"');
   expect(blocked).toContain('data-tone="warn"');
   expect(blocked).not.toMatch(/data-project-flow|data-tone="ok"| working/i);
   const mixed = map([work, { ...waiting, paneId: 'blocked' }]);
@@ -292,7 +310,7 @@ test('a blocked session is reachable on the map with no green or moving project 
   expect(mixed).toContain('data-tone="ok"');
   expect(mixed).not.toMatch(/2 working/i);
   expect(map([{ ...waiting, state: 'ended' }])).not.toContain('data-live-project');
-  expect(map([work])).toMatch(/<g [^>]*pointer-events="none"[^>]*><path [^>]*><\/path><path data-project-flow/);
+  expect(map([work])).toMatch(/<g [^>]*stroke="var\(--dashboard-blue\)"[^>]*pointer-events="none"[^>]*>[^]*?data-project-route="working"[^]*?data-project-flow/);
 });
 
 test('the open branch fits long unbroken tasks and tool names between adjacent labels', () => {
@@ -308,10 +326,11 @@ test('the open branch fits long unbroken tasks and tool names between adjacent l
   expect(html).toMatch(/aria-hidden="true"[^>]*>[^<]*<g [^>]*data-orbit-team/);
 });
 
-test('Studio leaves its agents in place as project activity starts or stops', () => {
-  const teams = buildTeams(data);
+test.each([false, true])('project activity keeps the hub and chat connector aligned, Studio %s', studio => {
+  const teams = buildTeams({ ...data, departments: Array.from({ length: 9 }, (_, i) =>
+    DepartmentSchema.parse({ id: String(i), name: 'Team ' + i })), agents: [] });
   const box = (live: BuildSession[]) => renderToStaticMarkup(createElement(Orbit, {
-    teams, studio: true, moving: true, live, onFocus() {}, onAgent() {}, onMemory() {}, onReveal() {},
+    teams, studio, moving: true, live, onFocus() {}, onAgent() {}, onMemory() {}, onReveal() {},
   })).match(/viewBox="([^"]+)"/)?.[1];
   expect(box([])).toBe(box([work]));
 });

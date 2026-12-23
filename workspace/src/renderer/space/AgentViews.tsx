@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowUpRight, ChevronRight, Columns3, Layers, Network, Orbit as OrbitIcon, Pause, Play, RefreshCw, Route, X } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { cn } from '@/lib/utils';
 import { recentFor } from '../../shared/activity';
@@ -8,6 +8,7 @@ import { ago, timeOfDay } from '../format';
 import { agentProjects, projectTask } from './agent-projects';
 import { buildTeams, isAgentRunning, type Member } from './agent-map';
 import { GlassAgent } from './GlassAgent';
+import { ConductorBubble } from './ConductorBubble';
 import { MemoryView } from './MemoryGraph';
 import { Orbit } from './Orbit';
 import type { BuildSession } from './sessions';
@@ -21,7 +22,7 @@ type View = typeof modes[number][0];
 const button = 'glass-row glass-transition inline-flex shrink-0 items-center justify-center gap-1.5 rounded-pill px-2.5 py-1.5 text-cap text-g-muted hover:glass-row-hover hover:text-g-ink focus-visible:glass-focus [&_svg]:size-3.5';
 type Props = {
   feed: OrgFeed; sessions: BuildSession[]; active: boolean; onReveal(id: string): void;
-  warning?: string | null;
+  warning?: string | null; chatPanel?: ReactNode; chatRunning?: boolean;
 };
 
 function Profile({ member, feed, close, moving }: { member: Member; feed: OrgFeed; close(): void; moving: boolean }) {
@@ -53,12 +54,13 @@ function Profile({ member, feed, close, moving }: { member: Member; feed: OrgFee
   </aside>;
 }
 
-export function AgentViews({ feed, sessions, active, onReveal, warning }: Props) {
+export function AgentViews({ feed, sessions, active, onReveal, warning, chatPanel, chatRunning }: Props) {
   const [mode, setView] = useState<View>('orbit');
   const root = useRef<HTMLDivElement>(null);
   const [department, setDepartment] = useState<string | null>(null);
   const [selected, select] = useState<string | null>(null);
   const [preview, setPreview] = useState('');
+  const [asking, ask] = useState(false);
   const [paused, setPaused] = useState(false);
   const reduce = useReducedMotion();
   const moving = active && !reduce && !paused;
@@ -71,8 +73,13 @@ export function AgentViews({ feed, sessions, active, onReveal, warning }: Props)
   const map = view === 'orbit' || view === 'studio';
   const choose = (id: string | null) => {
     root.current?.focus({ preventScroll: true });
+    ask(false);
     setDepartment(id);
     select(null);
+  };
+  const closeChat = () => {
+    ask(false);
+    root.current?.querySelector<SVGElement>('[data-orbit-conductor]')?.parentElement?.focus({ preventScroll: true });
   };
   const close = () => {
     root.current?.querySelector<SVGElement | HTMLButtonElement>('[data-map-agent][aria-pressed="true"]')?.focus({ preventScroll: true });
@@ -80,7 +87,9 @@ export function AgentViews({ feed, sessions, active, onReveal, warning }: Props)
   };
   return <div ref={root} tabIndex={-1} data-agent-views className="@container/views relative flex h-full min-h-0 flex-col overflow-hidden rounded-nested outline-none"
     onKeyDown={e => {
-      if (e.key !== 'Escape' || (!member && !focus)) return;
+      if (e.key !== 'Escape' || e.nativeEvent.isComposing) return;
+      if (asking) { e.stopPropagation(); closeChat(); return; }
+      if (!member && !focus) return;
       e.stopPropagation();
       if (member) close(); else choose(null);
     }}>
@@ -91,7 +100,7 @@ export function AgentViews({ feed, sessions, active, onReveal, warning }: Props)
       <div role="group" aria-label="Agent view" className="glass-well inline-flex shrink-0 items-center rounded-pill p-0.5">
         {modes.map(([id,label,Icon]) => <button type="button" key={id} data-agent-view={id} aria-label={label} title={label}
           aria-pressed={view === id} className={cn(button, view === id && 'glass-convex text-g-ink')}
-          onClick={() => { setView(id); setDepartment(null); select(null); }}>
+          onClick={() => { setView(id); setDepartment(null); select(null); ask(false); }}>
           <Icon /><span className="hidden @[610px]/views:inline">{label}</span>
         </button>)}
       </div>
@@ -118,8 +127,9 @@ export function AgentViews({ feed, sessions, active, onReveal, warning }: Props)
           onMouseOver={e => setPreview((e.target as Element).closest('[data-map-agent]')?.ariaLabel ?? '')}
           onMouseOut={() => setPreview('')}>
           {map ? <Orbit teams={teams} focus={focus} selected={member?.id} studio={view === 'studio'} moving={moving}
-            conductor={conductor} conductorRunning={!feed.error && !!conductor && isAgentRunning(conductor.status)}
-            onFocus={choose} onAgent={select} onMemory={() => { setView('memory'); select(null); }} live={live} onReveal={onReveal} />
+            conductorRunning={chatRunning || (!feed.error && !!conductor && isAgentRunning(conductor.status))}
+            onAsk={chatPanel ? () => { select(null); ask(!asking); } : undefined}
+            onFocus={choose} onAgent={id => { ask(false); select(id); }} onMemory={() => { setView('memory'); select(null); }} live={live} onReveal={onReveal} />
           : <div className="h-full overflow-auto px-5 pb-4 text-body">
             {teams.map(t => <section key={t.id} className="mb-4">
               <button type="button" className={button} onClick={() => choose(t.id)}><span className="size-2 rounded-full" style={{ background: t.color }} />{t.name}<ChevronRight /></button>
@@ -133,6 +143,9 @@ export function AgentViews({ feed, sessions, active, onReveal, warning }: Props)
               </button>)}
             </section>)}
           </div>}
+          {asking && !focus && view === 'orbit' && chatPanel && (
+            <ConductorBubble context="Orbit" busy={chatRunning} moving={moving} close={closeChat}>{chatPanel}</ConductorBubble>
+          )}
           {member && <Profile key={member.id} member={member} feed={feed} close={close} moving={moving} />}
         </div>
         {map && <div className="flex min-h-10 shrink-0 items-center gap-2 overflow-x-auto border-t border-g-line px-4 text-cap text-g-muted [scrollbar-width:thin]">

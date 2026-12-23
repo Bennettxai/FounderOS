@@ -16,8 +16,29 @@ export function wheelFactor(delta: number, pinch: boolean) {
 
 export const ratio = 510 / 290;
 const degrees = Math.PI / 180;
+const bearing = (angle: number) => angle - Math.round(angle/360)*360;
+
+export function advanceOrbit(view: Camera, elapsedMs: number): Camera {
+  // One turn in four minutes, with no jump when a window resumes.
+  const elapsed = Math.min(66, Math.max(0, elapsedMs));
+  return {...view, yaw: bearing((view.yaw ?? 0) + elapsed * .0015)};
+}
+
+export function easeView(view: Camera, target: Camera, elapsedMs: number): Camera {
+  if (elapsedMs <= 0) return view;
+  const dx = target.x - view.x, dy = target.y - view.y;
+  const turn = bearing((target.yaw ?? 0) - (view.yaw ?? 0));
+  const tilt = (target.pitch ?? 27) - (view.pitch ?? 27);
+  const zoom = target.k / view.k;
+  if (Math.hypot(dx, dy * ratio) * target.k < .15 && Math.abs(1 - zoom) < .0004 &&
+    Math.abs(turn) + Math.abs(tilt) < .03) return target;
+  const t = -Math.expm1(-Math.min(48, elapsedMs)/82);
+  return {...target, x:view.x + t*dx, y:view.y + t*dy, k:view.k * zoom**t,
+    yaw:bearing((view.yaw ?? 0) + t*turn), pitch:(view.pitch ?? 27) + t*tilt};
+}
+
 export function orbitBy(v:Camera, dx:number, dy:number): Camera {
-  return {...v, flat:false, yaw:(v.yaw ?? 0)+dx*.105,
+  return {...v, flat:false, yaw:bearing((v.yaw ?? 0)+dx*.105),
     pitch:Math.min(90,Math.max(5,(v.flat ? 90 : v.pitch ?? 27)+dy*.09))};
 }
 
@@ -25,9 +46,11 @@ export function orbitBy(v:Camera, dx:number, dy:number): Camera {
 function lens(v:Camera) {
   const yaw=(v.yaw ?? 0)*degrees, pitch=(v.pitch ?? 27)*degrees;
   const tilt=Math.sin(pitch), rise=Math.cos(pitch);
-  const width=Math.min(.95,.57/tilt), height=width*tilt;
-  return {sin:Math.sin(yaw),cos:Math.cos(yaw),width,height,rise,
-    cy:320-59*rise, depth:Math.min(width*rise,2.4*height)/1900};
+  const width=Math.min(.96,.48/tilt), height=width*tilt;
+  const depth=Math.min(width*rise,2.6*height)/1790;
+  // Center the projected rim, compensating for the longer foreground arc.
+  const near = 510*height/(1-510*depth), far = 510*height/(1+510*depth);
+  return {sin:Math.sin(yaw),cos:Math.cos(yaw),width,height,rise,cy:306-(near-far)/2,depth};
 }
 
 export function projectPoint(p:Point & {id?:string; z?:number}, v:Camera) {
@@ -95,14 +118,14 @@ export function adjacentSection(sections: Section[], current: Section | undefine
 /** A district is selectable across its point cloud, including gaps between dots. */
 export function atlasHit(p: Point, positions: Map<MemoryItem, Point>, matched: Set<MemoryItem>,
   sections: Section[], current?: Section): { section?: Section; node?: MemoryItem } {
-  let closest: MemoryItem | undefined, d = 56 ** 2;
+  let closest: MemoryItem | undefined, d = (current ? 19 : 30) ** 2;
   for (const [n, pos] of positions) {
     if (!matched.has(n)) continue;
     const distance = (p.x-pos.x)**2 + (p.y-pos.y)**2;
     if (distance < d) { closest = n; d = distance; }
   }
   if (!closest) return {};
-  if (d <= 12**2 && (current || sections.length < 2)) return { node: closest };
+  if (d <= 12**2 && (current || sections.length < 2 || matched.size < positions.size)) return { node: closest };
   const key = current ? closest.folder : closest.workspace;
   const section = sections.find(s => s.name === key);
   return section && section !== current ? { section } : {};
@@ -170,7 +193,7 @@ export function atlasFlight(from: Camera, to: Camera, progress: number): Camera 
   });
   const turn = (to.yaw ?? 0)-(from.yaw ?? 0);
   return { x:from.x+dx*t, y:from.y+dy*t, k, flat:to.flat, spread, progress,
-    yaw:(from.yaw ?? 0) + (turn-360*Math.round(turn/360))*t,
+    yaw:(from.yaw ?? 0) + bearing(turn)*t,
     pitch:(from.pitch ?? 27)*(1-t)+(to.pitch ?? 27)*t };
 }
 
@@ -198,7 +221,8 @@ export function atlasLabels(graph: MemoryLayout, view: Camera, section?: Section
     return false;
   };
   const hub=projectPoint(atlasCamera,view);
-  const put = (p: Point, title: string, workspace: string, color: string, folder?: string, nodeId?: string) => {
+  const put = (p: Point, title: string, workspace: string, color: string, folder?: string, node?: MemoryItem) => {
+    const nodeId = node?.id;
     if (p.x < -24 || p.x > 1104 || p.y < -24 || p.y > 664) return;
     const text = oneLine(title, folder || nodeId ? 23 : 26);
     const w = text.length * (folder || nodeId ? 7.2 : 8.8) + 24;
@@ -211,15 +235,23 @@ export function atlasLabels(graph: MemoryLayout, view: Camera, section?: Section
       if (section && blocked(x,y,w,nodeId ? 10 : 14)) continue;
       if (!section && Math.abs(x-hub.x)<w/2+33 && Math.abs(y-hub.y)<54) continue;
       const d=groundOffset(p,view);
-      const world={x:view.x+d.x/view.k,y:view.y+d.y/view.k};
+      const world=node ?? {x:view.x+d.x/view.k,y:view.y+d.y/view.k};
       placed.push({ x, y, w, text, workspace, color, folder, nodeId, anchor:p, world, hidden:false });
       break;
     }
   };
+  if (!section && matched && matched.size < graph.nodes.length) {
+    for (const node of matched) {
+      if (placed.length >= 18) break;
+      put(projectPoint(node, view), node.title, node.workspace, node.color, undefined, node);
+    }
+    return placed;
+  }
   if (section && !section.folder && topics.length > 1) {
     for (const topic of [...topics].sort((a,b) => b.nodes.length-a.nodes.length)) {
       if (placed.length >= 15) break;
-      const candidates = topic.nodes.map(n => projectPoint(n, view));
+      const candidates = topic.nodes.filter(n=>!matched || matched.has(n)).map(n => projectPoint(n, view));
+      if (!candidates.length) continue;
       const center = candidates.reduce((sum,p) => sum+p.x,0)/candidates.length;
       const before = placed.length;
       // Try the top and sides of the district, then its interior.
@@ -253,7 +285,7 @@ export function atlasLabels(graph: MemoryLayout, view: Camera, section?: Section
       if (!section && n.workspace===graph.agentWorkspace) continue;
       if (matched && !matched.has(n)) continue;
       const p = projectPoint(n, view);
-      if (p.x > 60 && p.x < 1020 && p.y > 18 && p.y < 585) put(p, n.title, n.workspace, n.color, undefined, n.id);
+      if (p.x > 60 && p.x < 1020 && p.y > 18 && p.y < 585) put(p, n.title, n.workspace, n.color, undefined, n);
     }
   }
   return placed;

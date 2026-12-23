@@ -81,10 +81,16 @@ test('Apps and Optimal Engine use desktop glass, including light mode and reduce
   }
 });
 
+test.each([[0, '#3a6fc4'], [100, '#9fc6ff']] as const)('dashboard blue follows contrast at shade %s, independently of the accent', (shade, blue) => {
+  const css = guestThemeCss(appearanceTokens({ ...appearance.getState(), color: '#11cc66', shade }));
+  expect(css).toContain(`--dashboard-blue: ${blue} !important`);
+  for (const bar of ['hot', 's4']) expect(css).toContain(`--funnel-${bar}: var(--dashboard-blue) !important`);
+});
+
 test('only validated colors and numeric levels cross the webview boundary', () => {
   const tokens = { ...appearanceTokens(), photo: 'data:image/png;base64,PRIVATE', path: '/Users/private' };
   expect(guestThemeCss(tokens)).not.toMatch(/PRIVATE|data:|url\(|@import|javascript:|\/Users|localStorage/i);
-  for (const field of ['accent', 'ground', 'ink', 'muted', 'dim', 'transparency', 'tint']) {
+  for (const field of ['accent', 'dashboardBlue', 'ground', 'ink', 'muted', 'dim', 'transparency', 'tint']) {
     expect(() => guestThemeCss({ ...tokens, [field]: '#ffffff; background: url(https://example.org)' })).toThrow();
   }
 });

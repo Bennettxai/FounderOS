@@ -479,7 +479,7 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
   const js = <T>(code: string): Promise<T> => wc.executeJavaScript(code, true) as Promise<T>;
   await fs.mkdir(ctx.dir, { recursive: true });
 
-  const capture = async (name: SmokeStepName | 'terminal-settings' | 'apps-customize' | 'apps-settings' | 'build-settings' | 'system-settings' | 'apps-compact' | 'plugins' | 'theme' | 'theme-light' | 'theme-photo' | 'apps-photo' | 'doop' | 'agents' | 'branches' | 'memory' | 'studio' | 'board' | 'computers' | 'live' | 'mac-vms'): Promise<string> => {
+  const capture = async (name: SmokeStepName | 'terminal-settings' | 'apps-customize' | 'apps-settings' | 'build-settings' | 'system-settings' | 'apps-compact' | 'plugins' | 'theme' | 'theme-light' | 'theme-photo' | 'apps-photo' | 'doop' | 'agents' | 'orbit-chat' | 'branches' | 'memory' | 'studio' | 'board' | 'computers' | 'live' | 'mac-vms'): Promise<string> => {
     const img = await wc.capturePage();
     if (img.isEmpty()) throw new Error('the window capture came back empty');
     const file = path.join(ctx.dir, `${name}.png`);
@@ -554,17 +554,16 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
       }));
       move(el);
       await new Promise(requestAnimationFrame);
-      const glow = getComputedStyle(el, '::after');
-      const painted = glow.backgroundImage.includes('radial-gradient') && glow.pointerEvents === 'none';
+      const glare = getComputedStyle(el, '::after').backgroundImage.includes('radial-gradient');
       const x = el.style.getPropertyValue('--lens-x');
       const y = el.style.getPropertyValue('--lens-y');
       move(document.body);
       await new Promise(requestAnimationFrame);
       const reduce = document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-      return (reduce ? !x && !y : painted && Math.abs(Number(x) - 75) < 2 && Math.abs(Number(y) - 25) < 2)
+      return !glare && (reduce ? !x && !y : Math.abs(Number(x) - 75) < 2 && Math.abs(Number(y) - 25) < 2)
         && !el.style.getPropertyValue('--lens-x') && !el.style.getPropertyValue('--lens-y');
     })()`);
-    if (!result) throw new Error('pointer highlight did not follow and release ' + selector);
+    if (!result) throw new Error('unexpected cursor glow or tilt in ' + selector);
   };
 
   const steps: SmokeStep[] = [];
@@ -730,6 +729,20 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
       await settle(380);
       await capture('agents');
       const suite = '[data-agents-tab] ';
+      await mapEvent(suite + '[data-orbit] [aria-label="Ask Conductor"]', 'click');
+      await visible(suite + '[aria-label="Orbit conversation"] [aria-label="Message Conductor"]');
+      await visible(suite + '[data-conductor-tether][d]');
+      await settle(240);
+      if (!await js<boolean>(`(() => {
+        const root = document.querySelector('[data-agents-tab]');
+        const card = root.querySelector('[aria-label="Orbit conversation"]').getBoundingClientRect();
+        const map = root.querySelector('[data-orbit]').getBoundingClientRect();
+        return map.right <= card.left || map.bottom <= card.top;
+      })()`)) throw new Error('The floating chat obscured the Orbit map');
+      await capture('orbit-chat');
+      await mapEvent(suite + '[aria-label="Message Conductor"]', 'Escape');
+      if (await js<boolean>(`!!document.querySelector('${suite}[aria-label="Orbit conversation"]')`))
+        throw new Error('Escape did not close the Orbit chat');
       const deckAligned = await js<boolean>(`(() => {
         const cards = document.querySelectorAll('[data-agents-tab] [data-agent-project]');
         return new Set([...cards].map(c => c.clientHeight)).size <= 1;
@@ -740,8 +753,10 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
       await js(`document.querySelector('[data-agents-tab] [data-map-agent]').dispatchEvent(new MouseEvent('mouseout', {bubbles:true}))`);
       const continuous = await js<boolean>(`(async () => {
         const root = document.querySelector('[data-agents-tab] [data-orbit]');
-        if (root.querySelector('[data-agent-tool]') && !root.querySelector('[data-orbit-network] [data-network-link="uses"]'))
-          throw new Error('Orbit lost the visible tool connections');
+        if (!root.querySelector('[data-orbit-guide]') || root.querySelector('[data-orbit-network]'))
+          throw new Error('Expected the department rings without the old network');
+        if ([...root.querySelectorAll('[data-agent-tool]')].some(tool => !tool.closest('[data-map-agent]')?.querySelector('[data-agent-path]')))
+          throw new Error('Detached tool in Orbit');
         const team = [...root.querySelectorAll('[data-orbit-team]')]
           .filter(t => t.parentElement.parentElement.querySelector('[data-agent-path]'))
           .sort((a,b) => b.ariaLabel.length - a.ariaLabel.length)[0];
@@ -871,6 +886,13 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
         await fs.writeFile(path.join(ctx.dir, name + '.png'), (await wc.capturePage()).toPNG());
       };
       await snapshot('atlas');
+      const pauseOrbit = memory + '[aria-label="Pause automatic orbit"]';
+      if (await js<boolean>(`!!document.querySelector('${pauseOrbit}')`)) {
+        await press(pauseOrbit);
+        await visible(memory + '[aria-label="Resume automatic orbit"]');
+        await press(memory + '[aria-label="Resume automatic orbit"]');
+        await visible(pauseOrbit);
+      }
       if (await js<number>(`document.querySelectorAll('${memory}[data-memory-atlas] [data-glass-agent]').length`) !== 1)
         throw new Error('The Memory overview should have just one Conductor badge');
       await visible(memory + '[data-memory-conductor] [data-glass-agent="conductor"]');
@@ -951,6 +973,7 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
       await mapEvent(memory + '[data-memory-conductor]', 'click');
       const field=memory + '[aria-label="Message Conductor"]';
       await visible(field);
+      await visible(memory + '[data-conductor-tether][d]');
       await input(field,'Show me Growth');
       await press(memory + '[aria-label="Send to Conductor"]');
       await arrived('Growth');

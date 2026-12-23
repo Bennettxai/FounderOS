@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Compass, FolderOpen, List, MessageCircle, Network, RefreshCw, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { OptimalMapResult, OptimalWorkspace } from '../../shared/optimal-map';
 import { founderos } from '../api';
@@ -13,8 +13,8 @@ const modes = [['atlas', 'Atlas', Compass], ['list', 'List', List]] as const;
 const control = 'glass-row inline-flex h-8 items-center justify-center gap-1.5 rounded-input px-2 hover:glass-row-hover focus-visible:glass-focus aria-pressed:bg-g-card-2 aria-pressed:text-g-ink';
 const select = 'glass-well h-8 min-w-0 cursor-pointer truncate rounded-input bg-transparent px-2 text-g-ink focus-visible:glass-focus';
 
-export function MemoryGraph({ workspaces:index, refresh, reading, warnings }: {
-  workspaces: OptimalWorkspace[]; refresh?(): void; reading?: boolean; warnings?: string[];
+export function MemoryGraph({ workspaces:index, active=true, refresh, reading, warnings }: {
+  workspaces: OptimalWorkspace[]; active?: boolean; refresh?(): void; reading?: boolean; warnings?: string[];
 }) {
   const [mode, setMode] = useState<typeof modes[number][0]>('atlas');
   const [filters, setFilters] = useState(false);
@@ -24,6 +24,9 @@ export function MemoryGraph({ workspaces:index, refresh, reading, warnings }: {
   const [kind, setKind] = useState('');
   const [linksFilter, setLinksFilter] = useState('');
   const [chat,setChat]=useState(false);
+  const askButton = useRef<HTMLButtonElement>(null);
+  const [resultIds, setResultIds] = useState<string[]>();
+  const closeGuide = () => { setChat(false); askButton.current?.focus({preventScroll:true}); };
   const workspaces=useMemo(()=>directoryMap(index),[index]);
   const [trail, setTrail] = useState<string[]>([]);
   const [depth, setDepth] = useState(0);
@@ -58,6 +61,7 @@ export function MemoryGraph({ workspaces:index, refresh, reading, warnings }: {
   const total = workspaces.reduce((n,w) => n + w.total, 0);
   const pick = (id: string) => {
     if (id) setChat(false);
+    setResultIds(undefined);
     setHover('');
     setRevealError('');
     if (!id || id === focus) { setTrail([]); setDepth(0); }
@@ -78,7 +82,7 @@ export function MemoryGraph({ workspaces:index, refresh, reading, warnings }: {
     if (inspect) setChat(false);
   };
   const clear = () => {
-    if (chat) { setChat(false); return; }
+    if (chat) { closeGuide(); return; }
     if (selected) pick('');
     else if (filtering) reset();
     else if (filters) setFilters(false);
@@ -126,7 +130,7 @@ export function MemoryGraph({ workspaces:index, refresh, reading, warnings }: {
           : nodes.length.toLocaleString() + (workspace || local || total === nodes.length ? '' : ' of ' + total.toLocaleString()) +
             ' items · ' + edges.length.toLocaleString() + ' links'}
       </span>
-      <button type="button" className={control} aria-label="Ask Conductor about Memory" data-memory-ask
+      <button type="button" ref={askButton} className={control} aria-label="Ask Conductor about Memory" aria-haspopup="dialog" data-memory-ask
         aria-expanded={chat} onClick={()=>{ setMode('atlas');setChat(!chat); }}>
         <MessageCircle className="size-4" aria-hidden/> Ask
       </button>
@@ -168,13 +172,15 @@ export function MemoryGraph({ workspaces:index, refresh, reading, warnings }: {
     <div className="flex min-h-0 flex-1 flex-col border-t border-g-line @[700px]/memory:flex-row">
       <div className={'relative flex min-h-0 min-w-0 flex-1 flex-col ' + (mode === 'list' ? 'glass-well' : '')}>
         {mode === 'atlas'
-          ? <MemoryViewport graph={graph} local={local} workspace={workspace} folder={folder}
-              focus={readout} matched={matching} hover={setHover} pick={pick} choose={choose} ask={()=>setChat(true)} back={clear} />
+          ? <MemoryViewport graph={graph} active={active} automatic={!selected && !chat} resultIds={chat ? resultIds : undefined}
+              local={local} workspace={workspace} folder={folder}
+              focus={readout} matched={matching} hover={setHover} pick={pick} choose={choose} ask={()=>setChat(true)}
+              back={()=>local && !chat ? setDepth(0) : clear()} />
           : <MemoryList key={JSON.stringify([workspace, path])} {...data} library={{
                 workspace, path, open, scope: inScope, kind, changeKind: name => { pick(''); setKind(name); },
                 results: !!(q || linksFilter || local), tableKey: JSON.stringify([q, linksFilter, localId]),
               }} />}
-        {readout && mode === 'atlas' && <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center px-4">
+        {readout && mode === 'atlas' && <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center pe-4 ps-24">
           <div className="atlas-tools pointer-events-none max-w-full flex-nowrap items-center gap-2 px-3 py-1.5 text-g-muted">
             <span className="size-2 shrink-0 rounded-full" style={{backgroundColor: readout.color}} />
             <span data-memory-preview className="truncate text-g-ink">{readout.title}</span>
@@ -182,9 +188,9 @@ export function MemoryGraph({ workspaces:index, refresh, reading, warnings }: {
             <span className="shrink-0 tabular-nums">{readout.degree} {readout.degree === 1 ? 'link' : 'links'}</span>
           </div>
         </div>}
-        {!matches.length && <p className="glass-well absolute left-1/2 top-1/2 -translate-x-1/2 rounded-nested px-3 py-2 text-g-ink">No matches</p>}
+        {!matches.length && <p className="glass-well pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 rounded-nested px-3 py-2 text-g-ink">No matches</p>}
+        <AtlasGuide open={chat} graph={entire} selected={focus} go={go} close={closeGuide} onResults={setResultIds} />
       </div>
-      <AtlasGuide open={chat} graph={entire} selected={focus} go={go} close={()=>setChat(false)} />
       <aside key={selected?.id ?? workspace} data-memory-inspector hidden={!inspect || chat} aria-label="Memory details"
         className="glass-well max-h-[38%] shrink-0 overflow-y-auto border-s border-g-line p-3 [scrollbar-width:thin] @[700px]/memory:max-h-none @[700px]/memory:w-[clamp(230px,26%,340px)]">
         {selected ? <div className="mb-3 border-b border-g-line px-2 pb-3">
@@ -263,7 +269,7 @@ export function MemoryView({ active, revision }: { active: boolean; revision?: n
   }, [active, revision, refreshKey]);
   return <div data-knowledge-map className="flex min-h-0 min-w-0 flex-1 flex-col">
     {result?.ok && result.workspaces.some(w => w.nodes.length)
-      ? <MemoryGraph workspaces={result.workspaces} refresh={refresh} reading={reading}
+      ? <MemoryGraph workspaces={result.workspaces} active={active} refresh={refresh} reading={reading}
           warnings={result.partial ? result.warnings?.length ? result.warnings : ['Some workspaces are unavailable.'] : undefined} />
       : <div className="m-auto text-center text-body text-g-muted">
         <p>{!result || reading ? 'Reading company memory…' : result.ok ? 'No sources available.' : result.error}</p>

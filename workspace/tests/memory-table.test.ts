@@ -3,9 +3,11 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { OptimalWorkspace } from '../src/shared/optimal-map';
 import { graphLayout } from '../src/renderer/space/agent-map';
-import { atlasCamera, atlasLabels, atlasSections, projectPoint, orbitBy, atlasZoom, atlasPan, anchorLabels } from '../src/renderer/space/memory-atlas';
+import { atlasCamera, atlasLabels, atlasSections, projectPoint, orbitBy, atlasZoom, atlasPan, anchorLabels,
+  atlasHit, advanceOrbit, easeView } from '../src/renderer/space/memory-atlas';
 import { MemoryGraph } from '../src/renderer/space/MemoryGraph';
 import { MemoryViewport } from '../src/renderer/space/MemoryViewport';
+import { AtlasGuide } from '../src/renderer/space/AtlasGuide';
 import { directoryMap, askAtlas } from '../src/renderer/space/memory-query';
 
 vi.mock('../src/renderer/api', () => ({ founderos:{}, isMac:true }));
@@ -24,6 +26,109 @@ const org:OptimalWorkspace = {source:'organization',name:'Directory',total:6,nod
   {source:'task',target:'writer',kind:'does'}, {source:'writer',target:'mail',kind:'uses'},
   {source:'writer',target:'hub',kind:'reports'},
 ]};
+
+test('automatic rotation makes a quarter turn in one minute and ignores suspended time', () => {
+  let view=atlasCamera;
+  for (let frame=0;frame<1800;frame++) view=advanceOrbit(view,1000/30);
+  expect(view.yaw).toBeCloseTo(90);
+  expect(view.pitch).toBe(27);
+  expect(advanceOrbit(view,60_000).yaw).toBeLessThan(90.11);
+  const position=projectPoint({x:660,y:320},view);
+  expect(position.x).toBeCloseTo(540);
+  expect(position.y).toBeGreaterThan(projectPoint(atlasCamera,view).y);
+});
+
+test('the rim stays centered above the controls from a shallow view through top down', () => {
+  for (const pitch of [5,27,45,90]) {
+    const top=projectPoint({x:540,y:30},{...atlasCamera,pitch}).y;
+    const bottom=projectPoint({x:540,y:610},{...atlasCamera,pitch}).y;
+    expect(top).toBeGreaterThanOrEqual(45);
+    expect(bottom).toBeLessThan(566);
+    expect((top+bottom)/2).toBeCloseTo(306);
+  }
+});
+
+test('manual motion eases at the same rate on different displays, crosses north and comes to rest', () => {
+  const start={...atlasCamera,yaw:179};
+  const end={...atlasCamera,x:740,k:2,pitch:90,yaw:-179};
+  let halfway=easeView(start,end,32);
+  const twice=easeView(easeView(start,end,16),end,16);
+  expect(easeView(start,end,-2)).toEqual(start);
+  expect(halfway.x).toBeGreaterThan(540);
+  expect(halfway.x).toBeLessThan(740);
+  expect(halfway.k).toBeCloseTo(twice.k);
+  expect(halfway.pitch).toBeCloseTo(twice.pitch!);
+  expect(Math.abs(halfway.yaw!)).toBeGreaterThan(178);
+  for(let i=0;i<90;i++) halfway=easeView(halfway,end,16);
+  expect(halfway).toEqual(end);
+});
+
+test('a point turning away from the pointer stops lighting its workspace', () => {
+  const graph=graphLayout(sources.slice(-2));
+  const sections=atlasSections(graph.nodes);
+  const node=sections[0]!.nodes[0]!;
+  const hit=(yaw:number)=>atlasHit({x:540,y:135},new Map([[node,projectPoint({x:540,y:114},{...atlasCamera,yaw})]]),
+    new Set([node]),sections);
+  expect(hit(0).section).toBe(sections[0]);
+  expect(hit(9)).toEqual({});
+});
+
+test('the overview offers a pause control only for a live map', () => {
+  const render=(active:boolean)=>renderToStaticMarkup(createElement(MemoryGraph, {workspaces:[org],active}));
+  expect(render(true).includes('aria-label="Pause automatic orbit"')).toBe(true);
+  expect(render(false).includes('aria-label="Pause automatic orbit"')).toBe(false);
+});
+
+test('a section has a way back and a top down toggle, without unrelated motion controls', () => {
+  const graph=graphLayout(sources.slice(-2));
+  const html=renderToStaticMarkup(createElement(MemoryViewport,{
+    graph, workspace:'Space 8', folder:'', local:false, matched:new Set(graph.nodes.filter(n=>n.workspace==='Space 8')),
+    ask(){}, back(){}, hover(){}, pick(){}, choose(){},
+  }));
+  expect(html.includes('aria-label="Back one level"')).toBe(true);
+  expect(html.includes('aria-label="View from above"')).toBe(true);
+  expect(html.includes('aria-label="Pause automatic orbit"')).toBe(false);
+});
+
+test('the floating Memory dialog contains the original local guide and navigation controls', () => {
+  const graph=graphLayout(directoryMap([org]));
+  const render=(open:boolean)=>renderToStaticMarkup(createElement(AtlasGuide,{
+    open,graph,selected:'writer',go(){},close(){},
+  }));
+  expect(render(false)).toBe('');
+  const html=render(true);
+  for (const marker of ['role="dialog"', 'aria-label="Memory conversation"', 'aria-label="Close Conductor"',
+    'role="log"', 'aria-label="Message Conductor"', 'data-chat-home', 'Connections', 'aria-label="Send to Conductor"'])
+    expect(html.includes(marker),marker).toBe(true);
+});
+
+test('blue guide markers follow only records present in the displayed map', () => {
+  const graph=graphLayout(directoryMap([org]));
+  const html=renderToStaticMarkup(createElement(MemoryViewport, {
+    graph, workspace:'', folder:'', local:false, matched:new Set(graph.nodes), resultIds:['mail','writer','missing'],
+    ask(){}, back(){}, hover(){}, pick(){}, choose(){},
+  }));
+  expect([...html.matchAll(/data-memory-match="([^"]+)"/g)].map(m=>m[1]).sort()).toEqual(['mail','writer']);
+  expect(html.includes('var(--dashboard-blue)')).toBe(true);
+});
+
+test('a search on a dense overview names the actual matches before other labels', () => {
+  const graph=graphLayout(sources);
+  const note=graph.nodes.find(n=>n.id==='0-5')!;
+  const positions=new Map(graph.nodes.map(n=>[n,projectPoint(n,atlasCamera)]));
+  const hit=atlasHit(positions.get(note)!,positions,new Set([note]),atlasSections(graph.nodes));
+  expect(hit.node?.id).toBe('0-5');
+  const labels=atlasLabels(graph,atlasCamera,undefined,[],new Set([note]));
+  expect(labels.filter(l=>l.nodeId).map(l=>l.nodeId)).toEqual(['0-5']);
+  expect(labels.every(l=>l.workspace===note.workspace)).toBe(true);
+  expect(atlasLabels(graph,atlasCamera,undefined,[],new Set())).toEqual([]);
+  const html=renderToStaticMarkup(createElement(MemoryViewport,{
+    graph, workspace:'', folder:'', local:false, matched:new Set([note]),
+    ask(){}, back(){}, hover(){}, pick(){}, choose(){},
+  }));
+  expect(html).toMatch(/<canvas[^>]+color:var\(--dashboard-blue\)/);
+  expect(html).toContain('aria-label="Open Record 0 5"');
+});
 
 test('a skewed organization has populated sectors all around the table without filling in unknown data',()=>{
   const graph=graphLayout(sources);

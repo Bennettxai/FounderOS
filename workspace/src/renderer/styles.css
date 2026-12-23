@@ -74,29 +74,16 @@
 
 /* ---------------------------------------------------------------- buttons */
 
-/* Keep control hit areas still. Their light, labels and icons follow the pointer. */
+/* Keep control hit areas still. Their labels and icons follow the pointer. */
 .desktop-motion {
   & :where(button, [role='button'], [role='tab'], [role^='menuitem'], summary, [draggable='true']) {
     position: relative;
     transition: background-color var(--dur-colour) var(--ease), color var(--dur-colour) var(--ease);
 
     &:not(:disabled, [aria-disabled='true'], [data-disabled]) {
-      &::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        pointer-events: none;
-        background: radial-gradient(72px 42px at calc(var(--lens-x) * 1%) calc(var(--lens-y) * 1%), rgba(var(--g-accent-rgb), 0.14), transparent);
-        box-shadow: inset 0 0 0 1px rgba(var(--g-accent-rgb), 0.15);
-        opacity: 0;
-        scale: 0.97;
-      }
-      &::after,
       & > :where(svg, span) {
         transition: transform var(--dur-lift) var(--ease), scale var(--dur-lift) var(--ease), opacity var(--dur-colour) var(--ease);
       }
-      &:hover::after,
       &:hover > :where(svg, span) {
         transform:
           perspective(700px)
@@ -104,24 +91,15 @@
           rotateX(calc((50 - var(--lens-y)) * 0.03deg))
           rotateY(calc((var(--lens-x) - 50) * 0.03deg));
       }
-      &:hover::after {
-        opacity: 1;
-        scale: 1;
-      }
       &:hover > :where(svg) {
         scale: 1.09;
       }
       &:hover > :where(span) {
         scale: 1.012;
       }
-      &:active::after,
       &:active > :where(svg, span) {
         transform: translateY(0.5px);
         scale: 0.98;
-      }
-      &:active::after {
-        opacity: 1;
-        box-shadow: inset 0 2px 6px var(--gl-drop);
       }
     }
   }
@@ -717,6 +695,14 @@
 .orbit-map {
   overflow: hidden;
   font-family: inherit;
+  &:has(+ .conductor-overlay) {
+    @container views (min-width: 680px) {
+      max-width: calc(100% - clamp(274px, 32%, 365px) - 24px);
+    }
+    @container views (max-width: 679px) {
+      max-height: calc(100% - max(218px, 42%) - 18px);
+    }
+  }
 }
 
 .orbit-change {
@@ -737,6 +723,14 @@
 .orbit-caption { animation: orbit-caption 210ms 480ms both; }
 .orbit-result { pointer-events: none; animation: orbit-result 2.8s ease-out both; }
 .orbit-flow { animation: orbit-flow 4.5s linear infinite; }
+.orbit-map:not([data-agent-studio]) .orbit-flow, .conductor-overlay .orbit-flow {
+  animation-duration: 1.85s;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px var(--dashboard-blue));
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-flow { animation: none; display: none; }
+}
 @keyframes orbit-result { from { opacity: 1; } to { opacity: 0; transform: scale(1.45); } }
 @keyframes orbit-caption { from { opacity: 0; } to { opacity: 1; } }
 @keyframes orbit-flow { to { stroke-dashoffset: -1; } }
@@ -745,3 +739,38 @@
   transition: none;
   animation: none;
 }
+
+.conductor-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  container: conversation / size;
+  pointer-events: none;
+}
+.conductor-conversation {
+  position: absolute;
+  inset-inline-end: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  width: min(365px, calc(100% - 24px));
+  max-height: min(470px, calc(100% - 24px));
+  border-radius: var(--g-r-card);
+  pointer-events: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  @container conversation (min-width: 680px) {
+    width: clamp(274px, 32%, 365px);
+    bottom: max(12px, 50% - 248px);
+  }
+  @container conversation (max-width: 679px) {
+    max-height: max(218px, 42%);
+  }
+}
+.conductor-conversation:has(.chat) { height: min(420px, calc(100% - 24px)); }
+.conductor-conversation .chat-where { flex-shrink: 0; height: auto; padding-inline: 2px; }
+.conductor-conversation .chat-log { padding: 8px; }
+.conductor-conversation .chat-input { padding: 6px; }
+.conductor-conversation .chat-input textarea { min-height: 40px; max-height: 100px; }

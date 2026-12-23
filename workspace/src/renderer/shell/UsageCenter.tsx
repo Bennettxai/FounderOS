@@ -20,7 +20,7 @@ function Ring({ id, value }: { id: string; value: number }) {
       <svg viewBox="0 0 32 32" className="absolute inset-0 size-full -rotate-90" fill="none" strokeWidth="2.7">
         <circle cx="16" cy="16" r="14" stroke="var(--g-track-soft)" />
         {value > 0 && <circle cx="16" cy="16" r="14" pathLength="100" strokeDasharray={value + ' 100'}
-          strokeLinecap="round" stroke={quotaColor(value, COLORS[id] ?? 'var(--g-accent)')} />}
+          strokeLinecap="round" stroke={quotaColor(value, COLORS[id] ?? 'var(--dashboard-blue)')} />}
       </svg>
       <ProviderIcon id={id} />
     </span>
@@ -62,7 +62,7 @@ export function PlanCards({ plans, showEmails, now }: { plans: UsagePlan[]; show
                   <span className="truncate text-g-muted" title={text(w.label)}>{text(w.label)}</span>
                   <div role="meter" aria-label={text(w.label)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={w.usedPercent}
                     className="h-1.5 overflow-hidden rounded-full bg-[var(--g-track-soft)]">
-                    <div className="h-full rounded-full" style={{ width: w.usedPercent + '%', background: quotaColor(w.usedPercent, 'var(--g-accent)') }} />
+                    <div className="h-full rounded-full" style={{ width: w.usedPercent + '%', background: quotaColor(w.usedPercent, 'var(--dashboard-blue)') }} />
                   </div>
                   <span className="text-end">{percent(w.usedPercent)}</span>
                   {left && <span className="flex items-center justify-end gap-1 text-faint text-g-muted" title={'Resets ' + new Date(w.resetsAt!).toLocaleString()}>

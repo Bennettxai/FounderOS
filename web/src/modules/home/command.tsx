@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Ask } from '@/components/ui/ask';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Muted } from '@/components/ui/typography';
 import { setChatDockOpen } from '@/lib/chat-dock';
 import { setDockThread } from '@/modules/agents/public';
@@ -90,18 +91,37 @@ export function CommandInput({ brain }: { brain: HomePayload['sections']['brain'
   };
   return (
     <div className="flex min-w-0 flex-col gap-2" data-layout="home.command" data-region="home.command" data-testid="home-command" data-depends={noModel ? 'llm' : undefined}>
-      <Ask
-        label="Tell an agent, add a task or note"
-        placeholder="Tell an agent, add a task or note..."
-        value={value}
-        onValueChange={setValue}
-        onSubmit={(v) => void submit(v)}
-        busy={busy}
-        disabled={sample}
-        disabledReason={sample ? 'Sample data' : undefined}
-        maxRows={3}
-      />
-      <div className="flex min-h-6 flex-wrap items-center gap-2" aria-live="polite" data-testid="home-command-receipt">
+      <div className="relative">
+        <Button
+          variant="ghost"
+          size="icon-lg"
+          aria-label="Open Conductor in team chat"
+          title="Open Conductor in team chat"
+          className="absolute start-3 top-1/2 z-10 size-12 -translate-y-1/2"
+          disabled={sample}
+          onClick={() => {
+            setDockThread(null);
+            setChatDockOpen(true);
+          }}
+        >
+          <span className="fos-home-conductor" aria-hidden="true" />
+          {busy && <span aria-hidden="true" className="glass-orbit absolute inset-0 rounded-full border-2 border-transparent border-t-g-accent" />}
+        </Button>
+        <Ask
+          className="fos-home-query"
+          label="Query the agent"
+          placeholder="Ask it anything."
+          attachments={<span className="text-sm font-semibold text-g-ink">Query the agent</span>}
+          value={value}
+          onValueChange={setValue}
+          onSubmit={(v) => void submit(v)}
+          busy={busy}
+          disabled={sample}
+          disabledReason={sample ? 'Sample data' : undefined}
+          maxRows={3}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-2" aria-live="polite" data-testid="home-command-receipt">
         {receipt ? (
           <>
             {receipt.tone === 'unconfigured' ? <Badge variant="outline">Not configured</Badge> : null}
@@ -115,7 +135,7 @@ export function CommandInput({ brain }: { brain: HomePayload['sections']['brain'
             <SetupLink slug="llm" />
           </>
         ) : (
-          <Muted className="text-cap">Plain text goes to the team thread · /task adds a task · /note saves to the brain</Muted>
+          <Muted className="text-cap">Team chat · /task adds a task · /note saves a note</Muted>
         )}
       </div>
     </div>
