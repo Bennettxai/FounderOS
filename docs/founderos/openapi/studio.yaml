@@ -3572,6 +3572,8 @@ components:
                     items:
                         type: string
                     type: array
+                post_again:
+                    type: boolean
                 when_mode:
                     type: string
             required:
@@ -3589,6 +3591,11 @@ components:
             required:
                 - approval_id
                 - post_run
+            type: object
+        StudioPostRunRetry:
+            properties:
+                confirm:
+                    type: boolean
             type: object
         StudioPostStep:
             properties:
@@ -3722,6 +3729,8 @@ components:
             properties:
                 caption:
                     type: string
+                confirm:
+                    type: boolean
                 confirmed_accounts:
                     additionalProperties:
                         type: string
@@ -8226,6 +8235,12 @@ paths:
                     $ref: '#/components/responses/NotFound'
                 "409":
                     $ref: '#/components/responses/Conflict'
+                "412":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: 'confirm_required: re-send with confirm true after showing the cost or loss line (error.message, error.detail)'
                 "503":
                     $ref: '#/components/responses/NotConfigured'
             security:
@@ -8312,6 +8327,12 @@ paths:
                     $ref: '#/components/responses/NotFound'
                 "409":
                     $ref: '#/components/responses/Conflict'
+                "412":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: 'confirm_required: re-send with confirm true after showing the cost or loss line (error.message, error.detail)'
             security:
                 - sessionCookie: []
             summary: Member publish (confirm exactly the previewed accounts)
@@ -10213,6 +10234,12 @@ paths:
                   schema:
                     format: uuid
                     type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/StudioPostRunRetry'
+                required: false
             responses:
                 "200":
                     content:
@@ -10220,6 +10247,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/StudioPostRun'
                     description: OK
+                "400":
+                    $ref: '#/components/responses/BadRequest'
                 "401":
                     $ref: '#/components/responses/Unauthorized'
                 "403":
@@ -10228,6 +10257,12 @@ paths:
                     $ref: '#/components/responses/NotFound'
                 "409":
                     $ref: '#/components/responses/Conflict'
+                "412":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: 'confirm_required: re-send with confirm true after showing the cost or loss line (error.message, error.detail)'
             security:
                 - sessionCookie: []
             summary: Retry from the failed step (the idempotency key finds a post already made)
