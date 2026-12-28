@@ -1,3 +1,5 @@
+import { wallpapers } from '../../../../web/wallpapers';
+
 export type ThemePhoto = { src: string; color: string };
 export const photoTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const encodedLimit = 1_600_000;
@@ -14,7 +16,10 @@ function isPhotoSource(value: unknown): value is string {
 export function readPhoto(value: string | null): ThemePhoto | undefined {
   if (!value || value.length > encodedLimit + 100) return;
   try {
-    const { src, color } = JSON.parse(value);
+    const saved = JSON.parse(value);
+    const preset = wallpapers.find(item => item.id === saved);
+    if (preset) return preset;
+    const { src, color } = saved;
     if (isPhotoSource(src) && isColor(color)) return { src, color };
   } catch { /* Ignore interrupted or invalid preferences. */ }
 }

@@ -1,5 +1,6 @@
 import { createContext, useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
 import { z } from 'zod';
+import { wallpapers } from '../../wallpapers';
 
 // Deliberately separate from the account appearance cookie and sync API.
 const photoSchema = z.object({
@@ -30,7 +31,9 @@ function read(key: string): unknown {
 function lookStore(key: string | null) {
   const photoKey = key + ':photo';
   const settings = key && options.safeParse(read(key)).data;
-  const photo = key ? photoSchema.safeParse(read(photoKey)).data : null;
+  const saved = key ? read(photoKey) : null;
+  const preset = wallpapers.find((item) => item.id === saved);
+  const photo = preset ? { url: preset.src, tint: preset.color } : photoSchema.safeParse(saved).data;
   let state = {
     look: { ...(settings || options.parse({})), photo: photo ?? null } as Look,
     error: '',
@@ -49,8 +52,10 @@ function lookStore(key: string | null) {
       try {
         const next = { ...state.look, ...patch };
         if ('photo' in patch) {
-          if (next.photo) localStorage.setItem(photoKey, JSON.stringify(photoSchema.parse(next.photo)));
-          else localStorage.removeItem(photoKey);
+          if (next.photo) {
+            const preset = wallpapers.find((item) => item.src === next.photo?.url);
+            localStorage.setItem(photoKey, JSON.stringify(preset?.id ?? photoSchema.parse(next.photo)));
+          } else localStorage.removeItem(photoKey);
         }
         // Never serialize the image during a slider drag.
         if (Object.keys(patch).some((k) => k !== 'photo')) localStorage.setItem(key, JSON.stringify(options.parse(next)));

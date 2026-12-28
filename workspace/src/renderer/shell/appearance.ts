@@ -1,6 +1,7 @@
 import { createStore } from 'zustand/vanilla';
 import { browserStorage, type PrefsStorage } from '../terminal/panel/panel-prefs';
 import { isColor, readPhoto, type ThemePhoto } from './theme-photo';
+import { wallpapers } from '../../../../web/wallpapers';
 
 export const defaults = { shade: 100, transparency: 20 };
 export const limits = { shade: 100, transparency: 50 };
@@ -36,7 +37,8 @@ export function createAppearance(storage: PrefsStorage | null) {
     }
     if (before.photo !== next.photo) {
       let unsaved = !storage;
-      try { storage?.setItem('founderos.window.photo', next.photo ? JSON.stringify(next.photo) : ''); }
+      const preset = wallpapers.find(item => item.src === next.photo?.src);
+      try { storage?.setItem('founderos.window.photo', next.photo ? JSON.stringify(preset?.id ?? next.photo) : ''); }
       catch { unsaved = true; }
       if (unsaved !== !!next.photoUnsaved) store.setState({ photoUnsaved: unsaved });
     }

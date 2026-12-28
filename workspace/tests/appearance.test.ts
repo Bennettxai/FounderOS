@@ -20,6 +20,24 @@ test('shade survives restart independently of the existing transparency choice',
   }
 });
 
+test('built-in wallpapers survive relaunch by ID without trusting arbitrary image locations', () => {
+  const saved = new Map<string, string>();
+  const storage = { getItem: (key: string) => saved.get(key) ?? null, setItem: (key: string, value: string) => saved.set(key, value) };
+  const key = 'founderos.window.photo';
+  for (const id of ['pandemonium', 'roman-triumph']) {
+    saved.set(key, JSON.stringify(id));
+    const state = createAppearance(storage);
+    const photo = state.getState().photo;
+    expect(photo?.src).toContain(id + '.webp');
+    state.setState({ photo: undefined });
+    expect(createAppearance(storage).getState().photo).toBeUndefined();
+    state.setState({ photo });
+    expect(saved.get(key)).toBe(JSON.stringify(id));
+  }
+  saved.set(key, JSON.stringify('https://example.com/pandemonium.webp'));
+  expect(createAppearance(storage).getState().photo).toBeUndefined();
+});
+
 test('blocked storage leaves both controls usable for this session', () => {
   const denied = () => { throw new Error('storage disabled'); };
   const state = createAppearance({ getItem: denied, setItem: denied });

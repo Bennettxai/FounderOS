@@ -12,6 +12,7 @@ import { Switch } from '@/components/ui/switch';
 import { Muted } from '@/components/ui/typography';
 import { APPEARANCE_KEY, settingsAppearanceStore } from '@/lib/appearance-sync';
 import { LocalLook, prepareWallpaper } from '@/lib/workspace-look';
+import { wallpapers } from '../../../../wallpapers';
 
 /**
  * Appearance (§3.4): the library picker, inline. A change applies at once
@@ -65,6 +66,23 @@ export function WorkspaceAppearance() {
   }
   return (
     <SettingsCard title="This workspace" description="Your wallpaper and sidebar choices stay on this device for this workspace.">
+      <div role="group" aria-label="Wallpaper examples" className="flex flex-wrap gap-3">
+        {wallpapers.map(({ id, src, name, color }) => (
+          <Button
+            key={id}
+            aria-pressed={look.photo?.url === src}
+            disabled={busy}
+            className="flex-col gap-1 rounded-input p-1 pb-2 aria-pressed:ring-2 aria-pressed:ring-g-accent"
+            onClick={() => {
+              setIssue('');
+              change({ photo: { url: src, tint: color } });
+            }}
+          >
+            <img alt="" src={src} className="h-20 w-36 rounded-input object-cover" />
+            {name}
+          </Button>
+        ))}
+      </div>
       <div className="flex flex-wrap items-center gap-3">
         {look.photo && <img className="h-16 w-28 rounded-input object-cover" alt="Current wallpaper" src={look.photo.url} />}
         <input

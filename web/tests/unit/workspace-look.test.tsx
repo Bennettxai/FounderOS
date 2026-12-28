@@ -16,6 +16,32 @@ afterEach(() => {
 });
 
 describe('appearance on this device', () => {
+  it('chooses a bundled wallpaper, remembers the selection locally and clears it', () => {
+    function Panel() {
+      const model = useWorkspaceLook('a', 'b');
+      return <LocalLook.Provider value={model}><WorkspaceAppearance /></LocalLook.Provider>;
+    }
+    const mount = () => render(<AppProvider><Panel /></AppProvider>);
+    const view = mount();
+    const root = document.documentElement;
+    expect(root.dataset.wallpaper).toBeUndefined();
+    for (const name of ['Pandemonium', 'Roman Triumph']) {
+      const choice = screen.getByRole('button', { name });
+      fireEvent.click(choice);
+      expect(choice.getAttribute('aria-pressed')).toBe('true');
+      const src = choice.querySelector('img')!.getAttribute('src')!;
+      expect(src).toMatch(/\.webp$/);
+      expect(root.style.getPropertyValue('--workspace-image')).toContain(src);
+    }
+    expect(localStorage.getItem('fos-look:["a","b"]:photo')).toBe('"roman-triumph"');
+    view.unmount();
+    mount();
+    expect(screen.getByRole('button', { name: 'Roman Triumph' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Remove photo' }));
+    expect(root.dataset.wallpaper).toBeUndefined();
+    expect(localStorage.getItem('fos-look:["a","b"]:photo')).toBeNull();
+  });
+
   it('never mirrors a wallpaper to the network, cookie or another user or workspace', () => {
     const network = vi.spyOn(globalThis, 'fetch');
     const first = { user: 'u1', workspace: 'w1' };

@@ -1039,6 +1039,18 @@ export async function runSmoke(ctx: SmokeContext): Promise<SmokeSummary> {
         document.documentElement.style.getPropertyValue('--window-transparency') === '32%'`), 2000);
       await settle(300);
       await capture('theme');
+      for (const id of ['pandemonium', 'roman-triumph']) {
+        const choice = `[data-wallpaper="${id}"]`;
+        await press(choice);
+        await waitFor(id + ' wallpaper', () => js<boolean>(`(() => {
+          const image = document.querySelector('[data-window-photo]');
+          const preview = document.querySelector('${choice}[aria-pressed="true"] img');
+          return image?.naturalWidth > 0 && image.src === preview?.src &&
+            document.querySelector('#window-transparency').value === '32' &&
+            document.querySelector('#window-shade').value === '82';
+        })()`), 3000);
+        await snapshot(id);
+      }
       await loadThemePhoto();
       const sampled = await js<string>(accent);
       await settle(250);

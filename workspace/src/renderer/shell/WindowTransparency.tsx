@@ -4,6 +4,7 @@ import { useStore } from 'zustand';
 import mark from '../assets/founderos-mark.png';
 import { appearance, appearanceTokens, defaults, limits } from './appearance';
 import { photoTypes, prepareThemePhoto } from './theme-photo';
+import { wallpapers } from '../../../../web/wallpapers';
 
 export { applyTransparency, readTransparency } from './appearance';
 
@@ -89,6 +90,19 @@ function GlassControls() {
           <span className="size-3 rounded-full bg-g-muted" />
           <span className="size-3 rounded-full bg-g-accent" />
         </div>
+      </div>
+      <div role="group" aria-label="Wallpaper examples" className="mt-2 grid grid-cols-2 gap-2">
+        {wallpapers.map(item => (
+          <button key={item.id} type="button" data-wallpaper={item.id} aria-pressed={photo?.src === item.src}
+            className={button + ' min-w-0 flex-col px-1 aria-pressed:ring-1 aria-pressed:ring-g-accent'}
+            disabled={busy} onClick={() => {
+              setError('');
+              appearance.setState({ photo: item, color: undefined });
+            }}>
+            <img src={item.src} alt="" className="h-14 w-full rounded-input object-cover" draggable={false} />
+            {item.name}
+          </button>
+        ))}
       </div>
       <div className="-mx-2 my-1.5 flex flex-wrap items-center gap-1">
         <input data-theme-photo ref={fileInput} type="file" accept={photoTypes.join(',')} hidden

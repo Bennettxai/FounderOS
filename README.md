@@ -10,6 +10,8 @@ Quick start: `FOS_HEADLESS=1 make fos-dev`, then `scripts/fos/dev-verify`, then 
 
 **Desktop workspace (glass).** [`workspace/`](workspace/README.md) is a second Electron app: the glass desktop with Build (a canvas of chats, terminals, machines and the agent map), Terminal, Apps, Agents, Memory and Computers, one theme for all of it (a photo, a glass color, transparency and light-to-dark sliders) and per-project canvases. `cd workspace && npm install && npm start` (Node 22.13 or newer, macOS). It sits beside the FounderOS 2.0 app in `desktop/` and replaces nothing; its Apps and agent data read from a FounderOS operator server at `FOUNDEROS_URL`, see its README.
 
+**Wallpaper examples.** Choose [Pandemonium or Roman Triumph](web/wallpapers/) in **Settings > Appearance** on the web or **Build > Theme** in the desktop workspace. Each device keeps its own choice. Both sliders keep their current settings.
+
 Upstream's BusinessOS README follows. The screenshots are this repo's current app, on its demo workspace.
 
 ---
