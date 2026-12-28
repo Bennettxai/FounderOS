@@ -10,7 +10,7 @@ Quick start: `FOS_HEADLESS=1 make fos-dev`, then `scripts/fos/dev-verify`, then 
 
 **Desktop workspace (glass).** [`workspace/`](workspace/README.md) is a second Electron app: the glass desktop with Build (a canvas of chats, terminals, machines and the agent map), Terminal, Apps, Agents, Memory and Computers, one theme for all of it (a photo, a glass color, transparency and light-to-dark sliders) and per-project canvases. `cd workspace && npm install && npm start` (Node 22.13 or newer, macOS). It sits beside the FounderOS 2.0 app in `desktop/` and replaces nothing; its Apps and agent data read from a FounderOS operator server at `FOUNDEROS_URL`, see its README.
 
-Upstream's BusinessOS README follows, unchanged.
+Upstream's BusinessOS README follows. The screenshots are this repo's current app, on its demo workspace.
 
 ---
 
@@ -25,7 +25,7 @@ Upstream's BusinessOS README follows, unchanged.
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 <p align="center">
-  <img src=".github/assets/businessos-desktop.jpeg" alt="BusinessOS desktop with draggable modules, local terminal, and workspace controls" width="100%">
+  <img src=".github/assets/founderos-brain.jpg" alt="FounderOS Brain: the company's files arranged around its agents, by department" width="100%">
   <br>
   <em>A local-first desktop for the work, knowledge, people, and agents inside a business.</em>
 </p>
@@ -52,11 +52,56 @@ Read [how public development history works](docs/public-development.md) for the 
 BusinessOS is a foundation, not a pretend finished business.
 The shell and core primitives are present, but the meaning, records, workflows, policies, and specialized modules come from your organization.
 
-<p align="center">
-  <img src=".github/assets/businessos-3d.jpeg" alt="BusinessOS spatial desktop showing modules arranged in three dimensions" width="100%">
-  <br>
-  <em>The optional spatial desktop lets you arrange and navigate an operating system beyond a flat dashboard.</em>
-</p>
+<table>
+  <tr>
+    <td width="50%">
+      <img src=".github/assets/founderos-agents.jpg" alt="FounderOS Agents: the roster, what each agent is doing and what needs your review" width="100%">
+      <br>
+      <sub><b>Agents.</b> The roster, what each agent is doing and what needs your review.</sub>
+    </td>
+    <td width="50%">
+      <img src=".github/assets/founderos-chat.jpg" alt="FounderOS Chat: the team thread, with each message routed to the right agent" width="100%">
+      <br>
+      <sub><b>Chat.</b> The team thread, with each message routed to the right agent.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src=".github/assets/founderos-funnel.jpg" alt="FounderOS Funnel: leads, revenue and the pipeline, stage by stage" width="100%">
+      <br>
+      <sub><b>Funnel.</b> Leads, revenue and the pipeline, stage by stage.</sub>
+    </td>
+    <td width="50%">
+      <img src=".github/assets/founderos-content-lab.jpg" alt="FounderOS Content Lab: your posts against your normal, breakouts and a daily brief" width="100%">
+      <br>
+      <sub><b>Content Lab.</b> Your posts against your normal, breakouts and a daily brief.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src=".github/assets/founderos-studio.jpg" alt="FounderOS Studio: the render queue and the machines working through it" width="100%">
+      <br>
+      <sub><b>Studio.</b> The render queue and the machines working through it.</sub>
+    </td>
+    <td width="50%">
+      <img src=".github/assets/founderos-usage.jpg" alt="FounderOS Usage: token burn across every machine, day by day" width="100%">
+      <br>
+      <sub><b>Usage.</b> Token burn across every machine, day by day.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src=".github/assets/founderos-compute.jpg" alt="FounderOS Compute: cloud computers, sandboxes and your own Macs" width="100%">
+      <br>
+      <sub><b>Compute.</b> Cloud computers, sandboxes and your own Macs.</sub>
+    </td>
+    <td width="50%">
+      <img src=".github/assets/founderos-skills.jpg" alt="FounderOS Skills: every skill the agents have, by domain" width="100%">
+      <br>
+      <sub><b>Skills.</b> Every skill the agents have, by domain.</sub>
+    </td>
+  </tr>
+</table>
 
 ## Start Here
 
@@ -283,7 +328,7 @@ make down
 
 ## Repository Policy
 
-This is the public, open-source BusinessOS repository.
+This is the public open-source FounderOS repository.
 It is generated from the product source through a governed projection that removes private workspace data, credentials, hosted billing controls, and internal administration surfaces.
 
 Licensing terms for redistributed components must be confirmed before publishing a release.
