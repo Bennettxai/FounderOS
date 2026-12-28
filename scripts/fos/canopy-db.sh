@@ -62,6 +62,18 @@ PSQL="$PG_BIN/psql"
 die() { echo "canopy-db: $*" >&2; exit 1; }
 [ -n "$PSQL" ] || die "psql not found (set BUSINESSOS_PG_BIN)"
 
+# The password step uses \getenv, new in psql 15. Checked before anything
+# changes, so an old psql can't leave the role half done.
+MIN_PSQL_FOR_PASSWORD=15
+# "psql (PostgreSQL) 18.1 (Homebrew)" -> 18; nothing when it doesn't parse.
+psql_major() { [[ "$1" =~ \(PostgreSQL\)\ ([0-9]+) ]] && echo "${BASH_REMATCH[1]}"; }
+if [ -n "${CANOPY_DB_PASSWORD:-}" ]; then
+    psql_version=$("$PSQL" --version 2>/dev/null || true)
+    psql_major_version=$(psql_major "$psql_version" || true)
+    [ "${psql_major_version:-0}" -ge "$MIN_PSQL_FOR_PASSWORD" ] ||
+        die "psql $MIN_PSQL_FOR_PASSWORD or newer is needed to set CANOPY_DB_PASSWORD (found ${psql_version:-no version}); set BUSINESSOS_PG_BIN"
+fi
+
 ident_ok() { [[ "$1" =~ ^[a-z_][a-z0-9_]{0,62}$ ]]; }
 ident_ok "$DB" || die "CANOPY_DB_NAME must be a plain lower-case name"
 ident_ok "$ROLE" || die "CANOPY_DB_ROLE must be a plain lower-case name"
@@ -116,8 +128,18 @@ for g in $(val postgres "SELECT g.rolname FROM pg_auth_members m JOIN pg_roles r
     echo "canopy-db: removed $ROLE from role $g"
 done
 if [ -n "${CANOPY_DB_PASSWORD:-}" ]; then
-    # Passed as a psql variable, so it never shows in ps or in a log line.
-    sql postgres -v pw="$CANOPY_DB_PASSWORD" -c "ALTER ROLE $ROLE PASSWORD :'pw'" >/dev/null
+    # psql reads it from its environment (\getenv) and the SQL comes on stdin,
+    # so the password is in no argv (ps). The SETs first turn off the server's
+    # statement logging for this session (log_min_error_statement would
+    # otherwise log a failed ALTER in full) and hide it from pg_stat_activity.
+    printf '%s\n' \
+        "SET log_statement = 'none';" \
+        'SET log_min_error_statement = panic;' \
+        'SET log_min_duration_statement = -1;' \
+        'SET track_activities = off;' \
+        '\getenv pw CANOPY_DB_PASSWORD' \
+        "ALTER ROLE $ROLE PASSWORD :'pw';" |
+        CANOPY_DB_PASSWORD="$CANOPY_DB_PASSWORD" sql postgres >/dev/null
 fi
 
 # 2. The database (dropped first with --reset).
