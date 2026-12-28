@@ -40,12 +40,21 @@ func TestCanopyRoleIsolated(t *testing.T) {
 	if superuser == "" {
 		superuser = "postgres"
 	}
+	// S-H-19: the dev cluster takes passwords, so the script needs the
+	// superuser's, and the role gets one of its own (dev.sh passes
+	// CANOPY_DB_PASSWORD the same way).
+	superPW, _ := admin.User.Password()
+	rolePW := strings.ReplaceAll(uuid.NewString(), "-", "")
 	run := func(args ...string) string {
 		t.Helper()
 		cmd := exec.Command(script, args...)
 		cmd.Env = append(os.Environ(),
 			"CANOPY_PG_HOST="+admin.Hostname(), "CANOPY_PG_PORT="+admin.Port(), "CANOPY_PG_SUPERUSER="+superuser,
-			"CANOPY_DB_NAME="+db, "CANOPY_DB_ROLE="+role, "FOS_DB_NAME="+fosDB)
+			"CANOPY_DB_NAME="+db, "CANOPY_DB_ROLE="+role, "FOS_DB_NAME="+fosDB,
+			"CANOPY_DB_PASSWORD="+rolePW)
+		if superPW != "" { // else keep an inherited PGPASSWORD
+			cmd.Env = append(cmd.Env, "PGPASSWORD="+superPW)
+		}
 		out, err := cmd.CombinedOutput()
 		if err != nil {
 			t.Fatalf("canopy-db.sh %v: %v\n%s", args, err, out)
@@ -90,7 +99,7 @@ func TestCanopyRoleIsolated(t *testing.T) {
 
 	connect := func(dbname string) error {
 		u := *admin
-		u.User = url.User(role)
+		u.User = url.UserPassword(role, rolePW)
 		u.Path = "/" + dbname
 		c, err := pgx.Connect(ctx, u.String())
 		if err == nil {
