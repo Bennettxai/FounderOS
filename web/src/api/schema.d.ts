@@ -17871,12 +17871,16 @@ export interface components {
             dry?: boolean;
             keyword?: string;
             platforms: string[];
+            post_again?: boolean;
             when_mode: string;
         };
         StudioPostRunCreated: {
             /** Format: uuid */
             approval_id: string;
             post_run: components["schemas"]["StudioPostRun"];
+        };
+        StudioPostRunRetry: {
+            confirm?: boolean;
         };
         StudioPostStep: {
             /** Format: date-time */
@@ -17924,6 +17928,7 @@ export interface components {
         };
         StudioPublishBody: {
             caption: string;
+            confirm?: boolean;
             confirmed_accounts: {
                 [key: string]: string;
             };
@@ -31686,6 +31691,15 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            /** @description confirm_required: re-send with confirm true after showing the cost or loss line (error.message, error.detail) */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             503: components["responses"]["NotConfigured"];
         };
     };
@@ -31759,6 +31773,15 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            /** @description confirm_required: re-send with confirm true after showing the cost or loss line (error.message, error.detail) */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     studiopostEditsIdPublishPreview: {
@@ -33284,7 +33307,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["StudioPostRunRetry"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -33295,10 +33322,20 @@ export interface operations {
                     "application/json": components["schemas"]["StudioPostRun"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            /** @description confirm_required: re-send with confirm true after showing the cost or loss line (error.message, error.detail) */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     studiopatchPostsId: {

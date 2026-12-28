@@ -18,8 +18,9 @@ import { Muted } from '@/components/ui/typography';
 import { calendarQuery, createPostRun, decideApproval, postRunAction, postRunQuery, publish, publishPreview, settingsQuery, studioKeys, type PostRun, type PublishPreview } from './api';
 import { LIMITS, firstError, postForm } from './forms';
 import { POST_STEPS, captionProblems, monthKey } from './model';
-import { NotSetUp, atLeast, messageOf, useStudioRole, useStudioStatus } from './states';
+import { NotSetUp, atLeast, messageOf, useConfirmGate, useStudioRole, useStudioStatus } from './states';
 
+const MAYBE_LIVE = 'It may already be live';
 const STEP_TONE: Record<string, 'neutral' | 'accent' | 'ok' | 'warn' | 'err'> = { waiting: 'neutral', running: 'accent', done: 'ok', skipped: 'neutral', failed: 'err' };
 
 /**
@@ -44,6 +45,7 @@ export function PostDialog({ open, onOpenChange, editId, editName, onRun }: { op
   const [error, setError] = React.useState<string | null>(null);
   const [review, setReview] = React.useState<{ run: PostRun; approvalId: string } | null>(null);
   const [fix, setFix] = React.useState('');
+  const gate = useConfirmGate();
   const zernioReady = status.ready('zernio');
   const platforms = facebook ? ['instagram', 'facebook'] : ['instagram'];
 
@@ -54,7 +56,8 @@ export function PostDialog({ open, onOpenChange, editId, editName, onRun }: { op
     setBusy(true);
     setError(null);
     try {
-      const out = await createPostRun(editId, body as Parameters<typeof createPostRun>[1]);
+      const out = await gate.run((again) => createPostRun(editId, { ...(body as Parameters<typeof createPostRun>[1]), post_again: again || undefined }), MAYBE_LIVE);
+      if (!out) return;
       setReview({ run: out.post_run, approvalId: out.approval_id });
       onRun?.(out.post_run);
     } catch (e) {
@@ -154,6 +157,7 @@ export function PostDialog({ open, onOpenChange, editId, editName, onRun }: { op
             </Button>
           ) : null}
         </DialogFooter>
+        {gate.dialog}
       </DialogContent>
     </Dialog>
   );
@@ -162,13 +166,14 @@ export function PostDialog({ open, onOpenChange, editId, editName, onRun }: { op
 /** The post-run bar (§3.15): progress plus step badges; Done links the posts; Retry from the failed step; Cancel while queued or in review. */
 export function PostRunBar({ id }: { id: string }) {
   const qc = useQueryClient();
+  const gate = useConfirmGate();
   const q = useQuery({ ...postRunQuery(id), refetchInterval: (x) => (['queued', 'review', 'running'].includes(x.state.data?.status ?? '') ? 1500 : false) });
   if (!q.data) return null;
   const r = q.data;
   const done = r.steps.filter((s) => s.state === 'done' || s.state === 'skipped').length;
   const act = async (a: 'retry' | 'cancel') => {
     try {
-      await postRunAction(r.id, a);
+      await gate.run((confirm) => postRunAction(r.id, a, confirm), MAYBE_LIVE);
     } catch (e) {
       toast({ title: messageOf(e), tone: 'err' });
     } finally {
@@ -193,6 +198,7 @@ export function PostRunBar({ id }: { id: string }) {
           {r.fb_url ? <a href={r.fb_url}>Facebook post</a> : null}
         </div>
       ) : null}
+      {r.status === 'running' && r.error ? <ErrorLine live>{r.error}</ErrorLine> : null}
       {r.status === 'failed' ? (
         <ErrorLine
           action={
@@ -209,6 +215,7 @@ export function PostRunBar({ id }: { id: string }) {
           Cancel
         </Button>
       ) : null}
+      {gate.dialog}
     </div>
   );
 }
@@ -225,6 +232,7 @@ export function MemberPublishDialog({ open, onOpenChange, editId }: { open: bool
   const [facebook, setFacebook] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const gate = useConfirmGate();
   const platforms = facebook ? ['instagram', 'facebook'] : ['instagram'];
   const problems = captionProblems(caption, settings.data?.member_link_hosts ?? null);
   // A preview has no side effect: it reads the accounts and the limits used.
@@ -235,8 +243,16 @@ export function MemberPublishDialog({ open, onOpenChange, editId }: { open: bool
     setBusy(true);
     setError(null);
     try {
-      await publish(editId, { platforms, caption, confirmed_accounts: Object.fromEntries(Object.entries(preview.accounts).map(([p, a]) => [p, a.id])) });
-      toast({ title: 'Published', tone: 'ok' });
+      const confirmed_accounts = Object.fromEntries(Object.entries(preview.accounts).map(([p, a]) => [p, a.id]));
+      const out = await gate.run((confirm) => publish(editId, { platforms, caption, confirmed_accounts, confirm: confirm || undefined }), MAYBE_LIVE);
+      if (!out) return;
+      const { publishes } = out;
+      const failed = publishes.filter((p) => p.status === 'failed');
+      if (failed.length) {
+        setError(failed.map((p) => p.error ?? 'The post failed.').join(' '));
+        return;
+      }
+      toast({ title: publishes.every((p) => p.status === 'posted') ? 'Published' : 'Publishing', tone: 'ok' });
       onOpenChange(false);
     } catch (e) {
       setError(messageOf(e));
@@ -282,6 +298,7 @@ export function MemberPublishDialog({ open, onOpenChange, editId }: { open: bool
             Publish to these accounts
           </Button>
         </DialogFooter>
+        {gate.dialog}
       </DialogContent>
     </Dialog>
   );

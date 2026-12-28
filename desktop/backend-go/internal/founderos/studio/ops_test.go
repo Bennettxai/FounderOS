@@ -236,6 +236,391 @@ func TestPostRunIdempotentRetry(t *testing.T) {
 	}
 }
 
+// startRun posts ed at once, confirmed by a manager, and returns the run id.
+func (e *env) startRun(ed uuid.UUID, platforms ...string) string {
+	e.t.Helper()
+	r := e.call("POST", "/edits/"+ed.String()+"/post-runs", e.manager, map[string]any{"caption": "Go", "platforms": platforms, "confirm": true})
+	if r.status == 202 {
+		return r.body["post_run"].(map[string]any)["id"].(string)
+	}
+	return e.scalar(`SELECT id::text FROM fos_studio_post_runs WHERE edit_id = $1`, ed)
+}
+
+func (e *env) runStatus(run string) string {
+	return e.scalar(`SELECT status FROM fos_studio_post_runs WHERE id = $1`, run)
+}
+
+func (e *env) zernioCalls(op string) int {
+	n := 0
+	for _, c := range e.s.FakeZernio().Calls() {
+		if c.Op == op {
+			n++
+		}
+	}
+	return n
+}
+
+func TestPostRunWaitsForZernio(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.postable("Slow platform"), e.s.FakeZernio()
+	z.Hold(true)
+	run := e.startRun(ed, "instagram")
+	e.s.SweepOnce(context.Background())
+	if st := e.runStatus(run); st != "running" {
+		t.Fatalf("while Zernio publishes: %s", st)
+	}
+	z.Set(fakes.ScenarioError)
+	e.s.SweepOnce(context.Background())
+	if st := e.runStatus(run); st != "running" {
+		t.Fatalf("no answer is not a failed post: %s", st)
+	}
+	z.Set(fakes.ScenarioOK)
+	z.Hold(false)
+	e.s.SweepOnce(context.Background())
+	if st := e.runStatus(run); st != "posted" || z.PostCount() != 1 {
+		t.Fatalf("run %s, %d posts", st, z.PostCount())
+	}
+}
+
+func TestPostRunRetriesOnlyWhatFailed(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.postable("Half up"), e.s.FakeZernio()
+	z.FailOn(map[string]string{"facebook": "The Page needs a new login."})
+	run := e.startRun(ed, "instagram", "facebook")
+	msg := e.scalar(`SELECT status || ': ' || error FROM fos_studio_post_runs WHERE id = $1`, run)
+	if msg != "failed: Zernio failed: facebook: The Page needs a new login. (already up on instagram)" {
+		t.Fatalf("run %s", msg)
+	}
+	if n := e.scalar(`SELECT count(*)::text FROM fos_studio_posts WHERE edit_id = $1`, ed); n != "1" {
+		t.Fatalf("%s posts: the one that is up is on record", n)
+	}
+	wantErr(t, e.call("POST", "/edits/"+ed.String()+"/post-runs", e.manager, map[string]any{"caption": "x", "platforms": []string{"instagram"}}), 409, "post_already_posted")
+	z.FailOn(nil)
+	want(t, e.call("POST", "/post-runs/"+run+"/retry", e.manager, nil), 200)
+	if st := e.runStatus(run); st != "running" {
+		t.Fatalf("after retry %s", st)
+	}
+	e.s.SweepOnce(context.Background())
+	if st := e.runStatus(run); st != "posted" || z.PostCount() != 1 || e.zernioCalls("retry") != 1 || e.zernioCalls("post") != 1 {
+		t.Fatalf("run %s, %d posts, %d retries", st, z.PostCount(), e.zernioCalls("retry"))
+	}
+	if n := e.scalar(`SELECT count(*)::text FROM fos_studio_posts WHERE edit_id = $1`, ed); n != "2" {
+		t.Fatalf("%s posts", n)
+	}
+}
+
+func TestPostRunRetryRefusedKeepsTheReason(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.postable("Still down"), e.s.FakeZernio()
+	z.FailOn(map[string]string{"instagram": "Too long."})
+	run := e.startRun(ed, "instagram")
+	z.Set(fakes.ScenarioError)
+	wantErr(t, e.call("POST", "/post-runs/"+run+"/retry", e.manager, nil), 502, "upstream_failed")
+	if st := e.scalar(`SELECT status || ': ' || error FROM fos_studio_post_runs WHERE id = $1`, run); st != "failed: Zernio failed: instagram: Too long." {
+		t.Fatalf("run %s", st)
+	}
+	z.Set(fakes.ScenarioOK)
+	z.FailOn(nil)
+	want(t, e.call("POST", "/post-runs/"+run+"/retry", e.manager, nil), 200)
+	e.s.SweepOnce(context.Background())
+	if st := e.runStatus(run); st != "posted" {
+		t.Fatalf("run %s", st)
+	}
+}
+
+func TestPostRunFindsThePostOfALostAnswer(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.postable("Lost answer"), e.s.FakeZernio()
+	z.LoseAnswers(true)
+	run := e.startRun(ed, "instagram")
+	e.s.SweepOnce(context.Background())
+	if st := e.runStatus(run); st != "running" {
+		t.Fatalf("Zernio may have it: %s", st)
+	}
+	e.advance(6 * time.Minute)
+	e.s.SweepOnce(context.Background())
+	if st := e.runStatus(run); st != "posted" || z.PostCount() != 1 {
+		t.Fatalf("run %s, %d posts", st, z.PostCount())
+	}
+}
+
+func TestPostRunThatStoppedCanBeRetried(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.postable("Server restarted"), e.s.FakeZernio()
+	z.FailOn(map[string]string{"instagram": "Too long."})
+	run := e.startRun(ed, "instagram")
+	z.FailOn(nil)
+	e.exec(`UPDATE fos_studio_post_runs SET status = 'running', zernio_post_id = NULL, zernio_media_url = NULL, steps = jsonb_set(jsonb_set(steps, '{1,state}', '"running"'), '{2,state}', '"waiting"') WHERE id = $1`, run)
+	e.advance(10 * time.Minute)
+	e.s.SweepOnce(context.Background())
+	if st := e.runStatus(run); st != "running" {
+		t.Fatalf("a long upload is not a stopped one: %s", st)
+	}
+	e.advance(15 * time.Minute)
+	e.s.SweepOnce(context.Background())
+	if st := e.runStatus(run); st != "failed" {
+		t.Fatalf("run %s", st)
+	}
+	want(t, e.call("POST", "/post-runs/"+run+"/retry", e.manager, nil), 200)
+	if st := e.runStatus(run); st != "posted" {
+		t.Fatalf("run %s", st)
+	}
+}
+
+func TestRetryNeverPostsAVideoThatWentUpElsewhere(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.publishable("Two ways up"), e.s.FakeZernio()
+	z.FailOn(map[string]string{"instagram": "Too long."})
+	run := e.startRun(ed, "instagram")
+	z.FailOn(nil)
+	want(t, e.publish(ed, "By the member"), 200)
+	wantErr(t, e.call("POST", "/post-runs/"+run+"/retry", e.manager, nil), 409, "post_already_posted")
+	if st := e.runStatus(run); st != "failed" || e.zernioCalls("retry") != 0 {
+		t.Fatalf("run %s, %d retries", st, e.zernioCalls("retry"))
+	}
+}
+
+func TestMemberWaitsForAnOpenPostRun(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.publishable("Manager first"), e.s.FakeZernio()
+	z.Hold(true)
+	e.startRun(ed, "instagram")
+	wantErr(t, e.publish(ed, "Me too"), 409, "post_open_run")
+	if z.PostCount() != 1 {
+		t.Fatalf("%d posts", z.PostCount())
+	}
+}
+
+func TestNothingStopsARetryHalfway(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.publishable("Cancelled retry"), e.s.FakeZernio()
+	z.FailOn(map[string]string{"instagram": "Too long."})
+	run := e.startRun(ed, "instagram")
+	z.FailOn(nil)
+	e.advance(time.Hour)
+	z.DuringRetry(func() {
+		wantErr(t, e.call("POST", "/post-runs/"+run+"/cancel", e.manager, nil), 409, "post_run_state")
+		wantErr(t, e.call("POST", "/post-runs/"+run+"/retry", e.manager, nil), 409, "post_run_state")
+		wantErr(t, e.publish(ed, "Me too"), 409, "post_open_run")
+		z.FailOn(map[string]string{"instagram": "Too long."})
+		e.s.SweepOnce(context.Background())
+		z.FailOn(nil)
+		if st := e.runStatus(run); st != "running" {
+			t.Fatalf("the sweep read the old failure: %s", st)
+		}
+	})
+	want(t, e.call("POST", "/post-runs/"+run+"/retry", e.manager, nil), 200)
+	e.s.SweepOnce(context.Background())
+	if st := e.runStatus(run); st != "posted" || z.PostCount() != 1 {
+		t.Fatalf("run %s, %d posts", st, z.PostCount())
+	}
+}
+
+func TestARefusedKeyLeavesThePostToFollow(t *testing.T) {
+	e := newEnv(t)
+	ed, mine, z := e.postable("Key revoked"), e.publishable("Key revoked for a member"), e.s.FakeZernio()
+	z.Hold(true)
+	run := e.startRun(ed, "instagram")
+	want(t, e.publish(mine, "Mine"), 200)
+	e.advance(30 * time.Hour)
+	z.RevokeKey(true)
+	e.s.SweepOnce(context.Background())
+	if st := e.scalar(`SELECT status || ': ' || error FROM fos_studio_post_runs WHERE id = $1`, run); !strings.HasPrefix(st, "running: Waiting for Zernio: ") {
+		t.Fatalf("run %s", st)
+	}
+	if st := e.claimState(mine); st != "claimed::" {
+		t.Fatalf("claim %s", st)
+	}
+	z.RevokeKey(false)
+	e.s.SweepOnce(context.Background())
+	if n := e.scalar(`SELECT count(*)::text FROM fos_studio_post_runs WHERE id = $1 AND status = 'running' AND error IS NULL`, run); n != "1" {
+		t.Fatal("the note stays after the key works again")
+	}
+	z.Hold(false)
+	e.s.SweepOnce(context.Background())
+	if st := e.runStatus(run); st != "posted" || !strings.HasPrefix(e.claimState(mine), "posted:") || z.PostCount() != 2 {
+		t.Fatalf("run %s, claim %s, %d posts", st, e.claimState(mine), z.PostCount())
+	}
+}
+
+func TestTheMaybeLiveWarningOutlivesOtherRuns(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.publishable("Warned"), e.s.FakeZernio()
+	z.FailOn(map[string]string{"instagram": "It may have been published anyway."})
+	run := e.startRun(ed, "instagram")
+	z.FailOn(nil)
+	create := func(u fostest.User, more map[string]any) resp {
+		b := map[string]any{"caption": "x", "platforms": []string{"instagram"}}
+		for k, v := range more {
+			b[k] = v
+		}
+		return e.call("POST", "/edits/"+ed.String()+"/post-runs", u, b)
+	}
+	wantErr(t, create(e.manager, nil), 412, "confirm_required")
+	wantErr(t, create(e.admin, map[string]any{"dry": true}), 412, "confirm_required")
+	want(t, create(e.manager, map[string]any{"post_again": true}), 202)
+	want(t, e.call("POST", "/post-runs/"+run+"/cancel", e.manager, nil), 200)
+	wantErr(t, create(e.manager, nil), 412, "confirm_required")
+	wantErr(t, e.publish(ed, "Me then"), 412, "confirm_required")
+}
+
+func TestADryRunKeepsTheMaybeLiveWarning(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.publishable("Dry after a warning"), e.s.FakeZernio()
+	z.FailOn(map[string]string{"instagram": "It may have been published anyway."})
+	run := e.startRun(ed, "instagram")
+	z.FailOn(nil)
+	want(t, e.call("POST", "/edits/"+ed.String()+"/post-runs", e.admin, map[string]any{"caption": "x", "platforms": []string{"instagram"}, "dry": true, "post_again": true, "confirm": true}), 202)
+	if n := z.PostCount(); n != 1 {
+		t.Fatalf("a dry run made a post: %d", n)
+	}
+	if st := e.runStatus(run); st == "failed" {
+		t.Fatalf("the dry run did not run: %s", st)
+	}
+	wantErr(t, e.publish(ed, "Mine"), 412, "confirm_required")
+}
+
+func TestAnOlderErrorNeverHidesTheMaybeLiveWarning(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.publishable("Hidden"), e.s.FakeZernio()
+	z.FailOn(map[string]string{"instagram": "Too long."})
+	run := e.startRun(ed, "instagram")
+	z.FailOn(map[string]string{"instagram": "It may have been published anyway."})
+	want(t, e.publish(ed, "Mine"), 200)
+	z.FailOn(nil)
+	wantErr(t, e.call("POST", "/post-runs/"+run+"/retry", e.manager, nil), 412, "confirm_required")
+	e.advance(time.Minute)
+	want(t, e.call("POST", "/edits/"+ed.String()+"/post-runs", e.manager, map[string]any{"caption": "x", "platforms": []string{"instagram"}, "post_again": true}), 202)
+	want(t, e.call("POST", "/post-runs/"+run+"/cancel", e.manager, nil), 200)
+	wantErr(t, e.publish(ed, "Mine again"), 412, "confirm_required")
+}
+
+func TestANewErrorNeverErasesTheMaybeLiveWarning(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.publishable("Overwritten"), e.s.FakeZernio()
+	z.FailOn(map[string]string{"instagram": "It may have been published anyway."})
+	run := e.startRun(ed, "instagram")
+	z.FailOn(map[string]string{"instagram": "Too long."})
+	want(t, e.call("POST", "/post-runs/"+run+"/retry", e.manager, map[string]any{"confirm": true}), 200)
+	e.s.SweepOnce(context.Background())
+	if msg := e.scalar(`SELECT status || ': ' || error FROM fos_studio_post_runs WHERE id = $1`, run); !strings.HasPrefix(msg, "failed: ") || !strings.Contains(msg, "Too long.") {
+		t.Fatalf("run %s", msg)
+	}
+	wantErr(t, e.publish(ed, "Mine"), 412, "confirm_required")
+	wantErr(t, e.call("POST", "/post-runs/"+run+"/retry", e.manager, nil), 412, "confirm_required")
+}
+
+func TestAPostMovedToDraftAsksBeforeAnother(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.publishable("Drafted"), e.s.FakeZernio()
+	z.Hold(true)
+	run := e.startRun(ed, "instagram")
+	z.SetStatus(e.scalar(`SELECT zernio_post_id FROM fos_studio_post_runs WHERE id = $1`, run), "draft")
+	e.s.SweepOnce(context.Background())
+	if st := e.runStatus(run); st != "failed" {
+		t.Fatalf("run %s", st)
+	}
+	wantErr(t, e.publish(ed, "Mine"), 412, "confirm_required")
+}
+
+func TestARetryWithoutAnAnswerIsGivenTime(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.postable("Lost retry"), e.s.FakeZernio()
+	z.FailOn(map[string]string{"instagram": "Too long."})
+	run := e.startRun(ed, "instagram")
+	pid := e.scalar(`SELECT zernio_post_id FROM fos_studio_post_runs WHERE id = $1`, run)
+	z.LoseAnswers(true)
+	want(t, e.call("POST", "/post-runs/"+run+"/retry", e.manager, nil), 200)
+	z.SetStatus(pid, "failed")
+	e.s.SweepOnce(context.Background())
+	if st := e.runStatus(run); st != "running" {
+		t.Fatalf("Zernio may take it yet: %s", st)
+	}
+	z.FailOn(nil)
+	z.SetStatus(pid, "publishing")
+	e.advance(6 * time.Minute)
+	e.s.SweepOnce(context.Background())
+	if st := e.runStatus(run); st != "posted" || z.PostCount() != 1 {
+		t.Fatalf("run %s, %d posts", st, z.PostCount())
+	}
+}
+
+func TestRetryAsksWhenThePostMayBeLive(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.postable("Maybe live"), e.s.FakeZernio()
+	z.FailOn(map[string]string{"instagram": "It may have been published anyway."})
+	run := e.startRun(ed, "instagram")
+	z.FailOn(nil)
+	wantErr(t, e.call("POST", "/post-runs/"+run+"/retry", e.manager, nil), 412, "confirm_required")
+	if st := e.runStatus(run); st != "failed" || e.zernioCalls("retry") != 0 {
+		t.Fatalf("run %s", st)
+	}
+	want(t, e.call("POST", "/post-runs/"+run+"/retry", e.manager, map[string]any{"confirm": true}), 200)
+	if e.zernioCalls("retry") != 1 {
+		t.Fatal("confirmed, and not sent again")
+	}
+}
+
+func TestRetryNeverPostsAVideoPostedByHand(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.postable("By hand"), e.s.FakeZernio()
+	want(t, e.call("POST", "/edits/"+ed.String()+"/post-runs", e.manager, map[string]any{"caption": "Go", "platforms": []string{"instagram"}}), 202)
+	run := e.scalar(`SELECT id::text FROM fos_studio_post_runs WHERE edit_id = $1`, ed)
+	e.exec(`UPDATE fos_studio_post_runs SET status = 'failed', error = 'upload failed' WHERE id = $1`, run)
+	want(t, e.call("POST", "/edits/"+ed.String()+"/posts", e.manager, map[string]any{"platform": "instagram", "url": "https://instagram.com/p/hand", "account": "main", "post_type": "main", "posted_on": "2026-12-01"}), 201)
+	wantErr(t, e.call("POST", "/post-runs/"+run+"/retry", e.manager, nil), 409, "post_already_posted")
+	if z.PostCount() != 0 {
+		t.Fatalf("%d posts", z.PostCount())
+	}
+}
+
+func TestNewVersionNeverRepeatsAPlatformThatIsUp(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.postable("Facebook is up"), e.s.FakeZernio()
+	z.FailOn(map[string]string{"instagram": "Too long."})
+	e.startRun(ed, "instagram", "facebook")
+	z.FailOn(nil)
+	wantErr(t, e.call("POST", "/edits/"+ed.String()+"/post-runs", e.manager, map[string]any{"caption": "x", "platforms": []string{"instagram", "facebook"}}), 409, "post_already_posted")
+	e.startRun(ed, "instagram")
+	if st := e.scalar(`SELECT status FROM fos_studio_post_runs WHERE edit_id = $1`, ed); st != "posted" || z.PostCount() != 2 {
+		t.Fatalf("run %s, %d posts", st, z.PostCount())
+	}
+}
+
+func TestLostAnswerOfAFailedPostKeepsItsReason(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.publishable("Lost and failed"), e.s.FakeZernio()
+	z.LoseAnswers(true)
+	z.FailOn(map[string]string{"instagram": "It may have been published anyway."})
+	want(t, e.publish(ed, "First"), 200)
+	z.LoseAnswers(false)
+	e.advance(21 * time.Minute)
+	e.s.SweepOnce(context.Background())
+	if st := e.claimState(ed); !strings.Contains(st, "may have been published anyway") {
+		t.Fatalf("claim %s", st)
+	}
+	wantErr(t, e.publish(ed, "Again"), 412, "confirm_required")
+}
+
+func TestNewPostRunForgetsTheFailedPost(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.postable("Second go"), e.s.FakeZernio()
+	z.FailOn(map[string]string{"instagram": "Too long."})
+	run := e.startRun(ed, "instagram")
+	first := e.scalar(`SELECT zernio_post_id FROM fos_studio_post_runs WHERE id = $1`, run)
+	z.FailOn(nil)
+	want(t, e.call("POST", "/edits/"+ed.String()+"/post-runs", e.manager, map[string]any{"caption": "Shorter", "platforms": []string{"instagram"}}), 202)
+	if n := e.scalar(`SELECT count(*)::text FROM fos_studio_post_runs WHERE id = $1 AND zernio_post_id IS NULL`, run); n != "1" {
+		t.Fatal("the new run still points at the failed post")
+	}
+	if _, err := e.d.Approvals.Approve(e.userCtx(e.manager, platform.RoleManager), uuid.MustParse(e.scalar(`SELECT approval_id::text FROM fos_studio_post_runs WHERE id = $1`, run)), ""); err != nil {
+		t.Fatal(err)
+	}
+	if again := e.scalar(`SELECT status || ':' || zernio_post_id FROM fos_studio_post_runs WHERE id = $1`, run); !strings.HasPrefix(again, "posted:") || again == "posted:"+first {
+		t.Fatalf("run %s, first post %s", again, first)
+	}
+}
+
 func TestPostRunDryNeverCallsZernio(t *testing.T) {
 	e := newEnv(t)
 	ed := e.postable("Dry run")
@@ -372,6 +757,74 @@ func TestPublishClaimOnce(t *testing.T) {
 	wantErr(t, e.publish(ed, "Again"), 409, "already_published")
 	if n := e.s.FakeZernio().PostCount(); n != 1 {
 		t.Fatalf("%d posts", n)
+	}
+}
+
+func (e *env) claimState(ed uuid.UUID) string {
+	return e.scalar(`SELECT status || ':' || coalesce(url, '') || ':' || coalesce(error, '') FROM fos_studio_member_publishes WHERE edit_id = $1 ORDER BY created_at DESC LIMIT 1`, ed)
+}
+
+func TestMemberPublishSettlesInTheSweep(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.publishable("Slow member post"), e.s.FakeZernio()
+	z.Hold(true)
+	r := e.publish(ed, "First")
+	want(t, r, 200)
+	if st := r.body["publishes"].([]any)[0].(map[string]any)["status"]; st != "claimed" {
+		t.Fatalf("before Zernio publishes: %v", st)
+	}
+	wantErr(t, e.publish(ed, "Again"), 409, "already_published")
+	wantErr(t, e.call("POST", "/edits/"+ed.String()+"/post-runs", e.manager, map[string]any{"caption": "x", "platforms": []string{"instagram"}}), 409, "post_open_run")
+	e.advance(21 * time.Minute)
+	e.s.SweepOnce(context.Background())
+	if st := e.claimState(ed); st != "claimed::" {
+		t.Fatalf("a post Zernio still has is not stale: %s", st)
+	}
+	if st := e.scalar(`SELECT stage FROM fos_studio_edits WHERE id = $1`, ed); st != "approved" {
+		t.Fatalf("edit %s before it is up", st)
+	}
+	z.Hold(false)
+	e.s.SweepOnce(context.Background())
+	e.s.SweepOnce(context.Background())
+	if st := e.claimState(ed); !strings.HasPrefix(st, "posted:https://") {
+		t.Fatalf("claim %s", st)
+	}
+	if st := e.scalar(`SELECT e.stage || ':' || (SELECT count(*) FROM fos_studio_posts p WHERE p.edit_id = e.id AND p.source = 'member') FROM fos_studio_edits e WHERE id = $1`, ed); st != "posted:1" {
+		t.Fatalf("edit and posts %s", st)
+	}
+}
+
+func TestMemberPublishFindsThePostOfALostAnswer(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.publishable("Lost member answer"), e.s.FakeZernio()
+	z.LoseAnswers(true)
+	want(t, e.publish(ed, "First"), 200)
+	if st := e.claimState(ed); st != "claimed::" {
+		t.Fatalf("claim %s", st)
+	}
+	e.advance(21 * time.Minute)
+	e.s.SweepOnce(context.Background())
+	if st := e.claimState(ed); !strings.HasPrefix(st, "posted:https://") || z.PostCount() != 1 {
+		t.Fatalf("claim %s, %d posts", st, z.PostCount())
+	}
+}
+
+func TestMemberPublishFailureFreesTheVideo(t *testing.T) {
+	e := newEnv(t)
+	ed, z := e.publishable("Refused member post"), e.s.FakeZernio()
+	z.FailOn(map[string]string{"instagram": "Too long."})
+	want(t, e.publish(ed, "First"), 200)
+	if st := e.claimState(ed); st != "failed::Zernio failed: instagram: Too long." {
+		t.Fatalf("claim %s", st)
+	}
+	if st := e.scalar(`SELECT stage || ':' || (SELECT count(*) FROM fos_studio_posts WHERE edit_id = $1) FROM fos_studio_edits WHERE id = $1`, ed); st != "approved:0" {
+		t.Fatalf("edit and posts %s", st)
+	}
+	z.FailOn(nil)
+	e.advance(time.Minute)
+	want(t, e.publish(ed, "Shorter"), 200)
+	if st := e.claimState(ed); !strings.HasPrefix(st, "posted:https://") {
+		t.Fatalf("claim %s", st)
 	}
 }
 

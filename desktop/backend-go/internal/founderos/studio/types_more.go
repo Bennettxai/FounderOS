@@ -1072,6 +1072,12 @@ type PostRunCreate struct {
 	WhenMode  string   `json:"when_mode"`
 	Dry       bool     `json:"dry,omitempty"`
 	Confirm   bool     `json:"confirm,omitempty"`
+	PostAgain bool     `json:"post_again,omitempty"` // the confirm of the 412: an earlier post may already be live
+}
+
+// PostRunRetry is POST /post-runs/:id/retry.
+type PostRunRetry struct {
+	Confirm bool `json:"confirm,omitempty"`
 }
 
 // PostRunCreated is the 202.
@@ -1109,6 +1115,7 @@ type PublishBody struct {
 	Platforms         []string          `json:"platforms"`
 	Caption           string            `json:"caption"`
 	ConfirmedAccounts map[string]string `json:"confirmed_accounts"`
+	Confirm           bool              `json:"confirm,omitempty"`
 }
 
 // MemberPublish is fos_studio_member_publishes.

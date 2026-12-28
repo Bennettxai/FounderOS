@@ -1,15 +1,10 @@
 package studio
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
-	"fmt"
+	"errors"
 	"io"
-	"net/http"
-	"os"
 	"strings"
-	"time"
 
 	"github.com/google/uuid"
 	"github.com/rhl/businessos-backend/internal/founderos/fakes"
@@ -94,31 +89,87 @@ func (s *Service) FakeDrive() *fakes.Drive {
 
 // ---- Zernio (posting) ----
 
-// Zernio is the posting client (studio/zernio.go in the spec).
+// Zernio is the posting client (the live one is in zernio.go).
 type Zernio interface {
 	State(ctx context.Context) string // live, key_saved, error, not_set_up
 	Accounts(ctx context.Context) (map[string]ZernioAccount, error)
-	Presign(ctx context.Context, filename, contentType string, size int64) (uploadURL, mediaURL string, err error)
-	Put(ctx context.Context, url string, r io.Reader) error
+	Upload(ctx context.Context, f ZernioFile) (mediaURL string, err error)
 	CreatePost(ctx context.Context, key string, p ZernioPostInput) (string, error)
+	FindPost(ctx context.Context, key string) (string, error) // the newest one, however it went; "" when there is none
 	GetPost(ctx context.Context, id string) (ZernioPostState, error)
+	RetryPost(ctx context.Context, id string) error
 }
 
-// ZernioPostInput is POST /posts.
+// ZernioFile is one file to upload.
+type ZernioFile struct {
+	Name, ContentType string
+	Size              int64
+	Body              io.Reader
+}
+
+// ZernioPostInput is one video for one account per platform. It goes up at
+// once, or at ScheduledFor when that is set.
 type ZernioPostInput struct {
-	Caption      string            `json:"content"`
-	MediaURL     string            `json:"mediaUrl"`
-	Accounts     map[string]string `json:"accounts"`
-	Platforms    []string          `json:"platforms"`
-	ScheduledFor string            `json:"scheduledFor,omitempty"`
-	Timezone     string            `json:"timezone,omitempty"`
+	Caption      string
+	MediaURL     string
+	Accounts     map[string]string
+	Platforms    []string
+	ScheduledFor string
+	Timezone     string
 }
 
-// ZernioPostState is GET /posts/:id.
+// ZernioPostState is GET /posts/:id: the post, and how it went per platform.
 type ZernioPostState struct {
-	ID     string            `json:"id"`
-	Status string            `json:"status"`
-	URLs   map[string]string `json:"urls"`
+	ID     string
+	Status string
+	Legs   map[string]ZernioLeg
+}
+
+// ZernioLeg is one platform of a post.
+type ZernioLeg struct{ Status, URL, Error string }
+
+// settled sorts out platforms: the ones that are up, whether Zernio is done
+// with all of them, and, when it is, why any of them failed.
+func (st ZernioPostState) settled(platforms []string) (up []string, done bool, err error) {
+	over := false
+	switch st.Status {
+	case "published", "partial", "failed", "cancelled", "draft":
+		over = true
+	}
+	var failed []string
+	done = true
+	for _, p := range platforms {
+		leg := st.Legs[p]
+		sending := leg.Status == "processing" || leg.Status == "uploading"
+		switch {
+		case leg.Status == "published":
+			up = append(up, p)
+		case leg.Status == "failed" || leg.Status == "cancelled" || (over && !sending):
+			why := "not published"
+			if st.Status == "draft" {
+				why = "it is a draft in Zernio now, and may still go up from there"
+			}
+			failed = append(failed, p+": "+firstNonEmpty(leg.Error, why))
+		default:
+			done = false
+		}
+	}
+	if !done || len(failed) == 0 {
+		return up, done, nil
+	}
+	msg := strings.Join(failed, "; ")
+	if len(up) > 0 {
+		msg += " (already up on " + strings.Join(up, " and ") + ")"
+	}
+	return up, true, platform.UpstreamFailed("Zernio", errors.New(msg))
+}
+
+func (st ZernioPostState) urls() map[string]string {
+	out := map[string]string{}
+	for p, leg := range st.Legs {
+		out[p] = leg.URL
+	}
+	return out
 }
 
 type notConfiguredZernio struct{}
@@ -127,17 +178,20 @@ func (notConfiguredZernio) State(context.Context) string { return string(platfor
 func (notConfiguredZernio) Accounts(context.Context) (map[string]ZernioAccount, error) {
 	return nil, platform.NotConfigured("Zernio", "/connections#zernio")
 }
-func (notConfiguredZernio) Presign(context.Context, string, string, int64) (string, string, error) {
-	return "", "", platform.NotConfigured("Zernio", "/connections#zernio")
-}
-func (notConfiguredZernio) Put(context.Context, string, io.Reader) error {
-	return platform.NotConfigured("Zernio", "/connections#zernio")
+func (notConfiguredZernio) Upload(context.Context, ZernioFile) (string, error) {
+	return "", platform.NotConfigured("Zernio", "/connections#zernio")
 }
 func (notConfiguredZernio) CreatePost(context.Context, string, ZernioPostInput) (string, error) {
 	return "", platform.NotConfigured("Zernio", "/connections#zernio")
 }
+func (notConfiguredZernio) FindPost(context.Context, string) (string, error) {
+	return "", platform.NotConfigured("Zernio", "/connections#zernio")
+}
 func (notConfiguredZernio) GetPost(context.Context, string) (ZernioPostState, error) {
 	return ZernioPostState{}, platform.NotConfigured("Zernio", "/connections#zernio")
+}
+func (notConfiguredZernio) RetryPost(context.Context, string) error {
+	return platform.NotConfigured("Zernio", "/connections#zernio")
 }
 
 type fakeZernio struct{ *fakes.ZernioFake }
@@ -151,121 +205,41 @@ func (z fakeZernio) Accounts(ctx context.Context) (map[string]ZernioAccount, err
 	}
 	return out, err
 }
+func (z fakeZernio) Upload(ctx context.Context, f ZernioFile) (string, error) {
+	up, media, err := z.Presign(ctx, f.Name, f.ContentType, f.Size)
+	if err == nil {
+		err = z.Put(ctx, up, f.Body)
+	}
+	return media, err
+}
 func (z fakeZernio) CreatePost(ctx context.Context, key string, p ZernioPostInput) (string, error) {
 	return z.ZernioFake.CreatePost(ctx, key, p.Platforms, p.ScheduledFor)
 }
 func (z fakeZernio) GetPost(ctx context.Context, id string) (ZernioPostState, error) {
 	p, err := z.ZernioFake.GetPost(ctx, id)
-	return ZernioPostState{ID: p.ID, Status: p.Status, URLs: p.URLs}, err
-}
-
-// httpZernio is the live client. Its endpoints come from GladOS's
-// zernio-publisher (GET /accounts, POST /media/presign, presigned PUT,
-// POST /posts with idempotency-key, GET /posts/:id); the base URL is
-// UNVERIFIED (ZERNIO_API_URL overrides it).
-type httpZernio struct {
-	key, base string
-	hc        *http.Client
-}
-
-// State is key_saved; the live answer is the registered health check
-// (GET /accounts), which zernioLive reads.
-func (z httpZernio) State(context.Context) string { return string(platform.StateKeySaved) }
-
-func (z httpZernio) do(ctx context.Context, method, path string, body any, hdr map[string]string, out any) error {
-	var rd io.Reader
-	if body != nil {
-		rd = bytes.NewReader(jsonOf(body))
+	switch {
+	case errors.Is(err, fakes.ErrZernioKeyRevoked):
+		err = platform.UpstreamFailed("Zernio (fake)", &zernioError{Call: "GET /posts/" + id, Status: 401, Message: "Bad key."})
+	case errors.Is(err, fakes.ErrZernioUnknownPost):
+		err = platform.UpstreamFailed("Zernio (fake)", &zernioError{Call: "GET /posts/" + id, Status: 404, Message: "Post not found"})
 	}
-	req, err := http.NewRequestWithContext(ctx, method, z.base+path, rd)
-	if err != nil {
-		return err
+	st := ZernioPostState{ID: p.ID, Status: p.Status, Legs: map[string]ZernioLeg{}}
+	for name, u := range p.URLs {
+		leg := ZernioLeg{Status: p.Status, URL: u}
+		if msg, ok := p.Errors[name]; ok {
+			leg = ZernioLeg{Status: "failed", Error: msg}
+		} else if p.Status == "partial" {
+			leg.Status = "published"
+		}
+		st.Legs[name] = leg
 	}
-	req.Header.Set("Authorization", "Bearer "+z.key)
-	req.Header.Set("Content-Type", "application/json")
-	for k, v := range hdr {
-		req.Header.Set(k, v)
-	}
-	res, err := z.hc.Do(req)
-	if err != nil {
-		return platform.UpstreamFailed("Zernio", err)
-	}
-	defer res.Body.Close()
-	b, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
-	if res.StatusCode >= 300 {
-		return platform.UpstreamFailed("Zernio", fmt.Errorf("%s %s: %d %s", method, path, res.StatusCode, clip(string(b), 300)))
-	}
-	if out != nil {
-		return json.Unmarshal(b, out)
-	}
-	return nil
-}
-
-func (z httpZernio) Accounts(ctx context.Context) (map[string]ZernioAccount, error) {
-	var raw struct {
-		Accounts []struct {
-			ID       string `json:"id"`
-			Name     string `json:"name"`
-			Platform string `json:"platform"`
-		} `json:"accounts"`
-	}
-	if err := z.do(ctx, http.MethodGet, "/accounts", nil, nil, &raw); err != nil {
-		return nil, err
-	}
-	out := map[string]ZernioAccount{}
-	for _, a := range raw.Accounts {
-		out[strings.ToLower(a.Platform)] = ZernioAccount{ID: a.ID, Name: a.Name}
-	}
-	return out, nil
-}
-
-func (z httpZernio) Presign(ctx context.Context, filename, ct string, size int64) (string, string, error) {
-	var out struct {
-		UploadURL string `json:"uploadUrl"`
-		PublicURL string `json:"publicUrl"`
-	}
-	err := z.do(ctx, http.MethodPost, "/media/presign", map[string]any{"filename": filename, "contentType": ct, "size": size}, nil, &out)
-	return out.UploadURL, out.PublicURL, err
-}
-
-func (z httpZernio) Put(ctx context.Context, url string, r io.Reader) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPut, url, r)
-	if err != nil {
-		return err
-	}
-	res, err := z.hc.Do(req)
-	if err != nil {
-		return platform.UpstreamFailed("Zernio upload", err)
-	}
-	res.Body.Close()
-	if res.StatusCode >= 300 {
-		return platform.UpstreamFailed("Zernio upload", fmt.Errorf("PUT: %d", res.StatusCode))
-	}
-	return nil
-}
-
-func (z httpZernio) CreatePost(ctx context.Context, key string, p ZernioPostInput) (string, error) {
-	var out struct {
-		ID   string `json:"id"`
-		Post struct {
-			ID string `json:"_id"`
-		} `json:"post"`
-	}
-	err := z.do(ctx, http.MethodPost, "/posts", p, map[string]string{"idempotency-key": key}, &out)
-	return firstNonEmpty(out.ID, out.Post.ID), err
-}
-
-func (z httpZernio) GetPost(ctx context.Context, id string) (ZernioPostState, error) {
-	var out ZernioPostState
-	err := z.do(ctx, http.MethodGet, "/posts/"+id, nil, nil, &out)
-	return out, err
+	return st, err
 }
 
 func newZernio(_ *platform.Deps, e Env) (real, fake Zernio) {
 	fake = fakeZernio{fakes.NewZernio()}
 	if e.ZernioKey != "" {
-		base := firstNonEmpty(os.Getenv("ZERNIO_API_URL"), "https://zernio.com/api/v1")
-		return httpZernio{key: e.ZernioKey, base: strings.TrimRight(base, "/"), hc: platform.OutboundClient("zernio", 60*time.Second)}, fake
+		return newHTTPZernio(e.ZernioKey), fake
 	}
 	return notConfiguredZernio{}, fake
 }

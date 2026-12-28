@@ -45,4 +45,42 @@ test.describe('as a member', () => {
     await d.getByTestId('publish-submit').click();
     await expect(page.locator('[data-slot="toast"]', { hasText: 'Published' })).toBeVisible();
   });
+
+  test('publish says when Zernio is still publishing, and why a post failed', async ({ page }) => {
+    const publish = { id: 'pub-1', edit_id: 'e', platform: 'instagram', actor_user_id: 'u', url: null, zernio_post_id: 'z1', created_at: '2026-12-01T10:00:00Z', finished_at: null };
+    let answer: Record<string, unknown> = { ...publish, status: 'failed', error: 'Zernio failed: instagram: Too long.' };
+    await page.goto('/studio');
+    await page.route('**/api/v1/fos/studio/edits/*/publish', (r) => r.fulfill({ json: { publishes: [answer] } }));
+    await page.getByTestId('my-work').getByTestId('member-publish').click();
+    const d = page.getByTestId('publish-dialog');
+    await d.getByRole('textbox', { name: 'Caption' }).fill('Launch day');
+    await d.getByTestId('publish-submit').click();
+    await expect(d).toContainText('Zernio failed: instagram: Too long.');
+    answer = { ...publish, status: 'claimed', error: null };
+    await d.getByTestId('publish-submit').click();
+    await expect(page.locator('[data-slot="toast"]', { hasText: 'Publishing' })).toBeVisible();
+    await expect(d).toBeHidden();
+  });
+});
+
+test.describe('as a member whose last post may be live', () => {
+  test.use({ apiOptions: studioLibrary({}, asMember()), expectedHttpErrors: ['/api/v1/fos/studio/edits/e-ready/publish'] });
+  test('publishing again asks first when the last post may be live', async ({ page }) => {
+    const sent: unknown[] = [];
+    await page.goto('/studio');
+    await page.route('**/api/v1/fos/studio/edits/*/publish', (r) => {
+      const body = r.request().postDataJSON() as { confirm?: boolean };
+      sent.push(body.confirm);
+      if (!body.confirm) return r.fulfill({ status: 412, json: { error: { code: 'confirm_required', message: 'The last post may already be live.' } } });
+      return r.fulfill({ json: { publishes: [{ id: 'pub-1', edit_id: 'e', platform: 'instagram', actor_user_id: 'u', status: 'claimed', url: null, error: null, zernio_post_id: 'z1', created_at: '2026-12-01T10:00:00Z', finished_at: null }] } });
+    });
+    await page.getByTestId('my-work').getByTestId('member-publish').click();
+    const d = page.getByTestId('publish-dialog');
+    await d.getByRole('textbox', { name: 'Caption' }).fill('Launch day');
+    await d.getByTestId('publish-submit').click();
+    await expect(page.getByTestId('confirm-line')).toHaveText('The last post may already be live.');
+    await page.getByTestId('confirm-cost').getByRole('button', { name: 'Confirm' }).click();
+    await expect(page.locator('[data-slot="toast"]', { hasText: 'Publishing' })).toBeVisible();
+    expect(sent).toEqual([undefined, true]);
+  });
 });
