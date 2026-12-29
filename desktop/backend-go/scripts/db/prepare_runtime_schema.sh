@@ -11,6 +11,10 @@ fi
 echo "Applying canonical schema..."
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$ROOT/internal/database/schema.sql"
 
+# The server creates these at boot, before its migrations (170 reads session).
+echo "Ensuring auth tables..."
+(cd "$ROOT" && go run ./scripts/db/ensure_auth_tables.go)
+
 echo "Applying active module migrations..."
 find "$ROOT/internal/database/migrations" -maxdepth 1 -type f -name '*.sql' | sort | while read -r migration; do
   base="$(basename "$migration")"

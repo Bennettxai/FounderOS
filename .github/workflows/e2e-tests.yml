@@ -17,7 +17,9 @@ on:
 jobs:
   test:
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    # The locked Playwright (1.59.1) has no Ubuntu 26.04 support, which is what
+    # ubuntu-latest now is. Go back to ubuntu-latest after upgrading Playwright.
+    runs-on: ubuntu-24.04
 
     services:
       postgres:

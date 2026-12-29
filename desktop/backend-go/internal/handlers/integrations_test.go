@@ -529,9 +529,11 @@ func TestConcurrency(t *testing.T) {
 
 		for i := 0; i < concurrentUsers; i++ {
 			go func(userNum int) {
+				// Deferred: a failed require exits the goroutine, and the loop below
+				// would wait for it forever.
+				defer func() { done <- true }()
 				userID, _ := createIntTestUserWithSession(t, ctx, testDB.Pool)
 				assert.NotEmpty(t, userID)
-				done <- true
 			}(i)
 		}
 

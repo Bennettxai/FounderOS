@@ -40,3 +40,28 @@ a97e378842ccbfc6ac3a45be3838b72a86a587cd:services/canopy/backend/test/canopy_web
 c34353b84a96c23c9bf9174c29120b786339d969:scripts/fos/canopy-verify:generic-api-key:161
 # W12: run-egress-suite.mjs feeds SEC-10 canary values (all zeros after a canary prefix) to prove no demo request leaves the machine. Not a credential.
 a7a489f0c907009cf2fbb2bc756c058b5f8ffdb6:scripts/fos/demo/run-egress-suite.mjs:stripe-access-token:48
+
+# Public history (checked 2026-12-29): publishing squashed the commits above
+# into 2f9a0a07, so the same fixtures, sample nonce, zero-filled canary and
+# Canopy's public dev secret_key_base need fingerprints under that commit.
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:optimal-engine/apps/mcp/test/compatibility.test.mjs:generic-api-key:13
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:optimal-engine/apps/mcp/test/wake_retry.test.mjs:generic-api-key:11
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:optimal-engine/apps/mcp/test/server.test.mjs:generic-api-key:10
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:optimal-engine/scripts/tests/test_optimal_cli.py:generic-api-key:28
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:optimal-engine/test/log_buffer_test.exs:generic-api-key:67
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:optimal-engine/test/log_buffer_test.exs:generic-api-key:126
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:scripts/fos/canopy-verify:generic-api-key:169
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:scripts/fos/demo/run-egress-suite.mjs:stripe-access-token:60
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:services/canopy/backend/config/dev.exs:generic-api-key:34
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:services/canopy/backend/test/canopy/miosa/client_test.exs:generic-api-key:19
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:services/canopy/backend/test/canopy/miosa_test.exs:generic-api-key:43
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:services/canopy/backend/test/canopy/sessions/redaction_test.exs:private-key:185
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:services/canopy/backend/test/canopy/sessions/redaction_test.exs:private-key:197
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:services/canopy/backend/test/canopy/sessions/redaction_test.exs:jwt:231
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:services/canopy/backend/test/canopy/sessions/redaction_test.exs:jwt:245
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:services/canopy/backend/test/canopy_web/controllers/miosa_controller_test.exs:generic-api-key:123
+2f9a0a073d7c18c1321cee7fc7d91f198656c65c:workers/studio/tests/test_bundle.sh:generic-api-key:48
+
+# 69f83a31 (branch operator/prod-readiness-brief): .env.local.disabled is a
+# template. Every value in it is empty; the rule matched across the line break.
+69f83a317980f8d5bbd9cd963db9773da0a5cbd5:.env.local.disabled:generic-api-key:63

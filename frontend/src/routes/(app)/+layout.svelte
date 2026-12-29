@@ -53,14 +53,10 @@
 
 	let engineSearchOpen = $state(false);
 
-	function handleEngineSearchSelect(payload: { type: 'memory' | 'wiki' | 'signal'; id?: string; slug?: string }) {
-		if (payload.type === 'wiki' && payload.slug) {
-			goto(`/pages?view=knowledge-graph`);
-		} else if (payload.type === 'memory' && payload.id) {
-			goto(`/pages/${payload.id}`);
-		} else if (payload.type === 'signal' && payload.id) {
-			goto(`/nodes/${payload.id}`);
-		}
+	// The engine returns node slugs, and no route opens a single node, so a hit
+	// opens the Knowledge page.
+	function handleEngineSearchSelect() {
+		goto('/knowledge');
 	}
 
 	function handleGlobalKeydown(e: KeyboardEvent) {
