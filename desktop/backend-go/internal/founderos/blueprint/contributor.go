@@ -149,6 +149,9 @@ type result struct {
 // that overruns is abandoned (its Part is never read) and reported as
 // "No answer in 1.5 s".
 func runContributors(ctx context.Context, in Input, cs []Contributor, timeout time.Duration) []result {
+	// Each contributor opens its own transaction. Sharing the caller's would put
+	// parallel queries on one connection, which pgx does not allow.
+	ctx = platform.OutsideTx(ctx)
 	out := make([]result, len(cs))
 	done := make(chan int, len(cs))
 	for i, c := range cs {
