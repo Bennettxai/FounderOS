@@ -135,6 +135,11 @@ func bootstrap(ctx context.Context) (*AppServices, error) {
 		slog.Warn(warning)
 	}
 
+	// ===== LOCAL NO SIGN-IN (FounderOS) =====
+	if warning := noSignInWarning(); warning != "" {
+		slog.Warn(warning)
+	}
+
 	// ===== INSTANCE ID =====
 	app.instanceID = uuid.New().String()[:8]
 	slog.Info("Server instance ID", "instance_id", app.instanceID)
