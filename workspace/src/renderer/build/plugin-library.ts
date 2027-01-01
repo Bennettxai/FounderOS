@@ -1,4 +1,4 @@
-import { ChartNoAxesCombined, Figma, Layers, Notebook, PenTool, Triangle, TriangleAlert } from 'lucide-react';
+import { ChartNoAxesCombined, Figma, Globe, Layers, Notebook, PenTool, Triangle, TriangleAlert } from 'lucide-react';
 import { BuildPluginIdSchema, type BuildPlugin } from '../../shared/build-plugins';
 
 export type Agent = BuildPlugin['agent'];
@@ -19,11 +19,23 @@ export const connections = {
     url: 'https://mcp.sentry.dev/mcp', guide: 'https://mcp.sentry.dev/' },
   posthog: { name: 'PostHog', icon: ChartNoAxesCombined, description: 'Explore product events, funnels and feature flags.',
     url: 'https://mcp.posthog.com/mcp', guide: 'https://posthog.com/docs/model-context-protocol' },
+  // Self-hosted, so there is no shared endpoint: the setup dialog asks for the address.
+  brewser: { name: 'Brewser', icon: Globe, description: 'Use a browser on your own server together with your agent.',
+    url: null, guide: 'https://brewser.dev/host' },
 };
 
-export function pluginCommand(agent: Agent, id: string) {
+/** The MCP endpoint at a typed address, or null. The result goes into a shell command, so the host is plain characters only. */
+export function ownServerUrl(address: string) {
+  const url = URL.parse(address.trim());
+  if (!url || url.username || url.password || !/^[a-z0-9.-]+(:\d+)?$/.test(url.host)) return null;
+  const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+  return url.protocol === 'https:' || (url.protocol === 'http:' && local) ? url.origin + '/mcp' : null;
+}
+
+export function pluginCommand(agent: Agent, id: string, address = '') {
   if (Object.hasOwn(connections, id)) {
-    const url = connections[id as keyof typeof connections].url;
+    const url = connections[id as keyof typeof connections].url ?? ownServerUrl(address);
+    if (!url) return null;
     return agent === 'codex' ? 'codex mcp add ' + id + ' --url ' + url
       : 'claude mcp add --scope user --transport http ' + id + ' ' + url;
   }

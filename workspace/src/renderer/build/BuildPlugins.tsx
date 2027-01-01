@@ -18,9 +18,10 @@ const pageSize = 24;
 export function PluginSetup({ target, agent, onShell }: { target: Target; agent: Agent; onShell(): void }) {
   const { full } = useMachines();
   const [note, setNote] = useState('');
+  const [address, setAddress] = useState('');
   const id = typeof target === 'string' ? target : target.id;
   const server = typeof target === 'string' ? connections[target] : null;
-  const command = pluginCommand(agent, id);
+  const command = pluginCommand(agent, id, address);
   async function copy(open: boolean) {
     if (!command || (open && full)) return;
     try {
@@ -42,7 +43,13 @@ export function PluginSetup({ target, agent, onShell }: { target: Target; agent:
           (agent === 'codex' ? 'run codex mcp login ' + id + ' to sign in.' : 'open Claude Code and select ' + server.name + ' in /mcp to sign in.')
           : 'Review the plugin and its marketplace before installing. Plugins can run code on this Mac.'}
       </Dialog.Description>
-      <code className="block select-text break-all rounded-input border border-g-line bg-g-well p-3 font-mono text-cap">{command}</code>
+      {server && !server.url && <label className="block space-y-1.5">
+        <span className="block text-cap text-g-muted">Address of your {server.name}</span>
+        <input type="url" data-plugin-address placeholder="https://" autoComplete="off" spellCheck={false}
+          value={address} onChange={e => { setAddress(e.currentTarget.value); setNote(''); }}
+          className="h-9 w-full rounded-input border border-g-line bg-g-well px-3 text-body text-g-ink outline-none placeholder:text-g-muted focus-visible:glass-focus" />
+      </label>}
+      <code className="block select-text break-all rounded-input border border-g-line bg-g-well p-3 font-mono text-cap">{command ?? 'Enter the https address to see the command.'}</code>
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="primary" disabled={!command || full} onClick={() => void copy(true)}><SquareTerminal />Copy &amp; open shell</Button>
         <Button disabled={!command} onClick={() => void copy(false)}><Copy />Copy</Button>
@@ -91,7 +98,7 @@ export function BuildPlugins({ onShell }: { onShell(): void }) {
   const plugins = matchingPlugins(list?.plugins ?? [], agent, query, installed);
   const ids = installed ? [] : (Object.keys(connections) as Connection[]).filter(id => {
     const c = connections[id];
-    const text = [c.name, c.description, c.url, 'MCP'].join(' ').toLowerCase();
+    const text = [c.name, c.description, c.url ?? c.guide, 'MCP'].join(' ').toLowerCase();
     return query.toLowerCase().trim().split(/\s+/).every(word => text.includes(word));
   });
   const others = ids.filter(id => id !== 'doop');

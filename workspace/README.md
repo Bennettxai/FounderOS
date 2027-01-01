@@ -284,6 +284,7 @@ copies the command and opens a fresh Home terminal on this Mac, even with a
 remote device selected. Review the command before pasting and running it.
 Claude Code adds the server at user scope. See the
 [Doop setup guide](https://doop.design/docs/get-started) for account access.
+Brewser runs on your own server, so its setup asks for the address first.
 The separate Terminal > Plugins section still opens Paradev organization settings.
 
 **Main sidebar.** `src/renderer/shell/MainSidebar.tsx` holds the mark, the six
