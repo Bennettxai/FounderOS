@@ -71,7 +71,7 @@ func ConfigFromEnv(getenv func(string) string) Config {
 		SPADir:     strings.TrimSpace(getenv("FOS_CANOPY_SPA_DIR")),
 		Version:    strings.TrimSpace(getenv("FOS_CANOPY_VERSION")),
 		Production: strings.EqualFold(strings.TrimSpace(getenv("ENVIRONMENT")), "production"),
-		Loopback:   security.IsLoopbackHost(getenv("SERVER_HOST")),
+		Loopback:   security.MachineOnlyFromEnv(getenv),
 	}
 	if c.URL == "" {
 		c.URL = DefaultURL

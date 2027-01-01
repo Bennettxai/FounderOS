@@ -1,0 +1,165 @@
+# FounderOS local box: the whole server stack for this Mac in containers, so
+# nothing (Postgres, Redis, Go, Elixir) is installed or run on the host. Only
+# the FounderOS app (Electron) runs on the Mac, where it keeps Terminals and
+# the agent harnesses. scripts/fos/box drives it:
+#
+#   make fos-box          build and start the stack, then open the app
+#   make fos-box-stop     stop it (data stays in the volumes)
+#
+# The env file is .env.box at the repo root (mode 600, gitignored), made once
+# by scripts/fos/box from deploy/local/box.env.example. The box script also
+# writes a fresh FOS_OPERATOR_SECRET into .run/operator-secret on every start,
+# where the app reads it, and hands it to the api through the environment.
+#
+# Services: api (published on 127.0.0.1 only), oe, postgres, redis.
+# Networks:
+#   app   api and oe; outbound allowed (model and service APIs, Ollama on the host)
+#   data  api, postgres and redis; internal, no way out
+# scripts/fos/compose-lint checks the published ports and the secret rules.
+
+name: founderos-local
+
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/local/Dockerfile
+    image: founderos-local-api:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FOS_BOX_PORT:-8801}:8801"
+    env_file:
+      - path: ../../.env.box
+        required: true
+    environment:
+      # Set here, not in the env file: they follow this file's topology.
+      ENVIRONMENT: development
+      GIN_MODE: release
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8801"
+      # The port above is published on the host's 127.0.0.1 only, so only
+      # this Mac reaches the server (security.MachineOnly).
+      FOS_BIND_ANY_OK: "1"
+      # Requests reach the container from Docker's gateway, never from
+      # loopback, so the install without sign-in can't apply: accounts on.
+      FOS_SIGN_IN: "1"
+      FOS_OPERATOR_SECRET: ${FOS_OPERATOR_SECRET:?run the stack through scripts/fos/box}
+      # The env file carries the superuser's password for postgres; the API
+      # migrates as fos_migrator and never gets it.
+      POSTGRES_PASSWORD: ""
+      OPTIMAL_ENGINE_URL: http://oe:4200
+      OPTIMAL_AUTH_REQUIRED: "true"
+      FOS_WEB_DIR: /app/web
+      FOS_STORAGE: local
+      FOS_STORAGE_DIR: /data/storage
+      # Token counts from this Mac's Claude Code and Codex transcripts,
+      # mounted read-only below. The parser keeps counts only.
+      FOS_USAGE_SOURCES: claude=/host/claude/projects,codex=/host/codex/sessions
+      FOS_USAGE_MACHINE: ${FOS_USAGE_MACHINE:-}
+    volumes:
+      - api-storage:/data/storage
+      - ${HOME}/.claude/projects:/host/claude/projects:ro
+      - ${HOME}/.codex/sessions:/host/codex/sessions:ro
+    networks: [app, data]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      oe:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8801/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 90s
+      retries: 5
+
+  oe:
+    build:
+      context: ../../optimal-engine
+      dockerfile: deploy/Dockerfile.engine
+      args:
+        # Parallel C++ jobs for :rocksdb; each takes about 1 GB of the Docker VM.
+        ERLANG_ROCKSDB_BUILDOPTS: -j ${FOS_BOX_BUILD_JOBS:-2}
+    image: founderos-local-oe:latest
+    restart: unless-stopped
+    environment:
+      OPTIMAL_AUTH_REQUIRED: "true"
+      OPTIMAL_BOOTSTRAP_KEY: ${OPTIMAL_BOOTSTRAP_KEY:?set OPTIMAL_BOOTSTRAP_KEY}
+      OPTIMAL_BOOTSTRAP_SCOPES: "*"
+      OPTIMAL_BOOTSTRAP_WORKSPACES: "*"
+      # The image's health check sends this key (Dockerfile.engine).
+      OPTIMAL_ENGINE_API_KEY: ${OPTIMAL_BOOTSTRAP_KEY:?set OPTIMAL_BOOTSTRAP_KEY}
+      CONNECTOR_KEY: ${OE_CONNECTOR_KEY:?set OE_CONNECTOR_KEY}
+      # Semantic search needs an embedder; Ollama on the Mac is reached
+      # through host.docker.internal. Without it, search is keyword only.
+      OLLAMA_HOST: ${OPTIMAL_OLLAMA_URL:-http://host.docker.internal:11434}
+    volumes:
+      - oe-data:/data
+    networks: [app]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null --header=\"Authorization: Bearer $$OPTIMAL_ENGINE_API_KEY\" http://127.0.0.1:4200/api/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+
+  postgres:
+    # The one box's Postgres and init scripts (extensions, then the three
+    # logins of W01-SEC-03a), run once on an empty volume.
+    image: pgvector/pgvector:0.8.1-pg16@sha256:33198da2828a14c30348d2ccb4750833d5ed9a44c88d840a0e523d7417120337
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: founderos
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=peer
+      MIGRATE_DATABASE_URL: ${MIGRATE_DATABASE_URL:?set MIGRATE_DATABASE_URL (fos_migrator)}
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL (bos_app)}
+      FOS_DATABASE_URL: ${FOS_DATABASE_URL:?set FOS_DATABASE_URL (fos_app)}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ../onebox/postgres/init:/docker-entrypoint-initdb.d:ro
+    networks: [data]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "founderos"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    # Sessions, rate limits and the event hub. Sessions themselves live in
+    # Postgres, so Redis keeps nothing across restarts, as on the one box.
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --save '' --appendonly no"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+    networks: [data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  app: {}
+  data:
+    internal: true
+
+volumes:
+  api-storage: {}
+  oe-data: {}
+  pg-data: {}

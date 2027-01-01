@@ -1,0 +1,27 @@
+# Build context for deploy/local/Dockerfile (BuildKit reads
+# <Dockerfile>.dockerignore beside the Dockerfile). Only web/ and
+# desktop/backend-go/ are copied; everything below stays out of the context,
+# env files first (the same rule as deploy/onebox).
+**/.env
+**/.env.*
+**/*.env
+.git
+.run
+.import
+.fos-data
+**/node_modules
+**/dist
+**/dist-*
+**/.DS_Store
+**/*.log
+desktop/backend-go/tmp
+desktop/backend-go/bin
+desktop/backend-go/.fos-data
+optimal-engine
+services
+frontend
+research
+spec
+filming
+desktop/src
+desktop/tests

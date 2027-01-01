@@ -274,6 +274,21 @@ fos-app-packaged: ## The packaged FounderOS.app on the fos-app stack (the Go ser
 	@test -x "$(FOS_PACKAGED_APP)" || { echo "fos-app-packaged: no packaged app at $(FOS_PACKAGED_APP); run npm run make in desktop/"; exit 1; }
 	@FOUNDEROS_API_URL=http://127.0.0.1:$(FOS_BACKEND_PORT) nohup "$(FOS_PACKAGED_APP)" > .run/packaged-app.log 2>&1 & echo "FounderOS.app started on http://127.0.0.1:$(FOS_BACKEND_PORT) (log: .run/packaged-app.log)"
 
+# The local box (deploy/local): the same server in containers, the app on this Mac.
+.PHONY: fos-box fos-box-server fos-box-app fos-box-stop fos-box-status fos-box-logs
+fos-box: ## FounderOS in containers (api, oe, postgres, redis), then the app on this Mac; needs only Docker and Node
+	@bash scripts/fos/box up
+fos-box-server: ## The containers only; open http://127.0.0.1:8801 in a browser
+	@bash scripts/fos/box server
+fos-box-app: ## (Re)open the app against the running containers
+	@bash scripts/fos/box app
+fos-box-stop: ## Close the app and stop the containers (data stays in the volumes)
+	@bash scripts/fos/box stop
+fos-box-status: ## The containers' state and the app's
+	@bash scripts/fos/box status
+fos-box-logs: ## Follow the containers' logs
+	@bash scripts/fos/box logs
+
 .PHONY: fos-stop
 fos-stop: ## Stop the FounderOS stack
 	@bash scripts/fos/dev.sh stop

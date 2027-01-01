@@ -66,6 +66,10 @@ RUN --mount=type=cache,target=/root/.hex \
     --mount=type=cache,target=/root/.mix \
     mix deps.get --only prod
 
+# :rocksdb's C++ build runs one job per core unless this holds -j N; on a
+# small Docker VM (4 GB) a full -j runs cc1plus out of memory. Empty keeps
+# the default. deploy/local/compose.yml passes -j 2.
+ARG ERLANG_ROCKSDB_BUILDOPTS=
 # Compile deps separately so app-code changes don't bust this layer
 RUN --mount=type=cache,target=/root/.hex \
     --mount=type=cache,target=/root/.mix \
