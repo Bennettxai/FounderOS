@@ -92,7 +92,7 @@ func installSecurityGates(cfg *config.Config, fos *pgxpool.Pool, operatorSecret 
 	op := security.Operator{
 		Secret:       strings.TrimSpace(operatorSecret),
 		Production:   cfg.IsProduction(),
-		LoopbackBind: security.IsLoopbackHost(cfg.ServerHost),
+		LoopbackBind: security.MachineOnly(cfg.ServerHost, cfg.BindAnyOK, cfg.IsProduction()),
 		DB:           fos,
 	}
 	security.InstallOperator(op)

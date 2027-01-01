@@ -1,0 +1,180 @@
+#!/usr/bin/env bash
+# FounderOS local box (deploy/local): the server stack in containers, the
+# FounderOS app on this Mac. Nothing but Docker and Node is needed on the host.
+#
+#   scripts/fos/box up       make .env.box once, build and start the stack, open the app
+#   scripts/fos/box server   the same without the app (FOS_HEADLESS=1 up does the same)
+#   scripts/fos/box app      (re)open the app against a running stack
+#   scripts/fos/box stop     close the app and stop the stack; data stays in the volumes
+#   scripts/fos/box status   each container's state and the app's
+#   scripts/fos/box logs     follow the stack's logs (name services to narrow it)
+#
+# Every start writes a fresh FOS_OPERATOR_SECRET to .run/operator-secret
+# (mode 600) unless the api is already running; the app reads that file and
+# the api gets the same value through its environment, never from .env.box.
+set -euo pipefail
+
+FOS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# Shared helpers: info/ok/warn/err, generate_secret, spawn_detached,
+# stop_one, pid_alive, ensure_desktop_deps, build_desktop_if_stale.
+# shellcheck disable=SC1091
+. "$FOS_ROOT/scripts/dev-local.sh"
+
+BOX_ENV="$FOS_ROOT/.env.box"
+BOX_TEMPLATE="$FOS_ROOT/deploy/local/box.env.example"
+BOX_COMPOSE="$FOS_ROOT/deploy/local/compose.yml"
+OPERATOR_SECRET_FILE="$RUN_DIR/operator-secret"
+APP_LOG="$RUN_DIR/box-app.log"
+
+# compose.yml requires FOS_OPERATOR_SECRET; commands that don't start the api
+# (ps, stop, logs) get a placeholder. Only operator_secret sets the real one.
+compose() { FOS_OPERATOR_SECRET="${FOS_OPERATOR_SECRET:-not-starting}" docker compose --env-file "$BOX_ENV" -f "$BOX_COMPOSE" "$@"; }
+
+require_docker() {
+    command -v docker >/dev/null || { err "Docker is not installed (Docker Desktop, OrbStack or Colima)"; exit 2; }
+    docker compose version >/dev/null 2>&1 || { err "docker compose v2 is not installed"; exit 2; }
+    docker info >/dev/null 2>&1 || { err "Docker is not running; start Docker Desktop and try again"; exit 2; }
+}
+
+env_value() { read_env_value "$1" "$BOX_ENV"; }
+
+# Sets KEY in .env.box only while it is empty, so a rerun keeps every key.
+fill_if_empty() {
+    local key="$1" value="$2" tmp
+    [ -z "$(env_value "$key")" ] || return 0
+    tmp=$(mktemp "$RUN_DIR/.env.box.XXXXXX")
+    awk -v k="$key" -v v="$value" 'BEGIN { done = 0 }
+        $0 ~ "^" k "=" && !done { print k "=" v; done = 1; next }
+        { print }
+        END { if (!done) print k "=" v }' "$BOX_ENV" > "$tmp"
+    chmod 600 "$tmp"
+    mv "$tmp" "$BOX_ENV"
+}
+
+ensure_box_env() {
+    if [ ! -f "$BOX_ENV" ]; then
+        (umask 077; cp "$BOX_TEMPLATE" "$BOX_ENV")
+        info "Made .env.box from deploy/local/box.env.example (mode 600)"
+    fi
+    chmod 600 "$BOX_ENV"
+    local pg mig bos fos redis
+    pg=$(generate_secret 24); mig=$(generate_secret 24); bos=$(generate_secret 24); fos=$(generate_secret 24); redis=$(generate_secret 24)
+    fill_if_empty SECRET_KEY "$(generate_secret 32)"
+    fill_if_empty TOKEN_ENCRYPTION_KEY "$(openssl rand -base64 32)"
+    fill_if_empty REDIS_KEY_HMAC_SECRET "$(generate_secret 32)"
+    fill_if_empty POSTGRES_PASSWORD "$pg"
+    fill_if_empty MIGRATE_DATABASE_URL "postgres://fos_migrator:$mig@postgres:5432/founderos?sslmode=disable"
+    fill_if_empty DATABASE_URL "postgres://bos_app:$bos@postgres:5432/founderos?sslmode=disable"
+    fill_if_empty FOS_DATABASE_URL "postgres://fos_app:$fos@postgres:5432/founderos?sslmode=disable"
+    fill_if_empty REDIS_PASSWORD "$redis"
+    fill_if_empty REDIS_URL "redis://:$(env_value REDIS_PASSWORD)@redis:6379/0"
+    fill_if_empty OPTIMAL_BOOTSTRAP_KEY "oe_$(generate_secret 12)_$(generate_secret 24)"
+    fill_if_empty OE_CONNECTOR_KEY "$(generate_secret 32)"
+    if ! node "$FOS_ROOT/scripts/fos/env-modes.mjs" "$FOS_ROOT"; then
+        err "not starting until every key-bearing env file is mode 600 (W01-SEC-15e)"
+        exit 1
+    fi
+}
+
+box_port() { local p; p=$(env_value FOS_BOX_PORT); printf '%s' "${p:-8801}"; }
+box_url() { printf 'http://127.0.0.1:%s' "$(box_port)"; }
+
+api_running() { [ -n "$(compose ps -q --status running api 2>/dev/null)" ]; }
+
+operator_secret() {
+    if api_running && [ -s "$OPERATOR_SECRET_FILE" ]; then
+        FOS_OPERATOR_SECRET=$(cat "$OPERATOR_SECRET_FILE")
+    else
+        (umask 077; generate_secret 32 > "$OPERATOR_SECRET_FILE")
+        chmod 600 "$OPERATOR_SECRET_FILE"
+        FOS_OPERATOR_SECRET=$(cat "$OPERATOR_SECRET_FILE")
+    fi
+    export FOS_OPERATOR_SECRET
+}
+
+# The Usage reader's folders, mounted read-only. Docker would otherwise make
+# a missing one itself, owned by root.
+ensure_usage_dirs() {
+    mkdir -p "$HOME/.claude/projects" "$HOME/.codex/sessions"
+    FOS_USAGE_MACHINE=$(scutil --get LocalHostName 2>/dev/null || hostname -s)
+    export FOS_USAGE_MACHINE
+}
+
+server_up() {
+    require_docker
+    ensure_box_env
+    ensure_usage_dirs
+    operator_secret
+    # One image at a time: OptimalEngine's C++ build and the web and Go builds
+    # together exhaust Docker Desktop's default 4 GB VM.
+    info "Building the images (the first build compiles OptimalEngine and takes several minutes)"
+    compose build oe
+    compose build api
+    info "Starting the stack"
+    compose up -d --wait --wait-timeout 600
+    ok "FounderOS server on $(box_url) (containers: api, oe, postgres, redis)"
+}
+
+app_up() {
+    api_running || { err "The stack isn't running; start it with scripts/fos/box up"; exit 1; }
+    [ -s "$OPERATOR_SECRET_FILE" ] || { err "No .run/operator-secret; restart the stack with scripts/fos/box up"; exit 1; }
+    ensure_desktop_deps
+    build_desktop_if_stale
+    if pid_alive "$RUN_DIR/box-app.pid"; then
+        if [ "$DESKTOP_REBUILT" != "1" ]; then
+            ok "The app is already running (pid $(cat "$RUN_DIR/box-app.pid"))"
+            return 0
+        fi
+        stop_one box-app
+    fi
+    info "Opening the FounderOS app on $(box_url)"
+    spawn_detached "$RUN_DIR/box-app.pid" "$APP_LOG" "$FOS_ROOT/desktop" \
+        "FOS_WEB_URL=$(box_url)/" "FOUNDEROS_API_URL=$(box_url)" \
+        -- ./node_modules/.bin/electron .
+    for _ in $(seq 1 40); do
+        if grep -q "Loading web app from" "$APP_LOG" 2>/dev/null; then
+            ok "App open (log: .run/box-app.log)"
+            return 0
+        fi
+        pid_alive "$RUN_DIR/box-app.pid" || { err "The app exited. See $APP_LOG"; return 1; }
+        sleep 0.5
+    done
+    warn "The app didn't report loading in 20s; still running, see $APP_LOG"
+}
+
+box_stop() {
+    stop_one box-app
+    if [ -f "$BOX_ENV" ]; then
+        require_docker
+        compose stop
+        ok "Stack stopped; data stays in the founderos-local volumes"
+    fi
+}
+
+box_status() {
+    require_docker
+    [ -f "$BOX_ENV" ] || { info "No .env.box yet; run scripts/fos/box up"; return 0; }
+    compose ps
+    if pid_alive "$RUN_DIR/box-app.pid"; then
+        ok "App running (pid $(cat "$RUN_DIR/box-app.pid"))"
+    else
+        info "App not running"
+    fi
+}
+
+case "${1:-up}" in
+    up)
+        server_up
+        if [ "${FOS_HEADLESS:-0}" = "1" ]; then
+            info "Headless: open $(box_url) in a browser, or run scripts/fos/box app"
+        else
+            app_up
+        fi
+        ;;
+    server) server_up ;;
+    app) app_up ;;
+    stop|down) box_stop ;;
+    status) box_status ;;
+    logs) shift; require_docker; compose logs -f "$@" ;;
+    *) echo "usage: scripts/fos/box [up|server|app|stop|status|logs]" >&2; exit 2 ;;
+esac

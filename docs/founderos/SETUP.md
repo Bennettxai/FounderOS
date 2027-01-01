@@ -71,6 +71,27 @@ scripts/fos/dev-verify
 - **Compile OptimalEngine first.** `make fos-dev` waits 90 s for the engine to answer, and a first compile of its `rocksdb` dependency is slower than that. If it times out, the engine keeps compiling; run `make fos-dev` again once `.run/optimal-engine.log` shows it's up.
 - **Electron.** Run `make fos-dev` once without `FOS_HEADLESS` before the desktop tests: it installs `desktop/` deps (`npm install --ignore-scripts`, then an Electron rebuild of `better-sqlite3`) and downloads the Electron binary.
 
+### Or run the server in containers (`make fos-box`)
+
+`deploy/local/` runs the whole server stack in Docker: the Go API (which serves the web build), OptimalEngine, Postgres 16 with pgvector and Redis. Nothing but Docker and Node goes on the Mac: no Homebrew Postgres, Redis, Go or Elixir. Only the FounderOS app (Electron) runs on the host, so Terminals, the agent harnesses (Claude Code, Codex, on your own sign-in) and the Usage reader keep working.
+
+```sh
+make fos-box           # build and start the containers, then open the app
+make fos-box-server    # the containers only; open http://127.0.0.1:8801 in a browser
+make fos-box-status    # containers and app
+make fos-box-logs      # follow the containers' logs
+make fos-box-stop      # close the app, stop the containers; data stays in the volumes
+```
+
+- **The env file** is `.env.box` at the repo root (mode 600, gitignored), made from `deploy/local/box.env.example` on the first start with every key generated. Model keys, `FOS_FAKES` and live spend go there; run `make fos-box` again to apply them.
+- **Sign-in is on.** Requests reach the container from Docker's gateway, never from loopback, so the install without sign-in can't apply. The first account you create at `/register` becomes the install operator.
+- **The app and the server share the operator secret** through `.run/operator-secret`, rewritten on each start of the api, as with `make fos-dev`.
+- **Usage** reads `~/.claude/projects` and `~/.codex/sessions`, mounted read-only.
+- **OptimalEngine's embedder** is Ollama on the Mac at `host.docker.internal:11434` when it runs; otherwise search is keyword only.
+- **One stack per Mac.** The box publishes `127.0.0.1:8801`, the same port as `make fos-dev`; stop one before starting the other. `FOS_BOX_PORT` in `.env.box` moves it (change the four addresses under it too).
+- **Reset** (deletes the box's data): `docker compose --env-file .env.box -f deploy/local/compose.yml down -v`.
+- The hosted recipe is `deploy/onebox/` (HOSTING.md); `deploy/local/` is never for a hosted box.
+
 ### What `make fos-dev` does
 
 `scripts/fos/dev.sh start`, in order:
@@ -187,7 +208,7 @@ Every name the Go server reads goes in `desktop/backend-go/.env` unless the row 
 | `FOUNDEROS_API_URL` | `http://127.0.0.1:8801` | no | the API the desktop app calls (dev and packaged); Studio gives it to a Mac worker |
 | `SERVER_PORT` | 8801 (from `.env.dev`) | yes | the API's port |
 | `SERVER_HOST` | `127.0.0.1` | no | the address the API binds to. Keep loopback on a laptop. A non-loopback bind is refused at boot unless `ENVIRONMENT=production`, `BASE_URL` is `https://` and `FOS_TRUSTED_PROXIES` is set (a hosted server behind its TLS proxy), or `FOS_BIND_ANY_OK=1` (2.1 W01-SEC-02a) |
-| `FOS_BIND_ANY_OK` | unset | no | `1` allows a non-loopback `SERVER_HOST` without the hosted triple, for container development where the compose file publishes the port on `127.0.0.1` only (`scripts/fos/compose-lint.mjs`). Logs a warning |
+| `FOS_BIND_ANY_OK` | unset | no | `1` allows a non-loopback `SERVER_HOST` without the hosted triple, for container development where the compose file publishes the port on `127.0.0.1` only (`scripts/fos/compose-lint.mjs`). Logs a warning. Outside production it also counts as "only this Mac reaches the server" (`security.MachineOnly`), so local operator mode, the Usage reader and Canopy work in the local box; operator mode still needs `FOS_OPERATOR_SECRET` and the install operator |
 | `FOS_TRUSTED_PROXIES` | empty (trust none) | for a hosted server | comma-separated IPs or CIDRs of the proxies in front of the API. gin's `ClientIP()` (the rightmost hop that isn't a trusted proxy) is the only client IP: the rate limiter and the terminal use it, and nothing reads `X-Forwarded-For` directly (W01-SEC-02d) |
 | `FOS_SIGNUP` | `invite` | no | `invite`: the first account on an empty install signs up freely and becomes the install operator; every later account needs a live invite link (`/register?invite=` or `/join/<token>`) whose email, when the invite names one, matches. `closed`: no sign-up. `open`: anyone; development and tests only, refused at boot in production. A Google sign-in that would create an account passes the same gate (W01-SEC-02b) |
 | `FOS_SIGN_IN` | unset (no sign-in) | no | `1`: accounts and sign-in as before, everywhere. Unset: a request from this machine (loopback peer, no proxy headers, loopback `Host`, an allowed or same `Origin`) is the install's owner with no sign-in, two-step or fresh sign-in, and any process on the machine can get that session; every other request signs in as before. Set it for tests, hosted installs and shared Macs |

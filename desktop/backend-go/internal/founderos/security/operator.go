@@ -78,3 +78,28 @@ func IsLoopbackHost(host string) bool {
 	ip := net.ParseIP(host)
 	return ip != nil && ip.IsLoopback()
 }
+
+// MachineOnly reports whether only this machine can reach the server, the
+// condition local operator mode, the Usage reader and Canopy need in place
+// of a loopback bind. It holds for a loopback SERVER_HOST, and for a
+// non-production container with FOS_BIND_ANY_OK=1: that flag states the
+// compose file publishes the port on the host's 127.0.0.1 only
+// (scripts/fos/compose-lint), as deploy/local does. It never holds in
+// production, and operator mode still needs the per-launch secret and the
+// install operator on every request.
+func MachineOnly(serverHost string, bindAnyOK, production bool) bool {
+	if production {
+		return false
+	}
+	return IsLoopbackHost(serverHost) || bindAnyOK
+}
+
+// MachineOnlyFromEnv is MachineOnly over SERVER_HOST, FOS_BIND_ANY_OK and
+// ENVIRONMENT.
+func MachineOnlyFromEnv(getenv func(string) string) bool {
+	return MachineOnly(
+		getenv("SERVER_HOST"),
+		strings.TrimSpace(getenv("FOS_BIND_ANY_OK")) == "1",
+		strings.EqualFold(strings.TrimSpace(getenv("ENVIRONMENT")), "production"),
+	)
+}

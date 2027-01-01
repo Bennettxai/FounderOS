@@ -103,7 +103,7 @@ func LoadEnv(getenv func(string) string) Env {
 		Sources:      srcs,
 		Machine:      MachineName(getenv),
 		Workspace:    strings.TrimSpace(getenv(EnvWorkspace)),
-		OperatorMode: security.IsLoopbackHost(getenv("SERVER_HOST")) && !strings.EqualFold(strings.TrimSpace(getenv("ENVIRONMENT")), "production"),
+		OperatorMode: security.MachineOnlyFromEnv(getenv),
 		Problems:     problems,
 	}
 }

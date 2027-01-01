@@ -10,7 +10,7 @@
 //      (${VAR:-}) is fine: it means "unset";
 //   3. no secret is written into the file as a literal value.
 // Usage: node scripts/fos/compose-lint.mjs [file ...]
-//        (default: docker-compose.yml docker-compose.production.yml)
+//        (default: docker-compose.yml docker-compose.production.yml deploy/local/compose.yml)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -69,7 +69,7 @@ export function lintCompose(text, name = 'compose') {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const files = process.argv.slice(2).length ? process.argv.slice(2) : ['docker-compose.yml', 'docker-compose.production.yml'];
+  const files = process.argv.slice(2).length ? process.argv.slice(2) : ['docker-compose.yml', 'docker-compose.production.yml', 'deploy/local/compose.yml'];
   let bad = 0;
   for (const f of files) {
     const abs = path.isAbsolute(f) ? f : path.join(root, f);
