@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import net from "node:net";
 import test from "node:test";
-import { buildProcessTrees, parseLsof, parsePortsJson, parseProcessTable, PortPoller, scanSessions, SCAN_HIDDEN_MS, SCAN_VISIBLE_MS } from "./scanner";
+import { buildProcessTrees, parseLsof, parsePortsJson, parseProcessTable, PortPoller, scanSessions, SCAN_HIDDEN_MS, SCAN_VISIBLE_MS, type DetectedPort } from "./scanner";
 
 async function listenerChild(): Promise<{ child: ChildProcess; port: number }> {
   // A shell-like parent with a node child that listens on an ephemeral port.
@@ -79,4 +79,53 @@ test("polls every 2.5 s while visible and 10 s otherwise", () => {
   assert.equal(p.intervalMs, SCAN_VISIBLE_MS);
   assert.equal(SCAN_VISIBLE_MS, 2500);
   assert.equal(SCAN_HIDDEN_MS, 10_000);
+});
+
+test("stopping an in-flight poll prevents updates and further scans", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let scans = 0;
+  let changes = 0;
+  let finish!: (ports: DetectedPort[]) => void;
+  const pending = new Promise<DetectedPort[]>((resolve) => { finish = resolve; });
+  const p = new PortPoller(() => [], () => { changes++; }, () => { scans++; return pending; });
+  try {
+    p.start();
+    t.mock.timers.tick(0);
+    assert.equal(scans, 1);
+    p.stop();
+    finish([]);
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    t.mock.timers.tick(SCAN_HIDDEN_MS);
+    assert.equal(scans, 1, "the completed scan must not restart polling");
+    assert.equal(changes, 0, "a stopped poller must not publish its in-flight result");
+  } finally {
+    p.stop();
+  }
+});
+
+test("restarting during an in-flight poll keeps the new polling schedule", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let scans = 0;
+  let changes = 0;
+  let finish!: (ports: DetectedPort[]) => void;
+  const pending = new Promise<DetectedPort[]>((resolve) => { finish = resolve; });
+  const p = new PortPoller(() => [], () => { changes++; }, () => ++scans === 1 ? pending : Promise.resolve([]));
+  try {
+    p.start();
+    t.mock.timers.tick(0);
+    p.stop();
+    p.start();
+    t.mock.timers.tick(0);
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.equal(scans, 1, "a restart must not overlap the pending scan");
+    t.mock.timers.tick(100);
+    finish([]);
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    t.mock.timers.tick(SCAN_HIDDEN_MS - 100);
+    assert.equal(scans, 2, "the old scan must not postpone the restarted poll");
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.equal(changes, 1, "only the restarted scan publishes its result");
+  } finally {
+    p.stop();
+  }
 });

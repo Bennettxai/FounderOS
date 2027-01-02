@@ -185,6 +185,7 @@ export class PortPoller {
   private visible = false;
   private last = "";
   private running = false;
+  private generation = 0;
   constructor(
     private readonly sessions: () => ScanSession[],
     private readonly onChange: (ports: DetectedPort[]) => void,
@@ -202,14 +203,18 @@ export class PortPoller {
     if (!this.timer) this.schedule(0);
   }
   stop(): void {
+    this.generation++;
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
   }
   async tick(): Promise<DetectedPort[]> {
     if (this.running) return [];
     this.running = true;
+    const generation = this.generation;
     try {
       const ports = await this.scan(this.sessions());
+      // A scan that outlived stop() must not publish stale results.
+      if (generation !== this.generation) return [];
       const sig = JSON.stringify(ports.map((p) => [p.sessionId, p.port, p.pid]));
       if (sig !== this.last) {
         this.last = sig;
@@ -224,10 +229,15 @@ export class PortPoller {
   }
   private schedule(ms: number): void {
     if (this.timer) clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      void this.tick().finally(() => this.schedule(this.intervalMs));
+    const timer = setTimeout(() => {
+      void this.tick().finally(() => {
+        // stop(), start(), or setVisible() may have replaced this timer
+        // while the scan was pending. Only its current owner may reschedule.
+        if (this.timer === timer) this.schedule(this.intervalMs);
+      });
     }, ms);
-    this.timer.unref?.();
+    this.timer = timer;
+    timer.unref?.();
   }
 }
 
