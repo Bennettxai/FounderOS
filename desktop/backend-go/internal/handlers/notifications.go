@@ -167,7 +167,10 @@ func (h *NotificationHandler) Stream(c *gin.Context) {
 	// Stream events
 	for {
 		select {
-		case event := <-ch:
+		case event, ok := <-ch:
+			if !ok {
+				return
+			}
 			c.SSEvent(event.Type, event.Data)
 			c.Writer.Flush()
 		case <-c.Request.Context().Done():
